@@ -282,7 +282,7 @@ test.describe('Mitätöinti, suorituksen poisto ja lähdejärjestelmäkytkennän
             ]
           }
         ]
-      } as any)
+      } as Raw<Oppija>)
 
       await oppijaPage.goto(aineopiskelijaOid)
       await expect(page.locator('.toggle-edit')).toHaveCount(2)

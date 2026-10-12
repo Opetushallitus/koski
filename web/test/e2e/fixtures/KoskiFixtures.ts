@@ -46,7 +46,7 @@ export class KoskiFixtures {
   ): Promise<HenkilönOpiskeluoikeusVersiot> {
     const response = await this.page.request.get(`/koski/api/oppija/${oppijaOid}`)
     expect(response.ok()).toBeTruthy()
-    const oppija = await response.json()
+    const oppija = (await response.json()) as Oppija
     muokkaa(oppija.opiskeluoikeudet[0])
     return this.putOppija(oppija)
   }
