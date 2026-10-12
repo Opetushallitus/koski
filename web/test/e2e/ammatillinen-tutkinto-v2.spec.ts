@@ -114,7 +114,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä', () => {
           Math.round(e!.getBoundingClientRect().left)
         const rivit = [...document.querySelectorAll('.OsasuoritusRow')]
         const rivi = (nimi: string) =>
-          rivit.find((r) => r.textContent!.includes(nimi))!
+          rivit.find((r) => r.textContent.includes(nimi))!
         // Korkeakouluopinnot-rivin laajennuksessa on vain sisäkkäinen taulukko
         const ylätaso = rivi('Korkeakouluopinnot')
         const sisäkkäinen = rivi('Saksa')
