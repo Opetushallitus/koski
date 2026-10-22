@@ -254,9 +254,11 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä', () => {
       ).toHaveText('1.1.2014')
 
       await fixtures.muokkaaOpiskeluoikeutta(erikoinen, (oo) => {
-        const osa = oo.suoritukset[0].osasuoritukset[1]
-        osa.suorituskieli = { koodiarvo: 'SV', koodistoUri: 'kieli' }
-        osa.alkamispäivä = '2014-09-01'
+        oo.suoritukset[0].osasuoritukset[1].suorituskieli = {
+          koodiarvo: 'SV',
+          koodistoUri: 'kieli'
+        }
+        oo.suoritukset[0].osasuoritukset[1].alkamispäivä = '2014-09-01'
       })
       await oppijaPage.goto(erikoinen)
       await oppijaPageV2.openAllOsasuoritukset()

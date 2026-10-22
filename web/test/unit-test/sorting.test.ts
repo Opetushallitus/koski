@@ -112,7 +112,7 @@ describe('Sorting grades', () => {
         { value: 'arviointiasteikkoyleissivistava_6' },
         { value: 'arviointiasteikkoyleissivistava_3' }
       ]
-      const sorted = sortGrades(original)
+      const sorted: unknown = sortGrades(original)
       expect(original).not.toStrictEqual(sorted)
     })
   })

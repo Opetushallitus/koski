@@ -310,10 +310,10 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: sisältyvä opiske
       )
     })
     const tallentajaPage = await tallentajaContext.newPage()
-    const sisältäväOppija = await (
+    const sisältäväOppija = (await (
       await tallentajaPage.request.get(`/koski/api/oppija/${ammattilainen}`)
-    ).json()
-    const sisältävänOid: string = sisältäväOppija.opiskeluoikeudet[0].oid
+    ).json()) as { opiskeluoikeudet: Array<{ oid: string }> }
+    const sisältävänOid = sisältäväOppija.opiskeluoikeudet[0].oid
 
     // Sisältyvän ja sisältävän on oltava samaa tutkintoa (TOR-2379)
     await uusiOppijaPage.goTo(ammattilaisenHetu)
