@@ -1,4 +1,6 @@
 import { Page } from '@playwright/test'
+import { AhvenanmaanAmmatillinenOpiskeluoikeus } from '../../app/types/fi/oph/koski/schema/AhvenanmaanAmmatillinenOpiskeluoikeus'
+import { Oppija } from '../../app/types/fi/oph/koski/schema/Oppija'
 import { expect, test } from './base'
 import { KoskiUusiOppijaPage } from './pages/oppija/KoskiUusiOppijaPage'
 import { virkailija } from './setup/auth'
@@ -60,9 +62,9 @@ const haeLuotuOpiskeluoikeus = async (page: Page) => {
   expect(oid).toBeDefined()
   const response = await page.request.get(`/koski/api/oppija/${oid}`)
   expect(response.ok()).toBeTruthy()
-  const oppija = await response.json()
+  const oppija = (await response.json()) as Oppija
   expect(oppija.opiskeluoikeudet).toHaveLength(1)
-  return oppija.opiskeluoikeudet[0]
+  return oppija.opiskeluoikeudet[0] as AhvenanmaanAmmatillinenOpiskeluoikeus
 }
 
 test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', () => {
@@ -119,9 +121,9 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
     expect(opiskeluoikeus.tyyppi.koodiarvo).toEqual(
       'ahvenanmaanammatillinenkoulutus'
     )
-    expect(
-      opiskeluoikeus.tila.opiskeluoikeusjaksot[0].opintojenRahoitus
-    ).toBeUndefined()
+    expect(opiskeluoikeus.tila.opiskeluoikeusjaksot[0]).not.toHaveProperty(
+      'opintojenRahoitus'
+    )
     const suoritus = opiskeluoikeus.suoritukset[0]
     expect(suoritus.tyyppi.koodiarvo).toEqual('ahvenanmaanammatillinentutkinto')
     expect(suoritus.suoritustapa.koodiarvo).toEqual('reformi')
@@ -129,9 +131,9 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
     expect(suoritus.koulutusmoduuli.perusteenDiaarinumero).toEqual(
       '39/011/2014'
     )
-    expect(suoritus.koulutusmoduuli.perusteenNimi.fi).toEqual(
-      'Autoalan perustutkinto'
-    )
+    expect(suoritus.koulutusmoduuli.perusteenNimi).toMatchObject({
+      fi: 'Autoalan perustutkinto'
+    })
   })
 
   // Tutkintoa haetaan sekä suomen- että ruotsinkielisellä nimellä
@@ -172,8 +174,10 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
       'ahvenanmaanammatillinentutkintoosittainen'
     )
     expect(suoritus.suoritustapa.koodiarvo).toEqual('reformi')
-    expect(suoritus.toinenTutkintonimike).toEqual(false)
-    expect(suoritus.toinenOsaamisala).toEqual(false)
+    expect(suoritus).toMatchObject({
+      toinenTutkintonimike: false,
+      toinenOsaamisala: false
+    })
 
     // Osa/osia-suorituksella on omat kenttänsä ja osasuoritusluokkansa.
     await page.getByTestId('oo.0.opiskeluoikeus.edit').click()
@@ -231,14 +235,10 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
     await oppijaPageV2.tallenna()
 
     const opiskeluoikeus = await haeLuotuOpiskeluoikeus(page)
-    const yhteinenOsa = opiskeluoikeus.suoritukset[0].osasuoritukset[0]
-    expect(yhteinenOsa.koulutusmoduuli.tunniste.koodiarvo).toEqual('106727')
-    expect(yhteinenOsa.tutkinnonOsanRyhmä.koodiarvo).toEqual('2')
-    expect(
-      yhteinenOsa.osasuoritukset.map(
-        (o: { koulutusmoduuli: { tunniste: { koodiarvo: string } } }) =>
-          o.koulutusmoduuli.tunniste.koodiarvo
-      )
-    ).toEqual(['VVTD'])
+    expect(opiskeluoikeus.suoritukset[0].osasuoritukset?.[0]).toMatchObject({
+      koulutusmoduuli: { tunniste: { koodiarvo: '106727' } },
+      tutkinnonOsanRyhmä: { koodiarvo: '2' },
+      osasuoritukset: [{ koulutusmoduuli: { tunniste: { koodiarvo: 'VVTD' } } }]
+    })
   })
 })

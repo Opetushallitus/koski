@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test'
+import { AhvenanmaanPerusopetuksenOpiskeluoikeus } from '../../app/types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenOpiskeluoikeus'
+import { Oppija } from '../../app/types/fi/oph/koski/schema/Oppija'
 import { expect, test } from './base'
 import { virkailija } from './setup/auth'
 
@@ -16,11 +18,6 @@ const hetu = '210310A247H'
 const editButton = 'oo.0.opiskeluoikeus.edit'
 const saveButton = 'oo.0.opiskeluoikeus.save'
 
-type Suoritus = {
-  tyyppi: { koodiarvo: string }
-  koulutusmoduuli: { tunniste: { koodiarvo: string } }
-}
-
 const suoritusTabs = (page: Page) =>
   page.locator('[data-testid^="oo.0.suoritusTabs."][data-testid$=".tab"]')
 
@@ -29,8 +26,10 @@ const tallennetutSuoritukset = async (page: Page): Promise<string[]> => {
   expect(oid).toBeDefined()
   const response = await page.request.get(`/koski/api/oppija/${oid}`)
   expect(response.ok()).toBeTruthy()
-  const oppija = await response.json()
-  return oppija.opiskeluoikeudet[0].suoritukset.map((s: Suoritus) =>
+  const oppija = (await response.json()) as Oppija
+  const opiskeluoikeus = oppija
+    .opiskeluoikeudet[0] as AhvenanmaanPerusopetuksenOpiskeluoikeus
+  return opiskeluoikeus.suoritukset.map((s) =>
     s.tyyppi.koodiarvo === 'ahvenanmaanperusopetuksenvuosiluokka'
       ? s.koulutusmoduuli.tunniste.koodiarvo
       : 'oppimäärä'
