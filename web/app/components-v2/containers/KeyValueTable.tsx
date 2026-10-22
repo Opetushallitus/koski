@@ -5,6 +5,7 @@ import { TestIdLayer } from '../../appstate/useTestId'
 import { LocalizedString } from '../../types/fi/oph/koski/schema/LocalizedString'
 import { mapTimes } from '../../util/fp/arrays'
 import { sum } from '../../util/numbers'
+import { useUniqueId } from '../../util/useUniqueId'
 import { CommonProps, CommonPropsWithChildren, common } from '../CommonProps'
 import { Trans } from '../texts/Trans'
 import {
@@ -71,10 +72,10 @@ export type KeyValueRowProps = CommonPropsWithChildren<{
 export const KeyValueRow = (props: KeyValueRowProps) => {
   const indent = props.indent || 0
   const { labelWidth, editMode } = useContext(KeyValueTableContext)
-  const randomId = useMemo(() => Math.random().toString(), [])
+  const uniqueId = useUniqueId('KeyValueTable__label')
   const hasLabel =
     props.labelContent !== undefined || props.localizableLabel !== undefined
-  const labelId = hasLabel ? randomId : undefined
+  const labelId = hasLabel ? uniqueId : undefined
   const hiddenAsEmpty =
     'hideIfEmpty' in props && !props.hideIfEmpty && !editMode
   const nameSpans = props.innerKeyValueTable

@@ -2,7 +2,6 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useMemo,
   useRef,
   useEffect
 } from 'react'
@@ -11,6 +10,7 @@ import { common, CommonPropsWithChildren } from '../CommonProps'
 import { ButtonGroup } from './ButtonGroup'
 import { TestIdLayer } from '../../appstate/useTestId'
 import { useOutsideClick } from '../../util/useOutsideClick'
+import { useUniqueId } from '../../util/useUniqueId'
 
 export type ModalProps = CommonPropsWithChildren<{
   onClose?: () => void
@@ -22,7 +22,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
   const dialogRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const { isActive, props: modalProps } = useModalState()
-  const titleId = useMemo(() => Math.random().toString(), [])
+  const titleId = useUniqueId('Modal__title')
 
   useOutsideClick([contentRef], props.onClose, isActive)
 
