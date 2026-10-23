@@ -140,7 +140,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä', () => {
             (kenttä) =>
               kenttä
                 .querySelector('.OsasuoritusPropertyLabel')
-                ?.textContent?.trim() === 'Arviointi' &&
+                ?.textContent.trim() === 'Arviointi' &&
               !kenttä.querySelector('.KeyValueTable')
           ).length
         }
