@@ -52,6 +52,6 @@ describe('KoodistoLoader', () => {
 
     await loader.loadKoodistot(['kielivalikoima'])
 
-    expect(loader.findKoodi('kielivalikoima', 'SV')?.koodiarvo).toBe('SV')
+    expect(loader.findKoodi('kielivalikoima', 'SV').koodiarvo).toBe('SV')
   })
 })
