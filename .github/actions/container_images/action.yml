@@ -37,6 +37,9 @@ runs:
         echo "Storage driver: $(docker info --format '{{.Driver}} {{json .DriverStatus}}')"
       shell: bash
 
+    - if: inputs.cache-only != 'true' || steps.cache.outputs.cache-hit != 'true'
+      uses: $/.github/actions/use_docker_hub_mirror
+
     - name: Load container images
       id: load
       if: inputs.cache-only != 'true' && steps.cache.outputs.cache-hit == 'true'
