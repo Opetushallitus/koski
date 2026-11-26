@@ -18,14 +18,7 @@ runs:
         sudo sysctl -w vm.max_map_count=262144
       shell: bash
 
-    # Docker Hub palauttaa ajoittain 5xx-virheitä tai auth-timeouteja, imageiden hakua
-    # yritetään uudelleen. --policy missing ei hae uudelleen jo ladattuja imageja.
-    # Jumittunut yhteys ei katkea itsestään, joten yrityksillä on aikaraja.
-    - name: Pull and build container images
-      run: |
-        scripts/retry.sh "Container image pull/build" 90s -- bash -c \
-          'docker compose --progress quiet pull --policy missing --ignore-buildable && docker compose --progress quiet build'
-      shell: bash
+    - uses: $/.github/actions/container_images
 
     - name: Start Postgres and OS containers
       run: |

@@ -160,6 +160,12 @@ jobs:
         with:
           commithash: ${{ github.sha }}
 
+      - uses: $/.github/actions/container_images
+        # Jos tämä epäonnistuu, testijobit hakevat imaget itse.
+        continue-on-error: true
+        with:
+          cache-only: true
+
   docker_image:
     if: ${{ inputs.run-docker-image-tests }}
     name: Koski Docker image

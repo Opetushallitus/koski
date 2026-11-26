@@ -1,0 +1,81 @@
+name: Container images
+description: "Restore the docker compose images from the CI cache, and pull and build the ones that are missing"
+
+inputs:
+  cache-only:
+    description: "Only make sure the images are cached for later jobs. On a cache hit they are not loaded on this runner."
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Check out the repository unless it is already checked out
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      if: hashFiles('docker-compose.yaml') == ''
+      with:
+        persist-credentials: false
+
+    - name: Restore container images
+      id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/container-images.tar
+        key: ${{ runner.os }}-container-images-containerd-${{ hashFiles('docker-compose.yaml', 'opensearch/**') }}
+        lookup-only: ${{ inputs.cache-only }}
+
+    - name: Use the containerd image store
+      if: inputs.cache-only != 'true' || steps.cache.outputs.cache-hit != 'true'
+      run: |
+        daemon_config=$(sudo cat /etc/docker/daemon.json 2> /dev/null || echo '{}')
+        # Containerd-image store tallentaa OCI-manifestit ja -indeksit, joten imageiden nimet,
+        # digestit ja monialustaiset imaget säilyvät. Siksi docker save ja load säilyttävät
+        # @sha256:-viittaukset, joista docker compose tunnistaa imaget jo ladatuiksi.
+        jq '.features."containerd-snapshotter" = true' <<< "$daemon_config" |
+          sudo tee /etc/docker/daemon.json > /dev/null
+        sudo systemctl restart docker
+        echo "Storage driver: $(docker info --format '{{.Driver}} {{json .DriverStatus}}')"
+      shell: bash
+
+    - name: Load container images
+      id: load
+      if: inputs.cache-only != 'true' && steps.cache.outputs.cache-hit == 'true'
+      continue-on-error: true
+      env:
+        ARCHIVE: ${{ runner.temp }}/container-images.tar
+      run: |
+        docker load --quiet --input "$ARCHIVE"
+        rm "$ARCHIVE"
+        for image in $(docker compose config --images); do
+          docker image inspect "$image" > /dev/null 2>&1 ||
+            echo "::warning::Container image $image is missing from the cache and will be pulled"
+        done
+      shell: bash
+
+    - name: Pull and build missing container images
+      if: inputs.cache-only != 'true' || steps.cache.outputs.cache-hit != 'true'
+      env:
+        IMAGES_LOADED: ${{ steps.load.outcome == 'success' }}
+      run: |
+        # Docker Hub palauttaa ajoittain 5xx-virheitä tai auth-timeouteja, imageiden hakua
+        # yritetään uudelleen. Jumittunut yhteys ei katkea itsestään, joten yrityksillä on aikaraja.
+        # --policy missing ei hae uudelleen jo ladattuja imageja.
+        scripts/retry.sh "Container image pull" 90s -- docker compose --progress quiet pull --policy missing --ignore-buildable
+        if [ "$IMAGES_LOADED" != true ]; then
+          scripts/retry.sh "Container image build" 90s -- docker compose --progress quiet build
+        fi
+      shell: bash
+
+    - name: Save container images
+      if: inputs.cache-only == 'true' && steps.cache.outputs.cache-hit != 'true'
+      env:
+        ARCHIVE: ${{ runner.temp }}/container-images.tar
+      run: docker compose config --images | xargs docker save --output "$ARCHIVE"
+      shell: bash
+
+    - name: Cache container images
+      if: inputs.cache-only == 'true' && steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/container-images.tar
+        key: ${{ steps.cache.outputs.cache-primary-key }}
