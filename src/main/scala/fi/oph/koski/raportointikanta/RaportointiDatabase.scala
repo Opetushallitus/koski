@@ -258,11 +258,11 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
       val batchCount = ((count + BATCH_SIZE - 1) / BATCH_SIZE).toInt
       logger.info(s"Kopioidaan ${count} riviä ${source.schema.name}.${kloonaus.taulu} --> ${schema.name}.${kloonaus.taulu}")
 
-      Range.inclusive(0, batchCount).foreach(i => {
+      (0 until batchCount).foreach(i => {
         val batchStartTime = System.currentTimeMillis
         val offset = i * BATCH_SIZE
 
-        logger.info(s"Kopioidaan erä ${i + 1}/${batchCount + 1}...")
+        logger.info(s"Kopioidaan erä ${i + 1}/$batchCount...")
 
         val rowsCloned = retryDbSync(
             sql"""
@@ -278,7 +278,7 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
           )
 
         val elapsedSeconds = (System.currentTimeMillis - batchStartTime) / 1000
-        logger.info(s"Kopioitiin erä ${i + 1}/${batchCount + 1} (${rowsCloned} riviä), $elapsedSeconds s")
+        logger.info(s"Kopioitiin erä ${i + 1}/$batchCount (${rowsCloned} riviä), $elapsedSeconds s")
         if (elapsedSeconds.toInt.seconds > BATCH_WARNING_TIME_LIMIT) {
           logger.warn(s"Taulukloonauksen erä ${source.schema.name}.${kloonaus.taulu} --> ${schema.name}.${kloonaus.taulu} kesti yli $BATCH_WARNING_TIME_LIMIT")
         }
