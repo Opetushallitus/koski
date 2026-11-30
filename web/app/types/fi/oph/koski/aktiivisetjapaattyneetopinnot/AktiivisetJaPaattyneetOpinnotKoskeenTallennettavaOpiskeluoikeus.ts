@@ -19,6 +19,10 @@ import {
   isAktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiOpiskeluoikeus
 } from './AktiivisetJaPaattyneetOpinnotEuropeanSchoolOfHelsinkiOpiskeluoikeus'
 import {
+  AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus,
+  isAktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus
+} from './AktiivisetJaPaattyneetOpinnotIBDiplomaOpiskeluoikeus'
+import {
   AktiivisetJaPäättyneetOpinnotIBOpiskeluoikeus,
   isAktiivisetJaPäättyneetOpinnotIBOpiskeluoikeus
 } from './AktiivisetJaPaattyneetOpinnotIBOpiskeluoikeus'
@@ -54,6 +58,7 @@ export type AktiivisetJaPäättyneetOpinnotKoskeenTallennettavaOpiskeluoikeus =
   | AktiivisetJaPäättyneetOpinnotDIAOpiskeluoikeus
   | AktiivisetJaPäättyneetOpinnotEBTutkinnonOpiskeluoikeus
   | AktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiOpiskeluoikeus
+  | AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus
   | AktiivisetJaPäättyneetOpinnotIBOpiskeluoikeus
   | AktiivisetJaPäättyneetOpinnotInternationalSchoolOpiskeluoikeus
   | AktiivisetJaPäättyneetOpinnotLukionOpiskeluoikeus
@@ -70,6 +75,7 @@ export const isAktiivisetJaPäättyneetOpinnotKoskeenTallennettavaOpiskeluoikeus
     isAktiivisetJaPäättyneetOpinnotDIAOpiskeluoikeus(a) ||
     isAktiivisetJaPäättyneetOpinnotEBTutkinnonOpiskeluoikeus(a) ||
     isAktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiOpiskeluoikeus(a) ||
+    isAktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus(a) ||
     isAktiivisetJaPäättyneetOpinnotIBOpiskeluoikeus(a) ||
     isAktiivisetJaPäättyneetOpinnotInternationalSchoolOpiskeluoikeus(a) ||
     isAktiivisetJaPäättyneetOpinnotLukionOpiskeluoikeus(a) ||

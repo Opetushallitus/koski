@@ -10,6 +10,10 @@ import {
   SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus,
   isSuoritetutTutkinnotEBTutkinnonOpiskeluoikeus
 } from './SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus'
+import {
+  SuoritetutTutkinnotIBDiplomaOpiskeluoikeus,
+  isSuoritetutTutkinnotIBDiplomaOpiskeluoikeus
+} from './SuoritetutTutkinnotIBDiplomaOpiskeluoikeus'
 
 /**
  * SuoritetutTutkinnotKoskeenTallennettavaOpiskeluoikeus
@@ -20,10 +24,12 @@ export type SuoritetutTutkinnotKoskeenTallennettavaOpiskeluoikeus =
   | SuoritetutTutkinnotAmmatillinenOpiskeluoikeus
   | SuoritetutTutkinnotDIAOpiskeluoikeus
   | SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus
+  | SuoritetutTutkinnotIBDiplomaOpiskeluoikeus
 
 export const isSuoritetutTutkinnotKoskeenTallennettavaOpiskeluoikeus = (
   a: any
 ): a is SuoritetutTutkinnotKoskeenTallennettavaOpiskeluoikeus =>
   isSuoritetutTutkinnotAmmatillinenOpiskeluoikeus(a) ||
   isSuoritetutTutkinnotDIAOpiskeluoikeus(a) ||
-  isSuoritetutTutkinnotEBTutkinnonOpiskeluoikeus(a)
+  isSuoritetutTutkinnotEBTutkinnonOpiskeluoikeus(a) ||
+  isSuoritetutTutkinnotIBDiplomaOpiskeluoikeus(a)

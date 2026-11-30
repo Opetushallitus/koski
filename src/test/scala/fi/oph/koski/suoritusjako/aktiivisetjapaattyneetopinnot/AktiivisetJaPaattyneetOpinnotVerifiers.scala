@@ -1,6 +1,6 @@
 package fi.oph.koski.suoritusjako.aktiivisetjapaattyneetopinnot
 
-import fi.oph.koski.aktiivisetjapaattyneetopinnot.{AktiivisetJaPäättyneetOpinnotAikuistenPerusopetuksenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotAmmatillinenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotAmmatillinenPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotDIAOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEBTutkinnonOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEBTutkinnonPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotIBOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotInternationalSchoolOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotInternationalSchoolVuosiluokanSuoritus, AktiivisetJaPäättyneetOpinnotKorkeakouluSuoritus, AktiivisetJaPäättyneetOpinnotKorkeakoulunOpintojaksonSuoritus, AktiivisetJaPäättyneetOpinnotKorkeakoulunOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotKorkeakoulututkinnonSuoritus, AktiivisetJaPäättyneetOpinnotKoskeenTallennettavaOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotLukionOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotMuuKorkeakoulunSuoritus, AktiivisetJaPäättyneetOpinnotMuunAmmatillisenKoulutuksenSuoritus, AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotOsaamisenHankkimistavallinen, AktiivisetJaPäättyneetOpinnotPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotTutkintokoulutukseenValmentavanOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotVapaanSivistystyönOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotVapaanSivistystyönPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotYlioppilastutkinnonOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotYlioppilastutkinnonPäätasonSuoritus, Suoritus, ViitekehyksellisenTutkintoSuorituksenKoulutusmoduuli}
+import fi.oph.koski.aktiivisetjapaattyneetopinnot.{AktiivisetJaPäättyneetOpinnotAikuistenPerusopetuksenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotAmmatillinenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotAmmatillinenPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotDIAOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEBTutkinnonOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEBTutkinnonPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus, AktiivisetJaPäättyneetOpinnotIBOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotInternationalSchoolOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotInternationalSchoolVuosiluokanSuoritus, AktiivisetJaPäättyneetOpinnotKorkeakouluSuoritus, AktiivisetJaPäättyneetOpinnotKorkeakoulunOpintojaksonSuoritus, AktiivisetJaPäättyneetOpinnotKorkeakoulunOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotKorkeakoulututkinnonSuoritus, AktiivisetJaPäättyneetOpinnotKoskeenTallennettavaOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotLukionOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotMuuKorkeakoulunSuoritus, AktiivisetJaPäättyneetOpinnotMuunAmmatillisenKoulutuksenSuoritus, AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotOsaamisenHankkimistavallinen, AktiivisetJaPäättyneetOpinnotPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotTutkintokoulutukseenValmentavanOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotVapaanSivistystyönOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotVapaanSivistystyönPäätasonSuoritus, AktiivisetJaPäättyneetOpinnotYlioppilastutkinnonOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotYlioppilastutkinnonPäätasonSuoritus, Suoritus, ViitekehyksellisenTutkintoSuorituksenKoulutusmoduuli}
 import fi.oph.koski.schema.KoodistostaLöytyväKoulutusmoduuli
 import fi.oph.koski.{KoskiApplicationForTests, schema}
 import org.scalatest.matchers.should.Matchers
@@ -48,6 +48,12 @@ trait AktiivisetJaPäättyneetOpinnotVerifiers extends Matchers {
             expectedOoData: schema.IBOpiskeluoikeus,
             expectedSuoritusData: schema.IBPäätasonSuoritus
             ) => verifyIB(actualOo, actualSuoritus, expectedOoData, expectedSuoritusData)
+          case (
+            actualOo: AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus,
+            actualSuoritus: AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus,
+            expectedOoData: schema.IBDiplomaOpiskeluoikeus,
+            expectedSuoritusData: schema.IBDiplomanSuoritus
+            ) => verifyIBDiploma(actualOo, actualSuoritus, expectedOoData, expectedSuoritusData)
           case (
             actualOo: AktiivisetJaPäättyneetOpinnotLukionOpiskeluoikeus,
             actualSuoritus: AktiivisetJaPäättyneetOpinnotPäätasonSuoritus,
@@ -133,6 +139,23 @@ trait AktiivisetJaPäättyneetOpinnotVerifiers extends Matchers {
     verifyKoskiOpiskeluoikeudenKentät(actualOo, expectedOoData)
 
     verifyPäätasonSuoritus(actualSuoritus, expectedSuoritusData)
+  }
+
+  private def verifyIBDiploma(
+    actualOo: AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus,
+    actualSuoritus: AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus,
+    expectedOoData: schema.IBDiplomaOpiskeluoikeus,
+    expectedSuoritusData: schema.IBDiplomanSuoritus
+  ): Unit = {
+    verifyKoskiOpiskeluoikeudenKentät(actualOo, expectedOoData)
+
+    actualSuoritus.tyyppi.koodiarvo should equal(expectedSuoritusData.tyyppi.koodiarvo)
+    actualSuoritus.koulutusmoduuli.tunniste.koodiarvo should equal(expectedSuoritusData.koulutusmoduuli.tunniste.koodiarvo)
+    actualSuoritus.vahvistus.map(_.päivä) should equal(expectedSuoritusData.vahvistus.map(_.päivä))
+    actualSuoritus.toimipiste.map(_.oid) should equal(Some(expectedSuoritusData.toimipiste.oid))
+
+    actualSuoritus.koulutusmoduuli.eurooppalainenTutkintojenViitekehysEQF should equal(haeSisältyväKoodi("eqf", expectedSuoritusData.koulutusmoduuli.tunniste))
+    actualSuoritus.koulutusmoduuli.kansallinenTutkintojenViitekehysNQF should equal(haeSisältyväKoodi("nqf", expectedSuoritusData.koulutusmoduuli.tunniste))
   }
 
   private def verifyESH(

@@ -2,7 +2,7 @@ package fi.oph.koski.suoritusjako.suoritetuttutkinnot
 
 import fi.oph.koski.schema.KoodistostaLöytyväKoulutusmoduuli
 import fi.oph.koski.{KoskiApplicationForTests, schema}
-import fi.oph.koski.suoritetuttutkinnot.{SuoritetutTutkinnotAmmatillinenOpiskeluoikeus, SuoritetutTutkinnotAmmatillisenTutkinnonOsittainenSuoritus, SuoritetutTutkinnotAmmatillisenTutkinnonOsittainenTaiKokoSuoritus, SuoritetutTutkinnotAmmatillisenTutkinnonSuoritus, SuoritetutTutkinnotDIAOpiskeluoikeus, SuoritetutTutkinnotDIATutkinnonSuoritus, SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus, SuoritetutTutkinnotEBTutkinnonSuoritus, SuoritetutTutkinnotKorkeakoulunOpiskeluoikeus, SuoritetutTutkinnotKorkeakoulututkinnonSuoritus, SuoritetutTutkinnotKoskeenTallennettavaOpiskeluoikeus, SuoritetutTutkinnotMuunAmmatillisenKoulutuksenSuoritus, SuoritetutTutkinnotOpiskeluoikeus, SuoritetutTutkinnotYlioppilastutkinnonOpiskeluoikeus, SuoritetutTutkinnotYlioppilastutkinnonPäätasonSuoritus, Suoritus}
+import fi.oph.koski.suoritetuttutkinnot.{SuoritetutTutkinnotAmmatillinenOpiskeluoikeus, SuoritetutTutkinnotAmmatillisenTutkinnonOsittainenSuoritus, SuoritetutTutkinnotAmmatillisenTutkinnonOsittainenTaiKokoSuoritus, SuoritetutTutkinnotAmmatillisenTutkinnonSuoritus, SuoritetutTutkinnotDIAOpiskeluoikeus, SuoritetutTutkinnotDIATutkinnonSuoritus, SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus, SuoritetutTutkinnotEBTutkinnonSuoritus, SuoritetutTutkinnotIBDiplomaOpiskeluoikeus, SuoritetutTutkinnotIBDiplomanSuoritus, SuoritetutTutkinnotKorkeakoulunOpiskeluoikeus, SuoritetutTutkinnotKorkeakoulututkinnonSuoritus, SuoritetutTutkinnotKoskeenTallennettavaOpiskeluoikeus, SuoritetutTutkinnotMuunAmmatillisenKoulutuksenSuoritus, SuoritetutTutkinnotOpiskeluoikeus, SuoritetutTutkinnotYlioppilastutkinnonOpiskeluoikeus, SuoritetutTutkinnotYlioppilastutkinnonPäätasonSuoritus, Suoritus}
 import org.scalatest.matchers.should.Matchers
 
 trait SuoritetutTutkinnotVerifiers extends Matchers
@@ -44,6 +44,12 @@ trait SuoritetutTutkinnotVerifiers extends Matchers
         expectedOoData: schema.DIAOpiskeluoikeus,
         expectedSuoritusData: schema.DIATutkinnonSuoritus
         ) => verifyDIATutkinto(actualOo, actualSuoritus, expectedOoData, expectedSuoritusData)
+      case (
+        actualOo: SuoritetutTutkinnotIBDiplomaOpiskeluoikeus,
+        actualSuoritus: SuoritetutTutkinnotIBDiplomanSuoritus,
+        expectedOoData: schema.IBDiplomaOpiskeluoikeus,
+        expectedSuoritusData: schema.IBDiplomanSuoritus
+        ) => verifyIBDiploma(actualOo, actualSuoritus, expectedOoData, expectedSuoritusData)
       case (
         actualOo: SuoritetutTutkinnotYlioppilastutkinnonOpiskeluoikeus,
         actualSuoritus: SuoritetutTutkinnotYlioppilastutkinnonPäätasonSuoritus,
@@ -242,6 +248,25 @@ trait SuoritetutTutkinnotVerifiers extends Matchers
     actualSuoritus.toimipiste.map(_.oid) should equal(Some(expectedSuoritusData.toimipiste.oid))
     actualSuoritus.vahvistus.map(_.päivä) should equal(expectedSuoritusData.vahvistus.map(_.päivä))
     actualSuoritus.suorituskieli.map(_.koodiarvo) should equal(Some(expectedSuoritusData.suorituskieli.koodiarvo))
+    actualSuoritus.tyyppi.koodiarvo should equal(expectedSuoritusData.tyyppi.koodiarvo)
+  }
+
+  private def verifyIBDiploma(
+    actualOo: SuoritetutTutkinnotIBDiplomaOpiskeluoikeus,
+    actualSuoritus: SuoritetutTutkinnotIBDiplomanSuoritus,
+    expectedOoData: schema.IBDiplomaOpiskeluoikeus,
+    expectedSuoritusData: schema.IBDiplomanSuoritus
+  ): Unit = {
+    verifyKoskiOpiskeluoikeudenKentät(actualOo, expectedOoData)
+    actualOo.suoritukset.length should equal(1)
+
+    actualSuoritus.koulutusmoduuli.tunniste.koodiarvo should equal(expectedSuoritusData.koulutusmoduuli.tunniste.koodiarvo)
+
+    actualSuoritus.koulutusmoduuli.eurooppalainenTutkintojenViitekehysEQF should equal(haeSisältyväKoodi("eqf", expectedSuoritusData.koulutusmoduuli.tunniste))
+    actualSuoritus.koulutusmoduuli.kansallinenTutkintojenViitekehysNQF should equal(haeSisältyväKoodi("nqf", expectedSuoritusData.koulutusmoduuli.tunniste))
+
+    actualSuoritus.toimipiste.map(_.oid) should equal(Some(expectedSuoritusData.toimipiste.oid))
+    actualSuoritus.vahvistus.map(_.päivä) should equal(expectedSuoritusData.vahvistus.map(_.päivä))
     actualSuoritus.tyyppi.koodiarvo should equal(expectedSuoritusData.tyyppi.koodiarvo)
   }
 

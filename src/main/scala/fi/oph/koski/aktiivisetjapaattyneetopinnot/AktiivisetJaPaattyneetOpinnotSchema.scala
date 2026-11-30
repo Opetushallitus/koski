@@ -15,6 +15,7 @@ object AktiivisetJaPäättyneetOpinnotOppijaLaajatHenkilötiedot {
     schema.OpiskeluoikeudenTyyppi.aikuistenperusopetus.koodiarvo,
     schema.OpiskeluoikeudenTyyppi.diatutkinto.koodiarvo,
     schema.OpiskeluoikeudenTyyppi.ibtutkinto.koodiarvo,
+    schema.OpiskeluoikeudenTyyppi.ibdiploma.koodiarvo,
     schema.OpiskeluoikeudenTyyppi.lukiokoulutus.koodiarvo,
     schema.OpiskeluoikeudenTyyppi.tuva.koodiarvo,
     schema.OpiskeluoikeudenTyyppi.ebtutkinto.koodiarvo, // Vain vahvistetut
