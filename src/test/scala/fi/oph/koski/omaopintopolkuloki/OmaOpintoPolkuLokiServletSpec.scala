@@ -53,7 +53,7 @@ class OmaOpintoPolkuLokiServletSpec extends AnyFreeSpec with Matchers with Koski
       logs.map(_.organizations.map(_.oid)) should contain theSameElementsAs(List(
         List(MockOrganisaatiot.dvv)
       ))
-      logs.head.timestamps should have length(4)
+      logs.head.timestamps should have length(5)
     }
     "Näytetään Valppaan oppija- ja kuntailmoituskatselut sekä oppivelvollisuusrekisterin luovutukset" in {
       auditlogs(KoskiSpecificMockOppijat.ysiluokkalainen).map(_.organizations.map(_.oid)) should contain theSameElementsAs(List(

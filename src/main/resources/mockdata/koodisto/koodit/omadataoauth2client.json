@@ -326,5 +326,30 @@
     "koodiUri": "omadataoauth2client_walttipk",
     "versio": 1,
     "koodiArvo": "walttipk"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "HSL Helsingin Seudun Liikenne",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "HRT Helsingforsregionens trafik",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "HSL Helsinki Region Transport",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "omadataoauth2client_hslpk",
+    "versio": 1,
+    "koodiArvo": "hslpk"
   }
 ]
