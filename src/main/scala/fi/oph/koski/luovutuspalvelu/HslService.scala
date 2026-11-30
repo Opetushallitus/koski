@@ -24,7 +24,7 @@ class HslService(application: KoskiApplication) extends Logging {
 
           HslResponse(
             henkilö = HslHenkilo.fromOppija(oppijaHenkilö),
-            opiskeluoikeudet = oppija.opiskeluoikeudet.flatMap(oo => HslOpiskeluoikeus(oo)).toList,
+            opiskeluoikeudet = HslService.opiskeluoikeudet(oppija),
             suostumuksenPaattymispaiva = suostumuksenPaattymispaiva
           )
         }
@@ -41,7 +41,7 @@ class HslService(application: KoskiApplication) extends Logging {
 
   private def fetchOppija(hetu: String)(implicit user: KoskiSpecificSession): Either[HttpStatus, Oppija] = {
     application.oppijaFacade
-      .findOppijaByHetuOrCreateIfInYtrOrVirta(hetu, useVirta = true, useYtr = false)
+      .findOppijaByHetuOrCreateIfInYtrOrVirta(hetu, useVirta = HslService.useVirta, useYtr = HslService.useYtr)
       .flatMap(_.warningsToLeft)
   }
 
@@ -55,4 +55,13 @@ class HslService(application: KoskiApplication) extends Logging {
     logger.debug(s"Student $oid has not authorized $memberId to access their student data")
   }
 
+}
+
+// Yhteinen palveluväylä- ja OAuth2-rajapinnalle, jotta molemmat palauttavat HSL:lle samat tiedot
+object HslService {
+  val useVirta = true
+  val useYtr = false
+
+  def opiskeluoikeudet(oppija: Oppija): List[HslOpiskeluoikeus] =
+    oppija.opiskeluoikeudet.flatMap(HslOpiskeluoikeus(_)).toList
 }
