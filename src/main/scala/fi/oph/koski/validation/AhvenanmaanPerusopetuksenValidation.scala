@@ -58,16 +58,9 @@ object AhvenanmaanPerusopetuksenValidation {
       case _: Any => false
     }
 
-    val kotiopetusVoimassaPäättötodistuksenVahvistuspäivänä =
-      oppimäärä.vahvistus.exists(vahvistus => oo.kotiopetuksessa(vahvistus.päivä))
-
     val erityinenTutkinto = oppimäärä.suoritustapa == suoritustapaErityinenTutkinto
 
-    HttpStatus.validate(
-      vahvistettuYsiluokanSuoritusOlemassa ||
-        kotiopetusVoimassaPäättötodistuksenVahvistuspäivänä ||
-        erityinenTutkinto
-    )(
+    HttpStatus.validate(vahvistettuYsiluokanSuoritusOlemassa || erityinenTutkinto)(
       KoskiErrorCategory.badRequest.validation.tila.ahvenanmaanPerusopetuksenOppimääräIlmanYsiluokanSuoritusta()
     )
   }

@@ -1,5 +1,9 @@
 # Koskeen tallennettavien tietojen validaatiosäännöt
 
+## 30.11.2026
+
+- Ahvenanmaan perusopetuksen opiskeluoikeudesta, jossa on vahvistettu oppimäärän suoritus (`ahvenanmaanperusopetuksenoppimaara`), tulee löytyä vahvistettu 9. vuosiluokan suoritus myös silloin, kun oppilas on kotiopetuksessa oppimäärän vahvistuspäivänä. Ainoa poikkeus on oppimäärän suoritustapa erityinen tutkinto (vrt. 8.9.2026). Virheilmoitus on ruotsiksi.
+
 ## 27.11.2026
 
 - IB Diploma -opiskeluoikeuden (`ibdiploma`) voi tallentaa vain, jos oppijalla on IB-koulutuksen (`ibtutkinto`) tai International schoolin (`internationalschool`) opiskeluoikeus, jolla on sama `iboTunniste`.
