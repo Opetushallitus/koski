@@ -415,12 +415,19 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: tietojen muokkaus'
     })
 
     test('Vaihtoehdot tulevat ePerusteista', async ({ page }) => {
+      // Peruste ei määrittele kaikkia ammatillisten tutkinnon osien ryhmän
+      // osia, joten vaihtoehdoiksi tulevat kaikki perusteen tutkinnon osat.
+      // Sen neljää yhteistä tutkinnon osaa ei tarjota, koska niitä ei voi
+      // tallentaa tähän ryhmään.
       await suoritus(page, 'uusi-muu-tutkinnonosa.input').first().click()
       await expect(
         suoritus(page, 'uusi-muu-tutkinnonosa.options')
           .first()
           .locator('.Select__optionLabel')
-      ).toHaveCount(47)
+      ).toHaveCount(43)
+      await expect(
+        suoritus(page, 'uusi-muu-tutkinnonosa.options.101053.item')
+      ).toHaveCount(0)
       await page.keyboard.press('Escape')
 
       await suoritus(page, 'uusi-yhteinen-tutkinnonosa.input').click()

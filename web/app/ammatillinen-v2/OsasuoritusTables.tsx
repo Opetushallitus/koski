@@ -544,12 +544,21 @@ const NewAmisOsasuoritus = <T extends AmisTaiAhvenanmaanOpiskeluoikeus>({
     },
     [lisättävätTutkinnonOsat]
   )
+  // Jos peruste ei määrittele kaikkia ryhmän osia (ryhmään voi kuulua esim.
+  // tutkinnon osa toisesta tutkinnosta), backend palauttaa vaihtoehdoiksi
+  // kaikki perusteen tutkinnon osat, myös yhteiset. Skeema sallii yhteisen
+  // tutkinnon osan ryhmäksi vain "Yhteiset tutkinnon osat", joten tästä
+  // valikosta lisättynä se saisi väärän ryhmän eikä tallentuisi.
+  const saaRyhmän = tutkinnonOsanRyhmä !== undefined
   const ammatillisetFilter = useCallback(
     (osa) => {
+      if (saaRyhmän && yhteisenTutkinnonOsat.includes(osa.koodiarvo)) {
+        return false
+      }
       const osat = lisättävätTutkinnonOsat.osat.map((o) => o.koodiarvo)
       return osat.length === 0 || osat.includes(osa.koodiarvo)
     },
-    [lisättävätTutkinnonOsat]
+    [lisättävätTutkinnonOsat, saaRyhmän]
   )
 
   if (ryhmä === 'Yhteiset tutkinnon osat') {

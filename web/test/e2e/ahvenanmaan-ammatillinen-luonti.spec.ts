@@ -17,6 +17,14 @@ import { virkailija } from './setup/auth'
 
 const ålandsYrkesgymnasium = '1.2.246.562.10.62744318455'
 const autoalanPerustutkinto = { haku: 'auto', avain: '351301_39/011/2014' }
+// Tutkinnon osien ryhmät haetaan perusteesta suoritustavan mukaan, ja
+// Ahvenanmaalla suoritustapa on aina reformi. Mockdatan autoalan
+// perustutkinnossa on vain suoritustavat ops ja naytto, joten sille ei
+// näytetä Yhteiset tutkinnon osat -ryhmää. Tässä perusteessa on reformi.
+const ajoneuvoalanPerustutkinto = {
+  haku: 'ajoneuvo',
+  avain: '351301_OPH-5410-2021'
+}
 
 const tutkinnonHetu = '170305A214K'
 const osittaisenHetu = '080604A338X'
@@ -28,7 +36,8 @@ const täytäLomake = async (
   page: Page,
   uusiOppijaPage: KoskiUusiOppijaPage,
   hetu: string,
-  suoritustyyppi?: string
+  suoritustyyppi?: string,
+  tutkinto = autoalanPerustutkinto
 ) => {
   await uusiOppijaPage.goTo(hetu)
   await uusiOppijaPage.fill({ etunimet: 'Elin', sukunimi: 'Ålänning' })
@@ -42,8 +51,8 @@ const täytäLomake = async (
       `suorituksentyyppi_${suoritustyyppi}`
     )
   }
-  await kenttä(page, 'tutkinto.input').fill(autoalanPerustutkinto.haku)
-  await kenttä(page, `tutkinto.options.${autoalanPerustutkinto.avain}.item`).click()
+  await kenttä(page, 'tutkinto.input').fill(tutkinto.haku)
+  await kenttä(page, `tutkinto.options.${tutkinto.avain}.item`).click()
 }
 
 const haeLuotuOpiskeluoikeus = async (page: Page) => {
@@ -169,5 +178,44 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
         .locator('.OsasuoritusRow__cellContent')
         .getByText('Huolto- ja korjaustyöt', { exact: true })
     ).toBeVisible()
+  })
+
+  test('Yhteisen tutkinnon osan ja sen osa-alueen voi lisätä', async ({
+    page,
+    uusiOppijaPage,
+    oppijaPageV2
+  }) => {
+    await täytäLomake(
+      page,
+      uusiOppijaPage,
+      tutkinnonHetu,
+      undefined,
+      ajoneuvoalanPerustutkinto
+    )
+    await uusiOppijaPage.submitAndExpectSuccess()
+    await page.getByTestId('oo.0.opiskeluoikeus.edit').click()
+
+    const suoritus = (id: string) =>
+      page.getByTestId(`oo.0.suoritukset.0.${id}`)
+    await suoritus('uusi-yhteinen-tutkinnonosa.input').click()
+    await suoritus('uusi-yhteinen-tutkinnonosa.options.106727.item').click()
+    await suoritus(
+      'osasuoritukset.0.properties.uusi-yhteinen-osan-osa-alue.input'
+    ).click()
+    await suoritus(
+      'osasuoritukset.0.properties.uusi-yhteinen-osan-osa-alue.options.VVTD.item'
+    ).click()
+    await oppijaPageV2.tallenna()
+
+    const opiskeluoikeus = await haeLuotuOpiskeluoikeus(page)
+    const yhteinenOsa = opiskeluoikeus.suoritukset[0].osasuoritukset[0]
+    expect(yhteinenOsa.koulutusmoduuli.tunniste.koodiarvo).toEqual('106727')
+    expect(yhteinenOsa.tutkinnonOsanRyhmä.koodiarvo).toEqual('2')
+    expect(
+      yhteinenOsa.osasuoritukset.map(
+        (o: { koulutusmoduuli: { tunniste: { koodiarvo: string } } }) =>
+          o.koulutusmoduuli.tunniste.koodiarvo
+      )
+    ).toEqual(['VVTD'])
   })
 })
