@@ -1,14 +1,14 @@
 package fi.oph.koski.omadataoauth2.unit
 
 import fi.oph.koski.KoskiApplicationForTests
-import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, OppijaHenkilö}
+import fi.oph.koski.henkilo.{Hetu, KoskiSpecificMockOppijat, OppijaHenkilö}
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.MockUsers
 import fi.oph.koski.log.AuditLogTester
 import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.createChallengeAndVerifier
 import fi.oph.koski.omadataoauth2.{OAuth2ErrorResponse, OmaDataOAuth2HslOpiskeluoikeudet}
 import fi.oph.koski.fixture.FixtureCreator
-import org.json4s.JValue
+import org.json4s.{JNothing, JString, JValue}
 import org.json4s.jackson.JsonMethods
 
 import scala.xml.{Utility, XML}
@@ -37,7 +37,8 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
           val palveluväylänVastaus = haePalveluväylästä(oppija)
           val oauth2Vastaus = haeOAuth2Rajapinnasta(oppija)
 
-          (oauth2Vastaus \ "henkilö") should equal(palveluväylänVastaus \ "henkilö")
+          (oauth2Vastaus \ "henkilö" \ "oid") should equal(palveluväylänVastaus \ "henkilö" \ "oid")
+          (oauth2Vastaus \ "henkilö" \ "syntymäaika") should equal(odotettuSyntymäaika(oppija, palveluväylänVastaus))
           (oauth2Vastaus \ "opiskeluoikeudet") should equal(palveluväylänVastaus \ "opiskeluoikeudet")
         }
       }
@@ -112,6 +113,13 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
       }
     }
   }
+
+  // Palveluväylä palauttaa vain ONR:ään tallennetun syntymäajan; OAuth2 päättelee sen puuttuessa hetusta kuten muutkin OAuth2-scopet
+  private def odotettuSyntymäaika(oppija: OppijaHenkilö, palveluväylänVastaus: JValue): JValue =
+    palveluväylänVastaus \ "henkilö" \ "syntymäaika" match {
+      case JNothing => JString(oppija.hetu.flatMap(Hetu.toBirthday).get.toString)
+      case syntymäaika => syntymäaika
+    }
 
   private def haeOAuth2Rajapinnasta(oppija: OppijaHenkilö): JValue = {
     val token = createAuthorizationAndToken(oppija, createChallengeAndVerifier(), hslScope, hslKäyttäjä)

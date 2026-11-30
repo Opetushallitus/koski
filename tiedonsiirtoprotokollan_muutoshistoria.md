@@ -1,6 +1,6 @@
 # 30.11.2026
 
-- Lisätty OmaData OAuth2 -rajapintaan HSL:lle tarkoitettu scope `OPISKELUOIKEUDET_HSL` (TOR-2495). Sen palauttamat opiskeluoikeudet ovat samat kuin palveluväylän HSL-rajapinnassa (`opintoOikeudetService`). Henkilötiedot rajataan HENKILOTIEDOT_-scopeilla, ja suostumuksen päättymispäivän (`suostumuksenPaattymispaiva`) korvaa `tokenInfo.expirationTime`. Palveluväylän HSL-rajapinta ei muutu.
+- Lisätty OmaData OAuth2 -rajapintaan HSL:lle tarkoitettu scope `OPISKELUOIKEUDET_HSL` (TOR-2495). Sen palauttamat opiskeluoikeudet ovat samat kuin palveluväylän HSL-rajapinnassa (`opintoOikeudetService`). Henkilötiedot rajataan HENKILOTIEDOT_-scopeilla, ja syntymäaika päätellään henkilötunnuksesta, jos sitä ei ole tallennettu oppijanumerorekisteriin. Lisäksi suostumuksen päättymispäivän (`suostumuksenPaattymispaiva`) korvaa `tokenInfo.expirationTime`. Palveluväylän HSL-rajapinta ei muutu.
 
 # 27.11.2026
 
