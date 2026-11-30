@@ -229,6 +229,22 @@ class RaportointikantaSpec
 
       verifioiYtrOpiskeluoikeudet()
     }
+    "Taulujen kloonaus kopioi jokaisen rivin täsmälleen kerran, kun taulu kopioidaan useassa erässä" - {
+      Seq(1, 2).foreach { batchSize =>
+        s"eräkoko $batchSize" in {
+          tempRaportointiDb.dropAndCreateObjects()
+          val tables = tempRaportointiDb.cloneUpdateableTables(mainRaportointiDb, enableYtr = true, batchSize = batchSize)
+
+          tables.foreach { table =>
+            withClue(table) {
+              rowCount(Public, table) should be > 1L
+              rowsMissingFrom(Temp, comparedTo = Public, table) shouldBe 0
+              rowsMissingFrom(Public, comparedTo = Temp, table) shouldBe 0
+            }
+          }
+        }
+      }
+    }
     "Organisaatiot ovat linkitetty oikein" in {
       def verifyOrg(parentOid: Option[String], childOid: Option[String]) = {
         (parentOid, childOid) match {
@@ -1276,6 +1292,18 @@ class RaportointikantaSpec
   private def henkiloCount: Int = mainRaportointiDb.runDbSync(mainRaportointiDb.RHenkilöt.length.result)
   private def organisaatioCount: Int = mainRaportointiDb.runDbSync(mainRaportointiDb.ROrganisaatiot.length.result)
   private def koodistoKoodiCount: Int = mainRaportointiDb.runDbSync(mainRaportointiDb.RKoodistoKoodit.length.result)
+
+  private def rowCount(schema: Schema, table: String): Long =
+    mainRaportointiDb.runDbSync(sql"SELECT count(*) FROM #${schema.name}.#$table".as[Long]).head
+
+  private def rowsMissingFrom(schema: Schema, comparedTo: Schema, table: String): Long =
+    mainRaportointiDb.runDbSync(sql"""
+      SELECT count(*) FROM (
+        SELECT * FROM #${comparedTo.name}.#$table
+        EXCEPT ALL
+        SELECT * FROM #${schema.name}.#$table
+      ) missing
+    """.as[Long]).head
 
   private def isLoading = authGet("api/raportointikanta/status") {
     (JsonMethods.parse(body) \ "etl" \ "isLoading").extract[Boolean]
