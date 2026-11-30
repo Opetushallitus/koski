@@ -212,10 +212,9 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
     runDbSync(ROpiskeluoikeudet ++= opiskeluoikeudet, timeout = 5.minutes)
   }
 
-  def cloneUpdateableTables(source: RaportointiDatabase, enableYtr: Boolean): Unit = {
+  def cloneUpdateableTables(source: RaportointiDatabase, enableYtr: Boolean, batchSize: Int = 10000000): Seq[String] = {
     import fi.oph.koski.db.PostgresDriverWithJsonSupport.plainAPI._
 
-    val BATCH_SIZE = 10000000
     val BATCH_WARNING_TIME_LIMIT = 10.minutes
 
     case class Kloonaus(
@@ -255,24 +254,29 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
     kloonattavatTaulut.foreach { kloonaus =>
       val startTime = System.currentTimeMillis
       val count = runDbSync(sql"""SELECT COUNT(*) FROM #${source.schema.name}.#${kloonaus.taulu}""".as[Long]).head
-      val batchCount = ((count + BATCH_SIZE - 1) / BATCH_SIZE).toInt
+      val batchCount = ((count + batchSize - 1) / batchSize).toInt
       logger.info(s"Kopioidaan ${count} riviä ${source.schema.name}.${kloonaus.taulu} --> ${schema.name}.${kloonaus.taulu}")
 
       Range.inclusive(0, batchCount).foreach(i => {
         val batchStartTime = System.currentTimeMillis
-        val offset = i * BATCH_SIZE
 
         logger.info(s"Kopioidaan erä ${i + 1}/${batchCount + 1}...")
+
+        val (afterLastCloned, orderBy, offset) = kloonaus.primaryKeys match {
+          case Nil => ("", "", s"OFFSET ${i.toLong * batchSize}")
+          case keys =>
+            val columns = keys.mkString(", ")
+            val lastClonedKey = s"SELECT $columns FROM ${schema.name}.${kloonaus.taulu} ORDER BY ${keys.map(key => s"$key DESC").mkString(", ")} LIMIT 1"
+            (if (i == 0) "" else s"WHERE ($columns) > ($lastClonedKey)", s"ORDER BY $columns", "")
+        }
 
         val rowsCloned = retryDbSync(
             sql"""
                  INSERT INTO #${schema.name}.#${kloonaus.taulu}
                  SELECT * FROM #${source.schema.name}.#${kloonaus.taulu}
-                 #${kloonaus.primaryKeys.mkString(", ") match {
-                   case "" => ""
-                   case pks => s"ORDER BY $pks"
-                 }}
-                 LIMIT $BATCH_SIZE OFFSET $offset
+                 #$afterLastCloned
+                 #$orderBy
+                 LIMIT $batchSize #$offset
             """.asUpdate,
             timeout = kloonaus.timeout,
           )
@@ -292,6 +296,8 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
       val (taulu, col) = seq
       runDbSync(sql"""SELECT setval('#${schema.name}.#${taulu}_#${col}_seq', (SELECT max(#${col}) FROM #${schema.name}.#${taulu}))""".as[Long])
     }
+
+    kloonattavatTaulut.map(_.taulu)
   }
 
   def getLatestSuoritusId: Long =
