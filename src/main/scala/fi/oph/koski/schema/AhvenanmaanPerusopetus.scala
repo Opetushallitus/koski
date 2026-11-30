@@ -143,11 +143,6 @@ case class AhvenanmaanPerusopetuksenOpiskeluoikeus(
     this.copy(koulutustoimija = Some(koulutustoimija))
   override def arvioituPäättymispäivä = None
   override def sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus] = None
-
-  def kotiopetuksessa(päivämäärä: LocalDate): Boolean = lisätiedot match {
-    case Some(l) => l.kotiopetusjaksot.toList.flatten.exists(_.contains(päivämäärä))
-    case None => false
-  }
 }
 
 // Lisätiedoista on pudotettu lähes kaikki manner-Suomen kentät; kotiopetusjaksot

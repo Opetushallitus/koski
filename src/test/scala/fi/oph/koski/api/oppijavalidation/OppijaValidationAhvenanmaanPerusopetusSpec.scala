@@ -231,21 +231,10 @@ class OppijaValidationAhvenanmaanPerusopetusSpec
       }
     }
 
-    "oppilas on kotiopetuksessa oppimäärän vahvistuspäivänä" in {
+    "kotiopetus oppimäärän vahvistuspäivänä ei poista vaatimusta" in {
       val opiskeluoikeus = ilmanYsiluokkaa.copy(
         lisätiedot = Some(AhvenanmaanPerusopetuksenOpiskeluoikeudenLisätiedot(
           kotiopetusjaksot = Some(List(Aikajakso(date(2025, 8, 15), Some(date(2026, 6, 4)))))
-        ))
-      )
-      setupOppijaWithOpiskeluoikeus(opiskeluoikeus) {
-        verifyResponseStatusOk()
-      }
-    }
-
-    "kotiopetusjakso on päättynyt ennen oppimäärän vahvistuspäivää" in {
-      val opiskeluoikeus = ilmanYsiluokkaa.copy(
-        lisätiedot = Some(AhvenanmaanPerusopetuksenOpiskeluoikeudenLisätiedot(
-          kotiopetusjaksot = Some(List(Aikajakso(date(2025, 8, 15), Some(date(2026, 6, 3)))))
         ))
       )
       setupOppijaWithOpiskeluoikeus(opiskeluoikeus) {
