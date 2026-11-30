@@ -139,6 +139,7 @@ object SuomiFiService {
     OpiskeluoikeudenTyyppi.ebtutkinto,
     OpiskeluoikeudenTyyppi.esiopetus,
     OpiskeluoikeudenTyyppi.europeanschoolofhelsinki,
+    OpiskeluoikeudenTyyppi.ibdiploma,
     OpiskeluoikeudenTyyppi.ibtutkinto,
     OpiskeluoikeudenTyyppi.internationalschool,
     OpiskeluoikeudenTyyppi.korkeakoulutus,

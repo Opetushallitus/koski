@@ -1,6 +1,7 @@
 package fi.oph.koski.luovutuspalvelu
 
 import fi.oph.koski.KoskiHttpSpec
+import fi.oph.koski.documentation.ExamplesIBDiploma
 import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, LaajatOppijaHenkilöTiedot}
 import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.json.JsonSerializer
@@ -79,6 +80,17 @@ class SuomiFiServletSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers wi
         val opiskeluoikeudet = opiskeluoikeudetRekisteritiedoissa(KoskiSpecificMockOppijat.taiteenPerusopetusValmis)
         opiskeluoikeudet should have size 1
         opiskeluoikeudet.head.nimi.get("fi") should equal("Kansanopistojen vapaan sivistystyön koulutus oppivelvollisille")
+      }
+
+      "palauttaa IB Diploman IBO:n opiskeluoikeutena" in {
+        val oppilaitokset = postRekisteritiedot(KoskiSpecificMockOppijat.ibDiploma.hetu.get) {
+          verifyResponseStatusOk()
+          parseSuomiFiResponse.oppilaitokset
+        }
+        val iboOpiskeluoikeudet = oppilaitokset.filter(_.nimi.get("fi") == "International Baccalaureate Organization").flatMap(_.opiskeluoikeudet)
+        iboOpiskeluoikeudet.map(oo => (oo.nimi.get("fi"), oo.alku, oo.loppu)) should equal(List(
+          ("IB-tutkinto (International Baccalaureate)", Some(ExamplesIBDiploma.vahvistuspäivä), Some(ExamplesIBDiploma.vahvistuspäivä))
+        ))
       }
     }
 
