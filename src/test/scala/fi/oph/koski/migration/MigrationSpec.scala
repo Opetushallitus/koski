@@ -48,7 +48,7 @@ class MigrationSpec extends AnyFreeSpec with Matchers with RaportointikantaTestM
         "OrganisaatioHistoriaRowBuilder.scala"                      -> "7e586d9e273a5a4ee7beae257f22c7f4",
         "OrganisaatioLoader.scala"                                  -> "4e496d4d92442d078beaf59d9d37d83f",
         "PäivitettyOpiskeluoikeusLoader.scala"                      -> "500545bbe7ef47dedcfdc49580b536d2",
-        "RaportointiDatabase.scala"                                 -> "5eaca10e931dc82ba1b30b0c0ccc105c",
+        "RaportointiDatabase.scala"                                 -> "c7e992561e3cf41a6e9728a18395d843",
         "RaportointiDatabaseCustomFunctions.scala"                  -> "956f101d1219c49ac9134b72a30caf3a",
         "RaportointiDatabaseSchema.scala"                           -> "e6c360ad519e2e374051c10ebf2a5c94",
         "RaportointikantaService.scala"                             -> "f3a662775fc3d69804b870d12e2847ea",
