@@ -1,18 +1,20 @@
 package fi.oph.koski.raportit
 
 import fi.oph.koski.api.misc.PutOpiskeluoikeusTestMethods
+import fi.oph.koski.documentation.{AmmatillinenExampleData, ExampleData, ExamplesIBDiploma}
 import fi.oph.koski.fixture.PaallekkaisetOpiskeluoikeudetFixtures
 
 import java.time.LocalDate
 import fi.oph.koski.{DirtiesFixtures, KoskiApplicationForTests}
 import fi.oph.koski.fixture.PaallekkaisetOpiskeluoikeudetFixtures.{ensimmaisenAlkamispaiva, ensimmaisenPaattymispaiva, keskimmaisenAlkamispaiva}
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
+import fi.oph.koski.ibis.IBO
 import fi.oph.koski.koskiuser.MockUsers
 import fi.oph.koski.localization.LocalizationReader
 import fi.oph.koski.log.AuditLogTester
 import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.raportointikanta.RaportointikantaTestMethods
-import fi.oph.koski.schema.VapaanSivistystyönOpiskeluoikeus
+import fi.oph.koski.schema.{AmmatillinenOpiskeluoikeudenTila, AmmatillinenOpiskeluoikeusjakso, VapaanSivistystyönOpiskeluoikeus}
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.freespec.AnyFreeSpec
 
@@ -33,6 +35,15 @@ class PaallekkaisetOpiskeluoikeudetSpec extends AnyFreeSpec with Raportointikant
     createOrUpdate(
       oppija = KoskiSpecificMockOppijat.paallekkaisiOpiskeluoikeuksia,
       opiskeluoikeus = defaultOpiskeluoikeus,
+      user = MockUsers.paakayttaja
+    )
+    createOrUpdate(
+      oppija = KoskiSpecificMockOppijat.ibDiploma,
+      opiskeluoikeus = AmmatillinenExampleData.opiskeluoikeus().copy(
+        tila = AmmatillinenOpiskeluoikeudenTila(List(
+          AmmatillinenOpiskeluoikeusjakso(LocalDate.of(2016, 1, 1), ExampleData.opiskeluoikeusLäsnä, Some(ExampleData.valtionosuusRahoitteinen))
+        ))
+      ),
       user = MockUsers.paakayttaja
     )
     reloadRaportointikanta()
@@ -299,12 +310,25 @@ class PaallekkaisetOpiskeluoikeudetSpec extends AnyFreeSpec with Raportointikant
           row.paallekkainenKoulutusmuoto != "taiteenperusopetus"
       }) shouldBe true
     }
+
+    "Päällekkäisten opiskeluoikeuksien raportti ei sisällä IB Diploman opiskeluoikeuksia" - {
+      "Päällekkäisenä opiskeluoikeutena" in {
+        daninRivit(stadinRaportti).map(_.paallekkainenKoulutusmuoto) shouldBe(Seq("ibtutkinto"))
+      }
+      "IBO:n omana opiskeluoikeutena" in {
+        val vahvistuspäivä = ExamplesIBDiploma.vahvistuspäivä
+        daninRivit(loadRaportti(IBO.oid, vahvistuspäivä, vahvistuspäivä)) shouldBe empty
+      }
+    }
   }
 
   private def withOppilaitos[T](f: PaallekkaisetOpiskeluoikeudetRow => T)(row: PaallekkaisetOpiskeluoikeudetRow): (String, T) = (row.paallekkainenOppilaitosNimi , f(row))
 
   private def pekanRivit(raportti:Seq[PaallekkaisetOpiskeluoikeudetRow]) =
     raportti.filter(_.oppijaOid == KoskiSpecificMockOppijat.paallekkaisiOpiskeluoikeuksia.oid)
+
+  private def daninRivit(raportti: Seq[PaallekkaisetOpiskeluoikeudetRow]) =
+    raportti.filter(_.oppijaOid == KoskiSpecificMockOppijat.ibDiploma.oid)
 
   private def eskariEssinRivit(raportti:Seq[PaallekkaisetOpiskeluoikeudetRow]) =
     raportti.filter(_.oppijaOid == KoskiSpecificMockOppijat.eskari.oid)
