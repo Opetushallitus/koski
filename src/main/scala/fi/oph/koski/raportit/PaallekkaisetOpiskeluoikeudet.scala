@@ -108,6 +108,8 @@ object PaallekkaisetOpiskeluoikeudet extends Logging {
           and not paallekkainen.koulutusmuoto = 'taiteenperusopetus'
           and not opiskeluoikeus.koulutusmuoto = 'kielitutkinto'
           and not paallekkainen.koulutusmuoto = 'kielitutkinto'
+          and not opiskeluoikeus.koulutusmuoto = 'ibdiploma'
+          and not paallekkainen.koulutusmuoto = 'ibdiploma'
     """
 
   def createIndex(s: Schema) =
