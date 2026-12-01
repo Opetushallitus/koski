@@ -30,7 +30,6 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
         KoskiSpecificMockOppijat.uusiLukio,
         KoskiSpecificMockOppijat.europeanSchoolOfHelsinki,
         KoskiSpecificMockOppijat.internationalschool,
-        KoskiSpecificMockOppijat.ysiluokkalainen,
         KoskiSpecificMockOppijat.ylioppilasLukiolainen,
       ).foreach { oppija =>
         s"${oppija.etunimet} ${oppija.sukunimi} (${oppija.oid})" in {
@@ -42,6 +41,19 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
           (oauth2Vastaus \ "opiskeluoikeudet") should equal(palveluväylänVastaus \ "opiskeluoikeudet")
         }
       }
+    }
+
+    // TODO TOR-2495: Varmistettava HSL:n kanssa, että tämä ero palveluväylään on hyväksyttävä
+    "piilottaa keskeneräisen perusopetuksen oppimäärän suorituksen, toisin kuin palveluväylä" in {
+      val oppija = KoskiSpecificMockOppijat.ysiluokkalainen
+      val palveluväylänVastaus = haePalveluväylästä(oppija)
+      val oauth2Vastaus = haeOAuth2Rajapinnasta(oppija)
+
+      suoritustyypit(palveluväylänVastaus) should equal(List(List("perusopetuksenoppimaara", "perusopetuksenvuosiluokka", "perusopetuksenvuosiluokka")))
+      suoritustyypit(oauth2Vastaus) should equal(List(List("perusopetuksenvuosiluokka", "perusopetuksenvuosiluokka")))
+      (oauth2Vastaus \ "opiskeluoikeudet").removeField(_._1 == "suoritukset") should equal(
+        (palveluväylänVastaus \ "opiskeluoikeudet").removeField(_._1 == "suoritukset")
+      )
     }
 
     "palauttaa tokenin tiedot suostumuksen päättymispäivän sijaan" in {
@@ -120,6 +132,11 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
       case JNothing => JString(oppija.hetu.flatMap(Hetu.toBirthday).get.toString)
       case syntymäaika => syntymäaika
     }
+
+  private def suoritustyypit(vastaus: JValue): List[List[String]] =
+    (vastaus \ "opiskeluoikeudet").children.map(oo =>
+      (oo \ "suoritukset").children.collect(s => s \ "tyyppi" \ "koodiarvo" match { case JString(koodiarvo) => koodiarvo })
+    )
 
   private def haeOAuth2Rajapinnasta(oppija: OppijaHenkilö): JValue = {
     val token = createAuthorizationAndToken(oppija, createChallengeAndVerifier(), hslScope, hslKäyttäjä)
