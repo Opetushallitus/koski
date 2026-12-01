@@ -14,6 +14,7 @@ import fi.oph.koski.documentation.PerusopetusExampleData.{kahdeksannenLuokanSuor
 import fi.oph.koski.documentation.YleissivistavakoulutusExampleData.{jyväskylänNormaalikoulu, kulosaarenAlaAste, oppilaitos, ressunLukio}
 import fi.oph.koski.documentation._
 import fi.oph.koski.documentation.{AmmatillinenExampleData, AmmattitutkintoExample, ExampleData, ExamplesEsiopetus, ExamplesInternationalSchool, ExamplesLukio2019, Lukio2019ExampleData, ExamplesPerusopetuksenLisaopetus, ExamplesTelma, ExamplesValma, InternationalSchoolExampleData, LukioExampleData, VapaaSivistystyöExample}
+import fi.oph.koski.ibis.IBO
 import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.schema._
 
@@ -1983,6 +1984,30 @@ object ValpasOpiskeluoikeusExampleData {
           alkamispäivä = Some(date(2021, 9, 6)),
           toimipiste = stadinToimipiste,
         ))
+    )
+  }
+
+  def ibKoulutusValmistunut: IBOpiskeluoikeus = {
+    val valmistumispäivä = date(2021, 6, 4)
+    aktiivinenOpiskeluoikeus.copy(
+      oppilaitos = Some(ressunLukio),
+      iboTunniste = Some(ExamplesIBDiploma.iboTunniste),
+      tila = LukionOpiskeluoikeudenTila(List(
+        LukionOpiskeluoikeusjakso(date(2019, 8, 1), opiskeluoikeusAktiivinen, Some(valtionosuusRahoitteinen)),
+        LukionOpiskeluoikeusjakso(valmistumispäivä, opiskeluoikeusPäättynyt, Some(valtionosuusRahoitteinen)),
+      )),
+      suoritukset = List(
+        preIBSuoritus,
+        ibTutkinnonSuoritus(vahvistus = vahvistusPaikkakunnalla(päivä = valmistumispäivä, org = ressunLukio, kunta = helsinki)),
+      ),
+    )
+  }
+
+  def ibDiplomaValmistunut: IBDiplomaOpiskeluoikeus = {
+    val vahvistuspäivä = date(2021, 7, 6)
+    ExamplesIBDiploma.opiskeluoikeus.copy(
+      tila = IBDiplomaOpiskeluoikeudenTila(List(IBDiplomaOpiskeluoikeusjakso(vahvistuspäivä, opiskeluoikeusValmistunut))),
+      suoritukset = List(ExamplesIBDiploma.suoritus.copy(vahvistus = Some(Päivämäärävahvistus(vahvistuspäivä, IBO.organisaatio)))),
     )
   }
 }

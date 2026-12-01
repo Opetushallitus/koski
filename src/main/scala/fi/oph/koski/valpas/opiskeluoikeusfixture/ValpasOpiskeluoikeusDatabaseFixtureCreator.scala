@@ -289,6 +289,7 @@ class ValpasOpiskeluoikeusDatabaseFixtureCreator(application: KoskiApplication) 
     (ValpasMockOppijat.ulkomailtaAlle18vuotiaanaMuuttanutSamallaMuuttopäivällä, ValpasOpiskeluoikeusExampleData.oppivelvollinenYsiluokkaKeskenKeväällä2021Opiskeluoikeus.copy(oppilaitos = Some(kulosaarenAlaAste))),
     (ValpasMockOppijat.nivelvaiheestaKesänJälkeenEronneeksiKatsottu, ValpasOpiskeluoikeusExampleData.kesänJälkeenEronneeksiKatsottuKymppiluokkalainen.withLisääPuuttuvaMaksuttomuustieto),
     (ValpasMockOppijat.vainMitätöityjäOpiskeluoikeuksia, PerusopetuksenOpiskeluoikeusTestData.mitätöitäväOpiskeluoikeus),
+    (ValpasMockOppijat.ibDiplomastaValmistunut, ValpasOpiskeluoikeusExampleData.ibKoulutusValmistunut.withLisääPuuttuvaMaksuttomuustieto),
   )
 
   protected def secondBatchOpiskeluOikeudet: List[(OppijaHenkilö, KoskeenTallennettavaOpiskeluoikeus)] = List(
@@ -296,6 +297,8 @@ class ValpasOpiskeluoikeusDatabaseFixtureCreator(application: KoskiApplication) 
     (ValpasMockOppijat.eshEbTutkinnostaValmistunut, ValpasOpiskeluoikeusExampleData.ebEBTutkinnostaValmistunut),
     (ValpasMockOppijat.eshEbTutkinnostaEronnut, ValpasOpiskeluoikeusExampleData.ebEBTutkinnostaEronnut),
     (ValpasMockOppijat.eshKeskenEbTutkinnonAloittanut, ValpasOpiskeluoikeusExampleData.ebEBTutkinnonAloittanut),
+    // IB Diploma validoituu vasta, kun IB-koulutuksen opiskeluoikeus samalla iboTunnisteella on tietokannassa.
+    (ValpasMockOppijat.ibDiplomastaValmistunut, ValpasOpiskeluoikeusExampleData.ibDiplomaValmistunut),
   )
 
   protected def thirdBatchPäivitettävätOpiskeluOikeudet: List[(OppijaHenkilö, KoskeenTallennettavaOpiskeluoikeus)] = List(
