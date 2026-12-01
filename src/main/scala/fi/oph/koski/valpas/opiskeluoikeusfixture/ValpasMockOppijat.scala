@@ -434,6 +434,8 @@ object ValpasMockOppijat {
 
   val vainMitätöityjäOpiskeluoikeuksia = valpasOppijat.oppijaSyntymäaikaHetusta("Vain-mitätöityjä-opiskeluoikeuksia", "Valpas", "080110C4236", kotikunta = Some(Kunta.pyhtää))
 
+  val ibDiplomastaValmistunut = valpasOppijat.oppijaSyntymäaikaHetusta("IB-Diplomasta-valmistunut", "Valpas", "150304A382E", kotikunta = Some(Kunta.helsinki))
+
   def defaultOppijat = valpasOppijat.getOppijat
   def defaultKuntahistoriat = valpasOppijat.getKuntahistoriat
   def defaultTurvakieltoKuntahistoriat = valpasOppijat.getTurvakieltoKuntahistoriat
