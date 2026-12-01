@@ -5,11 +5,6 @@ import fi.oph.scalaschema.annotation._
 
 import java.time.{LocalDate, LocalDateTime}
 
-// TODO TOR-747: Luonnos IBO:n myöntämän IB-tutkinnon (IB Diploma) tietomallista. Nykyinen IBOpiskeluoikeus (ibtutkinto)
-// kuvaa oppilaitoksen antamaa IB-koulutusta; tämä opiskeluoikeus kuvaa IBO:n myöntämää tutkintoa ja täytetään IBIS-tulostiedostosta
-// (ks. fi.oph.koski.ibis). Koodiarvot ibdiploma, ibdiplomanoppiaine ja ibdiplomancore sekä koodisto ibdiplomaresult ovat
-// työnimiä, koska ibtutkinto on jo käytössä sekä opiskeluoikeuden että suorituksen tyyppinä.
-
 @Title("IB Diploma -opiskeluoikeus")
 @Description("IBO:n myöntämän IB-tutkinnon (IB Diploma) opiskeluoikeus. Tiedot tuodaan IBO:n IBIS-järjestelmän tulostiedostosta.")
 case class IBDiplomaOpiskeluoikeus(
@@ -44,8 +39,6 @@ case class IBDiplomaOpiskeluoikeudenTila(
   opiskeluoikeusjaksot: List[IBDiplomaOpiskeluoikeusjakso]
 ) extends OpiskeluoikeudenTila
 
-// TODO TOR-747: Vain myönnetyt diplomat tuodaan, joten ainoa varsinainen tila on valmistunut (vrt. ylioppilastutkinto).
-// mitatoity tarvitaan virheellisen tuonnin korjaamiseen.
 case class IBDiplomaOpiskeluoikeusjakso(
   alku: LocalDate,
   @KoodistoKoodiarvo("valmistunut")
@@ -58,8 +51,6 @@ case class IBDiplomanSuoritus(
   @Title("Koulutus")
   koulutusmoduuli: IBTutkinto = IBTutkinto(),
   toimipiste: OrganisaatioWithOid,
-  // TODO TOR-747: IBIS-tiedostossa ei ole todistuksen myöntämispäivää (vain LAST CHANGE DATE), joten vahvistuspäivä annetaan
-  // tuonnin yhteydessä.
   vahvistus: Option[Päivämäärävahvistus] = None,
   @Description("Tutkintokerta, jossa diploma myönnettiin")
   examinationSession: IBExaminationSession,
@@ -154,8 +145,6 @@ case class IBDiplomanExtendedEssay(
   aine: Option[IBDiplomanOppiaine] = None
 ) extends IBDiplomanCoreOppiaine
 
-// TODO TOR-747: IBIS merkitsee arvosanan puuttumisen koodilla N (no grade issued) tai P (pending), joita arviointiasteikkoib ei
-// sisällä. Myönnetyn diploman oppiaineilla ne ovat harvinaisia, ja konvertteri jättää tällaiset oppiaineet toistaiseksi pois.
 @Title("IB Diploman oppiaineen arviointi")
 case class IBDiplomanOppiaineenArviointi(
   @KoodistoUri("arviointiasteikkoib")
