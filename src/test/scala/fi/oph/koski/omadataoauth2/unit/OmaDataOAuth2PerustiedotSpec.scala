@@ -6,18 +6,18 @@ import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.MockUsers
 import fi.oph.koski.log.AuditLogTester
 import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.createChallengeAndVerifier
-import fi.oph.koski.omadataoauth2.{OAuth2ErrorResponse, OmaDataOAuth2HslOpiskeluoikeudet}
+import fi.oph.koski.omadataoauth2.{OAuth2ErrorResponse, OmaDataOAuth2OpiskeluoikeuksienPerustiedot}
 import fi.oph.koski.fixture.FixtureCreator
 import org.json4s.{JNothing, JString, JValue}
 import org.json4s.jackson.JsonMethods
 
 import scala.xml.{Utility, XML}
 
-class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
+class OmaDataOAuth2PerustiedotSpec extends OmaDataOAuth2TestBase {
   private val hslKäyttäjä = MockUsers.omadataOAuth2HslPalvelukäyttäjä
-  private val hslScope = "HENKILOTIEDOT_OPPIJANUMERO HENKILOTIEDOT_SYNTYMAAIKA OPISKELUOIKEUDET_HSL"
+  private val perustiedotScope = "HENKILOTIEDOT_OPPIJANUMERO HENKILOTIEDOT_SYNTYMAAIKA OPISKELUOIKEUDET_PERUSTIEDOT"
 
-  "OPISKELUOIKEUDET_HSL" - {
+  "OPISKELUOIKEUDET_PERUSTIEDOT" - {
     "palauttaa samat henkilö- ja opiskeluoikeustiedot kuin palveluväylän HSL-rajapinta" - {
       List(
         KoskiSpecificMockOppijat.markkanen,
@@ -57,24 +57,24 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
     }
 
     "palauttaa tokenin tiedot suostumuksen päättymispäivän sijaan" in {
-      val data = JsonSerializer.parse[OmaDataOAuth2HslOpiskeluoikeudet](JsonMethods.compact(haeOAuth2Rajapinnasta(KoskiSpecificMockOppijat.markkanen)))
-      data.tokenInfo.scope should equal(hslScope)
+      val data = JsonSerializer.parse[OmaDataOAuth2OpiskeluoikeuksienPerustiedot](JsonMethods.compact(haeOAuth2Rajapinnasta(KoskiSpecificMockOppijat.markkanen)))
+      data.tokenInfo.scope should equal(perustiedotScope)
     }
 
     "audit-logitetaan" in {
       val oppija = KoskiSpecificMockOppijat.markkanen
-      val token = createAuthorizationAndToken(oppija, createChallengeAndVerifier(), hslScope, hslKäyttäjä)
+      val token = createAuthorizationAndToken(oppija, createChallengeAndVerifier(), perustiedotScope, hslKäyttäjä)
 
       AuditLogTester.clearMessages()
 
       postResourceServer(token) {
         verifyResponseStatusOk()
         AuditLogTester.verifyOnlyAuditLogMessageForOperation(Map(
-          "operation" -> "OAUTH2_KATSOMINEN_HSL",
+          "operation" -> "OAUTH2_KATSOMINEN_PERUSTIEDOT",
           "target" -> Map(
             "oppijaHenkiloOid" -> oppija.oid,
             "omaDataKumppani" -> hslKäyttäjä.username,
-            "omaDataOAuth2Scope" -> hslScope
+            "omaDataOAuth2Scope" -> perustiedotScope
           ),
         ))
       }
@@ -83,7 +83,7 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
     "ei ole muiden clientien käytettävissä" in {
       val käyttäjä = MockUsers.omadataOAuth2KaikkiOikeudetPalvelukäyttäjä
       val pkce = createChallengeAndVerifier()
-      val code = createAuthorization(KoskiSpecificMockOppijat.markkanen, pkce.challenge, hslScope, käyttäjä)
+      val code = createAuthorization(KoskiSpecificMockOppijat.markkanen, pkce.challenge, perustiedotScope, käyttäjä)
 
       postAuthorizationServerClientIdFromUsername(
         käyttäjä,
@@ -106,7 +106,7 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
         code = code,
         oppijaOid = FixtureCreator.generateOppijaOid(999999977),
         clientId = hslKäyttäjä.username,
-        scope = hslScope,
+        scope = perustiedotScope,
         codeChallenge = pkce.challenge,
         redirectUri = validRedirectUri
       ).isRight should be(true)
@@ -116,7 +116,7 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
           hslKäyttäjä.username,
           pkce.challenge,
           Some(validRedirectUri),
-          hslScope.split(" ").toSet
+          perustiedotScope.split(" ").toSet
         ).getOrElse(throw new Error("Internal error"))
         .accessToken
 
@@ -139,7 +139,7 @@ class OmaDataOAuth2HslSpec extends OmaDataOAuth2TestBase {
     )
 
   private def haeOAuth2Rajapinnasta(oppija: OppijaHenkilö): JValue = {
-    val token = createAuthorizationAndToken(oppija, createChallengeAndVerifier(), hslScope, hslKäyttäjä)
+    val token = createAuthorizationAndToken(oppija, createChallengeAndVerifier(), perustiedotScope, hslKäyttäjä)
     postResourceServer(token) {
       verifyResponseStatusOk()
       JsonMethods.parse(response.body)

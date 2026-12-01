@@ -193,8 +193,8 @@ class DocumentationApiServlet(application: KoskiApplication) extends KoskiSpecif
     localizedSchemas("omadata-oauth2-kaikki-tiedot-ja-valintatiedot-oppija-schema.json")
   }
 
-  get("/omadata-oauth2-hsl-oppija-schema.json") {
-    localizedSchemas("omadata-oauth2-hsl-oppija-schema.json")
+  get("/omadata-oauth2-perustiedot-oppija-schema.json") {
+    localizedSchemas("omadata-oauth2-perustiedot-oppija-schema.json")
   }
 
   override def toJsonString[T: ru.TypeTag](x: T): String = JsonSerializer.writeWithRoot(x)

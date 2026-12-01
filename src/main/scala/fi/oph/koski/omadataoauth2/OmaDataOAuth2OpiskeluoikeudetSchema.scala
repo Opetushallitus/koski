@@ -27,14 +27,14 @@ case class OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot(
   tokenInfo: OmaDataOAuth2TokenInfo
 )
 
-object OmaDataOAuth2HslOpiskeluoikeudet {
+object OmaDataOAuth2OpiskeluoikeuksienPerustiedot {
   lazy val schemaJson: JValue =
-    SchemaToJson.toJsonSchema(schema.KoskiSchema.createSchema(classOf[OmaDataOAuth2HslOpiskeluoikeudet]).asInstanceOf[ClassSchema])
+    SchemaToJson.toJsonSchema(schema.KoskiSchema.createSchema(classOf[OmaDataOAuth2OpiskeluoikeuksienPerustiedot]).asInstanceOf[ClassSchema])
 }
 
 // Ei @IncludeComputedProperty: opiskeluoikeudet vastaavat palveluväylän HslResponsea, jossa oppilaitostyyppiä ei ole
-@Title("Omadata OAuth2 HSL")
-case class OmaDataOAuth2HslOpiskeluoikeudet(
+@Title("Omadata OAuth2 opiskeluoikeuksien perustiedot")
+case class OmaDataOAuth2OpiskeluoikeuksienPerustiedot(
   henkilö: OmaDataOAuth2Henkilötiedot,
   opiskeluoikeudet: List[HslOpiskeluoikeus],
   tokenInfo: OmaDataOAuth2TokenInfo

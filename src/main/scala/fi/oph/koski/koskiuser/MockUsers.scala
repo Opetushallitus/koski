@@ -123,7 +123,7 @@ object MockUsers {
     Seq(OrganisaatioJaKäyttöoikeudet(MockOrganisaatiot.hsl, List(
       PalveluJaOikeus("KOSKI", Rooli.OMADATAOAUTH2_HENKILOTIEDOT_OPPIJANUMERO),
       PalveluJaOikeus("KOSKI", Rooli.OMADATAOAUTH2_HENKILOTIEDOT_SYNTYMAAIKA),
-      PalveluJaOikeus("KOSKI", Rooli.OMADATAOAUTH2_OPISKELUOIKEUDET_HSL),
+      PalveluJaOikeus("KOSKI", Rooli.OMADATAOAUTH2_OPISKELUOIKEUDET_PERUSTIEDOT),
     )))
   )
 

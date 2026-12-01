@@ -226,7 +226,7 @@ object AuditLogMockData extends Logging {
       studentOid = KoskiSpecificMockOppijat.ylioppilasLukiolainen.oid,
       time = "2000-01-19T20:31:32.104+03",
       organizationOid = List(MockOrganisaatiot.dvv),
-      raw = rawAuditlog("OAUTH2_KATSOMINEN_HSL")
+      raw = rawAuditlog("OAUTH2_KATSOMINEN_PERUSTIEDOT")
     ),
     MockData(
       studentOid = KoskiSpecificMockOppijat.master.oid,

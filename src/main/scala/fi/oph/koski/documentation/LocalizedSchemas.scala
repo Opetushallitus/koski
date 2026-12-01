@@ -7,7 +7,7 @@ import fi.oph.koski.kios.KiosOppija
 import fi.oph.koski.localization.{LocalizationRepository, SchemaLocalizationEnricher}
 import fi.oph.koski.luovutuspalvelu.HslResponse
 import fi.oph.koski.migri.MigriOppija
-import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet, OmaDataOAuth2HslOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot, OmaDataOAuth2SuoritetutTutkinnot}
+import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet, OmaDataOAuth2OpiskeluoikeuksienPerustiedot, OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot, OmaDataOAuth2SuoritetutTutkinnot}
 import fi.oph.koski.schema.KoskiSchema
 import fi.oph.koski.sdg.SdgOppija
 import fi.oph.koski.suoritusjako.{AktiivisetJaPäättyneetOpinnotOppijaJakolinkillä, SuoritetutTutkinnotOppijaJakolinkillä}
@@ -49,7 +49,7 @@ class LocalizedSchemas(localizationRepository: LocalizationRepository, virtaSour
     "omadata-oauth2-aktiiviset-ja-paattyneet-opinnot-oppija-schema.json" -> build(classOf[OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet]),
     "omadata-oauth2-kaikki-tiedot-oppija-schema.json" -> build(classOf[OmaDataOAuth2KaikkiOpiskeluoikeudet]),
     "omadata-oauth2-kaikki-tiedot-ja-valintatiedot-oppija-schema.json" -> build(classOf[OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot]),
-    "omadata-oauth2-hsl-oppija-schema.json" -> build(classOf[OmaDataOAuth2HslOpiskeluoikeudet])
+    "omadata-oauth2-perustiedot-oppija-schema.json" -> build(classOf[OmaDataOAuth2OpiskeluoikeuksienPerustiedot])
   )
 
   private val cache = KeyValueCache[String, JValue](
