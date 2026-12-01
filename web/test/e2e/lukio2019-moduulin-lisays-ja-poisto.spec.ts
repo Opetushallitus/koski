@@ -61,6 +61,40 @@ for (const variantti of VARIANTIT) {
   })
 }
 
+// Vanhassa käyttöliittymässä "Lisää osasuoritus" -dialogi näyttää
+// Pakollinen-valintaruudun jo lisäysvaiheessa (ks. editor/PropertiesEditor,
+// joka ei suodata pakollinen-kenttää pois lukion 2019 moduuleille) - uudessa
+// käyttöliittymässä se puuttui aluksi, piti lisätä erikseen vanhassa UI:ssa jo
+// olemassa olevan kattavuuden saavuttamiseksi.
+test.describe('Lukiokoulutus 2019: moduulin pakollisuus lisättäessä', () => {
+  test.use({ storageState: virkailija('pää') })
+
+  // Uusilukio, Ulla (250605A518Y)
+  const oid = '1.2.246.562.24.00000000015'
+  let katselu: UusiLukioKatselu
+
+  test.beforeEach(async ({ fixtures, page }) => {
+    await fixtures.reset()
+    katselu = new UusiLukioKatselu(page)
+    await katselu.goto(oid)
+    await katselu.aloitaMuokkaus()
+    await katselu.poistaViimeisinTila()
+  })
+
+  test('Pakollisuus voidaan asettaa osasuoritusta lisättäessä', async () => {
+    const aom = katselu.oppiaineRivi('AOM')
+    const rua2 = await katselu.lisääKurssi(aom, 'RUA2', '2', true)
+    await katselu.muokkaaKurssinArvosanaa(rua2, '9')
+    await katselu.tallenna()
+    await katselu.aloitaMuokkaus()
+
+    const rua2Again = katselu.kurssi(katselu.oppiaineRivi('AOM'), 'RUA2')
+    await expect(
+      await katselu.kurssinPakollinenCheckbox(rua2Again)
+    ).toBeChecked()
+  })
+})
+
 test.describe('Lukiokoulutus 2019: kurssin tietojen muokkausmodaali', () => {
   test.use({ storageState: virkailija('pää') })
 

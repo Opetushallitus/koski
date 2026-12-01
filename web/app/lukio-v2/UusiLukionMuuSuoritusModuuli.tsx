@@ -14,19 +14,19 @@ export const UusiLukionMuuSuoritusModuuli: React.FC<{
 }> = ({ olemassaOlevatKoodiarvot, onAdd, onClose }) => (
   <UusiLukionModuuliModaali
     olemassaOlevatKoodiarvot={olemassaOlevatKoodiarvot}
-    buildValtakunnallinenSuoritus={(tunniste, laajuus, kieli) =>
+    buildValtakunnallinenSuoritus={(tunniste, laajuus, kieli, pakollinen) =>
       LukionModuulinSuoritusMuissaOpinnoissa2019({
         koulutusmoduuli: kieli
           ? LukionVieraanKielenModuuliMuissaOpinnoissa2019({
               tunniste,
               laajuus,
-              pakollinen: false,
+              pakollinen,
               kieli
             })
           : LukionMuuModuuliMuissaOpinnoissa2019({
               tunniste,
               laajuus,
-              pakollinen: false
+              pakollinen
             })
       })
     }

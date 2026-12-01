@@ -590,7 +590,12 @@ export class UusiLukioKatselu implements LukioKatselu {
       .click()
   }
 
-  async lisääKurssi(rivi: Locator, koodi: string, laajuus: string) {
+  async lisääKurssi(
+    rivi: Locator,
+    koodi: string,
+    laajuus: string,
+    pakollinen?: boolean
+  ) {
     await rivi.getByText('Lisää osasuoritus').click()
 
     const dialog = this.page.locator('[role="dialog"]')
@@ -602,6 +607,9 @@ export class UusiLukioKatselu implements LukioKatselu {
       .first()
       .click()
     await dialog.locator('.LaajuusField input').fill(laajuus)
+    if (pakollinen) {
+      await dialog.locator('[data-testid$="pakollinen.input"]').check()
+    }
     await dialog.getByRole('button', { name: 'Lisää' }).click()
 
     return this.kurssi(rivi, koodi)
