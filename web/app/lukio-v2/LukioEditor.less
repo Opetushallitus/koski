@@ -75,8 +75,13 @@
     color: @color-label;
   }
 
-  &__laajuus,
-  &__arvosana {
+  // &__taulukko td -sääntö (ks. yllä) on spesifisyydeltään korkeampi kuin
+  // pelkkä &__laajuus/&__arvosana (luokka+elementti voittaa pelkän luokan),
+  // joten text-align: right hävisi aina text-align: leftille ilman tätä
+  // &__taulukko-etuliitettä - arvo näytti siis vasemmalle tasattuna leveän
+  // solun sisällä oikealle tasauksesta huolimatta.
+  &__taulukko &__laajuus,
+  &__taulukko &__arvosana {
     text-align: right;
   }
 
