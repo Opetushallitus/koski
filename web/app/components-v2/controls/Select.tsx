@@ -73,6 +73,8 @@ export type FlatOption<T> = {
   value?: T
   // Jos tosi, filtteri ei vaikuta tähän vaihtoehtoon (näkyy aina)
   ignoreFilter?: boolean
+  // Tekstit, joihin hakusanaa verrataan labelin lisäksi (esim. nimi muilla kielillä)
+  searchTexts?: string[]
   // Jos tosi, tämä vaihtoehto ei ole valittavissa, vaan toimii ainoastaan ryhmän otsikkona
   isGroup?: boolean
   // Jos tosi, näytetään poistosymboli nimen vieressä, jonka klikkaaminen kutsuu Selectin callbackia onRemove
@@ -838,7 +840,9 @@ const queryOptions = <T,>(
       return option
     }
     const children = option.children?.filter(matchesQuery)
-    return (children && A.isNonEmpty(children)) || isMatch(option.label)
+    return (children && A.isNonEmpty(children)) ||
+      isMatch(option.label) ||
+      option.searchTexts?.some(isMatch)
       ? { ...option, children }
       : null
   }

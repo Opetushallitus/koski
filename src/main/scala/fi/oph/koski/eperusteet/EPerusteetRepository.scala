@@ -53,6 +53,9 @@ trait EPerusteetRepository {
 
   protected val webLanguages = List("fi", "sv")
 
+  // Haku osuu nimeen millä tahansa näistä kielistä, vaikka käyttöliittymä olisi toisella kielellä.
+  protected val nimihaunKielet = List("fi", "sv")
+
   protected def webBaseUrl: String
 
   def findOsaamismerkkiRakenteet(): List[EPerusteOsaamismerkkiRakenne]

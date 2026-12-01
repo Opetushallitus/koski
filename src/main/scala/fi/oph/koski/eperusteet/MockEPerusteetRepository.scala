@@ -84,7 +84,9 @@ object MockEPerusteetRepository extends EPerusteetRepository {
   def findPerusteet(nimi: String): List[EPerusteRakenne] = {
     val hakutulokset = JsonSerializer.extract[EPerusteOsaRakenteet](JsonFiles.readFile("src/main/resources/mockdata/eperusteet/hakutulokset-auto.json"), ignoreExtras = true).data
     val kaikki = (hakutulokset ++ rakenteet).distinctBy(_.diaarinumero)
-    kaikki.filter(_.nimi.get("fi").exists(_.toLowerCase.contains(nimi.toLowerCase))).sortBy(_.koulutusvienti)
+    kaikki
+      .filter(peruste => nimihaunKielet.flatMap(peruste.nimi.get).exists(_.toLowerCase.contains(nimi.toLowerCase)))
+      .sortBy(_.koulutusvienti)
   }
 
   def findPerusteetByKoulutustyyppi(koulutustyypit: Set[Koulutustyyppi]): List[EPerusteRakenne] = {

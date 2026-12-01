@@ -1,6 +1,7 @@
 package fi.oph.koski.eperusteet
 
 import cats.effect.IO
+import cats.syntax.parallel._
 import fi.oph.koski.cache.{CacheManager, ExpiringCache, KeyValueCache}
 import fi.oph.koski.http.{Http, HttpStatusException}
 import fi.oph.koski.http.Http._
@@ -18,8 +19,12 @@ class RemoteEPerusteetRepository(ePerusteetRoot: String, ePerusteetWebBaseUrl: S
 
   override protected def webBaseUrl: String = ePerusteetWebBaseUrl
 
+  // ePerusteet vertaa hakusanaa vain kieli-parametrin kieliseen nimeen (oletus fi), eikä usean kielen
+  // antaminen samassa pyynnössä palauta mitään, joten jokainen kieli haetaan omalla pyynnöllään.
   def findPerusteet(query: String): List[EPerusteRakenne] = {
-    runIO(http.get(uri"/api/external/perusteet?poistuneet=true&sivukoko=50&nimi=${query}")(Http.parseJson[EPerusteOsaRakenteet])).data
+    runIO(nimihaunKielet.parTraverse { kieli =>
+      http.get(uri"/api/external/perusteet?poistuneet=true&sivukoko=50&nimi=${query}&kieli=${kieli}")(Http.parseJson[EPerusteOsaRakenteet])
+    }).flatMap(_.data).distinctBy(_.id)
   }
 
   // HUOM! Hakee vain ensimmäisen sivun – käytä ainoastaan koulutustyypeillä joilla on varmasti enintään 50 perustetta.

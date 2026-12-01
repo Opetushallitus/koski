@@ -134,6 +134,24 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
     )
   })
 
+  // Tutkintoa haetaan sekä suomen- että ruotsinkielisellä nimellä
+  // käyttöliittymän kielestä riippumatta.
+  test('Tutkinnon voi hakea ruotsinkielisellä nimellä', async ({
+    page,
+    uusiOppijaPage
+  }) => {
+    await täytäLomake(page, uusiOppijaPage, tutkinnonHetu, undefined, {
+      haku: 'fordonsbranschen',
+      avain: ajoneuvoalanPerustutkinto.avain
+    })
+    await uusiOppijaPage.submitAndExpectSuccess()
+
+    const opiskeluoikeus = await haeLuotuOpiskeluoikeus(page)
+    expect(
+      opiskeluoikeus.suoritukset[0].koulutusmoduuli.perusteenDiaarinumero
+    ).toEqual('OPH-5410-2021')
+  })
+
   test('Tutkinnon osan/osien suorituksen luonti onnistuu, ja sille voi lisätä tutkinnon osan', async ({
     page,
     uusiOppijaPage,
