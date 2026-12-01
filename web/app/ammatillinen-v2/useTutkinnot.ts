@@ -33,7 +33,9 @@ export const useTutkinnot = (oppilaitosOid?: string) => {
                 ({
                   key: tutkintoKey(k),
                   value: k,
-                  label: `${k.tutkintoKoodi} ${t(k.nimi)} (${k.diaarinumero})`
+                  label: `${k.tutkintoKoodi} ${t(k.nimi)} (${k.diaarinumero})`,
+                  // Palvelin hakee sekä suomen- että ruotsinkielisellä nimellä
+                  searchTexts: [t(k.nimi, false, 'fi'), t(k.nimi, false, 'sv')]
                 }) satisfies SelectOption<TutkintoPeruste>
             )
             .sort((a, b) => a.key.localeCompare(b.key))
