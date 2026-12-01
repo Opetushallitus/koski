@@ -145,7 +145,7 @@ const inlineNimiView =
   )
 
 const KieliNimiView = inlineNimiView('kieli.value')
-const OppimääräNimiView = inlineNimiView('oppimäärä.value')
+const OppimääräNimiView = inlineNimiView('matematiikanOppimäärä.value')
 
 const kieliaineKoodistoUri = (
   koulutusmoduuli: LukionOppiaineenSuoritus2019['koulutusmoduuli']
@@ -472,26 +472,6 @@ const OppiaineRivi: React.FC<{
             />
           </div>
         )}
-        {form.editMode &&
-          isLukionMatematiikka2019(suoritus.koulutusmoduuli) && (
-            <div className="LukionOppiaineet__oppimäärä">
-              {t('Oppimäärä')}
-              {': '}
-              <FormField
-                form={form}
-                path={(
-                  oppiainePath.prop('koulutusmoduuli') as unknown as FormOptic<
-                    LukionOpiskeluoikeus,
-                    LukionMatematiikka2019
-                  >
-                ).prop('oppimäärä')}
-                view={() => null}
-                edit={KoodistoEdit}
-                editProps={{ koodistoUri: 'oppiainematematiikka' }}
-                testId="oppimääräEdit"
-              />
-            </div>
-          )}
         {form.editMode && (
           <div className="LukionOppiaineet__erityinenTutkinto">
             <FormField
@@ -1424,7 +1404,9 @@ const OppiaineNimi: React.FC<{
               >
             ).prop('oppimäärä')}
             view={OppimääräNimiView}
-            testId="oppimäärä"
+            edit={KoodistoEdit}
+            editProps={{ koodistoUri: 'oppiainematematiikka' }}
+            testId="matematiikanOppimäärä"
           />
         ) : (
           t(suoritus.koulutusmoduuli.tunniste.nimi)

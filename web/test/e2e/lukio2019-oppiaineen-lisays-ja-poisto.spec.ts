@@ -114,9 +114,12 @@ test.describe('Lukiokoulutus 2019: matematiikan oppimäärän valinta uutta oppi
     await katselu.valitseMatematiikanOppimäärä('Matematiikka, pitkä oppimäärä')
 
     const ma = katselu.oppiaineRivi('MA')
-    await expect(katselu.oppiaineenNimi(ma)).toHaveText(
-      'Matematiikka, pitkä oppimäärä'
-    )
+    // Oppimäärä näkyy nimen tilalla muokattavana pudotusvalikkona
+    // muokkaustilassa (sama tapa kuin kieliaineen kieli), joten arvo luetaan
+    // Select-kentän inputista, ei pelkkänä tekstinä.
+    await expect(
+      katselu.oppiaineenNimi(ma).locator('.Select__input')
+    ).toHaveValue('Matematiikka, pitkä oppimäärä')
     await expect(katselu.matematiikanOppimääräToggle).toHaveCount(0)
 
     await katselu.muokkaaOppiaineenArvosanaa(ma, '9')
