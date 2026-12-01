@@ -61,11 +61,7 @@ for (const variantti of VARIANTIT) {
   })
 }
 
-// Vanhassa käyttöliittymässä "Lisää osasuoritus" -dialogi näyttää
-// Pakollinen-valintaruudun jo lisäysvaiheessa (ks. editor/PropertiesEditor,
-// joka ei suodata pakollinen-kenttää pois lukion 2019 moduuleille) - uudessa
-// käyttöliittymässä se puuttui aluksi, piti lisätä erikseen vanhassa UI:ssa jo
-// olemassa olevan kattavuuden saavuttamiseksi.
+
 test.describe('Lukiokoulutus 2019: moduulin pakollisuus lisättäessä', () => {
   test.use({ storageState: virkailija('pää') })
 
@@ -180,12 +176,6 @@ test.describe('Lukiokoulutus 2019: kurssin tietojen muokkausmodaali', () => {
   })
 })
 
-// Vanhassa käyttöliittymässä (onKeskeneräisiäOsasuorituksia) "Merkitse valmiiksi"
-// on estetty, jos suorituksessa on arvioimattomia osasuorituksia millä tahansa
-// tasolla - sekä oppiaineen että sen kurssien/opintojaksojen tulee olla arvioitu.
-// Uudessa käyttöliittymässä sama este toteutuu tallennusvaiheen validointina
-// (lukio-v2/validointi.ts), ei painikkeen poistamisena käytöstä - ei vanhan
-// käyttöliittymän omaa testiä olemassa, josta portata.
 test.describe('Lukiokoulutus 2019: kurssin arviointi vaaditaan valmiilta suoritukselta', () => {
   test.use({ storageState: virkailija('pää') })
 

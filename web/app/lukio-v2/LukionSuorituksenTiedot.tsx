@@ -475,10 +475,6 @@ const OmanÄidinkielenOpinnotRow: React.FC<{
                   </td>
                 </tr>
                 <tr>
-                  {/* colSpan: osasuoritukset-taulukon pitää ulottua koko
-                      tiedot-taulukon leveydelle, ei vain arvosarakkeelle,
-                      jotta sen oma otsikkorivi ylettyy samaan reunaan kuin
-                      esim. Puhvi-kokeen kuvaus-kenttä. */}
                   <td colSpan={2}>
                     <OmanÄidinkielenOpintojenOsasuorituksetLista
                       form={form}

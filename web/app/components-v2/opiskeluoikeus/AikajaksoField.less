@@ -28,9 +28,6 @@
     }
   }
 
-  // Pitää otsikon ja kentän samassa flex-kohteessa, jotta flex-wrap ei voi
-  // katkaista niitä toisistaan - ilman tätä otsikko voi jäädä edelliselle
-  // riville kentän rivittyessä yksinään seuraavalle.
   &__kenttä {
     display: flex;
     align-items: center;
@@ -40,9 +37,6 @@
   }
 }
 
-// Ulkomaanjaksolla on enemmän kenttiä (alku, loppu, maa, kuvaus) kuin muilla
-// AikajaksoEdit-pohjaisilla kentillä, joten päivämäärät ja maa-valinta
-// kavennetaan hieman, jotta kuvauskin mahtuu samalle riville.
 .AikajaksoEdit--ulkomaanjakso {
   .DateEdit__field {
     width: 120px;

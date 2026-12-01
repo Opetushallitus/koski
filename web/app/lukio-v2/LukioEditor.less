@@ -75,11 +75,7 @@
     color: @color-label;
   }
 
-  // &__taulukko td -sääntö (ks. yllä) on spesifisyydeltään korkeampi kuin
-  // pelkkä &__laajuus/&__arvosana (luokka+elementti voittaa pelkän luokan),
-  // joten text-align: right hävisi aina text-align: leftille ilman tätä
-  // &__taulukko-etuliitettä - arvo näytti siis vasemmalle tasattuna leveän
-  // solun sisällä oikealle tasauksesta huolimatta.
+  //text align osasuorituslaatikolle
   &__taulukko &__laajuus,
   &__taulukko &__arvosana {
     text-align: right;
@@ -189,17 +185,10 @@
   width: 26%;
 }
 
-// Pelkkää leimaa "nimi: arvo" varten - ei KeyValueTablea, jonka
-// max-content-levyinen nimisarake ei mahdu tämän kapean sarakkeen sisään
-// (ks. TOR-2777: Arviointipäivä leikkautui).
 .LukionOmanÄidinkielenOpinnot__pieniTieto {
   color: @color-label;
 }
 
-// KeyValueRow'n nimisarakkeen rivinkorkeus (2 * @baseline) on matalampi kuin
-// TextEdit__input-tekstialueen oma rivinkorkeus (2.5 * @baseline), jolloin
-// "Kuvaus"-nimiö näyttää hieman tekstialueen ensimmäistä riviä korkeammalta,
-// vaikka molemmat laatikot alkavat samasta kohdasta.
 .LukionSuorituksenTiedot__kuvausRivi .KeyValueRow__name {
   line-height: 2.5 * @baseline;
 }
@@ -259,22 +248,12 @@
     max-width: 340px;
   }
 
-  // Samankokoiset kuin pudotusvalikot yllä - ilman kattoa TextEdit/
-  // LocalizedTextEdit venyy koko solun levyiseksi. Kohdistetaan suoraan
-  // input/textarea-elementin omaan testid:iin (".edit.input"), ei pelkkää
-  // ".edit":iin - paikallinenKoodi.edit ei koskaan täsmäisi, koska TextEditillä
-  // ei ole LocalizedTextEditin kaltaista erillistä ".edit"-kääre-elementtiä.
   [data-testid$='paikallinenKoodi.edit.input'],
   [data-testid$='paikallinenNimi.edit.input'],
   [data-testid$='paikallinenKuvaus.edit.input'] {
     width: 340px;
   }
 
-  // Vain Koodi pakotetaan omalle rivilleen (muuten se olisi oletuksena
-  // samalla rivillä Nimen kanssa, inline-elementtien tapaan). Nimi jätetään
-  // inline:ksi, jotta sen jälkeen DOM:ssa tuleva erityisen tutkinnon
-  // alaviite-merkki (OppiaineFootnoteHints) pysyy Nimen vieressä eikä
-  // putoa irralliseksi Kuvaus-kentän alle.
   [data-testid$='paikallinenKoodi.edit.input'] {
     display: block;
   }

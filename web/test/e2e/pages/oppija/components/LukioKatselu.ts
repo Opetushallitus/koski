@@ -569,11 +569,6 @@ export class UusiLukioKatselu implements LukioKatselu {
     )
   }
 
-  /**
-   * Matematiikan oppimäärän (pitkä/lyhyt/yhteinen opintokokonaisuus) valinta
-   * uutta oppiainetta lisättäessä - vanhalla käyttöliittymällä ei ole tälle
-   * vastinetta, ks. lukio2019-oppiaineen-lisays-ja-poisto.spec.ts.
-   */
   get matematiikanOppimääräToggle(): Locator {
     return this.page.locator(
       '[data-testid$="uusi-oppiaine-matematiikan-oppimäärä.toggle"]'

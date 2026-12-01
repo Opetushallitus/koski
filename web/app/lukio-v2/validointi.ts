@@ -10,9 +10,6 @@ type LukionPäätasonSuoritus = {
 const puuttuuArviointi = (s: { arviointi?: unknown[] }): boolean =>
   (s.arviointi || []).length === 0
 
-// Vanha käyttöliittymä (onKeskeneräisiäOsasuorituksia) vaatii arvioinnin sekä
-// oppiaineelta että jokaiselta sen kurssilta/opintojaksolta rekursiivisesti -
-// pelkkä oppiaineen oma arviointi ei riitä.
 export const lukionOppiaineenArviointiVaaditaanVahvistetultaSuoritukselta =
   pathPatternValidationRule<LukionPäätasonSuoritus>(
     'suoritukset',
