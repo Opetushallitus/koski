@@ -61,6 +61,36 @@ for (const variantti of VARIANTIT) {
   })
 }
 
+
+test.describe('Lukiokoulutus 2019: moduulin pakollisuus lisättäessä', () => {
+  test.use({ storageState: virkailija('pää') })
+
+  // Uusilukio, Ulla (250605A518Y)
+  const oid = '1.2.246.562.24.00000000015'
+  let katselu: UusiLukioKatselu
+
+  test.beforeEach(async ({ fixtures, page }) => {
+    await fixtures.reset()
+    katselu = new UusiLukioKatselu(page)
+    await katselu.goto(oid)
+    await katselu.aloitaMuokkaus()
+    await katselu.poistaViimeisinTila()
+  })
+
+  test('Pakollisuus voidaan asettaa osasuoritusta lisättäessä', async () => {
+    const aom = katselu.oppiaineRivi('AOM')
+    const rua2 = await katselu.lisääKurssi(aom, 'RUA2', '2', true)
+    await katselu.muokkaaKurssinArvosanaa(rua2, '9')
+    await katselu.tallenna()
+    await katselu.aloitaMuokkaus()
+
+    const rua2Again = katselu.kurssi(katselu.oppiaineRivi('AOM'), 'RUA2')
+    await expect(
+      await katselu.kurssinPakollinenCheckbox(rua2Again)
+    ).toBeChecked()
+  })
+})
+
 test.describe('Lukiokoulutus 2019: kurssin tietojen muokkausmodaali', () => {
   test.use({ storageState: virkailija('pää') })
 
@@ -143,5 +173,31 @@ test.describe('Lukiokoulutus 2019: kurssin tietojen muokkausmodaali', () => {
     await expect(
       kuvausModaaliAgain.locator('[data-testid$="kuvaus.edit.input"]')
     ).toHaveValue('Kurssin muokattu kuvaus')
+  })
+})
+
+test.describe('Lukiokoulutus 2019: kurssin arviointi vaaditaan valmiilta suoritukselta', () => {
+  test.use({ storageState: virkailija('pää') })
+
+  // Uusilukio, Ulla (250605A518Y)
+  const oid = '1.2.246.562.24.00000000015'
+  let katselu: UusiLukioKatselu
+
+  test.beforeEach(async ({ fixtures, page }) => {
+    await fixtures.reset()
+    katselu = new UusiLukioKatselu(page)
+    await katselu.goto(oid)
+    await katselu.aloitaMuokkaus()
+  })
+
+  test('Arvioimaton kurssi estää tallennuksen valmiiksi merkityllä suorituksella, arvosanan lisääminen sallii tallennuksen', async () => {
+    const aom = katselu.oppiaineRivi('AOM')
+    const rua2 = await katselu.lisääKurssi(aom, 'RUA2', '2')
+
+    await expect(katselu.tallennaBtn).toBeDisabled()
+
+    await katselu.muokkaaKurssinArvosanaa(rua2, '9')
+
+    await expect(katselu.tallennaBtn).toBeEnabled()
   })
 })

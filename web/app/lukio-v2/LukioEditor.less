@@ -23,6 +23,11 @@
     margin-top: 5px;
   }
 
+  &__uusiMatematiikanOppimäärä {
+    display: block;
+    margin-top: 5px;
+  }
+
   .kurssit-yhteensä {
     text-align: right;
     font-size: 0.9em;
@@ -70,8 +75,9 @@
     color: @color-label;
   }
 
-  &__laajuus,
-  &__arvosana {
+  //text align osasuorituslaatikolle
+  &__taulukko &__laajuus,
+  &__taulukko &__arvosana {
     text-align: right;
   }
 
@@ -80,7 +86,7 @@
   }
 
   &__arvosana {
-    width: 70px;
+    width: 80px;
   }
 
   &__poisto {
@@ -130,6 +136,7 @@
 }
 
 .LukionOmanÄidinkielenOpinnot__tiedot {
+  width: 100%;
   table-layout: auto;
   border-collapse: collapse;
 
@@ -176,6 +183,14 @@
 
 .LukionOmanÄidinkielenOpinnot__arviointi {
   width: 26%;
+}
+
+.LukionOmanÄidinkielenOpinnot__pieniTieto {
+  color: @color-label;
+}
+
+.LukionSuorituksenTiedot__kuvausRivi .KeyValueRow__name {
+  line-height: 2.5 * @baseline;
 }
 
 .LukionOmanÄidinkielenOpinnot__osasuorituksetEdit {
@@ -228,8 +243,19 @@
     max-width: 600px;
   }
 
-  [data-testid$='kieli.edit'] .Select {
+  [data-testid$='kieli.edit'] .Select,
+  [data-testid$='matematiikanOppimäärä.edit'] .Select {
     max-width: 340px;
+  }
+
+  [data-testid$='paikallinenKoodi.edit.input'],
+  [data-testid$='paikallinenNimi.edit.input'],
+  [data-testid$='paikallinenKuvaus.edit.input'] {
+    width: 340px;
+  }
+
+  [data-testid$='paikallinenKoodi.edit.input'] {
+    display: block;
   }
 
   @supports selector(:has(*)) {

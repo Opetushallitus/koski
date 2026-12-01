@@ -569,13 +569,28 @@ export class UusiLukioKatselu implements LukioKatselu {
     )
   }
 
+  get matematiikanOppimääräToggle(): Locator {
+    return this.page.locator(
+      '[data-testid$="uusi-oppiaine-matematiikan-oppimäärä.toggle"]'
+    )
+  }
+
+  async valitseMatematiikanOppimäärä(oppimäärä: string) {
+    await this.valitseDropdownArvo(this.matematiikanOppimääräToggle, oppimäärä)
+  }
+
   async poistaOppiaine(rivi: Locator) {
     await rivi
       .locator('> td.LukionOppiaineet__poisto [data-testid$=".poisto"]')
       .click()
   }
 
-  async lisääKurssi(rivi: Locator, koodi: string, laajuus: string) {
+  async lisääKurssi(
+    rivi: Locator,
+    koodi: string,
+    laajuus: string,
+    pakollinen?: boolean
+  ) {
     await rivi.getByText('Lisää osasuoritus').click()
 
     const dialog = this.page.locator('[role="dialog"]')
@@ -587,6 +602,9 @@ export class UusiLukioKatselu implements LukioKatselu {
       .first()
       .click()
     await dialog.locator('.LaajuusField input').fill(laajuus)
+    if (pakollinen) {
+      await dialog.locator('[data-testid$="pakollinen.input"]').check()
+    }
     await dialog.getByRole('button', { name: 'Lisää' }).click()
 
     return this.kurssi(rivi, koodi)

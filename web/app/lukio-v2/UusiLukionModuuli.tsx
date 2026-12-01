@@ -14,6 +14,8 @@ import {
   SelectOption,
   useKoodistoOptions
 } from '../components-v2/controls/Select'
+import { BooleanEdit } from '../components-v2/opiskeluoikeus/BooleanField'
+import { KoodistoSelect } from '../components-v2/opiskeluoikeus/KoodistoSelect'
 import { LaajuusEdit } from '../components-v2/opiskeluoikeus/LaajuusField'
 import { TextEdit } from '../components-v2/controls/TextField'
 import { OpiskeluoikeusContext } from '../appstate/opiskeluoikeus'
@@ -43,26 +45,27 @@ export const labelWithKoodiarvo = (
 const moduulinKoulutusmoduuli = (
   oppiaineKoodiarvo: string,
   tunniste: Koodistokoodiviite<'moduulikoodistolops2021'>,
-  laajuus: LaajuusOpintopisteissä
+  laajuus: LaajuusOpintopisteissä,
+  pakollinen: boolean
 ) => {
   if (oppiaineKoodiarvo === 'AI') {
     return LukionÄidinkielenModuuli2019({
       tunniste,
       laajuus,
-      pakollinen: false
+      pakollinen
     })
   }
   if (VIERAAN_KIELEN_OPPIAINEKOODIT.includes(oppiaineKoodiarvo)) {
     return LukionVieraanKielenModuuliOppiaineissa2019({
       tunniste,
       laajuus,
-      pakollinen: false
+      pakollinen
     })
   }
   return LukionMuuModuuliOppiaineissa2019({
     tunniste,
     laajuus,
-    pakollinen: false
+    pakollinen
   })
 }
 
@@ -75,7 +78,9 @@ export const UusiLukionModuuliModaali = <TValtakunnallinenSuoritus,>({
   olemassaOlevatKoodiarvot: string[]
   buildValtakunnallinenSuoritus: (
     tunniste: Koodistokoodiviite<'moduulikoodistolops2021'>,
-    laajuus: LaajuusOpintopisteissä
+    laajuus: LaajuusOpintopisteissä,
+    kieli: Koodistokoodiviite<'kielivalikoima'> | undefined,
+    pakollinen: boolean
   ) => TValtakunnallinenSuoritus
   onAdd: (
     kurssi:
@@ -92,9 +97,14 @@ export const UusiLukionModuuliModaali = <TValtakunnallinenSuoritus,>({
   const [laajuus, setLaajuus] = useState<LaajuusOpintopisteissä | undefined>(
     undefined
   )
+  const [kieli, setKieli] = useState<
+    Koodistokoodiviite<'kielivalikoima'> | undefined
+  >(undefined)
+  const vaatiiKielen = Boolean(tunniste?.koodiarvo.startsWith('VK'))
   const [paikallinenKoodiarvo, setPaikallinenKoodiarvo] = useState('')
   const [paikallinenNimi, setPaikallinenNimi] = useState('')
   const [paikallinenKuvaus, setPaikallinenKuvaus] = useState('')
+  const [pakollinen, setPakollinen] = useState(false)
 
   const { organisaatio } = useContext(OpiskeluoikeusContext)
   const { preferences: paikallisetKurssit, remove: removePaikallinenKurssi } =
@@ -134,7 +144,7 @@ export const UusiLukionModuuliModaali = <TValtakunnallinenSuoritus,>({
 
   const voiLisätä =
     mode === 'valtakunnallinen'
-      ? Boolean(tunniste && laajuus)
+      ? Boolean(tunniste && laajuus && (!vaatiiKielen || kieli))
       : Boolean(
           paikallinenKoodiarvo &&
           paikallinenNimi &&
@@ -154,14 +164,14 @@ export const UusiLukionModuuliModaali = <TValtakunnallinenSuoritus,>({
             }),
             laajuus,
             kuvaus: finnish(paikallinenKuvaus),
-            pakollinen: false
+            pakollinen
           })
         })
       )
       return
     }
     if (!tunniste) return
-    onAdd(buildValtakunnallinenSuoritus(tunniste, laajuus))
+    onAdd(buildValtakunnallinenSuoritus(tunniste, laajuus, kieli, pakollinen))
   }
 
   return (
@@ -206,7 +216,19 @@ export const UusiLukionModuuliModaali = <TValtakunnallinenSuoritus,>({
               testId="tunniste"
             />
           </label>
-        ) : (
+        ) : null}
+        {mode === 'valtakunnallinen' && vaatiiKielen && (
+          <label>
+            {t('Kieli')}
+            <KoodistoSelect
+              koodistoUri="kielivalikoima"
+              onSelect={setKieli}
+              value={kieli?.koodiarvo}
+              testId="kieli"
+            />
+          </label>
+        )}
+        {mode === 'paikallinen' && (
           <>
             <label>
               {t('Koodi')}
@@ -246,6 +268,12 @@ export const UusiLukionModuuliModaali = <TValtakunnallinenSuoritus,>({
             createLaajuus={(arvo) => LaajuusOpintopisteissä({ arvo })}
           />
         </label>
+        <BooleanEdit
+          label={t('Pakollinen')}
+          value={pakollinen}
+          onChange={(value) => setPakollinen(!!value)}
+          testId="pakollinen"
+        />
       </ModalBody>
       <ModalFooter>
         <FlatButton onClick={onClose} testId="cancel">
@@ -269,12 +297,13 @@ export const UusiLukionModuuli: React.FC<{
 }> = ({ oppiaineKoodiarvo, olemassaOlevatKoodiarvot, onAdd, onClose }) => (
   <UusiLukionModuuliModaali
     olemassaOlevatKoodiarvot={olemassaOlevatKoodiarvot}
-    buildValtakunnallinenSuoritus={(tunniste, laajuus) =>
+    buildValtakunnallinenSuoritus={(tunniste, laajuus, _kieli, pakollinen) =>
       LukionModuulinSuoritusOppiaineissa2019({
         koulutusmoduuli: moduulinKoulutusmoduuli(
           oppiaineKoodiarvo,
           tunniste,
-          laajuus
+          laajuus,
+          pakollinen
         )
       })
     }
