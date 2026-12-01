@@ -259,6 +259,26 @@
     max-width: 340px;
   }
 
+  // Samankokoiset kuin pudotusvalikot yllä - ilman kattoa TextEdit/
+  // LocalizedTextEdit venyy koko solun levyiseksi. Kohdistetaan suoraan
+  // input/textarea-elementin omaan testid:iin (".edit.input"), ei pelkkää
+  // ".edit":iin - paikallinenKoodi.edit ei koskaan täsmäisi, koska TextEditillä
+  // ei ole LocalizedTextEditin kaltaista erillistä ".edit"-kääre-elementtiä.
+  [data-testid$='paikallinenKoodi.edit.input'],
+  [data-testid$='paikallinenNimi.edit.input'],
+  [data-testid$='paikallinenKuvaus.edit.input'] {
+    width: 340px;
+  }
+
+  // Vain Koodi pakotetaan omalle rivilleen (muuten se olisi oletuksena
+  // samalla rivillä Nimen kanssa, inline-elementtien tapaan). Nimi jätetään
+  // inline:ksi, jotta sen jälkeen DOM:ssa tuleva erityisen tutkinnon
+  // alaviite-merkki (OppiaineFootnoteHints) pysyy Nimen vieressä eikä
+  // putoa irralliseksi Kuvaus-kentän alle.
+  [data-testid$='paikallinenKoodi.edit.input'] {
+    display: block;
+  }
+
   @supports selector(:has(*)) {
     // stylelint-disable-next-line plugin/no-unsupported-browser-features -- ilman tukea hiiri ei korosta poistettavaa sisältöä
     .Removable:has(> .IconButton:hover) > .Removable__content {

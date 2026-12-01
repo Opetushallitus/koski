@@ -459,9 +459,6 @@ const OppiaineRivi: React.FC<{
           form={form}
           oppiainePath={oppiainePath}
           suoritus={suoritus}
-        />
-        <OppiaineFootnoteHints
-          suoritus={suoritus}
           päätasonSuoritusErityinen={päätasonSuoritusErityinen}
         />
         {form.editMode && (
@@ -1348,7 +1345,8 @@ const OppiaineNimi: React.FC<{
   form: FormModel<LukionOpiskeluoikeus>
   oppiainePath: FormOptic<LukionOpiskeluoikeus, LukionOppiaineenSuoritus2019>
   suoritus: LukionOppiaineenSuoritus2019
-}> = ({ form, oppiainePath, suoritus }) => {
+  päätasonSuoritusErityinen: boolean
+}> = ({ form, oppiainePath, suoritus, päätasonSuoritusErityinen }) => {
   const koodistoUri = kieliaineKoodistoUri(suoritus.koulutusmoduuli)
   const paikallinenKoulutusmoduuli = isPaikallinenLukionOppiaine2019(
     suoritus.koulutusmoduuli
@@ -1431,6 +1429,10 @@ const OppiaineNimi: React.FC<{
         )}
         {näytäValinnainen && `, ${t('valinnainen')}`}
       </TestIdText>
+      <OppiaineFootnoteHints
+        suoritus={suoritus}
+        päätasonSuoritusErityinen={päätasonSuoritusErityinen}
+      />
       {paikallinenPath &&
         (form.editMode || t(paikallinenKoulutusmoduuli!.kuvaus)) && (
           <div className="LukionOppiaineet__kuvaus">
