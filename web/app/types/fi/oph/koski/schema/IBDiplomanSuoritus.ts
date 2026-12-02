@@ -14,7 +14,7 @@ import { Päivämäärävahvistus } from './Paivamaaravahvistus'
 export type IBDiplomanSuoritus = {
   $class: 'fi.oph.koski.schema.IBDiplomanSuoritus'
   examinationSession: IBExaminationSession
-  tyyppi: Koodistokoodiviite<'suorituksentyyppi', 'ibdiploma'>
+  tyyppi: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomaibo'>
   tila?: Koodistokoodiviite<'suorituksentila', string>
   result: Koodistokoodiviite<'ibdiplomaresult', string>
   totalPoints?: number
@@ -27,7 +27,7 @@ export type IBDiplomanSuoritus = {
 
 export const IBDiplomanSuoritus = (o: {
   examinationSession: IBExaminationSession
-  tyyppi?: Koodistokoodiviite<'suorituksentyyppi', 'ibdiploma'>
+  tyyppi?: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomaibo'>
   tila?: Koodistokoodiviite<'suorituksentila', string>
   result: Koodistokoodiviite<'ibdiplomaresult', string>
   totalPoints?: number
@@ -38,7 +38,7 @@ export const IBDiplomanSuoritus = (o: {
   vahvistus?: Päivämäärävahvistus
 }): IBDiplomanSuoritus => ({
   tyyppi: Koodistokoodiviite({
-    koodiarvo: 'ibdiploma',
+    koodiarvo: 'ibdiplomaibo',
     koodistoUri: 'suorituksentyyppi'
   }),
   koulutusmoduuli: IBTutkinto({

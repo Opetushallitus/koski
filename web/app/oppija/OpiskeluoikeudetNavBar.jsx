@@ -163,7 +163,7 @@ export default ({ oppijaOid, opiskeluoikeusTyypit, selectedIndex }) => {
 }
 
 const näytetäänVuodetJaTila = (opiskeluoikeus) =>
-  modelData(opiskeluoikeus, 'tyyppi.koodiarvo') !== 'ibdiploma'
+  modelData(opiskeluoikeus, 'tyyppi.koodiarvo') !== 'ibdiplomaibo'
 
 const koulutuksenNimi = (opiskeluoikeus) => {
   const tyyppi = modelData(opiskeluoikeus, 'tyyppi.koodiarvo')

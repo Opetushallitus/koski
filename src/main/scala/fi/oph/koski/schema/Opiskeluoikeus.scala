@@ -180,7 +180,7 @@ object OpiskeluoikeudenTyyppi {
   val tuva = apply("tuva")
   val europeanschoolofhelsinki = apply("europeanschoolofhelsinki")
   val ebtutkinto = apply("ebtutkinto")
-  val ibdiploma = apply("ibdiploma")
+  val ibdiplomaibo = apply("ibdiplomaibo")
   val muukuinsaanneltykoulutus = apply("muukuinsaanneltykoulutus")
   val taiteenperusopetus = apply("taiteenperusopetus")
   val kielitutkinto = apply("kielitutkinto")

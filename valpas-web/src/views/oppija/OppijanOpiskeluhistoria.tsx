@@ -483,10 +483,10 @@ const isPerusopetuksenJälkeinenOpiskeluoikeus = (
   opiskeluoikeus: MinimiOpiskeluoikeus,
 ): boolean => opiskeluoikeus.perusopetuksenJälkeinenTiedot !== undefined
 
-// IBO:n myöntämä IB Diploma näytetään YO-tutkinnon tapaan pelkällä valmistumisvuodella.
+// IB Diploma (IBO) näytetään YO-tutkinnon tapaan pelkällä valmistumisvuodella.
 const isYlioppilastutkintoTaiIBDiploma = (oo: MinimiOpiskeluoikeus) =>
   oo.tyyppi?.koodiarvo === "ylioppilastutkinto" ||
-  oo.tyyppi?.koodiarvo === "ibdiploma"
+  oo.tyyppi?.koodiarvo === "ibdiplomaibo"
 
 const isEBTutkinnonOpiskeluoikeus = (oo: MinimiOpiskeluoikeus) =>
   oo.tyyppi?.koodiarvo === "ebtutkinto"

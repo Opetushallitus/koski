@@ -385,7 +385,7 @@ object Oppivelvollisuustiedot {
               oppivelvolliset_henkilot
               join #${s.name}.r_opiskeluoikeus opiskeluoikeus on oppivelvolliset_henkilot.oppija_oid = opiskeluoikeus.oppija_oid
               join #${s.name}.r_paatason_suoritus paatason_suoritus on opiskeluoikeus.opiskeluoikeus_oid = paatason_suoritus.opiskeluoikeus_oid
-            where paatason_suoritus.suorituksen_tyyppi = 'ibdiploma'
+            where paatason_suoritus.suorituksen_tyyppi = 'ibdiplomaibo'
               and paatason_suoritus.vahvistus_paiva is not null
 
         ),

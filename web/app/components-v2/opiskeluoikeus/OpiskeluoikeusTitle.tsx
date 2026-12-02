@@ -35,7 +35,7 @@ export const OpiskeluoikeusTitle = (props: OpiskeluoikeusTitleProps) => {
     props.opiskeluoikeudenNimi ||
     t(props.opiskeluoikeus.suoritukset[0]?.tyyppi.nimi)
 
-  const keepCapitalized = ['ibtutkinto', 'ibdiploma'].includes(
+  const keepCapitalized = ['ibtutkinto', 'ibdiplomaibo'].includes(
     props.opiskeluoikeus.tyyppi.koodiarvo
   )
 

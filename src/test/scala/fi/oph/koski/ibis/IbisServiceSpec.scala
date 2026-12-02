@@ -83,7 +83,7 @@ class IbisServiceSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers with 
     "useaan diplomaan ei yhdistetä" in {
       val toinenDiploma = diploma.copy(oid = Some("1.2.246.562.15.10987654321"))
       yhdistä(oppija -> valmistunut, oppija -> diploma, oppija -> toinenDiploma) should be(
-        virhe("IBO-tunnisteella löytyy useampi IB Diploma -opiskeluoikeus")
+        virhe("IBO-tunnisteella löytyy useampi IB Diploman (IBO) opiskeluoikeus")
       )
     }
   }

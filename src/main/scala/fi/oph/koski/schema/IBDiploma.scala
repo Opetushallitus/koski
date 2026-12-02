@@ -5,8 +5,8 @@ import fi.oph.scalaschema.annotation._
 
 import java.time.{LocalDate, LocalDateTime}
 
-@Title("IB Diploma -opiskeluoikeus")
-@Description("IBO:n myöntämän IB-tutkinnon (IB Diploma) opiskeluoikeus. Tiedot tuodaan IBO:n IBIS-järjestelmän tulostiedostosta.")
+@Title("IB Diploman (IBO) opiskeluoikeus")
+@Description("IBO:n (International Baccalaureate Organization) myöntämä IB Diploma. Tiedot tuodaan IBO:n IBIS-järjestelmän tulostiedostosta.")
 case class IBDiplomaOpiskeluoikeus(
   oid: Option[String] = None,
   versionumero: Option[Int] = None,
@@ -21,8 +21,8 @@ case class IBDiplomaOpiskeluoikeus(
   @MinItems(1)
   @MaxItems(1)
   suoritukset: List[IBDiplomanSuoritus],
-  @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.ibdiploma.koodiarvo)
-  tyyppi: Koodistokoodiviite = OpiskeluoikeudenTyyppi.ibdiploma,
+  @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.ibdiplomaibo.koodiarvo)
+  tyyppi: Koodistokoodiviite = OpiskeluoikeudenTyyppi.ibdiplomaibo,
   organisaatiohistoria: Option[List[OpiskeluoikeudenOrganisaatiohistoria]] = None,
   lähdejärjestelmäkytkentäPurettu: Option[LähdejärjestelmäkytkennänPurkaminen] = None,
   @Description("Opiskelijan tunniste IBO:n järjestelmässä")
@@ -46,7 +46,7 @@ case class IBDiplomaOpiskeluoikeusjakso(
   tila: Koodistokoodiviite,
 ) extends KoskiOpiskeluoikeusjakso
 
-@Title("IB Diploman suoritus")
+@Title("IB Diploman (IBO) suoritus")
 case class IBDiplomanSuoritus(
   @Title("Koulutus")
   koulutusmoduuli: IBTutkinto = IBTutkinto(),
@@ -65,13 +65,13 @@ case class IBDiplomanSuoritus(
   @Description("Diploman tulos")
   @KoodistoUri("ibdiplomaresult")
   result: Koodistokoodiviite,
-  @KoodistoKoodiarvo("ibdiploma")
-  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiploma", "suorituksentyyppi"),
+  @KoodistoKoodiarvo("ibdiplomaibo")
+  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomaibo", "suorituksentyyppi"),
   override val osasuoritukset: Option[List[IBDiplomanOsasuoritus]] = None
 ) extends KoskeenTallennettavaPäätasonSuoritus with Toimipisteellinen with Arvioinniton
 
-@Title("IB-tutkintokerta")
-@Description("IB-tutkintokerta (examination session), joita on vuosittain kaksi: toukokuu ja marraskuu")
+@Title("IB Diploma (IBO) examination session")
+@Description("IB Diploma (IBO) examination session, joita on vuosittain kaksi: toukokuu ja marraskuu")
 case class IBExaminationSession(
   year: Int,
   @MinValue(1)
@@ -84,7 +84,7 @@ trait IBDiplomanOsasuoritus extends Vahvistukseton with DuplikaatitSallittu {
   def examinationSession: IBExaminationSession
 }
 
-@Title("IB Diploman oppiaineen suoritus")
+@Title("IB Diploman (IBO) oppiaineen suoritus")
 case class IBDiplomanOppiaineenSuoritus(
   @Title("Oppiaine")
   koulutusmoduuli: IBDiplomanOppiaine,
@@ -92,18 +92,18 @@ case class IBDiplomanOppiaineenSuoritus(
   arviointi: Option[List[IBDiplomanOppiaineenArviointi]] = None,
   @Description("Oppiaine ei kuulu diploman vaatimuksiin eikä vaikuta kokonaispistemäärään (IBIS ADDITIONAL SUBJECT)")
   additionalSubject: Boolean = false,
-  @KoodistoKoodiarvo("ibdiplomanoppiaine")
-  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomanoppiaine", "suorituksentyyppi")
+  @KoodistoKoodiarvo("ibdiplomanibooppiaine")
+  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomanibooppiaine", "suorituksentyyppi")
 ) extends IBDiplomanOsasuoritus
 
-@Title("IB Diploman core-suoritus")
+@Title("IB Diploman (IBO) core-suoritus")
 case class IBDiplomanCoreSuoritus(
   @Title("Oppiaine")
   koulutusmoduuli: IBDiplomanCoreOppiaine,
   examinationSession: IBExaminationSession,
   arviointi: Option[List[IBDiplomanCoreArviointi]] = None,
-  @KoodistoKoodiarvo("ibdiplomancore")
-  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomancore", "suorituksentyyppi")
+  @KoodistoKoodiarvo("ibdiplomanibocore")
+  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomanibocore", "suorituksentyyppi")
 ) extends IBDiplomanOsasuoritus
 
 trait IBDiplomanOppiaine extends IBOppiaine with Laajuudeton {
@@ -113,13 +113,13 @@ trait IBDiplomanOppiaine extends IBOppiaine with Laajuudeton {
   def taso: Option[Koodistokoodiviite]
 }
 
-@Title("Muu IB Diploman oppiaine")
+@Title("Muu IB Diploman (IBO) oppiaine")
 case class IBDiplomanMuuOppiaine(
   tunniste: Koodistokoodiviite,
   taso: Option[Koodistokoodiviite]
 ) extends IBDiplomanOppiaine with MuuOppiaineIB
 
-@Title("IB Diploman kielioppiaine")
+@Title("IB Diploman (IBO) kielioppiaine")
 case class IBDiplomanKieliOppiaine(
   tunniste: Koodistokoodiviite,
   taso: Option[Koodistokoodiviite],
@@ -129,14 +129,14 @@ case class IBDiplomanKieliOppiaine(
 
 trait IBDiplomanCoreOppiaine extends IBOppiaine with Laajuudeton
 
-@Title("IB Diploman Theory of Knowledge")
+@Title("IB Diploman (IBO) Theory of Knowledge")
 case class IBDiplomanTheoryOfKnowledge(
   @Description("Oppiaineen Theory of Knowledge tunniste")
   @KoodistoKoodiarvo("TOK")
   tunniste: Koodistokoodiviite = Koodistokoodiviite("TOK", "oppiaineetib")
 ) extends IBDiplomanCoreOppiaine
 
-@Title("IB Diploman Extended Essay")
+@Title("IB Diploman (IBO) Extended Essay")
 case class IBDiplomanExtendedEssay(
   @Description("Oppiaineen Extended Essay tunniste")
   @KoodistoKoodiarvo("EE")
@@ -145,7 +145,7 @@ case class IBDiplomanExtendedEssay(
   aine: Option[IBDiplomanOppiaine] = None
 ) extends IBDiplomanCoreOppiaine
 
-@Title("IB Diploman oppiaineen arviointi")
+@Title("IB Diploman (IBO) oppiaineen arviointi")
 case class IBDiplomanOppiaineenArviointi(
   @KoodistoUri("arviointiasteikkoib")
   arvosana: Koodistokoodiviite,
@@ -155,7 +155,7 @@ case class IBDiplomanOppiaineenArviointi(
   override def arviointipäivä: Option[LocalDate] = päivä
 }
 
-@Title("IB Diploman core-arviointi")
+@Title("IB Diploman (IBO) core-arviointi")
 case class IBDiplomanCoreArviointi(
   arvosana: Koodistokoodiviite,
   @Description("Arviointipäivämäärä")

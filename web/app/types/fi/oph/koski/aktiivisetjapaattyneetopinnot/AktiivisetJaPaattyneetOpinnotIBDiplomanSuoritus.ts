@@ -14,14 +14,14 @@ export type AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus = {
   koulutusmoduuli: AktiivisetJaPäättyneetOpinnotIBDiplomanKoulutusmoduuli
   vahvistus?: Vahvistus
   toimipiste?: Toimipiste
-  tyyppi: Koodistokoodiviite<string, 'ibdiploma'>
+  tyyppi: Koodistokoodiviite<string, 'ibdiplomaibo'>
 }
 
 export const AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus = (o: {
   koulutusmoduuli: AktiivisetJaPäättyneetOpinnotIBDiplomanKoulutusmoduuli
   vahvistus?: Vahvistus
   toimipiste?: Toimipiste
-  tyyppi: Koodistokoodiviite<string, 'ibdiploma'>
+  tyyppi: Koodistokoodiviite<string, 'ibdiplomaibo'>
 }): AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus => ({
   $class:
     'fi.oph.koski.aktiivisetjapaattyneetopinnot.AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus',

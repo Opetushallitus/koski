@@ -14,7 +14,7 @@ object SuoritetutTutkinnotSchema {
     schema.OpiskeluoikeudenTyyppi.ylioppilastutkinto.koodiarvo,
     schema.OpiskeluoikeudenTyyppi.ebtutkinto.koodiarvo,
     schema.OpiskeluoikeudenTyyppi.diatutkinto.koodiarvo,
-    schema.OpiskeluoikeudenTyyppi.ibdiploma.koodiarvo,
+    schema.OpiskeluoikeudenTyyppi.ibdiplomaibo.koodiarvo,
     schema.OpiskeluoikeudenTyyppi.korkeakoulutus.koodiarvo,
   )
 }

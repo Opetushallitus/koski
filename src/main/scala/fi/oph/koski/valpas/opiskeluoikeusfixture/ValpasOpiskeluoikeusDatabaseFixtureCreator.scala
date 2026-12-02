@@ -297,7 +297,7 @@ class ValpasOpiskeluoikeusDatabaseFixtureCreator(application: KoskiApplication) 
     (ValpasMockOppijat.eshEbTutkinnostaValmistunut, ValpasOpiskeluoikeusExampleData.ebEBTutkinnostaValmistunut),
     (ValpasMockOppijat.eshEbTutkinnostaEronnut, ValpasOpiskeluoikeusExampleData.ebEBTutkinnostaEronnut),
     (ValpasMockOppijat.eshKeskenEbTutkinnonAloittanut, ValpasOpiskeluoikeusExampleData.ebEBTutkinnonAloittanut),
-    // IB Diploma validoituu vasta, kun IB-koulutuksen opiskeluoikeus samalla iboTunnisteella on tietokannassa.
+    // IB Diploma (IBO) validoituu vasta, kun IB-koulutuksen opiskeluoikeus samalla iboTunnisteella on tietokannassa.
     (ValpasMockOppijat.ibDiplomastaValmistunut, ValpasOpiskeluoikeusExampleData.ibDiplomaValmistunut),
   )
 

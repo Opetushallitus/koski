@@ -12,7 +12,7 @@ import { AktiivisetJaPäättyneetOpinnotOpiskeluoikeudenTila } from './Aktiivise
  */
 export type AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus = {
   $class: 'fi.oph.koski.aktiivisetjapaattyneetopinnot.AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus'
-  tyyppi: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiploma'>
+  tyyppi: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiplomaibo'>
   oid?: string
   koulutustoimija?: Koulutustoimija
   versionumero?: number
@@ -25,7 +25,7 @@ export type AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus = {
 
 export const AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus = (
   o: {
-    tyyppi?: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiploma'>
+    tyyppi?: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiplomaibo'>
     oid?: string
     koulutustoimija?: Koulutustoimija
     versionumero?: number
@@ -37,7 +37,7 @@ export const AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus = (
   } = {}
 ): AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus => ({
   tyyppi: Koodistokoodiviite({
-    koodiarvo: 'ibdiploma',
+    koodiarvo: 'ibdiplomaibo',
     koodistoUri: 'opiskeluoikeudentyyppi'
   }),
   suoritukset: [],

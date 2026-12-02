@@ -335,7 +335,7 @@ class AktiivisetJaPäättyneetOpinnotServiceSpec
     })
   }
 
-  "IB Diploma" - {
+  "IB Diploma (IBO)" - {
     "Tiedot palautetaan IB-koulutuksen opiskeluoikeuden rinnalla" in {
       val oppija = KoskiSpecificMockOppijat.ibDiploma
 
@@ -352,7 +352,7 @@ class AktiivisetJaPäättyneetOpinnotServiceSpec
 
         o.opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain theSameElementsAs List(
           schema.OpiskeluoikeudenTyyppi.ibtutkinto.koodiarvo,
-          schema.OpiskeluoikeudenTyyppi.ibdiploma.koodiarvo,
+          schema.OpiskeluoikeudenTyyppi.ibdiplomaibo.koodiarvo,
         )
 
         val actualOo = o.opiskeluoikeudet.collectFirst { case d: AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus => d }.get

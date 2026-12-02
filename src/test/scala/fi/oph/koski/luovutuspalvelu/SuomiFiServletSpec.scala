@@ -82,7 +82,7 @@ class SuomiFiServletSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers wi
         opiskeluoikeudet.head.nimi.get("fi") should equal("Kansanopistojen vapaan sivistystyön koulutus oppivelvollisille")
       }
 
-      "palauttaa IB Diploman IBO:n opiskeluoikeutena" in {
+      "palauttaa IB Diploman (IBO) IBO:n opiskeluoikeutena" in {
         val oppilaitokset = postRekisteritiedot(KoskiSpecificMockOppijat.ibDiploma.hetu.get) {
           verifyResponseStatusOk()
           parseSuomiFiResponse.oppilaitokset

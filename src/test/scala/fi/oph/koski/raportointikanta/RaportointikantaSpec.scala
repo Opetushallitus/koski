@@ -204,13 +204,13 @@ class RaportointikantaSpec
     }
   }
 
-  "IB Diploma -opiskeluoikeuksien lataus" - {
+  "IB Diploman (IBO) opiskeluoikeuksien lataus" - {
     lazy val vahvistuspäivä = Date.valueOf(ExamplesIBDiploma.vahvistuspäivä)
     lazy val diploma: ROpiskeluoikeusRow = {
       val rivit = mainRaportointiDb.runDbSync(
         mainRaportointiDb.ROpiskeluoikeudet
           .filter(_.oppijaOid === KoskiSpecificMockOppijat.ibDiploma.oid)
-          .filter(_.koulutusmuoto === "ibdiploma")
+          .filter(_.koulutusmuoto === "ibdiplomaibo")
           .result
       )
       rivit should have length 1
@@ -240,7 +240,7 @@ class RaportointikantaSpec
       )
       suoritukset should have length 1
       val suoritus = suoritukset.head
-      suoritus.suorituksenTyyppi should equal("ibdiploma")
+      suoritus.suorituksenTyyppi should equal("ibdiplomaibo")
       suoritus.koulutusmoduuliKoodiarvo should equal("301102")
       suoritus.vahvistusPäivä should equal(Some(vahvistuspäivä))
       suoritus.toimipisteOid should equal(IBO.oid)
@@ -254,15 +254,15 @@ class RaportointikantaSpec
         mainRaportointiDb.ROsasuoritukset.filter(_.opiskeluoikeusOid === diploma.opiskeluoikeusOid).result
       )
       osasuoritukset.map(os => (os.suorituksenTyyppi, os.koulutusmoduuliKoodiarvo, os.arviointiArvosanaKoodiarvo)) should contain theSameElementsAs Seq(
-        ("ibdiplomanoppiaine", "A", Some("7")),
-        ("ibdiplomanoppiaine", "B", Some("6")),
-        ("ibdiplomanoppiaine", "HIS", Some("6")),
-        ("ibdiplomanoppiaine", "BIO", Some("6")),
-        ("ibdiplomanoppiaine", "MATAA", Some("5")),
-        ("ibdiplomanoppiaine", "PHY", Some("5")),
-        ("ibdiplomanoppiaine", "CHE", Some("5")),
-        ("ibdiplomancore", "EE", Some("B")),
-        ("ibdiplomancore", "TOK", Some("A")),
+        ("ibdiplomanibooppiaine", "A", Some("7")),
+        ("ibdiplomanibooppiaine", "B", Some("6")),
+        ("ibdiplomanibooppiaine", "HIS", Some("6")),
+        ("ibdiplomanibooppiaine", "BIO", Some("6")),
+        ("ibdiplomanibooppiaine", "MATAA", Some("5")),
+        ("ibdiplomanibooppiaine", "PHY", Some("5")),
+        ("ibdiplomanibooppiaine", "CHE", Some("5")),
+        ("ibdiplomanibocore", "EE", Some("B")),
+        ("ibdiplomanibocore", "TOK", Some("A")),
       )
 
       val lisäaine = osasuoritukset.find(_.koulutusmoduuliKoodiarvo == "CHE").get

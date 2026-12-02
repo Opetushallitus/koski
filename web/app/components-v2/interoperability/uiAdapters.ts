@@ -14,7 +14,7 @@ export const opiskeluoikeusEditors: AdaptedOpiskeluoikeusEditorCollection = {
   taiteenperusopetus: TaiteenPerusopetusEditor,
   vapaansivistystyonkoulutus: VSTEditor,
   ibtutkinto: IBEditor,
-  ibdiploma: IBDiplomaEditor,
+  ibdiplomaibo: IBDiplomaEditor,
   kielitutkinto: KielitutkintoEditor,
   ammatillinenkoulutus: AmmatillinenEditor,
   perusopetus: PerusopetusEditor,

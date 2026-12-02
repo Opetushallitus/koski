@@ -19,7 +19,7 @@ object IbisKonversiovirhe {
   })
 }
 
-// IB Diploman oppilaitos ja koulutustoimija on sen myöntävä IBO.
+// IB Diploman (IBO) oppilaitos ja koulutustoimija on sen myöntävä IBO.
 object IBO {
   val oid = "1.2.246.562.10.58749965420"
   val oppilaitos: Oppilaitos = Oppilaitos(oid)
