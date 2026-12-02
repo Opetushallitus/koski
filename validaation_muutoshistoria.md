@@ -2,6 +2,7 @@
 
 ## 2.12.2026
 
+- Kun ammatillisen tutkinnon yhteisen tutkinnon osan osa-alueiden laajuudet tarkistetaan perusteesta, kielivalinnallisen osa-alueen (esim. `VVTK`) laajuutta verrataan perusteen saman kielen osa-alueeseen. Aiemmin vertailu tehtiin perusteen ensimmäiseen saman koodin osa-alueeseen, jolloin esimerkiksi suomea toisena kotimaisena kielenä (2 osp) verrattiin ruotsin laajuuteen (1 osp).
 - Ahvenanmaan ammatilliseen koulutukseen (`ahvenanmaanammatillinenkoulutus`) sovelletaan manner-Suomen ammatillisen koulutuksen validaatioita lukuun ottamatta korotusta ja VOS-uudistuksen rajapäiviä koskevia sääntöjä. Uusia sääntöjä ovat mm. yksi päätason suoritus opiskeluoikeudessa, valmiin perustutkinnon keskiarvo ja vähintään 35 osaamispisteen yhteiset tutkinnon osat, tutkinnon osan ryhmä perustutkinnon tutkinnon osilla, hylätyn arvosanan kielto tutkinnon osilla, oppisopimus osaamisen hankkimistapana vain työnantajan tiedoin sekä päällekkäisten opiskeluoikeuksien tunnistus samalla perusteella.
 - Ahvenanmaan ammatillisen koulutuksen tutkinnot validoidaan ePerusteita vasten kuten manner-Suomessa: perusteen on löydyttävä diaarinumerolla ja oltava voimassa, ja osaamisalojen, tutkintonimikkeiden ja tutkinnon osien on löydyttävä perusteen rakenteesta. Koulutustyyppi päätellään perusteesta eikä enää koulutuskoodista.
 - Ahvenanmaan ammatillisessa koulutuksessa tunnustettua osaamista ei voi merkitä rahoituksen piirissä olevaksi (`tunnustettu.rahoituksenPiirissä`).

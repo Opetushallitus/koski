@@ -288,6 +288,30 @@ class OppijaValidationAmmatillinenSpec extends TutkinnonPerusteetTest[Ammatillin
                 })
             }
 
+            "Kielivalinnallisen osa-alueen laajuutta verrataan perusteen saman kielen osa-alueeseen, VVTK" - {
+              def suoritus(laajuus: Double) = ajoneuvoalanPerustutkinnonSuoritus().copy(
+                osasuoritukset = Some(List(
+                  yhteisenTutkinnonOsanSuoritus("106727", "Viestintä- ja vuorovaikutusosaaminen", k3, laajuus.toFloat).copy(
+                    osasuoritukset = Some(List(
+                      YhteisenTutkinnonOsanOsaAlueenSuoritus(koulutusmoduuli = AmmatillisenTutkinnonViestintäJaVuorovaikutusKielivalinnalla(Koodistokoodiviite("VVTK", "ammatillisenoppiaineet"), Koodistokoodiviite("FI", "kielivalikoima"), pakollinen = true, Some(LaajuusOsaamispisteissä(laajuus))), arviointi = Some(List(arviointiKiitettävä)))
+                    )),
+                    arviointi = None,
+                    vahvistus = None,
+                  )))
+              )
+              "Suomi toisena kotimaisena kielenä, 2 osp" in (
+                setupOppijaWithOpiskeluoikeus(henkilö = KoskiSpecificMockOppijat.tyhjä, opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(suoritus(2)))) {
+                  verifyResponseStatusOk()
+                })
+              "Suomi toisena kotimaisena kielenä, 1 osp" in (
+                setupOppijaWithOpiskeluoikeus(henkilö = KoskiSpecificMockOppijat.tyhjä, opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(suoritus(1)))) {
+                  verifyResponseStatus(400,
+                    KoskiErrorCategory.badRequest.validation.laajuudet.suorituksenLaajuusEiVastaaRakennetta(
+                      "Osa-alueen 'Viestintä ja vuorovaikutus toisella kotimaisella kielellä, suomi' (VVTK) pakollisen osan laajuus oltava perusteen mukaan 2 (oli 1.0)")
+                  )
+                })
+            }
+
             "Osa-alueiden yhteenlaskettu laajuus" - {
               "On alle 35" - {
                 val yhtSuoritus = yhteisenTutkinnonOsanSuoritus("400012", "Viestintä- ja vuorovaikutusosaaminen", k3, 11).copy(
