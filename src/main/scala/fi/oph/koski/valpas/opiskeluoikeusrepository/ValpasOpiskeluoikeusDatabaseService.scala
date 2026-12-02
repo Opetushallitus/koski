@@ -1673,7 +1673,7 @@ class ValpasOpiskeluoikeusDatabaseService(
       ) AS toisen_asteen_suorituksia
   )
   -- ********************************************************************************************************
-  -- CTE: VALMISTUNEET YO-TUTKINNOT JA IB DIPLOMAT
+  -- CTE: VALMISTUNEET YO-TUTKINNOT JA IB DIPLOMAT (IBO)
   --      Pitää hakea erikseen, koska tilatiedot ovat erilaiset
   -- ********************************************************************************************************
   , yo_tai_ib_diploma_opiskeluoikeus AS (
@@ -1710,7 +1710,7 @@ class ValpasOpiskeluoikeusDatabaseService(
       FROM
         oppija_oid
         JOIN r_opiskeluoikeus ON r_opiskeluoikeus.oppija_oid = oppija_oid.oppija_oid
-          AND r_opiskeluoikeus.koulutusmuoto IN ('ylioppilastutkinto', 'ibdiploma')
+          AND r_opiskeluoikeus.koulutusmuoto IN ('ylioppilastutkinto', 'ibdiplomaibo')
         JOIN r_paatason_suoritus ON r_paatason_suoritus.opiskeluoikeus_oid = r_opiskeluoikeus.opiskeluoikeus_oid
           AND r_paatason_suoritus.vahvistus_paiva IS NOT NULL
           AND r_paatason_suoritus.vahvistus_paiva <= $tarkastelupäivä
@@ -1748,7 +1748,7 @@ class ValpasOpiskeluoikeusDatabaseService(
         ) AS kaikki_paatason_suoritukset
       )
   -- ********************************************************************************************************
-  -- CTE: MUUT KUIN PERUSOPETUS/ISH/ESH/YO/IB DIPLOMA
+  -- CTE: MUUT KUIN PERUSOPETUS/ISH/ESH/YO/IB DIPLOMA (IBO)
   --      Pitää hakea erikseen, koska säännöt päätason suorituksen kenttien osalta ovat erilaiset, koska datat ovat erilaiset
   -- ********************************************************************************************************
   , muu_opiskeluoikeus AS (
@@ -1812,7 +1812,7 @@ class ValpasOpiskeluoikeusDatabaseService(
         AND r_opiskeluoikeus.koulutusmuoto <> 'perusopetus'
         AND r_opiskeluoikeus.koulutusmuoto <> 'internationalschool'
         AND r_opiskeluoikeus.koulutusmuoto <> 'ylioppilastutkinto'
-        AND r_opiskeluoikeus.koulutusmuoto <> 'ibdiploma'
+        AND r_opiskeluoikeus.koulutusmuoto <> 'ibdiplomaibo'
         AND r_opiskeluoikeus.koulutusmuoto <> 'europeanschoolofhelsinki'
       LEFT JOIN r_opiskeluoikeus_aikajakso aikajakson_keskella
         ON aikajakson_keskella.opiskeluoikeus_oid = r_opiskeluoikeus.opiskeluoikeus_oid

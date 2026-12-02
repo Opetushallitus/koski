@@ -5,7 +5,7 @@ import fi.oph.koski.schema.annotation.KoodistoKoodiarvo
 import fi.oph.scalaschema.annotation.Title
 
 
-@Title("IB Diploma -opiskeluoikeus")
+@Title("IB Diploman (IBO) opiskeluoikeus")
 case class AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
@@ -13,7 +13,7 @@ case class AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus(
   koulutustoimija: Option[Koulutustoimija],
   tila: AktiivisetJaPäättyneetOpinnotOpiskeluoikeudenTila,
   suoritukset: List[AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus],
-  @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.ibdiploma.koodiarvo)
+  @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.ibdiplomaibo.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
 ) extends AktiivisetJaPäättyneetOpinnotKoskeenTallennettavaOpiskeluoikeus {
 
@@ -28,12 +28,12 @@ case class AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus(
   override def withoutSisältyyOpiskeluoikeuteen: AktiivisetJaPäättyneetOpinnotKoskeenTallennettavaOpiskeluoikeus = this
 }
 
-@Title("IB Diploman suoritus")
+@Title("IB Diploman (IBO) suoritus")
 case class AktiivisetJaPäättyneetOpinnotIBDiplomanSuoritus(
   koulutusmoduuli: AktiivisetJaPäättyneetOpinnotIBDiplomanKoulutusmoduuli,
   vahvistus: Option[Vahvistus],
   toimipiste: Option[Toimipiste],
-  @KoodistoKoodiarvo("ibdiploma")
+  @KoodistoKoodiarvo("ibdiplomaibo")
   tyyppi: schema.Koodistokoodiviite,
 ) extends Suoritus
 

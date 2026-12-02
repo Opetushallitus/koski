@@ -337,7 +337,7 @@ class SuoritetutTutkinnotServiceSpec
     }
   }
 
-  "IB Diploma" - {
+  "IB Diploma (IBO)" - {
     "vahvistetun tutkinnon tiedot palautetaan ilman IB-koulutuksen opiskeluoikeutta" in {
       val oppija = KoskiSpecificMockOppijat.ibDiploma
 

@@ -851,7 +851,7 @@ class OmaDataOAuth2BackendSpec
           verifyOpiskeluoikeusJaSuoritus(actualOo, actualSuoritus, expectedOoData, expectedSuoritusData)
         }
       }
-      "IB Diploma palautetaan" in {
+      "IB Diploma (IBO) palautetaan" in {
         val oppija = KoskiSpecificMockOppijat.ibDiploma
 
         // Oletuskäyttäjällä ei ole oikeuksia IBO:n opiskeluoikeuksiin.
@@ -926,7 +926,7 @@ class OmaDataOAuth2BackendSpec
           verifyOpiskeluoikeusJaSuoritus(actualOo, Seq(actualSuoritus), expectedOoData, Seq(expectedSuoritusData))
         }
       }
-      "IB Diploma palautetaan" in {
+      "IB Diploma (IBO) palautetaan" in {
         val oppija = KoskiSpecificMockOppijat.ibDiploma
 
         // Oletuskäyttäjällä ei ole oikeuksia IBO:n opiskeluoikeuksiin.

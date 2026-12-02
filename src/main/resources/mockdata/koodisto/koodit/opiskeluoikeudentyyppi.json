@@ -733,18 +733,18 @@
   {
     "metadata": [
       {
-        "nimi": "IB Diploma",
+        "nimi": "IB Diploma (IBO)",
         "kuvaus": "",
-        "lyhytNimi": "IB Diploma",
+        "lyhytNimi": "IB Diploma (IBO)",
         "kieli": "FI"
       },
       {
-        "nimi": "IB Diploma",
+        "nimi": "IB Diploma (IBO)",
         "kuvaus": "",
         "kieli": "SV"
       },
       {
-        "nimi": "IB Diploma",
+        "nimi": "IB Diploma (IBO)",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -758,8 +758,8 @@
         "passive": false
       }
     ],
-    "koodiUri": "opiskeluoikeudentyyppi_ibdiploma",
+    "koodiUri": "opiskeluoikeudentyyppi_ibdiplomaibo",
     "versio": 1,
-    "koodiArvo": "ibdiploma"
+    "koodiArvo": "ibdiplomaibo"
   }
 ]

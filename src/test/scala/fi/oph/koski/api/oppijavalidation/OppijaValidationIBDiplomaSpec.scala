@@ -75,7 +75,7 @@ class OppijaValidationIBDiplomaSpec
       )),
     )
     putOpiskeluoikeus(koulunDiploma, henkilö = henkilö, headers = authHeaders(MockUsers.kalle) ++ jsonContent) {
-      verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ibdiploma.vääräOrganisaatio())
+      verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ibdiplomaibo.vääräOrganisaatio())
     }
   }
 
@@ -97,7 +97,7 @@ class OppijaValidationIBDiplomaSpec
   "Koulutustoimija tarkistetaan, vaikka se päätellään oppilaitoksesta" in {
     // Rajapinnan kautta koulutustoimija ei voi poiketa oppilaitoksesta päätellystä, joten sääntöä kokeillaan suoraan.
     val diploma = defaultOpiskeluoikeus.copy(koulutustoimija = Some(Koulutustoimija(MockOrganisaatiot.helsinginKaupunki)))
-    IBDiplomaValidation.validateOrganisaatiot(diploma) should equal(KoskiErrorCategory.badRequest.validation.ibdiploma.vääräOrganisaatio())
+    IBDiplomaValidation.validateOrganisaatiot(diploma) should equal(KoskiErrorCategory.badRequest.validation.ibdiplomaibo.vääräOrganisaatio())
   }
 
   "Voi kirjoittaa International schoolin opiskeluoikeuden perusteella" in {
@@ -112,7 +112,7 @@ class OppijaValidationIBDiplomaSpec
 
   "Ei voi kirjoittaa, jos oppijalla ei ole IB-koulutuksen eikä International schoolin opiskeluoikeutta" in {
     setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus, henkilö = KoskiSpecificMockOppijat.tyhjä) {
-      verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ibdiploma.puuttuvaKoulutus())
+      verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ibdiplomaibo.puuttuvaKoulutus())
     }
   }
 
@@ -122,7 +122,7 @@ class OppijaValidationIBDiplomaSpec
     }
 
     putOpiskeluoikeus(defaultOpiskeluoikeus, henkilö = henkilö) {
-      verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ibdiploma.puuttuvaKoulutus())
+      verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ibdiplomaibo.puuttuvaKoulutus())
     }
   }
 
@@ -132,7 +132,7 @@ class OppijaValidationIBDiplomaSpec
     }
 
     putOpiskeluoikeus(defaultOpiskeluoikeus, henkilö = henkilö) {
-      verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ibdiploma.puuttuvaKoulutus())
+      verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ibdiplomaibo.puuttuvaKoulutus())
     }
   }
 

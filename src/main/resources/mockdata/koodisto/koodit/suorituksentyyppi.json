@@ -4151,19 +4151,19 @@
   {
     "metadata": [
       {
-        "nimi": "IB Diploma",
+        "nimi": "IB Diploma (IBO)",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "FI"
       },
       {
-        "nimi": "IB Diploma",
+        "nimi": "IB Diploma (IBO)",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "SV"
       },
       {
-        "nimi": "IB Diploma",
+        "nimi": "IB Diploma (IBO)",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "EN"
@@ -4172,26 +4172,26 @@
     "withinCodeElements": [],
     "includesCodeElements": [],
     "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ibdiploma",
+    "koodiUri": "suorituksentyyppi_ibdiplomaibo",
     "versio": 1,
-    "koodiArvo": "ibdiploma"
+    "koodiArvo": "ibdiplomaibo"
   },
   {
     "metadata": [
       {
-        "nimi": "IB Diploman oppiaine",
+        "nimi": "IB Diploman (IBO) oppiaine",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "FI"
       },
       {
-        "nimi": "IB Diploma-läroämne",
+        "nimi": "IB Diploma (IBO)-läroämne",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "SV"
       },
       {
-        "nimi": "IB Diploma subject",
+        "nimi": "IB Diploma (IBO) subject",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "EN"
@@ -4200,26 +4200,26 @@
     "withinCodeElements": [],
     "includesCodeElements": [],
     "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ibdiplomanoppiaine",
+    "koodiUri": "suorituksentyyppi_ibdiplomanibooppiaine",
     "versio": 1,
-    "koodiArvo": "ibdiplomanoppiaine"
+    "koodiArvo": "ibdiplomanibooppiaine"
   },
   {
     "metadata": [
       {
-        "nimi": "IB Diploman core-suoritus",
+        "nimi": "IB Diploman (IBO) core-suoritus",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "FI"
       },
       {
-        "nimi": "IB Diploma core-prestation",
+        "nimi": "IB Diploma (IBO) core-prestation",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "SV"
       },
       {
-        "nimi": "IB Diploma core element",
+        "nimi": "IB Diploma (IBO) core element",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "EN"
@@ -4228,8 +4228,8 @@
     "withinCodeElements": [],
     "includesCodeElements": [],
     "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ibdiplomancore",
+    "koodiUri": "suorituksentyyppi_ibdiplomanibocore",
     "versio": 1,
-    "koodiArvo": "ibdiplomancore"
+    "koodiArvo": "ibdiplomanibocore"
   }
 ]

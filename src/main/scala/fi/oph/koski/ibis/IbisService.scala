@@ -128,7 +128,7 @@ object IbisService {
     if (oppijat.size > 1) {
       Left(IbisKonversiovirhe(iboTunniste, List("IBO-tunnisteella löytyy usean oppijan opiskeluoikeuksia")))
     } else if (diplomat.size > 1) {
-      Left(IbisKonversiovirhe(iboTunniste, List("IBO-tunnisteella löytyy useampi IB Diploma -opiskeluoikeus")))
+      Left(IbisKonversiovirhe(iboTunniste, List("IBO-tunnisteella löytyy useampi IB Diploman (IBO) opiskeluoikeus")))
     } else {
       oppijat.headOption
         .map(oppijaOid => IbisYhdistettyOppija(oppijaOid, diplomat.headOption.flatMap(_.opiskeluoikeus.oid)))

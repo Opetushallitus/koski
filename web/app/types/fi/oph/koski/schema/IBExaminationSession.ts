@@ -1,5 +1,5 @@
 /**
- * IB-tutkintokerta (examination session), joita on vuosittain kaksi: toukokuu ja marraskuu
+ * IB Diploma (IBO) examination session, joita on vuosittain kaksi: toukokuu ja marraskuu
  *
  * @see `fi.oph.koski.schema.IBExaminationSession`
  */

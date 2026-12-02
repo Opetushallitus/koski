@@ -8,7 +8,7 @@
   },
   "opiskeluoikeudet" : [ {
     "oppilaitos" : {
-      "oid" : "1.2.246.562.10.61324755312"
+      "oid" : "1.2.246.562.10.58749965420"
     },
     "tila" : {
       "opiskeluoikeusjaksot" : [ {
@@ -31,12 +31,12 @@
         }
       },
       "toimipiste" : {
-        "oid" : "1.2.246.562.10.61324755312"
+        "oid" : "1.2.246.562.10.58749965420"
       },
       "vahvistus" : {
         "päivä" : "2016-07-06",
         "myöntäjäOrganisaatio" : {
-          "oid" : "1.2.246.562.10.61324755312"
+          "oid" : "1.2.246.562.10.58749965420"
         }
       },
       "examinationSession" : {
@@ -50,7 +50,7 @@
         "koodistoUri" : "ibdiplomaresult"
       },
       "tyyppi" : {
-        "koodiarvo" : "ibdiploma",
+        "koodiarvo" : "ibdiplomaibo",
         "koodistoUri" : "suorituksentyyppi"
       },
       "osasuoritukset" : [ {
@@ -82,7 +82,7 @@
         } ],
         "additionalSubject" : false,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanoppiaine",
+          "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -114,7 +114,7 @@
         } ],
         "additionalSubject" : false,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanoppiaine",
+          "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -142,7 +142,7 @@
         } ],
         "additionalSubject" : false,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanoppiaine",
+          "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -170,7 +170,7 @@
         } ],
         "additionalSubject" : false,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanoppiaine",
+          "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -198,7 +198,7 @@
         } ],
         "additionalSubject" : false,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanoppiaine",
+          "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -226,7 +226,7 @@
         } ],
         "additionalSubject" : false,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanoppiaine",
+          "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -254,7 +254,7 @@
         } ],
         "additionalSubject" : true,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanoppiaine",
+          "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -283,7 +283,7 @@
           "hyväksytty" : true
         } ],
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomancore",
+          "koodiarvo" : "ibdiplomanibocore",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -306,13 +306,13 @@
           "hyväksytty" : true
         } ],
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomancore",
+          "koodiarvo" : "ibdiplomanibocore",
           "koodistoUri" : "suorituksentyyppi"
         }
       } ]
     } ],
     "tyyppi" : {
-      "koodiarvo" : "ibdiploma",
+      "koodiarvo" : "ibdiplomaibo",
       "koodistoUri" : "opiskeluoikeudentyyppi"
     },
     "iboTunniste" : "dip123",

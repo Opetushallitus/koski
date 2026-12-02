@@ -280,7 +280,7 @@ class PaallekkaisetOpiskeluoikeudetSpec extends AnyFreeSpec with Raportointikant
       }) shouldBe true
     }
 
-    "Päällekkäisten opiskeluoikeuksien raportti ei sisällä IB Diploman opiskeluoikeuksia" - {
+    "Päällekkäisten opiskeluoikeuksien raportti ei sisällä IB Diploman (IBO) opiskeluoikeuksia" - {
       "Päällekkäisenä opiskeluoikeutena" in {
         daninRivit(stadinRaportti).map(_.paallekkainenKoulutusmuoto) shouldBe(Seq("ibtutkinto"))
       }

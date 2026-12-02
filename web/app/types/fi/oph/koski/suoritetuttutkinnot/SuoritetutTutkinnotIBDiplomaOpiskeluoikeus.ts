@@ -11,7 +11,7 @@ import { Oppilaitos } from './Oppilaitos'
  */
 export type SuoritetutTutkinnotIBDiplomaOpiskeluoikeus = {
   $class: 'fi.oph.koski.suoritetuttutkinnot.SuoritetutTutkinnotIBDiplomaOpiskeluoikeus'
-  tyyppi: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiploma'>
+  tyyppi: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiplomaibo'>
   oid?: string
   koulutustoimija?: Koulutustoimija
   versionumero?: number
@@ -21,7 +21,7 @@ export type SuoritetutTutkinnotIBDiplomaOpiskeluoikeus = {
 
 export const SuoritetutTutkinnotIBDiplomaOpiskeluoikeus = (
   o: {
-    tyyppi?: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiploma'>
+    tyyppi?: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiplomaibo'>
     oid?: string
     koulutustoimija?: Koulutustoimija
     versionumero?: number
@@ -30,7 +30,7 @@ export const SuoritetutTutkinnotIBDiplomaOpiskeluoikeus = (
   } = {}
 ): SuoritetutTutkinnotIBDiplomaOpiskeluoikeus => ({
   tyyppi: Koodistokoodiviite({
-    koodiarvo: 'ibdiploma',
+    koodiarvo: 'ibdiplomaibo',
     koodistoUri: 'opiskeluoikeudentyyppi'
   }),
   suoritukset: [],

@@ -136,13 +136,13 @@ describe("Kansalaisen näkymä", () => {
     await expectNotValpasOppija()
   })
 
-  it("Näyttää IB Diploman YO-tutkinnon tapaan", async () => {
+  it("Näyttää IB Diploman (IBO) YO-tutkinnon tapaan", async () => {
     await loginKansalainenAs(omatTiedotPath, hetut.ibDiplomastaValmistunut)
     await oppijaHeaderEquals("IB-Diplomasta-valmistunut Valpas", "15.3.2004")
     await opiskeluhistoriaEquals(
       merge(
         historiaOpintoOikeus({
-          otsikko: "IB Diploma 2021",
+          otsikko: "IB Diploma (IBO) 2021",
           tila: "Valmistunut",
           toimipiste: "International Baccalaureate Organization",
           päättymispäivä: "6.7.2021",

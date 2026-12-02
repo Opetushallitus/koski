@@ -47,14 +47,14 @@ class ValpasOppijaLaajatTiedotServiceSpec extends ValpasOppijaTestBase {
       result.oppija.opiskelee shouldBe true
     }
 
-    "IB Diploma" - {
+    "IB Diploma (IBO)" - {
       lazy val oppija = KoskiApplicationForTests.valpasOpiskeluoikeusDatabaseService
         .getOppija(ValpasMockOppijat.ibDiplomastaValmistunut.oid, rajaaOVKelpoisiinOpiskeluoikeuksiin = true, haeMyösOppivelvollisuudestaVapautettu = false)
         .map(oppijaLaajatTiedotService.asValpasOppijaLaajatTiedot())
         .get.toOption.get
 
       "palautetaan YO-tutkinnon tapaan valmistuneena oppivelvollisuuden suorittamiseen kelpaavana opiskeluoikeutena" in {
-        val diploma = oppija.opiskeluoikeudet.find(_.tyyppi.koodiarvo == "ibdiploma").get
+        val diploma = oppija.opiskeluoikeudet.find(_.tyyppi.koodiarvo == "ibdiplomaibo").get
         diploma.oppilaitos.oid should equal(IBO.oid)
         diploma.oppivelvollisuudenSuorittamiseenKelpaava should be(true)
         diploma.perusopetuksenJälkeinenTiedot.map(t => (t.alkamispäivä, t.päättymispäivä, t.tarkastelupäivänTila.koodiarvo)) should equal(

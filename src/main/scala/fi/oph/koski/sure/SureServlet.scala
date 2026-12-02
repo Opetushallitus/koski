@@ -44,7 +44,7 @@ class SureServlet(implicit val application: KoskiApplication)
               OppijaOidHaku(oids),
               NotSuorituksenTyyppi(vstvapaatavoitteinenkoulutus),
               NotSuorituksenTyyppi(vstosaamismerkki),
-              NotSuorituksenTyyppi(Koodistokoodiviite("ibdiploma", "suorituksentyyppi"))
+              NotSuorituksenTyyppi(Koodistokoodiviite("ibdiplomaibo", "suorituksentyyppi"))
             ),
             paginationSettings = None,
             queryForAuditLog = "oids=" + oids.take(2).mkString(",") + ",...(" + oids.size + ")"

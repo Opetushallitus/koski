@@ -457,7 +457,7 @@ class OppivelvollisuustietoSpec
         }
       }
 
-      "Jos on suorittanut IB Diploman, käytetään päättymispäivänä päivää, joka lopettaa aikaisemmin oikeuden maksuttomuuteen tai oppivelvollisuuteen" - {
+      "Jos on suorittanut IB Diploman (IBO), käytetään päättymispäivänä päivää, joka lopettaa aikaisemmin oikeuden maksuttomuuteen tai oppivelvollisuuteen" - {
         "Vahvistuspäivä päättää molemmat aikaisemmin" in {
           clearAndInsert(master, ibTutkinto(ibTutkinnonVahvistus = Some(date(2021, 6, 4))).copy(iboTunniste = Some(ExamplesIBDiploma.iboTunniste)).withLisääPuuttuvaMaksuttomuustieto)
           putOpiskeluoikeudet(List(ibDiploma(vahvistuspäivä = date(2021, 7, 6))), master, authHeaders(MockUsers.paakayttaja) ++ jsonContent) {

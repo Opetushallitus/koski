@@ -439,11 +439,11 @@ class SuoritusjakoSpec extends AnyFreeSpec with SuoritusjakoTestMethods with Mat
         )))
       }
 
-      "jaetun IB Diploman salaisuudella" in {
+      "jaetun IB Diploman (IBO) salaisuudella" in {
         val json =
           s"""[{
           "oppilaitosOid": "${IBO.oid}",
-          "suorituksenTyyppi": "ibdiploma",
+          "suorituksenTyyppi": "ibdiplomaibo",
           "koulutusmoduulinTunniste": "301102"
         }]"""
 
@@ -460,7 +460,7 @@ class SuoritusjakoSpec extends AnyFreeSpec with SuoritusjakoTestMethods with Mat
           lähdejärjestelmänId = None,
           opiskeluoikeusOid = None,
           oppilaitosOid = Some(IBO.oid),
-          suorituksenTyyppi = "ibdiploma",
+          suorituksenTyyppi = "ibdiplomaibo",
           koulutusmoduulinTunniste = "301102"
         )))
       }

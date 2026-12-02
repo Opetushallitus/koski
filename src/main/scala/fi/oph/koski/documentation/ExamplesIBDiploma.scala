@@ -84,6 +84,6 @@ object ExamplesIBDiploma {
   )
 
   val examples: List[Example] = List(
-    Example("ibdiploma", "IBO:n myöntämä IB Diploma, joka on tuotu IBIS-tulostiedostosta", Oppija(asUusiOppija(KoskiSpecificMockOppijat.ibDiploma), List(opiskeluoikeus)), 400)
+    Example("ibdiplomaibo", "IBO:n myöntämä IB Diploma (IBO), joka on tuotu IBIS-tulostiedostosta", Oppija(asUusiOppija(KoskiSpecificMockOppijat.ibDiploma), List(opiskeluoikeus)), 400)
   )
 }
