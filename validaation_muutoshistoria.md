@@ -3,6 +3,7 @@
 ## 2.12.2026
 
 - Ahvenanmaan ammatilliseen koulutukseen (`ahvenanmaanammatillinenkoulutus`) sovelletaan manner-Suomen ammatillisen koulutuksen validaatioita lukuun ottamatta korotusta ja VOS-uudistuksen rajapäiviä koskevia sääntöjä. Uusia sääntöjä ovat mm. yksi päätason suoritus opiskeluoikeudessa, valmiin perustutkinnon keskiarvo ja vähintään 35 osaamispisteen yhteiset tutkinnon osat, tutkinnon osan ryhmä perustutkinnon tutkinnon osilla, hylätyn arvosanan kielto tutkinnon osilla, oppisopimus osaamisen hankkimistapana vain työnantajan tiedoin sekä päällekkäisten opiskeluoikeuksien tunnistus samalla perusteella.
+- Ahvenanmaan ammatillisen koulutuksen tutkinnot validoidaan ePerusteita vasten kuten manner-Suomessa: perusteen on löydyttävä diaarinumerolla ja oltava voimassa, ja osaamisalojen, tutkintonimikkeiden ja tutkinnon osien on löydyttävä perusteen rakenteesta. Koulutustyyppi päätellään perusteesta eikä enää koulutuskoodista.
 
 ## 30.11.2026
 

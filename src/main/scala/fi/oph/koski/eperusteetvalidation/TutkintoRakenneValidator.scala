@@ -27,7 +27,7 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
     vaadittuPerusteenVoimassaolopäivä: LocalDate,
     oo: KoskeenTallennettavaOpiskeluoikeus): HttpStatus = {
     suoritus match {
-      case tutkintoSuoritus: AmmatillisenTutkinnonSuoritus =>
+      case tutkintoSuoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus =>
         validateKoulutustyypitJaHaeRakenteet(tutkintoSuoritus.koulutusmoduuli, Some(ammatillisetKoulutustyypit), Some(vaadittuPerusteenVoimassaolopäivä), Some(tutkintoSuoritus)) match {
           case Left(status) => status
           case Right(rakenteet) =>
@@ -77,7 +77,7 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
         HttpStatus.justStatus(validateKoulutustyypitJaHaeRakenteet(n.tutkinto, Some(ammatillisetKoulutustyypit), Some(vaadittuPerusteenVoimassaolopäivä)))
       case suoritus: AikuistenPerusopetuksenOppimääränSuoritus =>
         HttpStatus.justStatus(validateKoulutustyypitJaHaeRakenteet(suoritus.koulutusmoduuli, Some(List(aikuistenPerusopetus)), Some(vaadittuPerusteenVoimassaolopäivä), Some(suoritus)))
-      case suoritus: AmmatillisenTutkinnonOsittainenSuoritus =>
+      case suoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus =>
         validateKoulutustyypitJaHaeRakenteet(
           suoritus.koulutusmoduuli,
           Some(ammatillisetKoulutustyypit),
@@ -215,9 +215,6 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
         HttpStatus.justStatus(
           validateKoulutustyypitJaHaeRakenteet(s.koulutusmoduuli, Some(List(taiteenperusopetus)), Some(vaadittuPerusteenVoimassaolopäivä))
         ).onSuccess(validateTaiteenPerusopetuksenPerusteenDiaarinumero2017(s))
-      case _: AhvenanmaanAmmatillinenPäätasonSuoritus =>
-        // TODO TOR-2837: ohitetaan, kunnes kaikki Ahvenanmaan tutkinnot on todettu manner-Suomen perusteiden mukaisiksi (ks. AhvenanmaanAmmatillinen.scala).
-        HttpStatus.ok
       case _ =>
         suoritus.koulutusmoduuli match {
           case d: Esiopetus =>
@@ -322,7 +319,7 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
   }
 
   private def validateTutkintoField(
-    tutkintoSuoritus: AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus,
+    tutkintoSuoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus,
     osaSuoritus: MahdollisestiToiseenTutkintoonLiittyväTutkinnonOsanSuoritus
   ): HttpStatus = (tutkintoSuoritus.koulutusmoduuli.perusteenDiaarinumero, osaSuoritus.tutkinto.flatMap(_.perusteenDiaarinumero)) match {
     case (Some(tutkinnonDiaari), Some(osanDiaari)) if tutkinnonDiaari == osanDiaari =>
@@ -369,7 +366,7 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
   }
 
   private def validateDiaarinumerollinenAmmatillinen(suoritus: PäätasonSuoritus, vaadittuPerusteenVoimassaolopäivä: LocalDate) = suoritus.koulutusmoduuli match {
-    case koulutusmoduuli: Diaarinumerollinen if suoritus.isInstanceOf[AmmatillinenPäätasonSuoritus] =>
+    case koulutusmoduuli: Diaarinumerollinen if suoritus.isInstanceOf[AmmatillinenPäätasonSuoritus] || suoritus.isInstanceOf[MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus] =>
       validateKoulutusmoduulinTunniste(koulutusmoduuli.tunniste, koulutusmoduuli.perusteenDiaarinumero, vaadittuPerusteenVoimassaolopäivä)
     case _ => HttpStatus.ok
   }

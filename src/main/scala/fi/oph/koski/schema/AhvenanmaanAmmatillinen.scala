@@ -33,11 +33,8 @@ import fi.oph.scalaschema.annotation._
 // Perusteet: Ahvenanmaan Läroplansgrunder (2025) edellyttää, että ammatilliset tutkinnon osat
 // noudattavat voimassa olevia manner-Suomen perusteita (6.2.1), ja todistukset viittaavat niihin
 // (esim. OPH-5085-2021, OPH-5162-2021). Yhteisten tutkinnon osien rakenne ja laajuudet ovat sen
-// sijaan Ahvenanmaan omat (6.2.2), joten manner-Suomen YTO-säännöt eivät sellaisenaan sovi.
-//
-// Tekemättä:
-// - ePerusteet-validointi on ohitettu (TODO TOR-2837), kunnes kaikista Ahvenanmaan tutkinnoista
-//   tiedetään, että ne noudattavat manner-Suomen perusteita.
+// sijaan Ahvenanmaan omat (6.2.2), joten manner-Suomen YTO-säännöt eivät välttämättä sovi niihin.
+// Tutkinnot validoidaan silti ePerusteita vasten ja manner-Suomen säännöillä.
 //
 // Osasuoritusten on toteutettava AmmatillisenTutkinnonOsanLisätiedollinen, jotta
 // FilterNonAnnotationableSensitiveData piilottaa mukautetun arvioinnin lisätiedot.

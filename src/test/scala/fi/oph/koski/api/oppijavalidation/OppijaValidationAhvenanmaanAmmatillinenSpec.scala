@@ -189,19 +189,33 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
       }
     }
 
-    // TODO TOR-2837: ePerusteet-validointi on ohitettu, kunnes kaikki Ahvenanmaan tutkinnot on todettu manner-Suomen perusteiden mukaisiksi.
-    "ePerusteista puuttuva diaarinumero hyväksytään ja koulutustyyppi päätellään koulutuskoodista" in {
-      val tuntemattomallaDiaarinumerolla = AhvenanmaanAmmatillisenTutkinnonSuoritus(
-        koulutusmoduuli = ajoneuvoalanPerustutkinto.copy(perusteenDiaarinumero = Some("ÅLR-TESTI/1")),
-        toimipiste = ålandsYrkesgymnasiumToimipiste,
-        suorituskieli = ruotsinKieli
-      )
-      setupOppijaWithOpiskeluoikeus(keskeneräinen(tuntemattomallaDiaarinumerolla)) {
-        verifyResponseStatusOk()
+    "Tutkinto validoidaan ePerusteita vasten" - {
+      "Koulutustyyppi päätellään perusteesta" in {
+        setupOppijaWithOpiskeluoikeus(tutkinto(Nil)) {
+          verifyResponseStatusOk()
+        }
+        lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.head.koulutusmoduuli match {
+          case k: AmmatillinenTutkintoKoulutus => k.koulutustyyppi.map(_.koodiarvo) should equal(Some("1"))
+          case k => fail(s"Odottamaton koulutusmoduuli $k")
+        }
       }
-      lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.head.koulutusmoduuli match {
-        case k: AmmatillinenTutkintoKoulutus => k.koulutustyyppi.map(_.koodistoUri) should equal(Some("koulutustyyppi"))
-        case k => fail(s"Odottamaton koulutusmoduuli $k")
+
+      "Peruste, jota ei löydy ePerusteista, hylätään" in {
+        val tuntemattomallaDiaarinumerolla = AhvenanmaanAmmatillisenTutkinnonSuoritus(
+          koulutusmoduuli = ajoneuvoalanPerustutkinto.copy(perusteenDiaarinumero = Some("ÅLR-TESTI/1")),
+          toimipiste = ålandsYrkesgymnasiumToimipiste,
+          suorituskieli = ruotsinKieli
+        )
+        setupOppijaWithOpiskeluoikeus(keskeneräinen(tuntemattomallaDiaarinumerolla)) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.rakenne.tuntematonDiaari, ".*ÅLR-TESTI/1.*".r))
+        }
+      }
+
+      "Tutkinnon osa, jota ei ole perusteen rakenteessa, hylätään" in {
+        val autoalanTutkinnonOsa = ajoneuvonHuoltotyöt.copy(koulutusmoduuli = MuuValtakunnallinenTutkinnonOsa(Koodistokoodiviite("100016", "tutkinnonosat"), pakollinen = true, Some(LaajuusOsaamispisteissä(25))))
+        setupOppijaWithOpiskeluoikeus(tutkinto(List(autoalanTutkinnonOsa))) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.rakenne.tuntematonTutkinnonOsa, ".*ei löydy tutkintorakenteesta.*".r))
+        }
       }
     }
 
