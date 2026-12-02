@@ -23,7 +23,7 @@ import fi.oph.koski.mydata.{MyDataReactServlet, MyDataServlet}
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AuthorizationServerServlet, OmaDataOAuth2CASWorkaroundServlet, OmaDataOAuth2DiscoveryServlet, OmaDataOAuth2LogoutPostResponseServlet, OmaDataOAuth2PostResponseDebugServlet, OmaDataOAuth2ResourceOwnerReactServlet, OmaDataOAuth2ResourceOwnerServlet, OmaDataOAuth2ResourceServerServlet}
 import fi.oph.koski.omaopintopolkuloki.OmaOpintoPolkuLokiServlet
 import fi.oph.koski.omattiedot.{OmatTiedotHtmlServlet, OmatTiedotServlet, OmatTiedotServletV2}
-import fi.oph.koski.opiskeluoikeus.{OpiskeluoikeusServlet, OpiskeluoikeusValidationServlet}
+import fi.oph.koski.opiskeluoikeus.{KoodistonimienPaivitysServlet, OpiskeluoikeusServlet, OpiskeluoikeusValidationServlet}
 import fi.oph.koski.oppija.OppijaServlet
 import fi.oph.koski.oppilaitos.OppilaitosServlet
 import fi.oph.koski.oppivelvollisuustieto.OppivelvollisuustietoServlet
@@ -119,6 +119,7 @@ class ScalatraBootstrap extends LifeCycle with Logging with Timing with GlobalEx
     mount("/koski/api/opiskeluoikeus/perustiedot", new OpiskeluoikeudenPerustiedotServlet)
     mount("/koski/api/opiskeluoikeus/validate", new OpiskeluoikeusValidationServlet)
     mount("/koski/api/opiskeluoikeus/historia", new KoskiHistoryServlet)
+    mount("/koski/api/opiskeluoikeus/koodistonimet", new KoodistonimienPaivitysServlet)
     mount("/koski/api/opiskeluoikeus/suostumuksenperuutus", new SuostumuksenPeruutusServlet)
     mount("/koski/api/oppija", new OppijaServlet)
     mount("/koski/api/oppilaitos", new OppilaitosServlet)
