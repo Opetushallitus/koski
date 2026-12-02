@@ -20,15 +20,15 @@ class EPerusteetOpiskeluoikeusChangeValidator(
     uusiOpiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus
   ): HttpStatus = {
     (vanhaOpiskeluoikeus, uusiOpiskeluoikeus) match {
-      case (vanha: AmmatillinenOpiskeluoikeus, uusi: AmmatillinenOpiskeluoikeus) =>
+      case (vanha: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus, uusi: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus) =>
         validateTutkintokoodinTaiSuoritustavanMuutos(vanha, uusi)
       case _ => HttpStatus.ok
     }
   }
 
   private def validateTutkintokoodinTaiSuoritustavanMuutos(
-    vanhaOpiskeluoikeus: AmmatillinenOpiskeluoikeus,
-    uusiOpiskeluoikeus: AmmatillinenOpiskeluoikeus
+    vanhaOpiskeluoikeus: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus,
+    uusiOpiskeluoikeus: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus
   ): HttpStatus = {
     val vanhanSuoritustavat = suoritustavat(vanhaOpiskeluoikeus)
     val uudenSuoritustavat = suoritustavat(uusiOpiskeluoikeus)
@@ -48,8 +48,8 @@ class EPerusteetOpiskeluoikeusChangeValidator(
   }
 
   private def checkTutkintokooditLöytyvät(
-    vanhaOpiskeluoikeus: AmmatillinenOpiskeluoikeus,
-    uusiOpiskeluoikeus: AmmatillinenOpiskeluoikeus
+    vanhaOpiskeluoikeus: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus,
+    uusiOpiskeluoikeus: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus
   ): Boolean = {
     // Optimointi: Tarkistetaan eperusteista löytyvyys vain jos tarpeen eli jos tutkintokoodit eivät alustavasti mätsää
     val vanhanTutkintokoodit = tutkintokoodit(vanhaOpiskeluoikeus)
@@ -75,7 +75,7 @@ class EPerusteetOpiskeluoikeusChangeValidator(
     }
   }
 
-  private def tutkintokooditPoislukienPerusteestaLöytymättömät(oo: AmmatillinenOpiskeluoikeus, vaadittuPerusteenVoimassaolopäivä: LocalDate): List[String] = {
+  private def tutkintokooditPoislukienPerusteestaLöytymättömät(oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus, vaadittuPerusteenVoimassaolopäivä: LocalDate): List[String] = {
     oo.suoritukset.filter(suoritus =>
       suoritus.koulutusmoduuli match {
         case diaarillinen: DiaarinumerollinenKoulutus =>
@@ -91,15 +91,16 @@ class EPerusteetOpiskeluoikeusChangeValidator(
     ).map(_.koulutusmoduuli.tunniste.koodiarvo)
   }
 
-  private def tutkintokoodit(oo: AmmatillinenOpiskeluoikeus): List[String] = {
+  private def tutkintokoodit(oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus): List[String] = {
     oo.suoritukset.map(
       _.koulutusmoduuli.tunniste.koodiarvo
     )
   }
 
-  private def suoritustavat(oo: AmmatillinenOpiskeluoikeus): List[String] = {
+  private def suoritustavat(oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus): List[String] = {
     oo.suoritukset.collect {
       case osittainenTaiKokonainen: AmmatillisenTutkinnonOsittainenTaiKokoSuoritus => osittainenTaiKokonainen.suoritustapa.koodiarvo
+      case osittainenTaiKokonainen: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus => osittainenTaiKokonainen.suoritustapa.koodiarvo
       case _: NäyttötutkintoonValmistavanKoulutuksenSuoritus => "valmentava"
     }
   }

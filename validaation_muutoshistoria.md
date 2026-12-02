@@ -1,5 +1,9 @@
 # Koskeen tallennettavien tietojen validaatiosäännöt
 
+## 2.12.2026
+
+- Ahvenanmaan ammatilliseen koulutukseen (`ahvenanmaanammatillinenkoulutus`) sovelletaan manner-Suomen ammatillisen koulutuksen validaatioita lukuun ottamatta korotusta ja VOS-uudistuksen rajapäiviä koskevia sääntöjä. Uusia sääntöjä ovat mm. yksi päätason suoritus opiskeluoikeudessa, valmiin perustutkinnon keskiarvo ja vähintään 35 osaamispisteen yhteiset tutkinnon osat, tutkinnon osan ryhmä perustutkinnon tutkinnon osilla, hylätyn arvosanan kielto tutkinnon osilla, oppisopimus osaamisen hankkimistapana vain työnantajan tiedoin sekä päällekkäisten opiskeluoikeuksien tunnistus samalla perusteella.
+
 ## 30.11.2026
 
 - Ahvenanmaan perusopetuksen opiskeluoikeudesta, jossa on vahvistettu oppimäärän suoritus (`ahvenanmaanperusopetuksenoppimaara`), tulee löytyä vahvistettu 9. vuosiluokan suoritus myös silloin, kun oppilas on kotiopetuksessa oppimäärän vahvistuspäivänä. Ainoa poikkeus on oppimäärän suoritustapa erityinen tutkinto (vrt. 8.9.2026). Virheilmoitus on ruotsiksi.

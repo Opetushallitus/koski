@@ -34,7 +34,7 @@ object DuplikaattiValidation extends Logging {
 
     lazy val isAmmatillisenTutkinnonOsittainenTaiKokoTutkintoKoulutuksenSuoritus: Boolean =
       opiskeluoikeus.suoritukset.exists {
-        case _: AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus => true
+        case _: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus => true
         case _: NäyttötutkintoonValmistavanKoulutuksenSuoritus => true
         case _ => false
       }
@@ -83,17 +83,17 @@ object DuplikaattiValidation extends Logging {
 
     lazy val aiemminTallennettuOpiskeluoikeus = oppijanOpiskeluoikeudet.map(_.find(samaOo(opiskeluoikeus, _)))
 
-    def samaDiaarinumeroAmmatillinen(muuOpiskeluoikeus: AmmatillinenOpiskeluoikeus): Boolean = {
+    def samaDiaarinumeroAmmatillinen(muuOpiskeluoikeus: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus): Boolean = {
       val duplikaatinSallivatAmmatillisenKoulutuksenPerusteenDiaarinumerot: mutable.Buffer[String] =
         config.getStringList("validaatiot.duplikaatinSallivatAmmatillisenKoulutuksenPerusteenDiaarinumerot").asScala
 
       def diaarinumerot(oo: Opiskeluoikeus): List[String] = oo.suoritukset
-        .collect { case s: AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus => s }
+        .collect { case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus => s }
         .flatMap(s => s.koulutusmoduuli.perusteenDiaarinumero)
 
       opiskeluoikeus match {
-        case oo: AmmatillinenOpiskeluoikeus if diaarinumerot(oo).intersect(duplikaatinSallivatAmmatillisenKoulutuksenPerusteenDiaarinumerot).nonEmpty => false
-        case oo: AmmatillinenOpiskeluoikeus => diaarinumerot(oo).intersect(diaarinumerot(muuOpiskeluoikeus)).nonEmpty
+        case oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus if diaarinumerot(oo).intersect(duplikaatinSallivatAmmatillisenKoulutuksenPerusteenDiaarinumerot).nonEmpty => false
+        case oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus => diaarinumerot(oo).intersect(diaarinumerot(muuOpiskeluoikeus)).nonEmpty
         case _ => false
       }
     }
@@ -142,7 +142,7 @@ object DuplikaattiValidation extends Logging {
       // Sama diaarinumero ammatillisen tutkinnon osittaisilla tai koko suorituksilla ja päällekkäinen aikajakso
       // tai päällekkäinen aikajakso muissa tapauksissa
       oppijanMuutOpiskeluoikeudetSamaOppilaitosJaTyyppi.map(_.find {
-        case a: AmmatillinenOpiskeluoikeus if isAmmatillisenTutkinnonOsittainenTaiKokoTutkintoKoulutuksenSuoritus =>
+        case a: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus if isAmmatillisenTutkinnonOsittainenTaiKokoTutkintoKoulutuksenSuoritus =>
           samaDiaarinumeroAmmatillinen(a) && päällekkäinenAikajakso(a)
         case _: AmmatillinenOpiskeluoikeus if isAmmatillisenTutkinnonOsaaPienemmistäKokonaisuuksistaKoostuvaKoulutus => false
         case a: AmmatillinenOpiskeluoikeus => päällekkäinenAikajakso(a)
@@ -256,7 +256,7 @@ object DuplikaattiValidation extends Logging {
           throwIfConflictingExists(findNuortenPerusopetuksessaUseitaKeskeneräisiäVuosiluokanSuorituksia),
         )
       case _: AmmatillinenOpiskeluoikeus if isMuuAmmatillinenOpiskeluoikeus => HttpStatus.ok
-      case _: AmmatillinenOpiskeluoikeus => throwIfConflictingExists(findConflictingAmmatillinen)
+      case _: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus => throwIfConflictingExists(findConflictingAmmatillinen)
       case _: LukionOpiskeluoikeus if !isLukionOppimäärä => HttpStatus.ok
       case _: LukionOpiskeluoikeus if isLukionOppimäärä => throwIfConflictingExists(findSamaOppilaitosJaTyyppiSamaanAikaan)
       case _: VapaanSivistystyönOpiskeluoikeus if isJotpa || isVstVapaatavoitteinen => throwIfConflictingExists(findConflictingVstOpintokokonaisuudella)

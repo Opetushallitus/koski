@@ -10,7 +10,7 @@ object TilanAsettaminenKunVahvistettuSuoritusValidation {
      onEronnut(opiskeluoikeus) match {
       case true => {
         opiskeluoikeus match {
-          case _:EsiopetuksenOpiskeluoikeus | _:AmmatillinenOpiskeluoikeus | _:PerusopetuksenLisäopetuksenOpiskeluoikeus => {
+          case _:EsiopetuksenOpiskeluoikeus | _:MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus | _:PerusopetuksenLisäopetuksenOpiskeluoikeus => {
             validateYleisetSuoritukset(opiskeluoikeus)
           }
           case p:PerusopetuksenOpiskeluoikeus => {

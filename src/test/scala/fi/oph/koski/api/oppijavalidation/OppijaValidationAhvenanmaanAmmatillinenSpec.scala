@@ -111,12 +111,92 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
       }
     }
 
+    "Manner-Suomen ammatillisen koulutuksen validoinnit ovat käytössä" - {
+      "Opiskeluoikeudella voi olla vain yksi päätason suoritus" in {
+        val kaksiSuoritusta = tutkinto(Nil)
+        setupOppijaWithOpiskeluoikeus(kaksiSuoritusta.copy(suoritukset = kaksiSuoritusta.suoritukset ++ osittainen(Nil).suoritukset)) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ammatillinen.useampiPäätasonSuoritus())
+        }
+      }
+
+      "Valmiilla perustutkinnolla pitää olla keskiarvo" in {
+        setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus.copy(suoritukset = List(perustutkinnonSuoritus.copy(keskiarvo = None)))) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ammatillinen.valmiillaSuorituksellaPitääOllaKeskiarvo())
+        }
+      }
+
+      "Tutkinnon osan arvosana ei voi olla hylätty" in {
+        val hylätty = ajoneuvonHuoltotyöt.copy(arviointi = Some(List(AmmatillinenArviointi(Koodistokoodiviite("Hylätty", "arviointiasteikkoammatillinenhyvaksyttyhylatty"), date(2025, 5, 20)))))
+        setupOppijaWithOpiskeluoikeus(tutkinto(List(hylätty))) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.arviointi.epäsopivaArvosana, ".*arvosana ei voi olla hylätty".r))
+        }
+      }
+
+      "Perustutkinnon tutkinnon osalla pitää olla tutkinnon osan ryhmä" in {
+        setupOppijaWithOpiskeluoikeus(tutkinto(List(ajoneuvonHuoltotyöt.copy(tutkinnonOsanRyhmä = None)))) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.rakenne.tutkinnonOsanRyhmäPuuttuu, ".*puuttuu tutkinnonosan ryhmä.*".r))
+        }
+      }
+
+      "Valmiin perustutkinnon yhteisten tutkinnon osien laajuus on vähintään 35 osaamispistettä" in {
+        val ilmanYhteiskuntaJaTyöelämäosaamista = perustutkinnonSuoritus.copy(osasuoritukset = perustutkinnonSuoritus.osasuoritukset.map(_.filterNot(_ == yhteiskuntaJaTyöelämäosaaminen)))
+        setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus.copy(suoritukset = List(ilmanYhteiskuntaJaTyöelämäosaamista))) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.laajuudet.osasuoritustenLaajuuksienSumma, ".*yhteisten tutkinnon osien laajuuden tulee olla vähintään 35".r))
+        }
+      }
+
+      "Oppisopimusta ei voi merkitä osaamisen hankkimistavaksi ilman työnantajaa" in {
+        val oppisopimus = OsaamisenHankkimistapajakso(date(2025, 8, 15), None, OsaamisenHankkimistapaIlmanLisätietoja(Koodistokoodiviite("oppisopimus", "osaamisenhankkimistapa")))
+        val suoritus = tutkinto(Nil).suoritukset.collect { case s: AhvenanmaanAmmatillisenTutkinnonSuoritus => s.copy(osaamisenHankkimistavat = Some(List(oppisopimus))) }.head
+        setupOppijaWithOpiskeluoikeus(keskeneräinen(suoritus)) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.rakenne.deprekoituOsaamisenHankkimistapa())
+        }
+      }
+
+      "Katsotaan eronneeksi -tilaa ei voi asettaa, jos päätason suoritus on vahvistettu" in {
+        val eronnut = defaultOpiskeluoikeus.copy(tila = AhvenanmaanAmmatillinenOpiskeluoikeudenTila(List(
+          AhvenanmaanAmmatillinenOpiskeluoikeusjakso(date(2023, 8, 15), opiskeluoikeusLäsnä),
+          AhvenanmaanAmmatillinenOpiskeluoikeusjakso(date(2026, 6, 1), Koodistokoodiviite("katsotaaneronneeksi", "koskiopiskeluoikeudentila"))
+        )))
+        setupOppijaWithOpiskeluoikeus(eronnut) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.tila.tilaEronnutTaiKatsotaanEronneeksiVaikkaVahvistettuPäätasonSuoritus())
+        }
+      }
+
+      "Uusiin tutkinnon perusteisiin siirtyneen opiskeluoikeuden pitää päättyä katsotaan eronneeksi -tilaan" in {
+        val siirtynyt = tutkinto(Nil).copy(lisätiedot = Some(AhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot(siirtynytUusiinTutkinnonPerusteisiin = Some(true))))
+        setupOppijaWithOpiskeluoikeus(siirtynyt) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.tila.eiPäättävääTilaa, ".*siirtynyt uusiin tutkinnon perusteisiin.*".r))
+        }
+      }
+
+      "Päällekkäinen opiskeluoikeus samaan tutkintoon sallitaan vain eri perusteella" in {
+        val ensimmäinen = tutkinto(Nil)
+        setupOppijaWithOpiskeluoikeus(ensimmäinen) {
+          verifyResponseStatusOk()
+        }
+        postOpiskeluoikeus(ensimmäinen) {
+          verifyResponseStatus(409, KoskiErrorCategory.conflict.exists())
+        }
+        val eriPerusteella = keskeneräinen(AhvenanmaanAmmatillisenTutkinnonSuoritus(
+          koulutusmoduuli = AmmatillinenExampleData.autoalanPerustutkinto,
+          toimipiste = ålandsYrkesgymnasiumToimipiste,
+          suorituskieli = ruotsinKieli
+        ))
+        postOpiskeluoikeus(eriPerusteella) {
+          verifyResponseStatusOk()
+        }
+      }
+    }
+
     // TODO TOR-2837: ePerusteet-validointi on ohitettu, kunnes kaikki Ahvenanmaan tutkinnot on todettu manner-Suomen perusteiden mukaisiksi.
     "ePerusteista puuttuva diaarinumero hyväksytään ja koulutustyyppi päätellään koulutuskoodista" in {
-      val tuntemattomallaDiaarinumerolla = perustutkinnonSuoritus.copy(
-        koulutusmoduuli = ajoneuvoalanPerustutkinto.copy(perusteenDiaarinumero = Some("ÅLR-TESTI/1"))
+      val tuntemattomallaDiaarinumerolla = AhvenanmaanAmmatillisenTutkinnonSuoritus(
+        koulutusmoduuli = ajoneuvoalanPerustutkinto.copy(perusteenDiaarinumero = Some("ÅLR-TESTI/1")),
+        toimipiste = ålandsYrkesgymnasiumToimipiste,
+        suorituskieli = ruotsinKieli
       )
-      setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus.copy(suoritukset = List(tuntemattomallaDiaarinumerolla))) {
+      setupOppijaWithOpiskeluoikeus(keskeneräinen(tuntemattomallaDiaarinumerolla)) {
         verifyResponseStatusOk()
       }
       lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.head.koulutusmoduuli match {
@@ -145,19 +225,23 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
     "Mukautetun arvioinnin lisätieto piilotetaan käyttäjältä, jolla ei ole luottamuksellisia oikeuksia" in {
       val muuLisätieto = AmmatillisenTutkinnonOsanLisätieto(Koodistokoodiviite("muu", "ammatillisentutkinnonosanlisatieto"), "Muu lisätieto")
       val lisätiedoilla = defaultOpiskeluoikeus.copy(suoritukset = List(perustutkinnonSuoritus.copy(
-        osasuoritukset = Some(List(ajoneuvonHuoltotyöt.copy(lisätiedot = Some(List(lisätietoOsaamistavoitteet, muuLisätieto)))))
+        osasuoritukset = perustutkinnonSuoritus.osasuoritukset.map(_.map {
+          case s if s == ajoneuvonHuoltotyöt => ajoneuvonHuoltotyöt.copy(lisätiedot = Some(List(lisätietoOsaamistavoitteet, muuLisätieto)))
+          case s => s
+        })
       )))
       setupOppijaWithOpiskeluoikeus(lisätiedoilla) {
         verifyResponseStatusOk()
       }
 
       def lisätiedot(user: UserWithPassword) =
-        lastOpiskeluoikeus(KoskiSpecificMockOppijat.eero.oid, user).suoritukset.head.osasuoritusLista.collect {
+        lastOpiskeluoikeus(KoskiSpecificMockOppijat.eero.oid, user).suoritukset.head.osasuoritusLista.flatMap {
           case s: AmmatillisenTutkinnonOsanLisätiedollinen => s.lisätiedot.toList.flatten.map(_.tunniste.koodiarvo)
+          case _ => Nil
         }
 
-      lisätiedot(MockUsers.paakayttaja) should equal(List(List("mukautettu", "muu")))
-      lisätiedot(MockUsers.viranomainenGlobaaliKatselija) should equal(List(List("muu")))
+      lisätiedot(MockUsers.paakayttaja) should equal(List("mukautettu", "muu"))
+      lisätiedot(MockUsers.viranomainenGlobaaliKatselija) should equal(List("muu"))
     }
 
     "Tuotantokonfiguraatio estää tallennuksen disabledPäätasonSuoritusLuokat-asetuksella" in {

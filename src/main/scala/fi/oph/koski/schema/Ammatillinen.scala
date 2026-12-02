@@ -30,7 +30,7 @@ case class AmmatillinenOpiskeluoikeus(
   tyyppi: Koodistokoodiviite = OpiskeluoikeudenTyyppi.ammatillinenkoulutus,
   organisaatiohistoria: Option[List[OpiskeluoikeudenOrganisaatiohistoria]] = None,
   lähdejärjestelmäkytkentäPurettu: Option[LähdejärjestelmäkytkennänPurkaminen] = None,
-) extends KoskeenTallennettavaOpiskeluoikeus {
+) extends MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus {
   @Description("Opiskelijan opiskeluoikeuden päättymispäivä joko tutkintotavoitteisessa koulutuksessa tai tutkinnon osa tavoitteisessa koulutuksessa")
   override def päättymispäivä: Option[LocalDate] = super.päättymispäivä
   override def withOppilaitos(oppilaitos: Oppilaitos) = this.copy(oppilaitos = Some(oppilaitos))
@@ -142,7 +142,7 @@ case class AmmatillisenOpiskeluoikeudenLisätiedot(
   jotpaAsianumero: Option[Koodistokoodiviite] = None,
   @Description("Onko opiskeluoikeuden päättymisen syy siirtyminen tutkinnon uusiin perusteisiin.")
   siirtynytUusiinTutkinnonPerusteisiin: Option[Boolean] = None,
-) extends OpiskeluoikeudenLisätiedot
+) extends MannerSuomenTaiAhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot
   with Ulkomaanjaksollinen
   with SisäoppilaitosmainenMajoitus
   with VaikeastiVammainen
@@ -297,6 +297,7 @@ case class AmmatillisenTutkinnonSuoritus(
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT, Rooli.SUORITUSJAKO_KATSELIJA))
   keskiarvoSisältääMukautettujaArvosanoja: Option[Boolean] = None
 ) extends AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus
+  with MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus
   with Todistus
 
 @ReadFlattened
@@ -409,7 +410,9 @@ case class AmmatillisenTutkinnonOsittainenSuoritus(
   @OnlyWhen("suoritustapa/koodiarvo", "ops")
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT, Rooli.SUORITUSJAKO_KATSELIJA))
   korotettuKeskiarvoSisältääMukautettujaArvosanoja: Option[Boolean] = None
-) extends AmmatillisenTutkinnonOsaTaiOsia with AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus
+) extends AmmatillisenTutkinnonOsaTaiOsia
+  with AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus
+  with MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus
 
 trait AmmatillisenTutkinnonOsaTaiOsia extends AmmatillisenTutkinnonOsittainenTaiKokoSuoritus {
   def suoritustapa: Koodistokoodiviite
@@ -428,6 +431,39 @@ trait AmmatillisenTutkinnonOsaTaiOsia extends AmmatillisenTutkinnonOsittainenTai
 
 trait MahdollisestiKeskiarvollinen {
   def keskiarvo: Option[Double]
+}
+
+// Manner-Suomen ja Ahvenanmaan ammatillisen koulutuksen yhteiset traitit. Ahvenanmaan ammatillinen koulutus
+// validoidaan näiden kautta manner-Suomen säännöillä, lukuun ottamatta korotusta ja VOS-uudistusta koskevia sääntöjä
+// (ks. AmmatillinenValidation). Säännöt otettiin käyttöön kaikki kerralla; ne, joihin Ahvenanmaan tiedot eivät sovi,
+// rajataan pois sitä mukaa kuin niitä löytyy.
+//
+// Traitit on tarkoitettu vain validointeihin. Tietoluovutukset ja raportit käsittelevät manner-Suomen traitteja
+// (esim. AmmatillinenPäätasonSuoritus), joihin Ahvenanmaan koulutus ei kuulu.
+trait MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus extends KoskeenTallennettavaOpiskeluoikeus {
+  def lisätiedot: Option[MannerSuomenTaiAhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot]
+}
+
+trait MannerSuomenTaiAhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot extends OpiskeluoikeudenLisätiedot {
+  def siirtynytUusiinTutkinnonPerusteisiin: Option[Boolean]
+}
+
+trait MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus extends KoskeenTallennettavaPäätasonSuoritus
+  with Tutkintonimikkeellinen
+  with Osaamisalallinen
+  with OsaamisenHankkimistavallinen
+  with MahdollisestiKeskiarvollinen {
+  def koulutusmoduuli: AmmatillinenTutkintoKoulutus
+  def suoritustapa: Koodistokoodiviite
+}
+
+trait MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus extends MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus {
+  override def osasuoritukset: Option[List[AmmatillisenTutkinnonOsanSuoritus]] = None
+}
+
+trait MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus extends MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus {
+  override def osasuoritukset: Option[List[OsittaisenAmmatillisenTutkinnonOsanSuoritus]] = None
+  def korotettuOpiskeluoikeusOid: Option[String]
 }
 
 trait AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus extends AmmatillisenTutkinnonOsittainenTaiKokoSuoritus with MahdollisestiKeskiarvollinen with Järjestämismuodollinen with Työssäoppimisjaksollinen{

@@ -353,5 +353,6 @@
     },
     "alkamispäivä" : "2023-08-15",
     "päättymispäivä" : "2026-05-29"
-  } ]
+  } ],
+  "ignoreKoskiValidator" : true
 }
