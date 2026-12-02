@@ -7,6 +7,9 @@ import fi.oph.koski.json.Json4sHttp4s.json4sEncoderOf
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.log.Logging
 import fi.oph.koski.servlet.RawJsonResponse
+import org.http4s.client.middleware.RetryPolicy
+
+import scala.concurrent.duration.DurationInt
 
 trait MigriService {
   def getByOids(oids: List[String], credentials: MigriCredentials): Either[HttpStatus, RawJsonResponse]
@@ -15,7 +18,11 @@ trait MigriService {
 
 class RemoteMigriService (implicit val application: KoskiApplication) extends Logging with MigriService {
   // Http.baseClient ei koskaan vapauta luomaansa clientia, joten kutsukohtainen client vuotaisi säikeen ja yhteyspoolin.
-  private val valintaTulosServiceClient = Http.retryingClient("/valinta-tulos-service")
+  // Poolin idle-yhteys voi olla jo suljettu VTS:n päässä; POSTit ovat pelkkiä hakuja, joten niiden uudelleenyritys on turvallista.
+  private val valintaTulosServiceClient = Http.unsafeRetryingClient(
+    "/valinta-tulos-service",
+    backoffPolicy = RetryPolicy.exponentialBackoff(maxWait = 1.second, maxRetry = 2)
+  )
 
   private def getClient(credentials: MigriCredentials) = {
     val config = ServiceConfig(application.config.getString("opintopolku.virkailija.url"), credentials.username, credentials.password, useCas = true)
