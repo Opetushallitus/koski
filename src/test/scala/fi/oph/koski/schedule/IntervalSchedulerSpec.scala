@@ -347,6 +347,39 @@ class IntervalSchedulerSpec extends AnyFreeSpec with TestEnvironment with Matche
       scheduler2.shutdown()
     }
 
+    "fires once per due time even if two instances both believe they hold the lease" in {
+      val schedulerName = "global-double-lease"
+
+      resetSchedulerRow(schedulerName)
+
+      val executionCount = new AtomicInteger(0)
+      val leaseA = new ControllableLeaseElector
+      val leaseB = new ControllableLeaseElector
+      leaseA.leaseHeld = true
+      leaseB.leaseHeld = true
+
+      def createScheduler(lease: ControllableLeaseElector) = GlobalIntervalScheduler.withLeaseElectorOverrideForTests(
+        KoskiApplicationForTests, schedulerName, Duration.ofHours(1),
+        () => executionCount.incrementAndGet(),
+        shouldFireCheckIntervalMillis = 1,
+        leaseElectorOverrideForTests = lease
+      )
+      val schedulerA = createScheduler(leaseA)
+      val schedulerB = createScheduler(leaseB)
+
+      val triggers = 20
+      (1 to triggers).foreach { i =>
+        schedulerA.triggerNow()
+        Wait.until(executionCount.get >= i, timeoutMs = 5000)
+      }
+      Wait.until(!schedulerA.isTaskRunning && !schedulerB.isTaskRunning, timeoutMs = 5000)
+      Thread.sleep(200)
+      executionCount.get should equal(triggers)
+
+      schedulerA.shutdown()
+      schedulerB.shutdown()
+    }
+
     "withContext" - {
       "context persists between firings" in {
         val schedulerName = "global-context-persistence"
