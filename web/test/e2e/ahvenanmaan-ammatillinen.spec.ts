@@ -5,10 +5,10 @@ import { kansalainen, virkailija } from './setup/auth'
 /**
  * Testit Ahvenanmaan ammatillisen koulutuksen v2-editorille.
  *
- * Ålänning Ebba (120502A417R) on valmistunut sosiaali- ja terveysalan
- * perustutkinnosta Ålands yrkesgymnasiumista. Tutkinto viittaa manner-Suomen
- * perusteeseen OPH-5085-2021, jota ei ole ePerusteiden mockidatassa, joten
- * tutkinnon osat näytetään yhdessä taulukossa ilman ryhmiä.
+ * Ålänning Ebba (120502A417R) on valmistunut ajoneuvoalan perustutkinnosta
+ * Ålands yrkesgymnasiumista. Tutkinto viittaa manner-Suomen perusteeseen
+ * OPH-5410-2021, joka on ePerusteiden mockidatassa, joten tutkinnon osat
+ * näytetään perusteen ryhmissä.
  *
  * Tutkinnon osat ovat manner-Suomen luokkia ja näytetään manner-Suomen
  * komponenteilla. Päätason suorituksilla ei ole järjestämismuotoja eikä
@@ -69,28 +69,28 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen käyttöliittymä', () => {
     await oppijaPage.goto(ebba)
 
     await expect(page.getByTestId('oo.0.opiskeluoikeus.nimi')).toContainText(
-      'Ålands yrkesgymnasium, sosiaali- ja terveysalan perustutkinto'
+      'Ålands yrkesgymnasium, ajoneuvoalan perustutkinto'
     )
     await expect(page.getByTestId('oo.0.suoritusTabs.0.tab')).toHaveText(
-      'Sosiaali- ja terveysalan perustutkinto'
+      'Ajoneuvoalan perustutkinto'
     )
     await expect(suoritus(page, 'koulutus')).toHaveText(
-      'Sosiaali- ja terveysalan perustutkinto'
+      'Ajoneuvoalan perustutkinto'
     )
-    // Perustelinkki puuttuu, koska perustetta ei ole ePerusteiden mockidatassa.
     await expect(page.locator('.AmmatillinenTutkinto')).toContainText(
-      'OPH-5085-2021'
+      'OPH-5410-2021'
     )
     await expect(suoritus(page, 'suorituskieli.value')).toHaveText('ruotsi')
     await expect(
       suoritus(page, 'suorituksenVahvistus.value.details')
     ).toContainText('Vahvistus: 29.5.2026 Maarianhamina')
 
-    await expect(osaRivi(page, 'Kasvun tukeminen ja ohjaus')).toBeVisible()
+    await expect(osaRivi(page, 'Ajoneuvon huoltotyöt')).toBeVisible()
     await expect(
       osaRivi(page, 'Matemaattis-luonnontieteellinen osaaminen')
     ).toBeVisible()
-    await expect(suoritus(page, 'yhteensa')).toHaveText('31 osp')
+    await expect(suoritus(page, 'yhteensa.1')).toHaveText('55 / 145 osp')
+    await expect(suoritus(page, 'yhteensa.2')).toHaveText('37 / 35 osp')
 
     await oppijaPageV2.openAllOsasuoritukset()
     await expect(
@@ -99,7 +99,7 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen käyttöliittymä', () => {
     await expect(
       suoritus(
         page,
-        'osasuoritukset.1.properties.osasuoritukset.0.properties.arviointi.0.arvosana'
+        'osasuoritukset.3.properties.osasuoritukset.0.properties.arviointi.0.arvosana'
       )
     ).toHaveText('3')
   })
@@ -132,6 +132,35 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen käyttöliittymä', () => {
     ).toBeVisible()
   })
 
+  test('Tunnustetulle osaamiselle ei kysytä rahoituksen piirissä -tietoa', async ({
+    page,
+    oppijaPage,
+    oppijaPageV2
+  }) => {
+    await oppijaPage.goto(ebba)
+    await muokkaa(page)
+    await suoritus(page, 'osasuoritukset.0.expand').click()
+    await suoritus(
+      page,
+      'osasuoritukset.0.properties.tunnustettu.edit.add'
+    ).click()
+    await suoritus(
+      page,
+      'osasuoritukset.0.properties.tunnustettu.edit.selite.input'
+    ).fill('Tunnustettu aiemmasta tutkinnosta')
+    await expect(
+      page.getByText('Rahoituksen piirissä', { exact: true })
+    ).toHaveCount(0)
+
+    await oppijaPageV2.tallenna()
+    await expect(
+      suoritus(page, 'osasuoritukset.0.properties.tunnustettu.selite')
+    ).toHaveText('Tunnustettu aiemmasta tutkinnosta')
+    await expect(
+      suoritus(page, 'osasuoritukset.0.properties.tunnustettu.rahoituksenPiirissä')
+    ).toHaveCount(0)
+  })
+
   test('Tutkinnon osan lisäys tallentuu', async ({
     page,
     oppijaPage,
@@ -140,16 +169,21 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen käyttöliittymä', () => {
     await oppijaPage.goto(ebba)
     await muokkaa(page)
 
-    await suoritus(page, 'uusi-muu-tutkinnonosa.input').click()
-    await suoritus(page, 'uusi-muu-tutkinnonosa.options.100016.item').click()
+    // Ensimmäinen valikko on Ammatilliset tutkinnon osat -ryhmän.
+    await suoritus(page, 'uusi-muu-tutkinnonosa.input').first().click()
+    await suoritus(page, 'uusi-muu-tutkinnonosa.options.106883.item')
+      .first()
+      .click()
     // Vahvistetulla suorituksella ei saa olla arvioimattomia osia.
-    await valitseArvosana(page, 'osasuoritukset.2.arvosana', '4')
+    await valitseArvosana(page, 'osasuoritukset.5.arvosana', '4')
     await oppijaPageV2.tallenna()
 
     await expect(
-      osaRivi(page, 'Huolto- ja korjaustyöt').getByLabel('Suoritus valmis')
+      osaRivi(page, 'Sähkö- ja hybridiajoneuvon huoltotyö').getByLabel(
+        'Suoritus valmis'
+      )
     ).toBeVisible()
-    await expect(suoritus(page, 'osasuoritukset.2.arvosana.value')).toHaveText(
+    await expect(suoritus(page, 'osasuoritukset.5.arvosana.value')).toHaveText(
       '4'
     )
   })
@@ -172,9 +206,9 @@ test.describe('Ahvenanmaan ammatillinen koulutus kansalaisen näkymässä', () =
     await kansalainenPage.openOpiskeluoikeusByIndex(0)
 
     await expect(suoritus(page, 'koulutus')).toHaveText(
-      'Sosiaali- ja terveysalan perustutkinto'
+      'Ajoneuvoalan perustutkinto'
     )
-    await expect(osaRivi(page, 'Kasvun tukeminen ja ohjaus')).toBeVisible()
+    await expect(osaRivi(page, 'Ajoneuvon huoltotyöt')).toBeVisible()
     await expect(page.getByTestId('oo.0.opiskeluoikeus.edit')).toHaveCount(0)
   })
 })
