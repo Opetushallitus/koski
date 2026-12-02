@@ -114,7 +114,7 @@ object AmmatillinenValidation {
         if !isKuoriopiskeluoikeus
         && s.koulutusmoduuli.koulutustyyppi.contains(Koulutustyyppi.ammatillinenPerustutkinto) =>
         validateTäydenTutkinnonYhteistenOsienLaajuus(s)
-      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus if s.korotettuOpiskeluoikeusOid.isEmpty =>
+      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus if !onKorotus(s) =>
         validateOsittaisenYhteisenTutkinnonOsanLaajuus(s.osasuoritusLista)
       case s: AmmatillisenTutkinnonOsittainenUseastaTutkinnostaSuoritus =>
         validateOsittaisenYhteisenTutkinnonOsanLaajuus(s.osasuoritusLista)
@@ -129,6 +129,17 @@ object AmmatillinenValidation {
       if (yht.osasuoritusLista.forall(_.koulutusmoduuli.laajuusArvo(0.0) == 0.0)) HttpStatus.ok
       else validateYtoLaajuusVastaaOsaAlueita(yht)
     })
+  }
+
+  // Ahvenanmaan korotusta ei yleensä voi linkittää alkuperäiseen opiskeluoikeuteen, koska ennen käyttöönottoa
+  // valmistuneiden tutkintoja ei ole Koskessa. Siellä korotuksen tunnistaa myös osasuoritusten korotettu-tiedosta.
+  private def onKorotus(s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus): Boolean = s match {
+    case _ if s.korotettuOpiskeluoikeusOid.isDefined => true
+    case _: AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus => s.rekursiivisetOsasuoritukset.exists {
+      case k: Korotuksellinen => k.korotettu.isDefined
+      case _ => false
+    }
+    case _ => false
   }
 
   private def validateOsittaisenYhteisenTutkinnonOsanLaajuus(osasuoritukset: List[Suoritus]): HttpStatus = {

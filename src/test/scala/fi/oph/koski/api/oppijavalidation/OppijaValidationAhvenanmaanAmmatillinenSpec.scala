@@ -93,6 +93,24 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
       }
     }
 
+    "Korotuksen yhteisen tutkinnon osan laajuuden ei tarvitse vastata osa-alueita ilman linkitystä alkuperäiseen opiskeluoikeuteen" in {
+      def vainMatematiikka(korotus: Option[Koodistokoodiviite]) = YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus(
+        koulutusmoduuli = matemaattisLuonnontieteellinenOsaaminen.koulutusmoduuli,
+        tutkinnonOsanRyhmä = matemaattisLuonnontieteellinenOsaaminen.tutkinnonOsanRyhmä,
+        toimipiste = matemaattisLuonnontieteellinenOsaaminen.toimipiste,
+        arviointi = matemaattisLuonnontieteellinenOsaaminen.arviointi,
+        osasuoritukset = osaAlueet(korotus).map(_.filter(_.koulutusmoduuli.tunniste.koodiarvo == "MLMA").take(1))
+      )
+      List("korotettu", "korotuksenyritys").foreach { merkintä =>
+        setupOppijaWithOpiskeluoikeus(osittainen(List(vainMatematiikka(Some(Koodistokoodiviite(merkintä, "ammatillisensuorituksenkorotus")))))) {
+          verifyResponseStatusOk()
+        }
+      }
+      setupOppijaWithOpiskeluoikeus(osittainen(List(vainMatematiikka(None)))) {
+        verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.laajuudet.osasuoritustenLaajuuksienSumma, ".*ei vastaa osa-alueiden laajuuksien summaa.*".r))
+      }
+    }
+
     "Koko tutkinnon suorituksella osa-alueen korotettu-kenttää ei sallita" in {
       setupOppijaWithOpiskeluoikeus(tutkinto(List(matemaattisLuonnontieteellinenOsaaminen.copy(osasuoritukset = osaAlueet(korotettu))))) {
         verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*korotettu.*".r))
