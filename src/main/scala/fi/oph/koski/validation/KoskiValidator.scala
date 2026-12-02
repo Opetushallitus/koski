@@ -144,6 +144,7 @@ class KoskiValidator(
           PerusopetuksenOpiskeluoikeusValidation.validatePerusopetuksenOpiskeluoikeus(config)(opiskeluoikeus),
           AikuistenPerusopetuksenOpiskeluoikeudenValidation.validateAikuistenPerusopetuksenOpiskeluoikeus(config)(opiskeluoikeus),
           AhvenanmaanPerusopetuksenValidation.validateOpiskeluoikeus(opiskeluoikeus),
+          AhvenanmaanAmmatillinenValidation.validateOpiskeluoikeus(opiskeluoikeus),
           MuunKuinSäännellynKoulutuksenValidation.validateOpiskeluoikeus(opiskeluoikeus),
           TiedonSiirrostaPuuttuvatSuorituksetValidation.validateEiSamaaAlkamispaivaa(opiskeluoikeus, koskiOpiskeluoikeudet),
           HttpStatus.fold(opiskeluoikeus.suoritukset.map(validateSuoritus(_, opiskeluoikeus, henkilö, Nil))),

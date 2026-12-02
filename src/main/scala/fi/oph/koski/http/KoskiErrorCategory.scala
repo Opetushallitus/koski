@@ -265,6 +265,10 @@ object KoskiErrorCategory {
           "osatutkintotavoitteisenValmistuminen",
           "Osatutkintotavoitteisen tutkinnon valmiiksi merkitseminen edellyttää yhtä valmista ammatillisen tai yhteisen tutkinnon osaa"
         )
+        val rahoituksenPiirissäAhvenanmaalla = subcategory(
+          "rahoituksenPiirissäAhvenanmaalla",
+          "Ahvenanmaan ammatillisessa koulutuksessa tunnustettua osaamista ei voi merkitä rahoituksen piirissä olevaksi"
+        )
       }
       val ammatillinen = new Ammatillinen
 

@@ -1,5 +1,5 @@
 import * as $ from 'optics-ts'
-import React from 'react'
+import React, { createContext, useContext } from 'react'
 import { TestIdLayer, TestIdText, useTestId } from '../../appstate/useTestId'
 import { t } from '../../i18n/i18n'
 import { SelitettyOsaamisenTunnustaminen } from '../../types/fi/oph/koski/schema/SelitettyOsaamisenTunnustaminen'
@@ -88,9 +88,16 @@ export const TunnustusEdit = <
   )
 }
 
+// Ahvenanmaan ammatillisessa koulutuksessa tunnustettu osaaminen ei voi olla
+// rahoituksen piirissä, joten kenttä piilotetaan.
+export const PiilotaRahoituksenPiirissäContext = createContext(false)
+
 export const OsaamisenTunnustusEdit = <T extends OsaamisenTunnustaminen>(
   props: TunnustusEditProps<T>
 ): React.ReactElement | null => {
+  const piilotaRahoituksenPiirissä = useContext(
+    PiilotaRahoituksenPiirissäContext
+  )
   const selitePath = $.optic_<T | undefined>()
     .optional()
     .prop('selite')
@@ -119,14 +126,16 @@ export const OsaamisenTunnustusEdit = <T extends OsaamisenTunnustaminen>(
               hasErrors={hasErrorInField(props.errors, 'selite')}
               testId="selite"
             />
-            <BooleanEdit
-              label={t('Rahoituksen piirissä')}
-              value={props.value?.rahoituksenPiirissä}
-              onChange={(r) =>
-                props.value &&
-                props.onChange({ ...props.value, rahoituksenPiirissä: r })
-              }
-            />
+            {!piilotaRahoituksenPiirissä && (
+              <BooleanEdit
+                label={t('Rahoituksen piirissä')}
+                value={props.value?.rahoituksenPiirissä}
+                onChange={(r) =>
+                  props.value &&
+                  props.onChange({ ...props.value, rahoituksenPiirissä: r })
+                }
+              />
+            )}
           </Removable>
         )}
       </TestIdLayer>
@@ -137,6 +146,9 @@ export const OsaamisenTunnustusEdit = <T extends OsaamisenTunnustaminen>(
 export const OsaamisenTunnustusView = (
   props: CommonProps<FieldViewerProps<OsaamisenTunnustaminen, EmptyObject>>
 ) => {
+  const piilotaRahoituksenPiirissä = useContext(
+    PiilotaRahoituksenPiirissäContext
+  )
   return (
     <TestIdLayer id="tunnustettu">
       <KeyValueTable>
@@ -147,12 +159,14 @@ export const OsaamisenTunnustusView = (
             </span>
           </TestIdText>
         </KeyValueRow>
-        <KeyValueRow localizableLabel="Rahoituksen piirissä">
-          <BooleanView
-            testId="rahoituksenPiirissä"
-            value={props.value?.rahoituksenPiirissä}
-          />
-        </KeyValueRow>
+        {!piilotaRahoituksenPiirissä && (
+          <KeyValueRow localizableLabel="Rahoituksen piirissä">
+            <BooleanView
+              testId="rahoituksenPiirissä"
+              value={props.value?.rahoituksenPiirissä}
+            />
+          </KeyValueRow>
+        )}
       </KeyValueTable>
     </TestIdLayer>
   )

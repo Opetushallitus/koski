@@ -189,6 +189,18 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
       }
     }
 
+    "Tunnustettua osaamista ei voi merkitä rahoituksen piirissä olevaksi" in {
+      def tunnustettu(rahoituksenPiirissä: Boolean) = tutkinto(List(ajoneuvonHuoltotyöt.copy(
+        tunnustettu = Some(OsaamisenTunnustaminen(osaaminen = None, selite = "Tunnustettu aiemmasta tutkinnosta", rahoituksenPiirissä = rahoituksenPiirissä))
+      )))
+      setupOppijaWithOpiskeluoikeus(tunnustettu(rahoituksenPiirissä = true)) {
+        verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ammatillinen.rahoituksenPiirissäAhvenanmaalla())
+      }
+      setupOppijaWithOpiskeluoikeus(tunnustettu(rahoituksenPiirissä = false)) {
+        verifyResponseStatusOk()
+      }
+    }
+
     "Tutkinto validoidaan ePerusteita vasten" - {
       "Koulutustyyppi päätellään perusteesta" in {
         setupOppijaWithOpiskeluoikeus(tutkinto(Nil)) {
