@@ -152,7 +152,7 @@ class GlobalIntervalScheduler private(
 
   private def fireIfTime(): Unit = {
     try {
-      if (shouldFire) {
+      dueNextFireTime.foreach { _ =>
         try {
           fire()
         } catch {
@@ -166,24 +166,23 @@ class GlobalIntervalScheduler private(
     }
   }
 
-  private def shouldFire: Boolean = try {
+  private def dueNextFireTime: Option[Timestamp] = try {
     if (suspended || !leaseElector.hasLease) {
-      false
+      None
     } else {
-      val dbNextFireTime = getScheduler.map(_.nextFireTime)
       val currentTime = now
-      val shouldFire = dbNextFireTime match {
-        case Some(nft) => currentTime.after(nft)
+      getScheduler.map(_.nextFireTime) match {
+        case Some(nft) if currentTime.after(nft) => Some(nft)
+        case Some(_) => None
         case None =>
           logger.warn(s"Scheduler row for $name not found in DB, re-creating")
           runDbSync(sqlu"""INSERT INTO scheduler (name, nextfiretime, context) VALUES ($name, ${nextFireTime()}, NULL) ON CONFLICT DO NOTHING""")
-          false
+          None
       }
-      shouldFire
     }
   } catch {
     case e: Exception => logger.error(e)(s"Error querying task status $name")
-    false
+    None
   }
 
   private def fire(): Unit = try {
