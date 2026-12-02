@@ -325,8 +325,8 @@ importers:
         specifier: 8.5.33
         version: 8.5.33
       postcss-less:
-        specifier: 7.1.1
-        version: 7.1.1(postcss@8.5.33)
+        specifier: 8.1.0
+        version: 8.1.0(postcss@8.5.33)
       postcss-loader:
         specifier: 8.2.2
         version: 8.2.2(postcss@8.5.33)(typescript@6.0.3)(webpack@5.113.0)
@@ -2771,11 +2771,11 @@ packages:
     peerDependencies:
       postcss: ^8.4
 
-  postcss-less@7.1.1:
-    resolution: {integrity: sha512-BUsJ7FKVpBM2K21vdV69Iyg+bh6jeMNiRLc+wtn2arsmBNieUzqXPi3crDVWtEDWFBKzY7vmqzOPyKagHf55uQ==}
+  postcss-less@8.1.0:
+    resolution: {integrity: sha512-zxF4VAtac4EBH6ws1w7hVz7ygPnA8W5RVXi+BGvsjVUPd+TPqLaLI2JJXVYnBBpOFoux81na42SOrWCZykH80w==}
     engines: {node: '>=22'}
     peerDependencies:
-      postcss: ^8.5.32
+      postcss: ^8.5.33
 
   postcss-loader@8.2.2:
     resolution: {integrity: sha512-NMFUxyFeNHdQSnK0wewFwnkYwsjmohSZzGUBTjcxPMJzOOf7BVANeU8rljwkfjuWhZVRSGgCaXwV6YSkfETeyg==}
@@ -5761,7 +5761,7 @@ snapshots:
       '@csstools/utilities': 3.0.0(postcss@8.5.33)
       postcss: 8.5.33
 
-  postcss-less@7.1.1(postcss@8.5.33):
+  postcss-less@8.1.0(postcss@8.5.33):
     dependencies:
       postcss: 8.5.33
 

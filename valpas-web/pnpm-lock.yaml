@@ -304,8 +304,8 @@ importers:
         specifier: 2.16.4
         version: 2.16.4(@swc/helpers@0.5.24)
       postcss-less:
-        specifier: 7.1.1
-        version: 7.1.1(postcss@8.5.34)
+        specifier: 8.1.0
+        version: 8.1.0(postcss@8.5.34)
       prettier:
         specifier: 3.10.1
         version: 3.10.1
@@ -2974,11 +2974,11 @@ packages:
     resolution: {integrity: sha512-HRDzbaKjC+AOWVXxAU/x54COGeIv9eb+6CkDSQoNTt4XyWoIJvuPsXizxu/Fr23EiekbtZwmh1IcIG/l/a10GQ==}
     engines: {node: '>=8'}
 
-  postcss-less@7.1.1:
-    resolution: {integrity: sha512-BUsJ7FKVpBM2K21vdV69Iyg+bh6jeMNiRLc+wtn2arsmBNieUzqXPi3crDVWtEDWFBKzY7vmqzOPyKagHf55uQ==}
+  postcss-less@8.1.0:
+    resolution: {integrity: sha512-zxF4VAtac4EBH6ws1w7hVz7ygPnA8W5RVXi+BGvsjVUPd+TPqLaLI2JJXVYnBBpOFoux81na42SOrWCZykH80w==}
     engines: {node: '>=22'}
     peerDependencies:
-      postcss: ^8.5.32
+      postcss: ^8.5.33
 
   postcss-safe-parser@7.1.0:
     resolution: {integrity: sha512-1WzZxRLaAFwEh6Do+zyGpjWV3nGJNxxhuh7Ubu/q1ICImMgZJnLwhoaEpRbG4pJppp2Y1ncL9ffA2f+LhrefQg==}
@@ -6698,7 +6698,7 @@ snapshots:
     dependencies:
       find-up: 4.1.0
 
-  postcss-less@7.1.1(postcss@8.5.34):
+  postcss-less@8.1.0(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
 
