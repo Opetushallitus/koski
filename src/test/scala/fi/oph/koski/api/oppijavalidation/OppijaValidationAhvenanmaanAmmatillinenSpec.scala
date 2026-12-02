@@ -40,14 +40,14 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
   )
 
   private def osittainen(osat: List[OsittaisenAmmatillisenTutkinnonOsanSuoritus]) = keskeneräinen(AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(
-    koulutusmoduuli = sosiaaliJaTerveysalanPerustutkinto,
+    koulutusmoduuli = ajoneuvoalanPerustutkinto,
     toimipiste = ålandsYrkesgymnasiumToimipiste,
     suorituskieli = ruotsinKieli,
     osasuoritukset = Some(osat)
   ))
 
   private def tutkinto(osat: List[AmmatillisenTutkinnonOsanSuoritus]) = keskeneräinen(AhvenanmaanAmmatillisenTutkinnonSuoritus(
-    koulutusmoduuli = sosiaaliJaTerveysalanPerustutkinto,
+    koulutusmoduuli = ajoneuvoalanPerustutkinto,
     toimipiste = ålandsYrkesgymnasiumToimipiste,
     suorituskieli = ruotsinKieli,
     osasuoritukset = Some(osat)
@@ -67,10 +67,10 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
     "Tutkinnon osa/osia voidaan tallentaa korotuksena manner-Suomen osasuoritusluokilla" in {
       setupOppijaWithOpiskeluoikeus(osittainen(List(
         MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus(
-          koulutusmoduuli = kasvunTukeminenJaOhjaus.koulutusmoduuli,
-          tutkinnonOsanRyhmä = kasvunTukeminenJaOhjaus.tutkinnonOsanRyhmä,
-          toimipiste = kasvunTukeminenJaOhjaus.toimipiste,
-          arviointi = kasvunTukeminenJaOhjaus.arviointi,
+          koulutusmoduuli = ajoneuvonHuoltotyöt.koulutusmoduuli,
+          tutkinnonOsanRyhmä = ajoneuvonHuoltotyöt.tutkinnonOsanRyhmä,
+          toimipiste = ajoneuvonHuoltotyöt.toimipiste,
+          arviointi = ajoneuvonHuoltotyöt.arviointi,
           korotettu = korotettu
         ),
         YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus(
@@ -114,7 +114,7 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
     // TODO TOR-2837: ePerusteet-validointi on ohitettu, kunnes kaikki Ahvenanmaan tutkinnot on todettu manner-Suomen perusteiden mukaisiksi.
     "ePerusteista puuttuva diaarinumero hyväksytään ja koulutustyyppi päätellään koulutuskoodista" in {
       val tuntemattomallaDiaarinumerolla = perustutkinnonSuoritus.copy(
-        koulutusmoduuli = sosiaaliJaTerveysalanPerustutkinto.copy(perusteenDiaarinumero = Some("ÅLR-TESTI/1"))
+        koulutusmoduuli = ajoneuvoalanPerustutkinto.copy(perusteenDiaarinumero = Some("ÅLR-TESTI/1"))
       )
       setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus.copy(suoritukset = List(tuntemattomallaDiaarinumerolla))) {
         verifyResponseStatusOk()
@@ -145,7 +145,7 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
     "Mukautetun arvioinnin lisätieto piilotetaan käyttäjältä, jolla ei ole luottamuksellisia oikeuksia" in {
       val muuLisätieto = AmmatillisenTutkinnonOsanLisätieto(Koodistokoodiviite("muu", "ammatillisentutkinnonosanlisatieto"), "Muu lisätieto")
       val lisätiedoilla = defaultOpiskeluoikeus.copy(suoritukset = List(perustutkinnonSuoritus.copy(
-        osasuoritukset = Some(List(kasvunTukeminenJaOhjaus.copy(lisätiedot = Some(List(lisätietoOsaamistavoitteet, muuLisätieto)))))
+        osasuoritukset = Some(List(ajoneuvonHuoltotyöt.copy(lisätiedot = Some(List(lisätietoOsaamistavoitteet, muuLisätieto)))))
       )))
       setupOppijaWithOpiskeluoikeus(lisätiedoilla) {
         verifyResponseStatusOk()
