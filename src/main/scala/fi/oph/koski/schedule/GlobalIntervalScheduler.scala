@@ -191,6 +191,12 @@ class GlobalIntervalScheduler private(
     // Write nextFireTime to DB immediately so a new lease holder sees the updated
     // value before the task completes, preventing premature firing.
     runDbSync(KoskiTables.Scheduler.filter(_.name === name).map(_.nextFireTime).update(nextFireTime()))
+    runTask()
+  } finally {
+    runningTasksOnThisNode.decrementAndGet()
+  }
+
+  private def runTask(): Unit = {
     val context: Option[JValue] = if (readAndWriteContext) {
       runDbSync(KoskiTables.Scheduler.filter(_.name === name).result.head).context
     } else {
@@ -201,8 +207,6 @@ class GlobalIntervalScheduler private(
     if (readAndWriteContext && newContext.isDefined) {
       runDbSync(KoskiTables.Scheduler.filter(_.name === name).map(_.context).update(newContext))
     }
-  } finally {
-    runningTasksOnThisNode.decrementAndGet()
   }
 
   private def nextFireTime(seed: LocalDateTime = LocalDateTime.now): Timestamp =
