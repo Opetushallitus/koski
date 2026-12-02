@@ -152,9 +152,9 @@ class GlobalIntervalScheduler private(
 
   private def fireIfTime(): Unit = {
     try {
-      dueNextFireTime.foreach { _ =>
+      dueNextFireTime.foreach { observedNextFireTime =>
         try {
-          fire()
+          fire(observedNextFireTime)
         } catch {
           case e: Exception =>
             logger.error(e)(s"Scheduled task $name failed: ${e.getMessage}")
@@ -185,15 +185,23 @@ class GlobalIntervalScheduler private(
     None
   }
 
-  private def fire(): Unit = try {
+  private def fire(observedNextFireTime: Timestamp): Unit = try {
     runningTasksOnThisNode.incrementAndGet()
-    // Write nextFireTime to DB immediately so a new lease holder sees the updated
-    // value before the task completes, preventing premature firing.
-    runDbSync(KoskiTables.Scheduler.filter(_.name === name).map(_.nextFireTime).update(nextFireTime()))
-    runTask()
+    // Claim before running the task, so a new lease holder sees the new nextFireTime while the task runs.
+    if (claim(observedNextFireTime)) {
+      runTask()
+    } else {
+      logger.info(s"Scheduler $name: nextFireTime changed after it was checked, not firing")
+    }
   } finally {
     runningTasksOnThisNode.decrementAndGet()
   }
+
+  private def claim(observedNextFireTime: Timestamp): Boolean =
+    runDbSync(sqlu"""
+      UPDATE scheduler SET nextfiretime = ${nextFireTime()}
+      WHERE name = $name AND nextfiretime = $observedNextFireTime
+    """) == 1
 
   private def runTask(): Unit = {
     val context: Option[JValue] = if (readAndWriteContext) {
