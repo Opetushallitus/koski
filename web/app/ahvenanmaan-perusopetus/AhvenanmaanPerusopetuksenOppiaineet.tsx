@@ -26,7 +26,8 @@ import { parsePath } from '../util/optics'
 import { errorPathIs } from '../components-v2/forms/validator'
 import {
   ParasArvosanaEdit,
-  ParasArvosanaViewProps
+  ParasArvosanaKoodiarvoView,
+  koodiarvoOnly
 } from '../components-v2/opiskeluoikeus/ArvosanaField'
 import {
   BooleanEdit,
@@ -80,38 +81,12 @@ import {
   AhvenanmaanPerusopetuksenVuosiluokanSuoritus,
   isAhvenanmaanPerusopetuksenVuosiluokanSuoritus
 } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenVuosiluokanSuoritus'
-import { Arviointi } from '../types/fi/oph/koski/schema/Arviointi'
 import { Koodistokoodiviite } from '../types/fi/oph/koski/schema/Koodistokoodiviite'
 import { LaajuusVuosiviikkotunneissa } from '../types/fi/oph/koski/schema/LaajuusVuosiviikkotunneissa'
 import { PaikallinenKoodi } from '../types/fi/oph/koski/schema/PaikallinenKoodi'
 import { appendOptional } from '../util/array'
-import { parasArviointi } from '../util/arvioinnit'
 import { deleteAt } from '../util/fp/arrays'
 import { EmptyObject } from '../util/objects'
-
-// Ahvenanmaan arviointiasteikossa numeeriset arvosanat (4–10) näytetään
-// numerona, mutta sanalliset (G/D/U) koko nimellään käyttöliittymän kielellä
-// (esim. G → Godkänd / Hyväksytty). Käytetään sekä näkymässä että pudotuksessa.
-const ahvenanmaanArvosananNimi = (
-  k: Pick<Koodistokoodiviite, 'koodiarvo' | 'nimi'>
-): string => {
-  if (/^\d+$/.test(k.koodiarvo)) {
-    return k.koodiarvo
-  }
-  const nimi = t(k.nimi)
-  return nimi ? nimi.charAt(0).toUpperCase() + nimi.slice(1) : k.koodiarvo
-}
-
-const AhvenanmaanArvosanaView = <T extends Arviointi>(
-  props: ParasArvosanaViewProps<T>
-) => {
-  const paras = props.value !== undefined && parasArviointi(props.value)
-  return (
-    <TestIdText id="arvosana.value">
-      {paras ? ahvenanmaanArvosananNimi(paras.arvosana) : ''}
-    </TestIdText>
-  )
-}
 
 type SuoritusWithOsasuoritukset =
   | AhvenanmaanPerusopetuksenOppimääränSuoritus
@@ -526,11 +501,11 @@ const oppiaineToRow = <T extends string>(
         form={form}
         path={osasuoritusPath.prop('arviointi')}
         optional
-        view={AhvenanmaanArvosanaView}
+        view={ParasArvosanaKoodiarvoView}
         edit={ParasArvosanaEdit}
         editProps={{
           suoritusClassName: suoritus.$class,
-          format: ahvenanmaanArvosananNimi
+          format: koodiarvoOnly
         }}
       />
     )
@@ -968,7 +943,6 @@ const VastuuJaYhteistyöArvioField: React.FC<{
   >
   suoritus: AhvenanmaanPerusopetuksenVuosiluokanSuoritus
 }> = ({ form, suoritusPath, suoritus }) => {
-  const fillKoodistot = useKoodistoFiller()
   const arvioPath = suoritusPath.prop('vastuuJaYhteistyöArvio')
   const arvio = suoritus.vastuuJaYhteistyöArvio
   const hasArvio = !!arvio
@@ -992,14 +966,11 @@ const VastuuJaYhteistyöArvioField: React.FC<{
         </h5>
         {form.editMode && !hasArvio ? (
           <FlatButton
-            onClick={async () => {
-              // Täytetään koodiston nimi, jotta arvosana näkyy heti koko
-              // nimellään (esim. Godkänd) eikä koodiarvona (G).
-              const uusiArvio = await fillKoodistot(
+            onClick={() =>
+              form.updateAt(arvioPath, () =>
                 AhvenanmaanPerusopetuksenVastuuJaYhteistyöArviointi({})
               )
-              form.updateAt(arvioPath, () => uusiArvio)
-            }}
+            }
             testId="lisaa"
           >
             {t('lisää')}
@@ -1009,7 +980,7 @@ const VastuuJaYhteistyöArvioField: React.FC<{
             <KeyValueTable>
               <KeyValueRow localizableLabel="Arvosana">
                 <TestIdText id="arvosana">
-                  {ahvenanmaanArvosananNimi(arvio.arvosana)}
+                  {arvio.arvosana.koodiarvo}
                 </TestIdText>
               </KeyValueRow>
             </KeyValueTable>
