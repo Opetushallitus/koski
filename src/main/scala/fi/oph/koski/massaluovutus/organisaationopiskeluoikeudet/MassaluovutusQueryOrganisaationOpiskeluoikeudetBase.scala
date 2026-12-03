@@ -15,7 +15,7 @@ import fi.oph.koski.massaluovutus.MassaluovutusUtils.{QueryResourceManager, audi
 import fi.oph.koski.massaluovutus.{KoulutuksenjärjestäjienMassaluovutusQueryParameters, MassaluovutusUtils, QueryResultWriter}
 import fi.oph.koski.opiskeluoikeus.OpiskeluoikeusQueryContext
 import fi.oph.koski.organisaatio.OrganisaationAlaisetOrganisaatiot
-import fi.oph.koski.raportointikanta.OpiskeluoikeusLoaderRowBuilder
+import fi.oph.koski.raportointikanta.{LoadErrorResult, OpiskeluoikeusLoaderRowBuilder}
 import fi.oph.koski.schema.annotation.EnumValues
 import fi.oph.koski.schema.Organisaatio
 import fi.oph.koski.util.Retry.retryWithInterval
@@ -228,17 +228,19 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
     // Slave-oidin haku palauttaa myös masterin ja muiden linkitettyjen oidien opiskeluoikeudet,
     // joten sama opiskeluoikeus tulisi muuten vastaan kerran kutakin tulosjoukossa olevaa oidia kohden
     val käsitellyt = mutable.Set[String]()
+    def jätäPois(virhe: LoadErrorResult): Unit =
+      logger.warn(s"Massaluovutuksen ${writer.queryId} csv-tiedostoista jätettiin pois opiskeluoikeus ${virhe.oid}: ${virhe.error}")
     forEachOppijanOpiskeluoikeudet(application, filters, oppijaOids) { (oppijaOid, masterOid, kaikkiRivit) =>
       val rivit = kaikkiRivit.filter(row => käsitellyt.add(row.oid))
       rivit.foreach { row =>
         if (row.mitätöity) {
           OpiskeluoikeusLoaderRowBuilder
             .buildRowMitätöity(row)
-            .foreach(mitätöityOpiskeluoikeusCsv.put)
+            .fold(jätäPois, mitätöityOpiskeluoikeusCsv.put)
         } else {
           OpiskeluoikeusLoaderRowBuilder
             .buildKoskiRow(row, masterOid, includeAikajaksot, includeOsasuoritukset)
-            .foreach { rows =>
+            .fold(jätäPois, { rows =>
               opiskeluoikeusCsv.put(rows.rOpiskeluoikeusRow)
               rows.rPäätasonSuoritusRows.foreach(row => päätasonSuoritusCsv.put(new CsvPäätasonSuoritus(row)))
               if (includeOsasuoritukset) {
@@ -248,7 +250,7 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
                 opiskeluoikeudenAikajaksoCsv.put(rows.rOpiskeluoikeusAikajaksoRows)
                 esiopetuksenAikajaksoCsv.put(rows.esiopetusOpiskeluoikeusAikajaksoRows)
               }
-            }
+            })
         }
       }
       if (rivit.nonEmpty) auditLogOppija(masterOid.getOrElse(oppijaOid), rivit.map(_.oid), writer.queryId.toString, None)

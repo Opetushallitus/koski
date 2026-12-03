@@ -88,7 +88,7 @@ case class MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson(
 
 @Title("(CSV)")
 @Description("Tulostiedostot vastaavat organisaationOpiskeluoikeudet-kyselyn csv-muotoa: tiedostojen skeema vastaa KOSKI-raportointikannan skeemaa, ja id-kentät ovat kyselykohtaisia. Kenttä sisaltyy_opiskeluoikeuteen_oid kertoo, mihin organisaation opiskeluoikeuteen opiskeluoikeus on liitetty. Tiedostoa ei luoda, jos se jää sisällöltään tyhjäksi.")
-@Description("Jos tulostiedosto on liian iso (n. 5 gigatavua), kysely epäonnistuu. Tee silloin kysely lyhyemmälle aikavälille tai käytä formaattia text/x-csv-partition, jolloin tiedostot jaetaan useampaan palaseen ja tiedostonimissä on mukana palasen numero.")
+@Description("Jos tulostiedosto on liian iso (n. 5 gigatavua), kysely epäonnistuu. Tee silloin kysely lyhyemmälle aikavälille tai käytä formaattia text/x-csv-partition, jolloin tiedostot jaetaan useampaan palaseen ja tiedostonimissä on mukana palasen numero. Otsikkorivi on vain ensimmäisessä palasessa, joten palaset voi yhdistää sellaisinaan peräkkäin.")
 @Description(QueryOrganisaationOpiskeluoikeudetCsvDocumentation.fileDescriptionsAsHtml)
 case class MassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv(
   `type`: String = "sisaltyvatOpiskeluoikeudet",

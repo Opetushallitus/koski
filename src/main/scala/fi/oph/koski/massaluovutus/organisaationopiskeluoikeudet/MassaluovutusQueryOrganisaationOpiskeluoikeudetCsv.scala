@@ -24,6 +24,7 @@ import scala.util.Using
 @Description("Tällaisessa tilanteessa tee kysely lyhyemmälle aikavälille tai käytä formaattinen text/x-csv-partition,")
 @Description("jolloin tiedostot jaetaan useampaan palaseen ja tiedostonimissä on mukana palasen numero.")
 @Description("Käyttäjän vastuulle jää tiedostojen yhdistäminen.")
+@Description("Otsikkorivi on vain ensimmäisessä palasessa, joten palaset voi yhdistää sellaisinaan peräkkäin.")
 @Description(QueryOrganisaationOpiskeluoikeudetCsvDocumentation.fileDescriptionsAsHtml)
 case class MassaluovutusQueryOrganisaationOpiskeluoikeudetCsv(
   `type`: String = "organisaationOpiskeluoikeudet",
