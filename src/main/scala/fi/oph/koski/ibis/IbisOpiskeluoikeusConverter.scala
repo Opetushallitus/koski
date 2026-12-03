@@ -99,7 +99,7 @@ class IbisOpiskeluoikeusConverter(
   private def koodinNimi(koodistoUri: String, koodiarvo: String): String =
     koodistoViitePalvelu.validate(koodistoUri, koodiarvo).flatMap(_.nimi).map(_.get("fi")).getOrElse(koodiarvo)
 
-  private def tarkistaTuotava(record: IbisRecord): Muunnos[Unit] = {
+  def tarkistaTuotava(record: IbisRecord): Either[List[String], Unit] = {
     if (!tuotavatCategoryArvot.contains(record.category)) {
       Left(List(s"CATEGORY-arvoa ${record.category} ei tuoda Koskeen"))
     } else if (!tuotavatTulokset.contains(record.resultCode)) {
