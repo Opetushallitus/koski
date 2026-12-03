@@ -16,8 +16,9 @@ object AhvenanmaanAmmatillinenExampleData {
   lazy val ålandsYrkesgymnasiumToimipiste: OidOrganisaatio = OidOrganisaatio(MockOrganisaatiot.ålandsYrkesgymnasium)
   val maarianhamina = Koodistokoodiviite(koodistoUri = "kunta", koodiarvo = "478", nimi = Some(Finnish("Maarianhamina")))
 
-  // Ahvenanmaan sote-todistukset viittaavat manner-Suomen perusteeseen OPH-5085-2021.
-  val sosiaaliJaTerveysalanPerustutkinto = AmmatillinenTutkintoKoulutus(Koodistokoodiviite("371101", "koulutus"), perusteenDiaarinumero = Some("OPH-5085-2021"))
+  // Ålands yrkesgymnasium käyttää manner-Suomen perusteita; ajoneuvoalan perustutkinnon peruste OPH-5410-2021 on
+  // myös ePerusteiden mockidatassa.
+  val ajoneuvoalanPerustutkinto = AmmatillinenTutkintoKoulutus(Koodistokoodiviite("351301", "koulutus"), perusteenDiaarinumero = Some("OPH-5410-2021"))
 
   def arviointi(arvosana: String, päivä: LocalDate) =
     Some(List(AmmatillinenArviointi(Koodistokoodiviite(arvosana, "arviointiasteikkoammatillinen15"), päivä)))
@@ -25,43 +26,79 @@ object AhvenanmaanAmmatillinenExampleData {
   private val ammatillisetTutkinnonOsat = Some(Koodistokoodiviite("1", "ammatillisentutkinnonosanryhma"))
   private val yhteisetTutkinnonOsat = Some(Koodistokoodiviite("2", "ammatillisentutkinnonosanryhma"))
 
-  val kasvunTukeminenJaOhjaus = MuunAmmatillisenTutkinnonOsanSuoritus(
-    koulutusmoduuli = MuuValtakunnallinenTutkinnonOsa(Koodistokoodiviite("100832", "tutkinnonosat"), pakollinen = true, Some(LaajuusOsaamispisteissä(25))),
-    tutkinnonOsanRyhmä = ammatillisetTutkinnonOsat,
-    toimipiste = Some(ålandsYrkesgymnasiumToimipiste),
-    arviointi = arviointi("4", date(2025, 5, 20)),
+  private def tutkinnonOsa(koodi: String, pakollinen: Boolean, laajuus: Double, arvosana: String, päivä: LocalDate) =
+    MuunAmmatillisenTutkinnonOsanSuoritus(
+      koulutusmoduuli = MuuValtakunnallinenTutkinnonOsa(Koodistokoodiviite(koodi, "tutkinnonosat"), pakollinen, Some(LaajuusOsaamispisteissä(laajuus))),
+      tutkinnonOsanRyhmä = ammatillisetTutkinnonOsat,
+      toimipiste = Some(ålandsYrkesgymnasiumToimipiste),
+      arviointi = arviointi(arvosana, päivä)
+    )
+
+  private def yhteinenTutkinnonOsa(koodi: String, arvosana: String, päivä: LocalDate, osaAlueet: List[AmmatillisenTutkinnonOsanOsaAlue]) =
+    YhteisenAmmatillisenTutkinnonOsanSuoritus(
+      koulutusmoduuli = YhteinenTutkinnonOsa(Koodistokoodiviite(koodi, "tutkinnonosat"), pakollinen = true, Some(LaajuusOsaamispisteissä(osaAlueet.flatMap(_.laajuus).map(_.arvo).sum))),
+      tutkinnonOsanRyhmä = yhteisetTutkinnonOsat,
+      toimipiste = Some(ålandsYrkesgymnasiumToimipiste),
+      arviointi = arviointi(arvosana, päivä),
+      osasuoritukset = Some(osaAlueet.map(osaAlue => YhteisenTutkinnonOsanOsaAlueenSuoritus(koulutusmoduuli = osaAlue, arviointi = arviointi(arvosana, päivä))))
+    )
+
+  private def osaAlue(koodi: String, pakollinen: Boolean, laajuus: Double) =
+    ValtakunnallinenAmmatillisenTutkinnonOsanOsaAlue(Koodistokoodiviite(koodi, "ammatillisenoppiaineet"), pakollinen, Some(LaajuusOsaamispisteissä(laajuus)))
+
+  private def kielivalinnallinenOsaAlue(koodi: String, kieli: String, pakollinen: Boolean, laajuus: Double) =
+    AmmatillisenTutkinnonViestintäJaVuorovaikutusKielivalinnalla(Koodistokoodiviite(koodi, "ammatillisenoppiaineet"), Koodistokoodiviite(kieli, "kielivalikoima"), pakollinen, Some(LaajuusOsaamispisteissä(laajuus)))
+
+  val ajoneuvonHuoltotyöt = tutkinnonOsa("106945", pakollinen = true, 25, "4", date(2025, 5, 20)).copy(
     näyttö = Some(Näyttö(
-      kuvaus = Some("Barnets utveckling och handledning i daghem"),
-      suorituspaikka = Some(NäytönSuorituspaikka(Koodistokoodiviite("1", "ammatillisennaytonsuorituspaikka"), "Daghemmet Solrosen, Mariehamn")),
+      kuvaus = Some("Årsservice av personbil"),
+      suorituspaikka = Some(NäytönSuorituspaikka(Koodistokoodiviite("1", "ammatillisennaytonsuorituspaikka"), "Bilverkstaden i Mariehamn")),
       suoritusaika = Some(NäytönSuoritusaika(date(2025, 5, 5), date(2025, 5, 9))),
       arviointi = None
     ))
   )
 
-  val matemaattisLuonnontieteellinenOsaaminen = YhteisenAmmatillisenTutkinnonOsanSuoritus(
-    koulutusmoduuli = YhteinenTutkinnonOsa(Koodistokoodiviite("106728", "tutkinnonosat"), pakollinen = true, Some(LaajuusOsaamispisteissä(6))),
-    tutkinnonOsanRyhmä = yhteisetTutkinnonOsat,
-    toimipiste = Some(ålandsYrkesgymnasiumToimipiste),
-    arviointi = arviointi("3", date(2025, 12, 12)),
-    osasuoritukset = Some(List(
-      YhteisenTutkinnonOsanOsaAlueenSuoritus(
-        koulutusmoduuli = ValtakunnallinenAmmatillisenTutkinnonOsanOsaAlue(Koodistokoodiviite("MLMA", "ammatillisenoppiaineet"), pakollinen = true, Some(LaajuusOsaamispisteissä(4))),
-        arviointi = arviointi("3", date(2025, 12, 12))
-      ),
-      YhteisenTutkinnonOsanOsaAlueenSuoritus(
-        koulutusmoduuli = ValtakunnallinenAmmatillisenTutkinnonOsanOsaAlue(Koodistokoodiviite("MLFK", "ammatillisenoppiaineet"), pakollinen = true, Some(LaajuusOsaamispisteissä(2))),
-        arviointi = arviointi("3", date(2025, 12, 12))
-      )
-    ))
-  )
+  val ruiskumaalaustyöt = tutkinnonOsa("106943", pakollinen = false, 30, "3", date(2025, 11, 14))
+
+  val viestintäJaVuorovaikutusosaaminen = yhteinenTutkinnonOsa("106727", "4", date(2026, 4, 17), List(
+    kielivalinnallinenOsaAlue("VVAI22", "SV", pakollinen = true, 4),
+    kielivalinnallinenOsaAlue("VVAI22", "SV", pakollinen = false, 3),
+    kielivalinnallinenOsaAlue("VVVK", "EN", pakollinen = true, 3),
+    kielivalinnallinenOsaAlue("VVVK", "EN", pakollinen = false, 3),
+    osaAlue("VVTD", pakollinen = true, 2),
+    osaAlue("VVTL", pakollinen = true, 1)
+  ))
+
+  val matemaattisLuonnontieteellinenOsaaminen = yhteinenTutkinnonOsa("106728", "3", date(2025, 12, 12), List(
+    osaAlue("MLMA", pakollinen = true, 4),
+    osaAlue("MLMA", pakollinen = false, 3),
+    osaAlue("MLFK", pakollinen = true, 2)
+  ))
+
+  val yhteiskuntaJaTyöelämäosaaminen = yhteinenTutkinnonOsa("106729", "4", date(2026, 3, 6), List(
+    osaAlue("YTYK", pakollinen = true, 2),
+    osaAlue("YTTT", pakollinen = true, 2),
+    osaAlue("YTOU", pakollinen = true, 1),
+    osaAlue("YTYY", pakollinen = true, 1),
+    osaAlue("YTTH", pakollinen = true, 2),
+    osaAlue("YTTH", pakollinen = false, 3),
+    osaAlue("YTKK", pakollinen = true, 1)
+  ))
 
   val perustutkinnonSuoritus = AhvenanmaanAmmatillisenTutkinnonSuoritus(
-    koulutusmoduuli = sosiaaliJaTerveysalanPerustutkinto,
+    koulutusmoduuli = ajoneuvoalanPerustutkinto,
     toimipiste = ålandsYrkesgymnasiumToimipiste,
     alkamispäivä = Some(date(2023, 8, 15)),
     vahvistus = vahvistus(date(2026, 5, 29), ålandsYrkesgymnasium, Some(maarianhamina)),
     suorituskieli = ruotsinKieli,
-    osasuoritukset = Some(List(kasvunTukeminenJaOhjaus, matemaattisLuonnontieteellinenOsaaminen))
+    keskiarvo = Some(3.6),
+    osasuoritukset = Some(List(
+      ajoneuvonHuoltotyöt,
+      ruiskumaalaustyöt,
+      viestintäJaVuorovaikutusosaaminen,
+      matemaattisLuonnontieteellinenOsaaminen,
+      yhteiskuntaJaTyöelämäosaaminen
+    ))
   )
 
   val opiskeluoikeus = AhvenanmaanAmmatillinenOpiskeluoikeus(

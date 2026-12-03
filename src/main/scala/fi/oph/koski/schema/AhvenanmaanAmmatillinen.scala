@@ -21,9 +21,10 @@ import fi.oph.scalaschema.annotation._
 //   mutta ne on piilotettu reformin mukaisilta suorituksilta.
 // - Manner-Suomen ammatillisia päätason traitteja (AmmatillinenPäätasonSuoritus,
 //   OppivelvollisuudenSuorittamiseenKelpaava ym.) ei käytetä, koska ne vetäisivät suoritukset
-//   manner-Suomen validointeihin ja tietoluovutuksiin. Osasuorituksia käsittelevät manner-Suomen
-//   validoinnit ja tietoluovutukset rajautuvat pois samasta syystä: ne lähtevät manner-Suomen
-//   opiskeluoikeus- tai päätason luokista.
+//   manner-Suomen tietoluovutuksiin. Osasuorituksia käsittelevät tietoluovutukset rajautuvat pois
+//   samasta syystä: ne lähtevät manner-Suomen opiskeluoikeus- tai päätason luokista.
+// - Manner-Suomen validoinnit koskevat Ahvenanmaata MannerSuomenTaiAhvenanmaan*-traittien kautta
+//   (ks. Ammatillinen.scala).
 //
 // Tuotannossa tallennus estetään features.disabledPäätasonSuoritusLuokat-asetuksella
 // (AhvenanmaanAmmatillisenTutkinnonSuoritus, AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus),
@@ -32,12 +33,8 @@ import fi.oph.scalaschema.annotation._
 // Perusteet: Ahvenanmaan Läroplansgrunder (2025) edellyttää, että ammatilliset tutkinnon osat
 // noudattavat voimassa olevia manner-Suomen perusteita (6.2.1), ja todistukset viittaavat niihin
 // (esim. OPH-5085-2021, OPH-5162-2021). Yhteisten tutkinnon osien rakenne ja laajuudet ovat sen
-// sijaan Ahvenanmaan omat (6.2.2), joten manner-Suomen YTO-säännöt eivät sellaisenaan sovi.
-//
-// Tekemättä:
-// - ePerusteet-validointi on ohitettu (TODO TOR-2837), kunnes kaikista Ahvenanmaan tutkinnoista
-//   tiedetään, että ne noudattavat manner-Suomen perusteita.
-// - Validoinnit (wiki: manner-Suomen validoinnit soveltuvin osin).
+// sijaan Ahvenanmaan omat (6.2.2), joten manner-Suomen YTO-säännöt eivät välttämättä sovi niihin.
+// Tutkinnot validoidaan silti ePerusteita vasten ja manner-Suomen säännöillä.
 //
 // Osasuoritusten on toteutettava AmmatillisenTutkinnonOsanLisätiedollinen, jotta
 // FilterNonAnnotationableSensitiveData piilottaa mukautetun arvioinnin lisätiedot.
@@ -65,7 +62,7 @@ case class AhvenanmaanAmmatillinenOpiskeluoikeus(
     Koodistokoodiviite("ahvenanmaanammatillinenkoulutus", koodistoUri = "opiskeluoikeudentyyppi"),
   organisaatiohistoria: Option[List[OpiskeluoikeudenOrganisaatiohistoria]] = None,
   lähdejärjestelmäkytkentäPurettu: Option[LähdejärjestelmäkytkennänPurkaminen] = None,
-) extends KoskeenTallennettavaOpiskeluoikeus {
+) extends MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus {
   @Description("Opiskelijan opiskeluoikeuden päättymispäivä joko tutkintotavoitteisessa koulutuksessa tai tutkinnon osa tavoitteisessa koulutuksessa")
   override def päättymispäivä: Option[LocalDate] = super.päättymispäivä
   override def withOppilaitos(oppilaitos: Oppilaitos) = this.copy(oppilaitos = Some(oppilaitos))
@@ -81,7 +78,7 @@ case class AhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot(
   koulutusvienti: Boolean = false,
   @Description("Onko opiskeluoikeuden päättymisen syy siirtyminen tutkinnon uusiin perusteisiin.")
   siirtynytUusiinTutkinnonPerusteisiin: Option[Boolean] = None,
-) extends OpiskeluoikeudenLisätiedot
+) extends MannerSuomenTaiAhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot
   with Ulkomaanjaksollinen
 
 case class AhvenanmaanAmmatillinenOpiskeluoikeudenTila(
@@ -102,7 +99,7 @@ case class AhvenanmaanAmmatillinenOpiskeluoikeusjakso(
 
 // ---------- Päätason suoritukset ----------
 
-sealed trait AhvenanmaanAmmatillinenPäätasonSuoritus extends KoskeenTallennettavaPäätasonSuoritus
+sealed trait AhvenanmaanAmmatillinenPäätasonSuoritus extends MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus
   with Toimipisteellinen
   with Suorituskielellinen
   with Arvioinniton
@@ -160,6 +157,7 @@ case class AhvenanmaanAmmatillisenTutkinnonSuoritus(
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT, Rooli.SUORITUSJAKO_KATSELIJA))
   keskiarvoSisältääMukautettujaArvosanoja: Option[Boolean] = None
 ) extends AhvenanmaanAmmatillinenPäätasonSuoritus
+  with MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus
   with Todistus
 
 @Title("Ammatillisen tutkinnon osa/osia")
@@ -220,3 +218,4 @@ case class AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT, Rooli.SUORITUSJAKO_KATSELIJA))
   korotettuKeskiarvoSisältääMukautettujaArvosanoja: Option[Boolean] = None
 ) extends AhvenanmaanAmmatillinenPäätasonSuoritus
+  with MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus

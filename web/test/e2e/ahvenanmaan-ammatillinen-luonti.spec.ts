@@ -161,7 +161,8 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
       page,
       uusiOppijaPage,
       osittaisenHetu,
-      'ahvenanmaanammatillinentutkintoosittainen'
+      'ahvenanmaanammatillinentutkintoosittainen',
+      ajoneuvoalanPerustutkinto
     )
     await uusiOppijaPage.submitAndExpectSuccess()
 
@@ -186,7 +187,7 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
       .first()
       .click()
     await page
-      .getByTestId('oo.0.suoritukset.0.uusi-muu-tutkinnonosa.options.100016.item')
+      .getByTestId('oo.0.suoritukset.0.uusi-muu-tutkinnonosa.options.106945.item')
       .first()
       .click()
     await oppijaPageV2.tallenna()
@@ -194,7 +195,7 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
     await expect(
       page
         .locator('.OsasuoritusRow__cellContent')
-        .getByText('Huolto- ja korjaustyöt', { exact: true })
+        .getByText('Ajoneuvon huoltotyöt', { exact: true })
     ).toBeVisible()
   })
 
@@ -223,6 +224,10 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen opiskeluoikeuden luonti', ()
     await suoritus(
       'osasuoritukset.0.properties.uusi-yhteinen-osan-osa-alue.options.VVTD.item'
     ).click()
+    // Perusteen mukainen valinnaisen osan laajuus
+    await suoritus(
+      'osasuoritukset.0.properties.osasuoritukset.0.laajuus.edit.input'
+    ).fill('3')
     await oppijaPageV2.tallenna()
 
     const opiskeluoikeus = await haeLuotuOpiskeluoikeus(page)

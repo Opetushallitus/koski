@@ -144,6 +144,7 @@ class KoskiValidator(
           PerusopetuksenOpiskeluoikeusValidation.validatePerusopetuksenOpiskeluoikeus(config)(opiskeluoikeus),
           AikuistenPerusopetuksenOpiskeluoikeudenValidation.validateAikuistenPerusopetuksenOpiskeluoikeus(config)(opiskeluoikeus),
           AhvenanmaanPerusopetuksenValidation.validateOpiskeluoikeus(opiskeluoikeus),
+          AhvenanmaanAmmatillinenValidation.validateOpiskeluoikeus(opiskeluoikeus),
           MuunKuinSäännellynKoulutuksenValidation.validateOpiskeluoikeus(opiskeluoikeus),
           TiedonSiirrostaPuuttuvatSuorituksetValidation.validateEiSamaaAlkamispaivaa(opiskeluoikeus, koskiOpiskeluoikeudet),
           HttpStatus.fold(opiskeluoikeus.suoritukset.map(validateSuoritus(_, opiskeluoikeus, henkilö, Nil))),
@@ -1527,13 +1528,13 @@ class KoskiValidator(
   }
 
   private def validatePäätasonSuorituksenStatus(opiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus, suoritus: KoskeenTallennettavaPäätasonSuoritus) = suoritus match {
-    case a: AmmatillisenTutkinnonOsittainenSuoritus => validateValmiinAmmatillisenTutkinnonOsittainenSuoritus(a, opiskeluoikeus)
+    case a: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus => validateValmiinAmmatillisenTutkinnonOsittainenSuoritus(a, opiskeluoikeus)
     case _: VapaanSivistystyönKoulutuksenPäätasonSuoritus => HttpStatus.ok // Osalle VST:n opiskeluoikeustyyppejä tämä validaatio ei päde. VST:llä omia validaatio tätä tapausta varten.
     case _: YlioppilastutkinnonSuoritus => HttpStatus.ok // Ylioppilastutkinnon opiskeluoikeudessa voi tutkinnon suorituksesta huolimatta olla esim. keskeytettyjä osasuorituksia
     case s => validateValmiinSuorituksenStatus(s)
   }
 
-  private def validateValmiinAmmatillisenTutkinnonOsittainenSuoritus(suoritus: AmmatillisenTutkinnonOsittainenSuoritus, opiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus): HttpStatus = {
+  private def validateValmiinAmmatillisenTutkinnonOsittainenSuoritus(suoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus, opiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus): HttpStatus = {
     HttpStatus.fold(suoritus.osasuoritusLista.map {
       case y: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus if y.kesken =>
         HttpStatus.validate(y.osasuoritusLista.forall(_.valmis) && y.osasuoritukset.nonEmpty)(
@@ -1647,7 +1648,7 @@ class KoskiValidator(
   }
 
   private def valmiiksiMerkitylläEiOsasuorituksia(suoritus: PäätasonSuoritus) = suoritus match {
-    case s: AmmatillisenTutkinnonOsittainenTaiKokoSuoritus =>
+    case s @ (_: AmmatillisenTutkinnonOsittainenTaiKokoSuoritus | _: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus) =>
       KoskiErrorCategory.badRequest.validation.tila.valmiiksiMerkityltäPuuttuuOsasuorituksia(s"Suoritus ${suorituksenTunniste(suoritus)} on merkitty valmiiksi, mutta sillä ei ole ammatillisen tutkinnon osan suoritusta tai opiskeluoikeudelta puuttuu linkitys")
     case s: PerusopetuksenOppimääränSuoritus =>
       KoskiErrorCategory.badRequest.validation.tila.oppiaineetPuuttuvat("Suorituksella ei ole osasuorituksena yhtään oppiainetta, vaikka sillä on vahvistus")
@@ -1689,7 +1690,7 @@ class KoskiValidator(
   }
 
   private def validateArvioinnit(suoritus: Suoritus): HttpStatus = suoritus match {
-    case a: AmmatillinenPäätasonSuoritus =>
+    case a @ (_: AmmatillinenPäätasonSuoritus | _: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus) =>
       val käytetytArviointiasteikot = a.osasuoritusLista.flatMap(extractNumeerisetArvosanat).map(_.koodistoUri).distinct.sorted
 
       if (käytetytArviointiasteikot.size > 1) {
@@ -1923,7 +1924,7 @@ class KoskiValidator(
   }
 
   private def validateYhteisetTutkinnonOsat(suoritus: Suoritus, opiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus): HttpStatus = {
-    def validateEiSamojaKoodeja(s: AmmatillisenTutkinnonSuoritus): HttpStatus = {
+    def validateEiSamojaKoodeja(s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus): HttpStatus = {
       if (suoritus.valmis) {
         val yhteistenOsasuoritustenKoodit = s.osasuoritusLista.filter(o => o.arvioitu && AmmatillisenTutkinnonOsa.yhteisetTutkinnonOsat.contains(o.koulutusmoduuli.tunniste)).map(_.koulutusmoduuli.tunniste.koodiarvo)
         HttpStatus.validate(
@@ -1935,7 +1936,7 @@ class KoskiValidator(
 
     val yhteistenOsienLaajuudenSumma = 35
 
-    def validateYhteislaajuus(s: AmmatillisenTutkinnonSuoritus): HttpStatus = {
+    def validateYhteislaajuus(s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus): HttpStatus = {
       if (s.valmis && s.suoritustapa.koodiarvo == "reformi") {
         val yhteislaajuus = s.osasuoritusLista.filter(o => o.arvioitu && (AmmatillisenTutkinnonOsa.yhteisetTutkinnonOsat).contains(o.koulutusmoduuli.tunniste))
           .map(_.koulutusmoduuli).map(_.getLaajuus.map(_.arvo).getOrElse(0.0))
@@ -1947,7 +1948,7 @@ class KoskiValidator(
       } else HttpStatus.ok
     }
 
-    def validateOnOsaAlueita(s: AmmatillisenTutkinnonSuoritus): HttpStatus = {
+    def validateOnOsaAlueita(s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus): HttpStatus = {
       if (s.valmis && s.suoritustapa.koodiarvo == "reformi") {
         val yhteisetOsaSuoritukset = s.osasuoritusLista.filter(o => o.arvioitu && AmmatillisenTutkinnonOsa.yhteisetTutkinnonOsat.contains(o.koulutusmoduuli.tunniste))
 
@@ -1966,7 +1967,7 @@ class KoskiValidator(
       } else HttpStatus.ok
     }
 
-    def validateYhteistenOsienKoodit(s: AmmatillisenTutkinnonSuoritus): HttpStatus = {
+    def validateYhteistenOsienKoodit(s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus): HttpStatus = {
       s.suoritustapa.koodiarvo match {
         case "reformi" => {
           HttpStatus.validate(
@@ -1984,7 +1985,7 @@ class KoskiValidator(
       }
     }
 
-    def yhteistenValidaatiot(suoritus: AmmatillisenTutkinnonSuoritus): HttpStatus = {
+    def yhteistenValidaatiot(suoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus): HttpStatus = {
       HttpStatus.fold(List(validateOnOsaAlueita(suoritus),
         validateYhteislaajuus(suoritus),
         validateEiSamojaKoodeja(suoritus),
@@ -1992,7 +1993,7 @@ class KoskiValidator(
     }
 
     suoritus match {
-      case s: AmmatillisenTutkinnonSuoritus if s.koulutusmoduuli.koulutustyyppi.contains(ammatillinenPerustutkinto) =>
+      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus if s.koulutusmoduuli.koulutustyyppi.contains(ammatillinenPerustutkinto) =>
         // Jätetään validaation tulokset huomioimatta, jos kyseessä kuoriopiskeluoikeus eli linkitetty opiskeluoikeus.
         // Tämä tutkiminen tehdään vasta validaatioiden jälkeen, koska linkitysten tutkiminen aiheuttaa ylimääräisiä
         // tietokantakyselyitä.
@@ -2009,7 +2010,7 @@ class KoskiValidator(
   }
 
   private def validateOsaamisenHankkimistavat(suoritus: Suoritus): HttpStatus = suoritus match {
-    case a: AmmatillisenTutkinnonSuoritus =>
+    case a: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus =>
       HttpStatus.validate(
         a.osaamisenHankkimistavat.toList.flatten
           .map(_.osaamisenHankkimistapa)

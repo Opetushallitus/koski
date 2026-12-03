@@ -44,7 +44,7 @@ class EPerusteisiinPerustuvaValidator(
   }
 
   def validateTutkinnonosanRyhmä(suoritus: Suoritus, vaadittuPerusteenVoimassaolopäivä: LocalDate): HttpStatus = {
-    def validateTutkinnonosaSuoritus(tutkinnonSuoritus: AmmatillisenTutkinnonSuoritus, suoritus: TutkinnonOsanSuoritus, koulutustyyppi: Koulutustyyppi): HttpStatus = {
+    def validateTutkinnonosaSuoritus(tutkinnonSuoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus, suoritus: TutkinnonOsanSuoritus, koulutustyyppi: Koulutustyyppi): HttpStatus = {
       if (ammatillisenPerustutkinnonTyypit.contains(koulutustyyppi)) {
         if (tutkinnonSuoritus.suoritustapa.koodiarvo == "ops" || tutkinnonSuoritus.suoritustapa.koodiarvo == "reformi") {
           // OPS- tai reformi -suoritustapa => vaaditaan ryhmittely
@@ -63,10 +63,10 @@ class EPerusteisiinPerustuvaValidator(
       }
     }
 
-    def validateTutkinnonosaSuoritukset(tutkinnonSuoritus: AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus, suoritukset: Option[List[TutkinnonOsanSuoritus]]) = {
+    def validateTutkinnonosaSuoritukset(tutkinnonSuoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus, suoritukset: Option[List[TutkinnonOsanSuoritus]]) = {
       haeKoulutustyyppi(tutkinnonSuoritus.koulutusmoduuli.perusteenDiaarinumero.get)
         .map(tyyppi => tutkinnonSuoritus match {
-          case tutkinnonSuoritus: AmmatillisenTutkinnonSuoritus => HttpStatus.fold(suoritukset.toList.flatten.map(s => validateTutkinnonosaSuoritus(tutkinnonSuoritus, s, tyyppi)))
+          case tutkinnonSuoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus => HttpStatus.fold(suoritukset.toList.flatten.map(s => validateTutkinnonosaSuoritus(tutkinnonSuoritus, s, tyyppi)))
           case _ => HttpStatus.ok
         })
         .getOrElse {
@@ -76,15 +76,15 @@ class EPerusteisiinPerustuvaValidator(
     }
 
     suoritus match {
-      case s: AmmatillisenTutkinnonSuoritus => validateTutkinnonosaSuoritukset(s, s.osasuoritukset)
-      case s: AmmatillisenTutkinnonOsittainenSuoritus => validateTutkinnonosaSuoritukset(s, s.osasuoritukset)
+      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus => validateTutkinnonosaSuoritukset(s, s.osasuoritukset)
+      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus => validateTutkinnonosaSuoritukset(s, s.osasuoritukset)
       case _ => HttpStatus.ok
     }
   }
 
   def validateAmmatillinenOpiskeluoikeus(opiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus): HttpStatus = {
     opiskeluoikeus match {
-      case ammatillinen: AmmatillinenOpiskeluoikeus =>
+      case ammatillinen: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus =>
         HttpStatus.fold(
           validateViestintäJaVuorovaikutusÄidinkielellä2022(ammatillinen)
         )
@@ -114,9 +114,6 @@ class EPerusteisiinPerustuvaValidator(
           case (_: AhvenanmaanPerusopetuksenPäätasonSuoritus, _) =>
             // Ahvenanmaan OPS (ÅLR2020/9841) ei ole julkisena ePerusteissa.
             HttpStatus.ok
-          case (_: AhvenanmaanAmmatillinenPäätasonSuoritus, _) =>
-            // TODO TOR-2837: ohitetaan, kunnes kaikki Ahvenanmaan tutkinnot on todettu manner-Suomen perusteiden mukaisiksi (ks. AhvenanmaanAmmatillinen.scala).
-            HttpStatus.ok
           case (_, diaarillinen: Diaarinumerollinen) if diaarillinen.perusteenDiaarinumero.isDefined =>
             validatePerusteVoimassa(diaarillinen.perusteenDiaarinumero.get, vaadittuPerusteenVoimassaolopäivä)
           case _ => HttpStatus.ok
@@ -141,11 +138,11 @@ class EPerusteisiinPerustuvaValidator(
   }
 
   private def validateViestintäJaVuorovaikutusÄidinkielellä2022(
-    oo: AmmatillinenOpiskeluoikeus,
+    oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus,
   ): HttpStatus = {
     val rajapäivä = LocalDate.of(2022, 8, 1)
 
-    def löytyyVVAI22(suoritus: AmmatillisenTutkinnonSuoritus): Boolean = suoritus
+    def löytyyVVAI22(suoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus): Boolean = suoritus
       .osasuoritukset
       .getOrElse(List.empty)
       .flatMap(_.osasuoritusLista)
@@ -159,7 +156,7 @@ class EPerusteisiinPerustuvaValidator(
 
     HttpStatus.fold(
       oo.suoritukset.map {
-        case suoritus: AmmatillisenTutkinnonSuoritus if löytyyVVAI22(suoritus) =>
+        case suoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus if löytyyVVAI22(suoritus) =>
           suoritus.koulutusmoduuli.perusteenDiaarinumero match {
             case Some(diaarinumero) if !onKoodistossa(diaarinumero) =>
               HttpStatus.validate(

@@ -17,19 +17,24 @@ object AmmatillinenValidation {
     koskiOpiskeluoikeudet: KoskiOpiskeluoikeusRepository
   )(implicit user: KoskiSpecificSession): HttpStatus = {
     opiskeluoikeus match {
-      case ammatillinen: AmmatillinenOpiskeluoikeus =>
+      case ammatillinen: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus =>
         lazy val isKuoriopiskeluoikeus = koskiOpiskeluoikeudet.isKuoriOpiskeluoikeus(ammatillinen)
+        // Korotusta ja VOS-uudistusta koskevia sääntöjä ei sovelleta Ahvenanmaan ammatilliseen koulutukseen.
+        def vainMannerSuomessa(validate: AmmatillinenOpiskeluoikeus => HttpStatus): HttpStatus = ammatillinen match {
+          case mannerSuomen: AmmatillinenOpiskeluoikeus => validate(mannerSuomen)
+          case _ => HttpStatus.ok
+        }
         HttpStatus.fold(
           validateUseaPäätasonSuoritus(ammatillinen),
           validateKeskeneräiselläSuorituksellaEiSaaOllaKeskiarvoa(ammatillinen),
           validateKeskiarvoOlemassaJosSuoritusOnValmis(ammatillinen, isKuoriopiskeluoikeus),
-          validateAmmatillisenKorotus(ammatillinen),
-          validateKorotuksenAlkuperäinenOpiskeluoikeus(ammatillinen, henkilö, koskiOpiskeluoikeudet),
+          vainMannerSuomessa(validateAmmatillisenKorotus),
+          vainMannerSuomessa(validateKorotuksenAlkuperäinenOpiskeluoikeus(_, henkilö, koskiOpiskeluoikeudet)),
           validateOpiskeluoikeudenArvionnit(ammatillinen),
           validateTutkinnonUusiinPerusteisiinSiirtyminen(ammatillinen),
-          validatePaikallinenMuuAmmatillinenKoulutusRajapäivänJälkeen(config, ammatillinen),
-          validateAikajaksotJaTilatVosUudistuksenRajapäivänJälkeen(config, ammatillinen),
-          validateHenkilöstökoulutusVosUudistuksenRajapäivänJälkeen(config, ammatillinen),
+          vainMannerSuomessa(validatePaikallinenMuuAmmatillinenKoulutusRajapäivänJälkeen(config, _)),
+          vainMannerSuomessa(validateAikajaksotJaTilatVosUudistuksenRajapäivänJälkeen(config, _)),
+          vainMannerSuomessa(validateHenkilöstökoulutusVosUudistuksenRajapäivänJälkeen(config, _)),
           validateViestintäJaVuorovaikutusOsaAlueetEiValtakunnallisina(ammatillinen),
           validateViestintäJaVuorovaikutus26KoodiarvotEiSallittuEnnen2026(ammatillinen, config),
           validateOsatutkintotavoitteisenValmistuminen(ammatillinen, isKuoriopiskeluoikeus),
@@ -40,12 +45,12 @@ object AmmatillinenValidation {
     }
   }
 
-  private def validateKeskeneräiselläSuorituksellaEiSaaOllaKeskiarvoa(ammatillinen: AmmatillinenOpiskeluoikeus) = {
-    def katsotaanEronneeksi(a: AmmatillinenOpiskeluoikeus) = a.tila.opiskeluoikeusjaksot.last.tila.koodiarvo == "katsotaaneronneeksi"
-    def tutkinnonOsaOlemassa(a: AmmatillisenTutkinnonOsittainenTaiKokoSuoritus) = if (a.osasuoritukset.isDefined) a.osasuoritukset.get.exists(os => os.valmis) else false
+  private def validateKeskeneräiselläSuorituksellaEiSaaOllaKeskiarvoa(ammatillinen: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus) = {
+    def katsotaanEronneeksi(a: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus) = a.tila.opiskeluoikeusjaksot.last.tila.koodiarvo == "katsotaaneronneeksi"
+    def tutkinnonOsaOlemassa(a: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus) = if (a.osasuoritukset.isDefined) a.osasuoritukset.get.exists(os => os.valmis) else false
 
     val keskiarvotVainKunSallittu = ammatillinen.suoritukset.forall {
-      case s: AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus =>
+      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus =>
         if (s.keskiarvo.isDefined) s.valmis || (katsotaanEronneeksi(ammatillinen) && tutkinnonOsaOlemassa(s)) else true
       case _ => true
     }
@@ -53,27 +58,27 @@ object AmmatillinenValidation {
     if (keskiarvotVainKunSallittu) HttpStatus.ok else KoskiErrorCategory.badRequest.validation.ammatillinen.keskiarvoaEiSallitaKeskeneräiselleSuoritukselle()
   }
 
-  private def validateKeskiarvoOlemassaJosSuoritusOnValmis(ammatillinen: AmmatillinenOpiskeluoikeus, isKuoriopiskeluoikeus: Boolean) = {
+  private def validateKeskiarvoOlemassaJosSuoritusOnValmis(ammatillinen: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus, isKuoriopiskeluoikeus: Boolean) = {
     val keskiarvotOlemassa = ammatillinen.suoritukset.forall {
-      case s: AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus =>
+      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus =>
         if (keskiarvoPakollinenVahvistuspäivänä(s, isKuoriopiskeluoikeus)) s.keskiarvo.isDefined else true
       case _ => true
     }
     if (keskiarvotOlemassa) HttpStatus.ok else KoskiErrorCategory.badRequest.validation.ammatillinen.valmiillaSuorituksellaPitääOllaKeskiarvo()
   }
 
-  private def keskiarvoPakollinenVahvistuspäivänä(s: AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus, isKuoriopiskeluoikeus: Boolean) = {
-    def valmistunutReforminTaiOpsinMukaan(a: AmmatillisenTutkinnonOsittainenTaiKokoTutkintoKolutuksenSuoritus) = {
+  private def keskiarvoPakollinenVahvistuspäivänä(s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus, isKuoriopiskeluoikeus: Boolean) = {
+    def valmistunutReforminTaiOpsinMukaan(a: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus) = {
       a.koulutusmoduuli.koulutustyyppi.contains(Koulutustyyppi.ammatillinenPerustutkinto) &&
         List("ops", "reformi").contains(a.suoritustapa.koodiarvo)
     }
 
-    def valmisJaVahvistettuAikaisintaan(a: AmmatillisenTutkinnonOsittainenTaiKokoSuoritus, earliestDate: LocalDate): Boolean =
+    def valmisJaVahvistettuAikaisintaan(a: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus, earliestDate: LocalDate): Boolean =
       a.valmis && a.vahvistus.exists(it => it.päivä.isAfter(earliestDate) || it.päivä.isEqual(earliestDate))
 
     val keskiarvoPakollinenAlkaen = s match {
-      case _: AmmatillisenTutkinnonSuoritus => LocalDate.of(2018, 1, 15)
-      case _: AmmatillisenTutkinnonOsittainenSuoritus => LocalDate.of(2022, 1, 1)
+      case _: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus => LocalDate.of(2018, 1, 15)
+      case _: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus => LocalDate.of(2022, 1, 1)
     }
 
     valmistunutReforminTaiOpsinMukaan(s) &&
@@ -81,7 +86,7 @@ object AmmatillinenValidation {
       !isKuoriopiskeluoikeus
   }
 
-  private def validateUseaPäätasonSuoritus(opiskeluoikeus: AmmatillinenOpiskeluoikeus): HttpStatus = {
+  private def validateUseaPäätasonSuoritus(opiskeluoikeus: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus): HttpStatus = {
     opiskeluoikeus.suoritukset.length match {
       case 1 => HttpStatus.ok
       case 2 if näyttötutkintoJaNäyttöönValmistavaLöytyvät(opiskeluoikeus) => HttpStatus.ok
@@ -89,7 +94,7 @@ object AmmatillinenValidation {
     }
   }
 
-  private def näyttötutkintoJaNäyttöönValmistavaLöytyvät(opiskeluoikeus: AmmatillinenOpiskeluoikeus) = {
+  private def näyttötutkintoJaNäyttöönValmistavaLöytyvät(opiskeluoikeus: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus) = {
     opiskeluoikeus.suoritukset.exists {
       case tutkintoSuoritus: AmmatillisenTutkinnonOsittainenSuoritus if tutkintoSuoritus.korotettuOpiskeluoikeusOid.isDefined => false
       case tutkintoSuoritus: AmmatillisenTutkinnonOsittainenTaiKokoSuoritus if tutkintoSuoritus.suoritustapa.koodiarvo == "naytto" => true
@@ -101,15 +106,15 @@ object AmmatillinenValidation {
   }
 
   private def validateYhteistenTutkinnonOsienLaajuus(
-    ammatillinen: AmmatillinenOpiskeluoikeus,
+    ammatillinen: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus,
     isKuoriopiskeluoikeus: Boolean
   ): HttpStatus = {
     HttpStatus.fold(ammatillinen.suoritukset.map {
-      case s: AmmatillisenTutkinnonSuoritus
+      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus
         if !isKuoriopiskeluoikeus
         && s.koulutusmoduuli.koulutustyyppi.contains(Koulutustyyppi.ammatillinenPerustutkinto) =>
         validateTäydenTutkinnonYhteistenOsienLaajuus(s)
-      case s: AmmatillisenTutkinnonOsittainenSuoritus if s.korotettuOpiskeluoikeusOid.isEmpty =>
+      case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus if !onKorotus(s) =>
         validateOsittaisenYhteisenTutkinnonOsanLaajuus(s.osasuoritusLista)
       case s: AmmatillisenTutkinnonOsittainenUseastaTutkinnostaSuoritus =>
         validateOsittaisenYhteisenTutkinnonOsanLaajuus(s.osasuoritusLista)
@@ -117,13 +122,24 @@ object AmmatillinenValidation {
     })
   }
 
-  private def validateTäydenTutkinnonYhteistenOsienLaajuus(s: AmmatillisenTutkinnonSuoritus): HttpStatus = {
+  private def validateTäydenTutkinnonYhteistenOsienLaajuus(s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus): HttpStatus = {
     val yhteisetOsaSuoritukset = s.osasuoritusLista.filter(o => o.arvioitu && AmmatillisenTutkinnonOsa.yhteisetTutkinnonOsat.contains(o.koulutusmoduuli.tunniste))
 
     HttpStatus.fold(yhteisetOsaSuoritukset.map { yht =>
       if (yht.osasuoritusLista.forall(_.koulutusmoduuli.laajuusArvo(0.0) == 0.0)) HttpStatus.ok
       else validateYtoLaajuusVastaaOsaAlueita(yht)
     })
+  }
+
+  // Ahvenanmaan korotusta ei yleensä voi linkittää alkuperäiseen opiskeluoikeuteen, koska ennen käyttöönottoa
+  // valmistuneiden tutkintoja ei ole Koskessa. Siellä korotuksen tunnistaa myös osasuoritusten korotettu-tiedosta.
+  private def onKorotus(s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus): Boolean = s match {
+    case _ if s.korotettuOpiskeluoikeusOid.isDefined => true
+    case _: AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus => s.rekursiivisetOsasuoritukset.exists {
+      case k: Korotuksellinen => k.korotettu.isDefined
+      case _ => false
+    }
+    case _ => false
   }
 
   private def validateOsittaisenYhteisenTutkinnonOsanLaajuus(osasuoritukset: List[Suoritus]): HttpStatus = {
@@ -432,7 +448,7 @@ object AmmatillinenValidation {
       }
   )(KoskiErrorCategory.badRequest.validation.ammatillinen.liikaaSamojaTutkinnonOsia())
 
-  private def validateOpiskeluoikeudenArvionnit(oo: AmmatillinenOpiskeluoikeus): HttpStatus =
+  private def validateOpiskeluoikeudenArvionnit(oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus): HttpStatus =
     HttpStatus.fold(oo.suoritukset.map(pts => validateOsasuoritustenArvioinnit(pts.osasuoritukset)))
 
   private def validateOsasuoritustenArvioinnit(osasuoritukset: Option[List[Suoritus]]): HttpStatus =
@@ -452,7 +468,7 @@ object AmmatillinenValidation {
       }
     })
 
-  private def validateTutkinnonUusiinPerusteisiinSiirtyminen(oo: AmmatillinenOpiskeluoikeus): HttpStatus = {
+  private def validateTutkinnonUusiinPerusteisiinSiirtyminen(oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus): HttpStatus = {
     val siirtynytUusiinTutkinnonPerusteisiin = oo.lisätiedot.exists(_.siirtynytUusiinTutkinnonPerusteisiin.contains(true))
     val katsotaanEronneeksi = oo.tila.opiskeluoikeusjaksot.exists(_.tila.koodiarvo == "katsotaaneronneeksi")
 
@@ -570,10 +586,10 @@ object AmmatillinenValidation {
     } else HttpStatus.ok
   }
 
-  private def validateOsatutkintotavoitteisenValmistuminen(ammatillinen: AmmatillinenOpiskeluoikeus, isKuoriopiskeluoikeus: => Boolean): HttpStatus = {
+  private def validateOsatutkintotavoitteisenValmistuminen(ammatillinen: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus, isKuoriopiskeluoikeus: => Boolean): HttpStatus = {
     HttpStatus.fold(
       ammatillinen.suoritukset.collect {
-        case s: AmmatillisenTutkinnonOsittainenSuoritus if s.valmis && !isKuoriopiskeluoikeus => s
+        case s: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus if s.valmis && !isKuoriopiskeluoikeus => s
       }.map { suoritus =>
         val osasuoritukset = suoritus.osasuoritukset.getOrElse(List.empty)
         val onAmmatillinenTaiYhteinenTutkinnonOsaValmis = osasuoritukset.exists {
@@ -593,7 +609,7 @@ object AmmatillinenValidation {
   )
 
   private def validateViestintäJaVuorovaikutusOsaAlueetEiValtakunnallisina(
-    oo: AmmatillinenOpiskeluoikeus
+    oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus
   ): HttpStatus = {
     val virheellisetKoodiarvot = oo.suoritukset
       .flatMap(_.osasuoritukset.getOrElse(List.empty))
@@ -621,7 +637,7 @@ object AmmatillinenValidation {
   )
 
   private def validateViestintäJaVuorovaikutus26KoodiarvotEiSallittuEnnen2026(
-    oo: AmmatillinenOpiskeluoikeus, config: Config
+    oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus, config: Config
   ): HttpStatus = {
     val rajapäivä = LocalDate.parse(config.getString("validaatiot.ammatillinenViestintäJaVuorovaikutusKoodit26Rajapäivä"))
     val onAlkamispäiväEnnenRajapäivää = oo.alkamispäivä.exists(_.isBefore(rajapäivä))
@@ -651,7 +667,7 @@ object AmmatillinenValidation {
     }
   }
 
-  private def validateNäyttöjenSuoritusajat(oo: AmmatillinenOpiskeluoikeus): HttpStatus = {
+  private def validateNäyttöjenSuoritusajat(oo: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus): HttpStatus = {
     val suorituksetJaNäytöt = oo.suoritukset.flatMap(_.rekursiivisetOsasuoritukset).collect {
       case s: MahdollisestiToiseenTutkintoonLiittyväTutkinnonOsanSuoritus => s.näyttö.map((s, _))
     }.flatten

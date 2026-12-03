@@ -42,6 +42,7 @@ import {
   OrganisaatioView
 } from '../components-v2/opiskeluoikeus/OrganisaatioField'
 import { AmmatillinenTyyliContext } from '../components-v2/opiskeluoikeus/OsasuoritusTable'
+import { PiilotaRahoituksenPiirissäContext } from '../components-v2/opiskeluoikeus/TunnustusField'
 import { PerusteView } from '../components-v2/opiskeluoikeus/PerusteField'
 import { RemovePaatasonSuoritus } from '../components-v2/opiskeluoikeus/RemovePaatasonSuoritus'
 import { SuorituksenVahvistusField } from '../components-v2/opiskeluoikeus/SuorituksenVahvistus'
@@ -101,7 +102,9 @@ const AhvenanmaanAmmatillinenEditor: React.FC<
       opiskeluoikeudenNimi={opiskeluoikeudenNimi(form.state)}
     >
       <AmmatillinenTyyliContext.Provider value={true}>
-        <AhvenanmaanAmmatillinenTutkintoEditor {...props} form={form} />
+        <PiilotaRahoituksenPiirissäContext.Provider value={true}>
+          <AhvenanmaanAmmatillinenTutkintoEditor {...props} form={form} />
+        </PiilotaRahoituksenPiirissäContext.Provider>
       </AmmatillinenTyyliContext.Provider>
     </VirkailijaKansalainenContainer>
   )
