@@ -255,12 +255,10 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
 
     await page.getByTestId(ensimmäisenOppiaineenArvosanaEdit).click()
     const options = page.locator('.Select__optionLabel')
-    // Numeeriset näkyvät numerona, sanalliset koko nimellään (käyttöliittymä
-    // suomeksi: G → Hyväksytty, U → Hylätty).
     await expect(options.filter({ hasText: /^10$/ })).toBeVisible()
     await expect(options.filter({ hasText: /^4$/ })).toBeVisible()
-    await expect(options.filter({ hasText: /^Hyväksytty$/ })).toBeVisible()
-    await expect(options.filter({ hasText: /^Hylätty$/ })).toBeVisible()
+    await expect(options.filter({ hasText: /^G$/ })).toBeVisible()
+    await expect(options.filter({ hasText: /^U$/ })).toBeVisible()
   })
 
   test('Sanallisen arvosanan (G) valinta ja tallennus', async ({
@@ -275,10 +273,9 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
     await page.getByTestId(editButton).click()
 
     await page.getByTestId(ensimmäisenOppiaineenArvosanaEdit).click()
-    // Sanallinen arvosana G näkyy valikossa koko nimellään (Hyväksytty).
     await page
       .locator('.Select__optionLabel')
-      .filter({ hasText: /^Hyväksytty$/ })
+      .filter({ hasText: /^G$/ })
       .first()
       .click()
 
@@ -287,7 +284,7 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
     await page.getByTestId(vuosiluokkaTab).click()
     await expect(
       page.getByTestId(ensimmäisenOppiaineenArvosanaView)
-    ).toContainText('Hyväksytty')
+    ).toHaveText('G')
   })
 
   test('Vastuu ja yhteistyö (Ansvar och samarbete) -arvion lisäys ja tallennus', async ({
@@ -303,12 +300,11 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
     await page.getByTestId(vuosiluokkaTab).click()
     await page.getByTestId(editButton).click()
 
-    // Lisätään arvio: ainoa sallittu arvo on G (godkänd), joka näytetään koko
-    // nimellään (käyttöliittymä suomeksi: Hyväksytty).
+    // Lisätään arvio: ainoa sallittu arvo on G (godkänd).
     await page.getByTestId('oo.0.suoritukset.2.vastuuJaYhteistyo.lisaa').click()
     await expect(
       page.getByTestId('oo.0.suoritukset.2.vastuuJaYhteistyo.arvosana')
-    ).toContainText('Hyväksytty')
+    ).toHaveText('G')
 
     await page.getByTestId(saveButton).click()
     await expect(page.getByTestId(editButton)).toBeVisible({ timeout: 15000 })
@@ -318,7 +314,7 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
     await page.getByTestId(vuosiluokkaTab).click()
     await expect(
       page.getByTestId('oo.0.suoritukset.2.vastuuJaYhteistyo.arvosana')
-    ).toContainText('Hyväksytty')
+    ).toHaveText('G')
   })
 
   test('Lisätiedot: kotiopetusjakson lisäys ja tallennus', async ({
