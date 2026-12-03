@@ -24,7 +24,7 @@ object OpiskeluoikeusChangeMigrator extends Logging {
   }
 
   def kopioiValmiitSuorituksetUuteen(vanhaOpiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus, uusiOpiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus): KoskeenTallennettavaOpiskeluoikeus = {
-    if (OpiskeluoikeudenTyyppi.ammatillinenkoulutus == uusiOpiskeluoikeus.tyyppi) {
+    if (List(OpiskeluoikeudenTyyppi.ammatillinenkoulutus, OpiskeluoikeudenTyyppi.ahvenanmaanammatillinenkoulutus).contains(uusiOpiskeluoikeus.tyyppi)) {
       uusiOpiskeluoikeus
     } else {
       val puuttuvatSuorituksetUudessa = vanhaOpiskeluoikeus.suoritukset

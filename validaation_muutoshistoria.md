@@ -7,6 +7,7 @@
 - Ahvenanmaan ammatillisen koulutuksen tutkinnot validoidaan ePerusteita vasten kuten manner-Suomessa: perusteen on löydyttävä diaarinumerolla ja oltava voimassa, ja osaamisalojen, tutkintonimikkeiden ja tutkinnon osien on löydyttävä perusteen rakenteesta. Koulutustyyppi päätellään perusteesta eikä enää koulutuskoodista.
 - Ahvenanmaan ammatillisessa koulutuksessa tunnustettua osaamista ei voi merkitä rahoituksen piirissä olevaksi (`tunnustettu.rahoituksenPiirissä`).
 - Ahvenanmaan ammatillisen koulutuksen tutkinnon osan/osien suoritus katsotaan korotukseksi myös ilman linkitystä alkuperäiseen opiskeluoikeuteen (`korotettuOpiskeluoikeusOid`), jos sen osasuorituksissa on korotustieto (`korotettu`). Korotuksen yhteisen tutkinnon osan laajuuden ei tällöin tarvitse vastata osa-alueiden laajuuksien summaa.
+- Ahvenanmaan ammatillisen koulutuksen tallennuksesta puuttuvia valmiita päätason suorituksia ei kopioida takaisin tallennettavaan versioon, kuten ei manner-Suomen ammatillisessakaan koulutuksessa. Tutkintokoodin vaihto hylätään siksi kuten manner-Suomessa.
 
 ## 30.11.2026
 

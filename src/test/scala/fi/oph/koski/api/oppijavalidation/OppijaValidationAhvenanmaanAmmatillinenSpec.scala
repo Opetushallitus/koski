@@ -205,6 +205,24 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
           verifyResponseStatusOk()
         }
       }
+
+      "Tallennuksesta puuttuvaa valmista päätason suoritusta ei palauteta, joten tutkinnon vaihto hylätään" in {
+        setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus) {
+          verifyResponseStatusOk()
+        }
+        val toinenTutkinto = keskeneräinen(AhvenanmaanAmmatillisenTutkinnonSuoritus(
+          koulutusmoduuli = AmmatillinenExampleData.tietoJaViestintäTekniikanPerustutkinto,
+          toimipiste = ålandsYrkesgymnasiumToimipiste,
+          suorituskieli = ruotsinKieli
+        )).copy(
+          oid = lastOpiskeluoikeusByHetu(defaultHenkilö).oid,
+          tila = AhvenanmaanAmmatillinenOpiskeluoikeudenTila(List(AhvenanmaanAmmatillinenOpiskeluoikeusjakso(date(2023, 8, 15), opiskeluoikeusLäsnä)))
+        )
+        putOpiskeluoikeus(toinenTutkinto) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.ammatillinen.muutettuSuoritustapaaTaiTutkintokoodia())
+        }
+        lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.map(_.koulutusmoduuli.tunniste.koodiarvo) should equal(List("351301"))
+      }
     }
 
     "Tunnustettua osaamista ei voi merkitä rahoituksen piirissä olevaksi" in {
