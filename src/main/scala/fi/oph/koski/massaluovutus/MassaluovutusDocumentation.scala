@@ -502,7 +502,8 @@ object QueryExamples {
   def queryByName(name: String): Option[QueryExample] = name match {
     case "OrganisaationOpiskeluoikeudetCsv" => Some(example(QueryOrganisaationOpiskeluoikeudetCsvDocumentation.example))
     case "OrganisaationOpiskeluoikeudetJson" => Some(example(QueryOrganisaationOpiskeluoikeudetJsonDocumentation.example))
-    case "SisaltyvatOpiskeluoikeudet" => Some(example(MassaluovutusQuerySisaltyvatOpiskeluoikeudetDocumentation.example))
+    case "SisaltyvatOpiskeluoikeudetCsv" => Some(example(MassaluovutusQuerySisaltyvatOpiskeluoikeudetDocumentation.csvExample))
+    case "SisaltyvatOpiskeluoikeudetJson" => Some(example(MassaluovutusQuerySisaltyvatOpiskeluoikeudetDocumentation.jsonExample))
     case "Valintalaskenta" => Some(example(ValintalaskentaQueryDocumentation.example))
     case "LuokalleJaaneetJson" => Some(example(MassaluovutusQueryLuokalleJaaneetExamples.jsonQuery))
     case "LuokalleJaaneetCsv" => Some(example(MassaluovutusQueryLuokalleJaaneetExamples.csvQuery))

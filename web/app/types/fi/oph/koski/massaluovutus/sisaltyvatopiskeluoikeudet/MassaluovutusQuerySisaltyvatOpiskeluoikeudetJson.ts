@@ -4,10 +4,10 @@
  * Kysely on käytettävissä samoilla käyttöoikeuksilla kuin organisaationOpiskeluoikeudet: käyttäjällä on oltava lukuoikeus kyselyn organisaatioon ja LUOTTAMUKSELLINEN_KAIKKI_TIEDOT-käyttöoikeus. Palautettavat koulutusmuodot rajautuvat käyttäjän koulutusmuotokohtaisiin käyttöoikeuksiin.
  * Tulostiedostot vastaavat organisaationOpiskeluoikeudet-kyselyn json-muotoa: yksi tiedosto oppijaa kohden. Vastauksen skeema on saatavana <a href="/koski/json-schema-viewer/?schema=massaluovutus-oppija-result.json">täältä.</a>
  *
- * @see `fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudet`
+ * @see `fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson`
  */
-export type MassaluovutusQuerySisaltyvatOpiskeluoikeudet = {
-  $class: 'fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudet'
+export type MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson = {
+  $class: 'fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson'
   alkanutViimeistään?: string
   muuttunutJälkeen?: string
   mitätöidyt?: boolean
@@ -39,7 +39,7 @@ export type MassaluovutusQuerySisaltyvatOpiskeluoikeudet = {
   format: 'application/json'
 }
 
-export const MassaluovutusQuerySisaltyvatOpiskeluoikeudet = (o: {
+export const MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson = (o: {
   alkanutViimeistään?: string
   muuttunutJälkeen?: string
   mitätöidyt?: boolean
@@ -69,19 +69,19 @@ export const MassaluovutusQuerySisaltyvatOpiskeluoikeudet = (o: {
     | 'vapaansivistystyonkoulutus'
     | 'aikuistenperusopetus'
   format?: 'application/json'
-}): MassaluovutusQuerySisaltyvatOpiskeluoikeudet => ({
+}): MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson => ({
   type: 'sisaltyvatOpiskeluoikeudet',
   $class:
-    'fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudet',
+    'fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson',
   format: 'application/json',
   ...o
 })
 
-MassaluovutusQuerySisaltyvatOpiskeluoikeudet.className =
-  'fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudet' as const
+MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson.className =
+  'fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson' as const
 
-export const isMassaluovutusQuerySisaltyvatOpiskeluoikeudet = (
+export const isMassaluovutusQuerySisaltyvatOpiskeluoikeudetJson = (
   a: any
-): a is MassaluovutusQuerySisaltyvatOpiskeluoikeudet =>
+): a is MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson =>
   a?.$class ===
-  'fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudet'
+  'fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson'

@@ -15,6 +15,7 @@ import fi.oph.koski.massaluovutus.MassaluovutusUtils.{QueryResourceManager, audi
 import fi.oph.koski.massaluovutus.{KoulutuksenjärjestäjienMassaluovutusQueryParameters, MassaluovutusUtils, QueryResultWriter}
 import fi.oph.koski.opiskeluoikeus.OpiskeluoikeusQueryContext
 import fi.oph.koski.organisaatio.OrganisaationAlaisetOrganisaatiot
+import fi.oph.koski.raportointikanta.OpiskeluoikeusLoaderRowBuilder
 import fi.oph.koski.schema.annotation.EnumValues
 import fi.oph.koski.schema.Organisaatio
 import fi.oph.koski.util.Retry.retryWithInterval
@@ -25,6 +26,7 @@ import java.sql.Timestamp
 import java.time.format.DateTimeFormatter
 import java.time.{LocalDate, LocalDateTime}
 import scala.concurrent.duration.DurationInt
+import scala.util.Using
 
 // Hakuehdot, käyttöoikeustarkistus ja tulosten haku kyselyille, jotka palauttavat opiskeluoikeuksia
 // organisaatiorajauksella. Toteuttava kysely määrittelee, miten opiskeluoikeus kuuluu organisaation piiriin.
@@ -103,7 +105,7 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
       auditlokinKentät(queryId) ++ Map(hakuEhto -> hakuehdotAuditLokiin),
     ))
 
-  protected def auditLogOppija(oppijaOid: String, opiskeluoikeusOidit: Seq[String], writer: QueryResultWriter)(implicit user: KoskiSpecificSession): Unit = ()
+  protected def auditLogOppija(oppijaOid: String, opiskeluoikeusOidit: Seq[String], queryId: String, tiedosto: Option[String])(implicit user: KoskiSpecificSession): Unit = ()
 
   protected def hakuehdotAuditLokiin: String =
     OpiskeluoikeusQueryContext.queryForAuditLog(Map(
@@ -178,10 +180,10 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
       }
 
 
-  protected def forEachOpiskeluoikeus(
+  protected def forEachOppijanOpiskeluoikeudet(
     application: KoskiApplication,
     filters: SQLActionBuilder,
-    oppijaOids: Seq[String])(f: (KoskiOpiskeluoikeusRow, Option[String]) => Unit,
+    oppijaOids: Seq[String])(f: (String, Option[String], Seq[KoskiOpiskeluoikeusRow]) => Unit,
   ): Unit =
     oppijaOids.foreach { oid =>
       QueryMethods.runDbSync(application.henkilöCache.db, application.henkilöCache.getCachedAction(oid))
@@ -195,9 +197,65 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
             getDb(application),
             SQLHelpers.concat(sql"SELECT * FROM opiskeluoikeus ", henkilöFilter).as[KoskiOpiskeluoikeusRow]
           )
-          opiskeluoikeudet.foreach(row => f(row, masterOid))
+          f(oid, masterOid, opiskeluoikeudet)
         }
     }
+
+  // Raportointikannan muotoiset csv-tiedostot koko kyselylle, ei oppijakohtaisia tiedostoja
+  protected def fetchDataAsCsv(
+    application: KoskiApplication,
+    writer: QueryResultWriter,
+    organisaatiot: OrganisaationAlaisetOrganisaatiot,
+    partitioned: Boolean,
+    includeAikajaksot: Boolean,
+    includeOsasuoritukset: Boolean,
+  )(implicit user: KoskiSpecificSession): Either[String, Unit] = QueryResourceManager(logger) { mgr =>
+    implicit val manager: Using.Manager = mgr
+
+    val db = getDb(application)
+    val filters = defaultBaseFilter(organisaatiot)
+    val oppijaOids = getOppijaOids(db, filters)
+
+    val partitionSize = if (partitioned) Some(QueryResultWriter.defaultPartitionSize(application.config)) else None
+    val opiskeluoikeusCsv = CsvResultFile.opiskeluoikeudet.create(writer, partitionSize)
+    val päätasonSuoritusCsv = CsvResultFile.päätasonSuoritukset.create(writer, partitionSize)
+    val osasuoritusCsv = CsvResultFile.osasuoritukset.create(writer, partitionSize)
+    val opiskeluoikeudenAikajaksoCsv = CsvResultFile.opiskeluoikeudenAikajaksot.create(writer, partitionSize)
+    val esiopetuksenAikajaksoCsv = CsvResultFile.esiopetuksenOpiskeluoikeudenAikajaksot.create(writer, partitionSize)
+    val mitätöityOpiskeluoikeusCsv = CsvResultFile.mitätöidytOpiskeluoikeudet.create(writer, partitionSize)
+
+    forEachOppijanOpiskeluoikeudet(application, filters, oppijaOids) { (oppijaOid, masterOid, rivit) =>
+      rivit.foreach { row =>
+        if (row.mitätöity) {
+          OpiskeluoikeusLoaderRowBuilder
+            .buildRowMitätöity(row)
+            .foreach(mitätöityOpiskeluoikeusCsv.put)
+        } else {
+          OpiskeluoikeusLoaderRowBuilder
+            .buildKoskiRow(row, masterOid, includeAikajaksot, includeOsasuoritukset)
+            .foreach { rows =>
+              opiskeluoikeusCsv.put(rows.rOpiskeluoikeusRow)
+              rows.rPäätasonSuoritusRows.foreach(row => päätasonSuoritusCsv.put(new CsvPäätasonSuoritus(row)))
+              if (includeOsasuoritukset) {
+                rows.rOsasuoritusRows.foreach(row => osasuoritusCsv.put(new CsvOsauoritus(row)))
+              }
+              if (includeAikajaksot) {
+                opiskeluoikeudenAikajaksoCsv.put(rows.rOpiskeluoikeusAikajaksoRows)
+                esiopetuksenAikajaksoCsv.put(rows.esiopetusOpiskeluoikeusAikajaksoRows)
+              }
+            }
+        }
+      }
+      if (rivit.nonEmpty) auditLogOppija(masterOid.getOrElse(oppijaOid), rivit.map(_.oid), writer.queryId.toString, None)
+    }
+
+    opiskeluoikeusCsv.save()
+    päätasonSuoritusCsv.save()
+    osasuoritusCsv.save()
+    opiskeluoikeudenAikajaksoCsv.save()
+    esiopetuksenAikajaksoCsv.save()
+    mitätöityOpiskeluoikeusCsv.save()
+  }
 
   // Yksi json-tiedosto oppijaa kohden, opiskeluoikeudet ryhmiteltynä master-henkilön alle
   protected def fetchDataAsJson(
@@ -219,7 +277,7 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
         linkitetytOidit = henkilö.linkitetytOidit,
         opiskeluoikeudet = opiskeluoikeudet,
       ))
-      auditLogOppija(henkilö.oid, opiskeluoikeudet.flatMap(_.oid), writer)
+      auditLogOppija(henkilö.oid, opiskeluoikeudet.flatMap(_.oid), writer.queryId.toString, Some(writer.jsonFileName(henkilö.oid)))
     }
   }
 

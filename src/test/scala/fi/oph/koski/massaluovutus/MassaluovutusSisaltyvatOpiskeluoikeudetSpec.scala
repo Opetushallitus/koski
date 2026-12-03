@@ -7,7 +7,7 @@ import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.koskiuser.{MockUsers, UserWithPassword}
 import fi.oph.koski.log.AuditLogTester
-import fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.MassaluovutusQuerySisaltyvatOpiskeluoikeudet
+import fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.{MassaluovutusQuerySisaltyvatOpiskeluoikeudet, MassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv, MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson}
 import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.schema.{AmmatillinenOpiskeluoikeus, OidOrganisaatio, SisältäväOpiskeluoikeus}
 import fi.oph.koski.util.Wait
@@ -75,7 +75,7 @@ class MassaluovutusSisaltyvatOpiskeluoikeudetSpec
       sisältyyOpiskeluoikeuteen = Some(SisältäväOpiskeluoikeus(sisältävä.oppilaitos.get, sisältävä.oid.get)),
     )
 
-  private val query = MassaluovutusQuerySisaltyvatOpiskeluoikeudet(
+  private val query = MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson(
     alkanutAikaisintaan = LocalDate.of(2020, 1, 1),
   )
 
@@ -205,6 +205,70 @@ class MassaluovutusSisaltyvatOpiskeluoikeudetSpec
       auditViesti shouldBe defined
       (auditViesti.get \ "target" \ "hakuEhto").extract[String] shouldBe
         s"alkanutAikaisintaan=2020-01-01&mitätöidyt=true&muuttunutJälkeen=2020-01-01T12:30:15&organisaatio=${MockOrganisaatiot.helsinginKaupunki}"
+    }
+
+    "CSV" - {
+      val csvQuery = MassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv(
+        alkanutAikaisintaan = LocalDate.of(2020, 1, 1),
+      )
+
+      def opiskeluoikeusCsv(files: List[String], user: UserWithPassword): String = {
+        val tiedosto = files.find(_.endsWith("/opiskeluoikeus.csv"))
+        tiedosto shouldBe defined
+        verifyResultAndContent(tiedosto.get, user)(body)
+      }
+
+      "Palauttaa sisältyvät opiskeluoikeudet raportointikannan muodossa ja kirjaa ne oppijakohtaisesti audit-lokiin" in {
+        AuditLogTester.clearMessages()
+        val user = MockUsers.helsinkiKatselija
+        val queryId = addQuerySuccessfully(csvQuery, user) { response =>
+          response.query.asInstanceOf[MassaluovutusQuerySisaltyvatOpiskeluoikeudet].organisaatioOid should contain(MockOrganisaatiot.helsinginKaupunki)
+          response.queryId
+        }
+        val complete = waitForCompletion(queryId, user)
+
+        val rivit = opiskeluoikeusCsv(complete.files, user).linesIterator.toList
+        val otsikot = rivit.head.split(",").map(_.stripPrefix("\"").stripSuffix("\"")).toList
+        otsikot should contain("sisaltyy_opiskeluoikeuteen_oid")
+        rivit.tail should have length 1
+        rivit.tail.head should include(sisältyvä.oid.get)
+        rivit.tail.head should include(sisältävä.oid.get)
+
+        val auditViestit = AuditLogTester.getLogMessages.map(JsonMethods.parse(_))
+        val auditViesti = auditViestit.find(m =>
+          (m \ "operation").extract[String] == "SISALTYVAT_OPISKELUOIKEUDET_KATSOMINEN" &&
+            (m \ "target" \ "oppijaHenkiloOid").extractOpt[String].contains(KoskiSpecificMockOppijat.eero.oid)
+        )
+        auditViesti shouldBe defined
+        (auditViesti.get \ "target" \ "opiskeluoikeusOid").extract[String] shouldBe sisältyvä.oid.get
+        (auditViesti.get \ "target" \ "massaluovutusId").extract[String] shouldBe queryId
+        (auditViesti.get \ "target" \ "massaluovutusTiedosto").extractOpt[String] shouldBe None
+        auditViestit.map(m => (m \ "operation").extract[String]) should not contain "OPISKELUOIKEUS_HAKU"
+      }
+
+      "Mitätöity sisältyvä opiskeluoikeus on mitätöityjen tiedostossa vain mitätöidyt-parametrilla" in {
+        val user = MockUsers.helsinkiKatselija
+        val oletus = waitForCompletion(addQuerySuccessfully(csvQuery, user)(_.queryId), user)
+        oletus.files.find(_.endsWith("/mitatoity_opiskeluoikeus.csv")) shouldBe None
+
+        val mitätöidyt = waitForCompletion(addQuerySuccessfully(csvQuery.copy(mitätöidyt = Some(true)), user)(_.queryId), user)
+        val tiedosto = mitätöidyt.files.find(_.endsWith("/mitatoity_opiskeluoikeus.csv"))
+        tiedosto shouldBe defined
+        verifyResultAndContent(tiedosto.get, user)(body) should include(mitätöitySisältyvä.oid.get)
+      }
+
+      "Sisältyvän opiskeluoikeuden oma oppilaitos ei saa kyselyllä mitään" in {
+        val user = MockUsers.omniaKatselija
+        val complete = waitForCompletion(addQuerySuccessfully(csvQuery, user)(_.queryId), user)
+        complete.files shouldBe empty
+      }
+
+      "Partitioitu kysely palauttaa tiedostot palasina" in {
+        val user = MockUsers.helsinkiKatselija
+        val complete = waitForCompletion(addQuerySuccessfully(csvQuery.copy(format = QueryFormat.csvPartition), user)(_.queryId), user)
+        complete.files should not be empty
+        complete.files.foreach(verifyResult(_, user))
+      }
     }
 
     "Toisen käyttäjän kyselyä ei näe" in {
