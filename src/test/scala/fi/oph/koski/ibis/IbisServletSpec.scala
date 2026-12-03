@@ -1,6 +1,6 @@
 package fi.oph.koski.ibis
 
-import fi.oph.koski.KoskiHttpSpec
+import fi.oph.koski.{KoskiApplicationForTests, KoskiHttpSpec}
 import fi.oph.koski.api.misc.PutOpiskeluoikeusTestMethods
 import fi.oph.koski.documentation.ExamplesIBDiploma
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
@@ -8,6 +8,8 @@ import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.{MockUsers, UserWithPassword}
 import fi.oph.koski.schema.{IBDiplomaOpiskeluoikeus, IBOpiskeluoikeus}
+import fi.oph.koski.tiedonsiirto.{Tiedonsiirrot, TiedonsiirtoRivi}
+import org.json4s.JsonAST.{JObject, JString}
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.freespec.AnyFreeSpec
 
@@ -67,6 +69,83 @@ class IbisServletSpec extends AnyFreeSpec with KoskiHttpSpec with PutOpiskeluoik
         tulos.rivit.map(rivi => (rivi.tila, rivi.virheet)) should be(List((IbisTuonninRivinTila.Uusi, Nil)))
         ibDiplomat(oppijaOid).flatMap(_.oid) should be(tulos.rivit.flatMap(_.diplomanOid))
       }
+    }
+
+    "tuonti kirjaa tiedonsiirtolokiin tallennetun rivin ja oppijaan yhdistämättömän rivin" in {
+      val oppijaOid = luoOppijaIbKoulutuksella()
+      val ennen = iboTiedonsiirrot()
+
+      postTiedosto("tuonti", Some(tiedostoTunnisteella(tunniste) + tiedostoTunnisteella("tuntematon1") + "rikkinäinen rivi\n")) {
+        verifyResponseStatusOk()
+      }
+
+      // Jäsentymätöntä riviä ei kirjata.
+      val (tallennetut, hylätyt) = iboTiedonsiirrot().filterNot(ennen.contains).partition(_.oppija.flatMap(_.oid).contains(oppijaOid))
+      tallennetut.map(rivi => (rivi.virhe, rivi.oppilaitos.map(_.oid))) should be(List((Nil, List(IBO.oid))))
+      tallennetut.flatMap(_.suoritustiedot.map(_.koulutusmoduuli.nimi.map(_.get("fi")))) should be(List(Some("IB Diploma (IBO)")))
+      hylätyt.map(rivi => (rivi.oppija.map(o => (o.kutsumanimi, o.sukunimi)), rivi.virhe.map(_.key), rivi.oppilaitos.map(_.oid), rivi.inputData)) should be(List((
+        Some((Some("Dani"), Some("IB-Diploma"))),
+        List("notFound.oppijaaEiLöydy"),
+        List(IBO.oid),
+        Some(JObject(
+          "henkilö" -> JObject("etunimet" -> JString("Dani"), "kutsumanimi" -> JString("Dani"), "sukunimi" -> JString("IB-Diploma")),
+          "iboTunniste" -> JString("tuntematon1"),
+        )),
+      )))
+      iboTiedonsiirrot("api/tiedonsiirrot/virheet").map(_.id) should contain(hylätyt.head.id)
+    }
+
+    "tuonti kirjaa oppijalle rivin, jota ei voi muuntaa diplomaksi" in {
+      val oppijaOid = luoOppijaIbKoulutuksella()
+      val ennen = iboTiedonsiirrot()
+      // BIOLOGY -> ART HISTORY, jolle ei ole vastinetta Koskessa.
+      val tuntematonOppiaine = tiedostoTunnisteella(tunniste).replace("\"100088\"", "\"100058\"")
+
+      postTiedosto("tuonti", Some(tuntematonOppiaine)) {
+        verifyResponseStatusOk()
+      }
+
+      iboTiedonsiirrot().filterNot(ennen.contains).map(rivi => (rivi.oppija.flatMap(_.oid), rivi.virhe.map(_.key), rivi.inputData)) should be(List((
+        Some(oppijaOid),
+        List("badRequest"),
+        Some(JObject("henkilö" -> JObject("oid" -> JString(oppijaOid)), "iboTunniste" -> JString(tunniste))),
+      )))
+    }
+
+    "tuonti ei kirjaa tiedonsiirtolokiin rivejä, joita ei tuoda" in {
+      luoOppijaIbKoulutuksella()
+      val ennen = iboTiedonsiirrot()
+      val hylättyTulos = tiedostoTunnisteella(tunniste).replace("\"37\",\"D\"", "\"37\",\"F\"")
+      val kurssi = tiedostoTunnisteella("tuntematon3").replace("\"DIPLOMA\"", "\"COURSE\"")
+
+      postTiedosto("tuonti", Some(hylättyTulos + kurssi)) {
+        verifyResponseStatusOk()
+        JsonSerializer.parse[IbisTuonninTulos](body).rivit.map(rivi => (rivi.tila, rivi.virheet)) should be(List(
+          (IbisTuonninRivinTila.Hylätty, List("Tuloskoodia 'F' ei tuoda Koskeen")),
+          (IbisTuonninRivinTila.Hylätty, List("CATEGORY-arvoa COURSE ei tuoda Koskeen")),
+        ))
+      }
+
+      iboTiedonsiirrot() should be(ennen)
+    }
+
+    "esikatselu ei kirjaa tiedonsiirtolokiin" in {
+      luoOppijaIbKoulutuksella()
+      val ennen = iboTiedonsiirrot()
+
+      postTiedosto("esikatselu", Some(tiedostoTunnisteella(tunniste) + tiedostoTunnisteella("tuntematon2"))) {
+        verifyResponseStatusOk()
+      }
+
+      iboTiedonsiirrot() should be(ennen)
+    }
+  }
+
+  private def iboTiedonsiirrot(polku: String = "api/tiedonsiirrot"): List[TiedonsiirtoRivi] = {
+    KoskiApplicationForTests.tiedonsiirtoService.syncToOpenSearch(refresh = true)
+    authGet(s"$polku?oppilaitos=${IBO.oid}", MockUsers.paakayttaja) {
+      verifyResponseStatusOk()
+      readPaginatedResponse[Tiedonsiirrot].henkilöt.flatMap(_.rivit)
     }
   }
 

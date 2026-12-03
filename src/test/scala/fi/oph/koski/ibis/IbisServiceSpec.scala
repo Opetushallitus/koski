@@ -2,6 +2,7 @@ package fi.oph.koski.ibis
 
 import fi.oph.koski.documentation.{ExamplesIBDiploma, ExamplesInternationalSchool}
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
+import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.koskiuser.{KoskiSpecificSession, MockUsers}
 import fi.oph.koski.log.AuditLogTester
 import fi.oph.koski.schema.{IBDiplomaOpiskeluoikeus, KoskeenTallennettavaOpiskeluoikeus, LukionOpiskeluoikeudenTila}
@@ -29,12 +30,11 @@ class IbisServiceSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers with 
   private val internationalSchool = ExamplesInternationalSchool.opiskeluoikeus
   private val diploma = ExamplesIBDiploma.opiskeluoikeus.copy(oid = Some("1.2.246.562.15.12345678901"))
 
-  private def virhe(syy: String) = Left(IbisKonversiovirhe("abc123", List(syy)))
-  private val usealtaOppijalta = virhe("IBO-tunnisteella löytyy usean oppijan opiskeluoikeuksia")
+  private val usealtaOppijalta = Left(KoskiErrorCategory.conflict.löytyiEnemmänKuinYksiRivi(s"IBO-tunnisteella löytyy usean oppijan opiskeluoikeuksia ($oppija, $toinenOppija)"))
 
   "Yhdistämisen säännöt" - {
     def yhdistä(löydetyt: (String, KoskeenTallennettavaOpiskeluoikeus)*) =
-      IbisService.yhdistäOppijaan("abc123", löydetyt.map { case (oppijaOid, oo) => IbisTunnisteenOpiskeluoikeus("abc123", oppijaOid, oo) })
+      IbisService.yhdistäOppijaan(löydetyt.map { case (oppijaOid, oo) => IbisTunnisteenOpiskeluoikeus("abc123", oppijaOid, oo) })
 
     "valmistuneesta IB-koulutuksesta saadaan oppija" in {
       yhdistä(oppija -> valmistunut) should be(Right(IbisYhdistettyOppija(oppija, None)))
@@ -69,7 +69,7 @@ class IbisServiceSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers with 
     }
 
     "ilman opiskeluoikeuksia ei yhdistetä" in {
-      yhdistä() should be(virhe("Oppijaa ei voitu tunnistaa, koska IBO-tunnisteella ei löytynyt olemassa olevaa opiskeluoikeutta"))
+      yhdistä() should be(Left(KoskiErrorCategory.notFound.oppijaaEiLöydy("Oppijaa ei voitu tunnistaa, koska IBO-tunnisteella ei löytynyt olemassa olevaa opiskeluoikeutta")))
     }
 
     "usean oppijan IB-koulutuksiin ei yhdistetä" in {
@@ -83,7 +83,7 @@ class IbisServiceSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers with 
     "useaan diplomaan ei yhdistetä" in {
       val toinenDiploma = diploma.copy(oid = Some("1.2.246.562.15.10987654321"))
       yhdistä(oppija -> valmistunut, oppija -> diploma, oppija -> toinenDiploma) should be(
-        virhe("IBO-tunnisteella löytyy useampi IB Diploman (IBO) opiskeluoikeus")
+        Left(KoskiErrorCategory.conflict.löytyiEnemmänKuinYksiRivi(s"IBO-tunnisteella löytyy oppijalta $oppija useampi IB Diploman (IBO) opiskeluoikeus"))
       )
     }
   }
@@ -106,7 +106,7 @@ class IbisServiceSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers with 
     "hylkää tunnisteen, joka toistuu tiedostossa" in {
       val tunnisteet = List(ExamplesIBDiploma.iboTunniste, ExamplesIBDiploma.iboTunniste.toUpperCase)
       service.yhdistäOppijoihin(tunnisteet.map(rivi)).map(_._2) should be(
-        tunnisteet.map(tunniste => Left(IbisKonversiovirhe(tunniste, List("Sama IBO-tunniste on tiedostossa usealla rivillä"))))
+        tunnisteet.map(_ => Left(KoskiErrorCategory.badRequest("Sama IBO-tunniste on tiedostossa usealla rivillä")))
       )
     }
   }

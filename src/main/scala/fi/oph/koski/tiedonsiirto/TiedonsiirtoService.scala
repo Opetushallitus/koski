@@ -175,7 +175,7 @@ class TiedonsiirtoService(
     }
   }
 
-  def storeTiedonsiirtoResult(implicit koskiSession: KoskiSpecificSession, oppijaOid: Option[OidHenkilö], validatedOppija: Option[Oppija], data: Option[JValue], error: Option[TiedonsiirtoError]): Unit = {
+  def storeTiedonsiirtoResult(implicit koskiSession: KoskiSpecificSession, oppijaOid: Option[OidHenkilö], validatedOppija: Option[Oppija], data: Option[JValue], error: Option[TiedonsiirtoError], oletusOppilaitos: Option[OidOrganisaatio] = None): Unit = {
     if (koskiSession.isPalvelukäyttäjä || koskiSession.isRoot) {
       val henkilö = data.flatMap(extractHenkilö(_, oppijaOid))
       val lahdejarjestelma: Option[String] = data.flatMap(extractLahdejarjestelma)
@@ -185,6 +185,7 @@ class TiedonsiirtoService(
         .filter(_.nonEmpty)
         .orElse(data.flatMap(extractOppilaitos))
         .orElse(data.flatMap(extractOppilaitosFromToimipiste))
+        .orElse(oletusOppilaitos.map(List(_)))
         .map(_.distinct)
 
       val koulutustoimija: List[OidOrganisaatio] = validatedOppija.flatMap(_.opiskeluoikeudet.headOption.flatMap(_.koulutustoimija.map(_.toOidOrganisaatio))).toList match {
@@ -480,8 +481,14 @@ class TiedonsiirtoService(
         case _ => None
       }
 
+      // IB Diploma (IBO) ja IB-koulutus käyttävät samaa koulutuskoodia, joten diplomalle näytetään suorituksen tyyppi.
+      val nimi = s match {
+        case _: IBDiplomanSuoritus => s.tyyppi.getNimi
+        case _ => s.koulutusmoduuli.tunniste.getNimi
+      }
+
       TiedonsiirtoSuoritusTiedot(
-        KoulutusmoduulinTiedonsiirtoTiedot(s.koulutusmoduuli.tunniste.getNimi),
+        KoulutusmoduulinTiedonsiirtoTiedot(nimi),
         osaamisalat.map(_.map(OsaamisalanTiedonsiirtoTiedot)),
         tutkintonimikkeet.map(_.map(TutkintonimikkeenTiedonsiirtoTiedot))
       )
