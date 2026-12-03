@@ -6,7 +6,7 @@ import fi.oph.koski.config.{Environment, KoskiApplication}
 import fi.oph.koski.documentation.ExampleData
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.http.KoskiErrorCategory
-import fi.oph.koski.koskiuser.{MockUsers, UserWithPassword}
+import fi.oph.koski.koskiuser.{KoskiSpecificSession, MockUsers, UserWithPassword}
 import fi.oph.koski.log.AuditLogTester
 import fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet.{MassaluovutusQuerySisaltyvatOpiskeluoikeudet, MassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv, MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson}
 import fi.oph.koski.organisaatio.MockOrganisaatiot
@@ -20,6 +20,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach}
 
 import java.nio.charset.StandardCharsets
+import java.time.temporal.ChronoUnit
 import java.time.{LocalDate, LocalDateTime}
 
 class MassaluovutusSisaltyvatOpiskeluoikeudetSpec
@@ -171,6 +172,29 @@ class MassaluovutusSisaltyvatOpiskeluoikeudetSpec
 
       val väärääKoulutusmuotoa = addQuerySuccessfully(query.copy(koulutusmuoto = Some("lukiokoulutus")), user)(_.queryId)
       waitForCompletion(väärääKoulutusmuotoa, user).files shouldBe empty
+    }
+
+    "muuttunutJälkeen rajaa pois opiskeluoikeudet, joita ei ole muutettu annetun ajanhetken jälkeen" in {
+      val user = MockUsers.helsinkiKatselija
+      val aikaleima = app.opiskeluoikeusRepository.findByOid(sisältyvä.oid.get)(KoskiSpecificSession.systemUser).toOption.get
+        .aikaleima.toLocalDateTime.truncatedTo(ChronoUnit.SECONDS)
+      def eeronTiedosto(muuttunutJälkeen: LocalDateTime): Option[String] =
+        waitForCompletion(addQuerySuccessfully(query.copy(muuttunutJälkeen = Some(muuttunutJälkeen)), user)(_.queryId), user)
+          .files.find(_.contains(KoskiSpecificMockOppijat.eero.oid))
+
+      eeronTiedosto(aikaleima) shouldBe defined
+      eeronTiedosto(aikaleima.plusSeconds(1)) shouldBe None
+    }
+
+    "Palautettavat opiskeluoikeudet rajautuvat käyttäjän koulutusmuoto- ja suoritustyyppikohtaisiin oikeuksiin" in {
+      // Sisältyvä on ammatillinen tutkinto; käyttäjillä on lukuoikeus sisältävän organisaatioon, mutta ei siihen
+      val perusopetus = MockUsers.helsinkiPerusopetuksenKatselija
+      waitForCompletion(addQuerySuccessfully(query.withOrganisaatioOid(MockOrganisaatiot.helsinginKaupunki), perusopetus)(_.queryId), perusopetus)
+        .files shouldBe empty
+
+      val telma = MockUsers.stadinTelma
+      waitForCompletion(addQuerySuccessfully(query.withOrganisaatioOid(MockOrganisaatiot.stadinAmmattiopisto), telma)(_.queryId), telma)
+        .files shouldBe empty
     }
 
     "Mitätöityyn opiskeluoikeuteen sisältyviä opiskeluoikeuksia ei palauteta" in {
