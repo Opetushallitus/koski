@@ -38,7 +38,7 @@
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
   "constraints": {
-    "node": "26.13.1"
+    "node": "26.14.0"
   },
   "ignoreDeps": [
     "com.github.Opetushallitus.java-utils:oid-generator"
