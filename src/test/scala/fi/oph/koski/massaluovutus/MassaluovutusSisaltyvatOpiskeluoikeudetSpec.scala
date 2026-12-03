@@ -3,6 +3,7 @@ package fi.oph.koski.massaluovutus
 import com.typesafe.config.ConfigValueFactory.fromAnyRef
 import fi.oph.koski.api.misc.{OpiskeluoikeudenMitätöintiJaPoistoTestMethods, OpiskeluoikeusTestMethodsAmmatillinen}
 import fi.oph.koski.config.{Environment, KoskiApplication}
+import fi.oph.koski.documentation.ExampleData
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.koskiuser.{MockUsers, UserWithPassword}
@@ -70,8 +71,8 @@ class MassaluovutusSisaltyvatOpiskeluoikeudetSpec
     app.massaluovutusService.truncate()
   }
 
-  private def sisältyväOmniassa(sisältävä: AmmatillinenOpiskeluoikeus): AmmatillinenOpiskeluoikeus =
-    makeOpiskeluoikeus(alkamispäivä = sisältyvänAlkamispäivä, toimpiste = OidOrganisaatio(MockOrganisaatiot.omnia), oppilaitos = MockOrganisaatiot.omnia).copy(
+  private def sisältyväOmniassa(sisältävä: AmmatillinenOpiskeluoikeus, alkamispäivä: LocalDate = sisältyvänAlkamispäivä): AmmatillinenOpiskeluoikeus =
+    makeOpiskeluoikeus(alkamispäivä = alkamispäivä, toimpiste = OidOrganisaatio(MockOrganisaatiot.omnia), oppilaitos = MockOrganisaatiot.omnia).copy(
       sisältyyOpiskeluoikeuteen = Some(SisältäväOpiskeluoikeus(sisältävä.oppilaitos.get, sisältävä.oid.get)),
     )
 
@@ -268,6 +269,32 @@ class MassaluovutusSisaltyvatOpiskeluoikeudetSpec
         val complete = waitForCompletion(addQuerySuccessfully(csvQuery.copy(format = QueryFormat.csvPartition), user)(_.queryId), user)
         complete.files should not be empty
         complete.files.foreach(verifyResult(_, user))
+      }
+
+      "Linkitettyjen oidien opiskeluoikeudet tulevat tiedostoon ja audit-lokiin kerran" in {
+        val masterinSisältävä = setupOppijaWithAndGetOpiskeluoikeus(makeOpiskeluoikeus(alkamispäivä = sisältävänAlkamispäivä), KoskiSpecificMockOppijat.master, MockUsers.stadinAmmattiopistoJaOppisopimuskeskusTallentaja)
+        val masterinSisältyvä = createOpiskeluoikeus(
+          KoskiSpecificMockOppijat.master,
+          lisääTila(sisältyväOmniassa(masterinSisältävä, LocalDate.of(2023, 1, 1)), LocalDate.of(2023, 6, 1), ExampleData.opiskeluoikeusEronnut),
+          user = MockUsers.omniaTallentaja,
+        )
+        val slavenSisältyvä = createOpiskeluoikeus(KoskiSpecificMockOppijat.slave.henkilö, sisältyväOmniassa(masterinSisältävä, LocalDate.of(2024, 1, 1)), user = MockUsers.omniaTallentaja)
+
+        AuditLogTester.clearMessages()
+        val user = MockUsers.helsinkiKatselija
+        val complete = waitForCompletion(addQuerySuccessfully(csvQuery.copy(alkanutAikaisintaan = LocalDate.of(2023, 1, 1)), user)(_.queryId), user)
+
+        val rivit = opiskeluoikeusCsv(complete.files, user).linesIterator.toList.tail
+        rivit.count(_.contains(masterinSisältyvä.oid.get)) shouldBe 1
+        rivit.count(_.contains(slavenSisältyvä.oid.get)) shouldBe 1
+
+        val auditoidutOidit = AuditLogTester.getLogMessages.map(JsonMethods.parse(_))
+          .filter(m =>
+            (m \ "operation").extract[String] == "SISALTYVAT_OPISKELUOIKEUDET_KATSOMINEN" &&
+              (m \ "target" \ "oppijaHenkiloOid").extractOpt[String].contains(KoskiSpecificMockOppijat.master.oid)
+          )
+          .flatMap(m => (m \ "target" \ "opiskeluoikeusOid").extract[String].split(","))
+        auditoidutOidit should contain theSameElementsAs List(masterinSisältyvä.oid.get, slavenSisältyvä.oid.get)
       }
     }
 

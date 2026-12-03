@@ -25,6 +25,7 @@ import slick.jdbc.SQLActionBuilder
 import java.sql.Timestamp
 import java.time.format.DateTimeFormatter
 import java.time.{LocalDate, LocalDateTime}
+import scala.collection.mutable
 import scala.concurrent.duration.DurationInt
 import scala.util.Using
 
@@ -224,7 +225,11 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
     val esiopetuksenAikajaksoCsv = CsvResultFile.esiopetuksenOpiskeluoikeudenAikajaksot.create(writer, partitionSize)
     val mitätöityOpiskeluoikeusCsv = CsvResultFile.mitätöidytOpiskeluoikeudet.create(writer, partitionSize)
 
-    forEachOppijanOpiskeluoikeudet(application, filters, oppijaOids) { (oppijaOid, masterOid, rivit) =>
+    // Slave-oidin haku palauttaa myös masterin ja muiden linkitettyjen oidien opiskeluoikeudet,
+    // joten sama opiskeluoikeus tulisi muuten vastaan kerran kutakin tulosjoukossa olevaa oidia kohden
+    val käsitellyt = mutable.Set[String]()
+    forEachOppijanOpiskeluoikeudet(application, filters, oppijaOids) { (oppijaOid, masterOid, kaikkiRivit) =>
+      val rivit = kaikkiRivit.filter(row => käsitellyt.add(row.oid))
       rivit.foreach { row =>
         if (row.mitätöity) {
           OpiskeluoikeusLoaderRowBuilder
