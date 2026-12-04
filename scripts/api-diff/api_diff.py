@@ -123,13 +123,22 @@ class App:
             self.process.wait()
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 class Api:
-    """Handed to a request set's run(). Every call is recorded under its key."""
+    """Handed to a request set's run(). Every call is recorded under its key.
+
+    Redirects are not followed: a redirect is recorded as it is, and its Location is in the returned headers.
+    """
 
     def __init__(self, port, db):
         self.root = f"http://localhost:{port}/koski/"
         self.db = db
         self.results = {}
+        self.opener = urllib.request.build_opener(_NoRedirect)
 
     def call(self, key, method, path, headers=None, body=None, content_type="application/json"):
         if key in self.results:
@@ -141,16 +150,22 @@ class Api:
             headers["Content-Type"] = content_type
         req = urllib.request.Request(self.root + path, data=data, headers=headers, method=method)
         try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                status, raw = r.status, r.read().decode()
+            with self.opener.open(req, timeout=300) as r:
+                status, raw, response_headers = r.status, r.read().decode(), r.headers
         except urllib.error.HTTPError as e:
-            status, raw = e.code, e.read().decode()
+            status, raw, response_headers = e.code, e.read().decode(), e.headers
         try:
             parsed = json.loads(raw)
         except ValueError:
             parsed = raw
         self.results[key] = {"status": status, "body": parsed}
-        return self.results[key]
+        return {**self.results[key], "headers": response_headers}
+
+    def note(self, key, value):
+        """Record a value the set derived itself, such as a redirect's parameters without its random code."""
+        if key in self.results:
+            raise ValueError(f"duplicate request key {key}")
+        self.results[key] = {"status": None, "body": value}
 
     def query(self, sql):
         """Rows of a query against the Koski database, as lists of strings."""
@@ -181,7 +196,8 @@ def collect(name, request_set, path, args, db, out_dir):
     (out_dir / f"{name}.json").write_text(json.dumps(results, ensure_ascii=False, sort_keys=True, indent=1))
     statuses = {}
     for r in results.values():
-        statuses[r["status"]] = statuses.get(r["status"], 0) + 1
+        if r["status"] is not None:
+            statuses[r["status"]] = statuses.get(r["status"], 0) + 1
     log(f"{name}: {len(results)} responses {dict(sorted(statuses.items()))}")
     return results
 
@@ -251,8 +267,8 @@ def main():
 
     base_path, head_path = checkout(args.base, args.base_dir), checkout(args.head, args.head_dir)
     if not args.no_compile:
-        compile_checkout(base_path)
-        compile_checkout(head_path)
+        for path in dict.fromkeys([base_path.resolve(), head_path.resolve()]):
+            compile_checkout(path)
 
     try:
         log("starting a throwaway OpenSearch, so the indices of your own Koski stay untouched")
