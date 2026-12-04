@@ -11,6 +11,10 @@ import {
   isAhvenanmaanAmmatillisenTutkinnonSuoritus
 } from './AhvenanmaanAmmatillisenTutkinnonSuoritus'
 import {
+  AhvenanmaanLukioOpintojenSuoritus,
+  isAhvenanmaanLukioOpintojenSuoritus
+} from './AhvenanmaanLukioOpintojenSuoritus'
+import {
   AhvenanmaanPerusopetuksenOppiaineenSuoritus,
   isAhvenanmaanPerusopetuksenOppiaineenSuoritus
 } from './AhvenanmaanPerusopetuksenOppiaineenSuoritus'
@@ -690,6 +694,7 @@ export type Suoritus =
   | AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus
   | AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus
   | AhvenanmaanAmmatillisenTutkinnonSuoritus
+  | AhvenanmaanLukioOpintojenSuoritus
   | AhvenanmaanPerusopetuksenOppiaineenSuoritus
   | AhvenanmaanPerusopetuksenOppimääränSuoritus
   | AhvenanmaanPerusopetuksenToimintaAlueenSuoritus
@@ -867,6 +872,7 @@ export const isSuoritus = (a: any): a is Suoritus =>
   isAhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus(a) ||
   isAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(a) ||
   isAhvenanmaanAmmatillisenTutkinnonSuoritus(a) ||
+  isAhvenanmaanLukioOpintojenSuoritus(a) ||
   isAhvenanmaanPerusopetuksenOppiaineenSuoritus(a) ||
   isAhvenanmaanPerusopetuksenOppimääränSuoritus(a) ||
   isAhvenanmaanPerusopetuksenToimintaAlueenSuoritus(a) ||
