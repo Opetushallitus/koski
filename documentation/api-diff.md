@@ -32,6 +32,9 @@ shared with your own Koski; the fixture load only writes the same mock YTR data 
 - **One snapshot for both versions.** Opiskeluoikeus oids are random on every fixture load, so two fixture
   loads would differ everywhere. The head version therefore runs on the base version's fixture data. Changes
   the head makes to fixtures are not seen; migrations it adds do run.
+  The snapshot covers only Postgres: the OpenSearch indices from the fixture load carry over from run to run.
+  A set that writes opiskeluoikeudet and then searches or lists them sees what earlier runs wrote, so such a
+  set would need the indices rebuilt before each run.
 - **Requests one at a time, in a fixed order.** Some lookups create henkilöt (`findByHetuOrCreateIfInYtrOrVirta`),
   and the mock henkilö registry hands out oids in creation order.
 - **A second base run.** Anything that differs between two runs of the same code is noise, not a regression.
