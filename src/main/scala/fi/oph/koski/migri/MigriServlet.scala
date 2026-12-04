@@ -1,10 +1,10 @@
 package fi.oph.koski.migri
 
 import fi.oph.koski.config.{Environment, KoskiApplication, SecretsManager}
-import fi.oph.koski.henkilo.{HenkilöOid, Hetu}
+import fi.oph.koski.henkilo.HenkilöOid
 import fi.oph.koski.http.{HttpStatus, JsonErrorMessage, KoskiErrorCategory}
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
+import fi.oph.koski.luovutuspalvelu.{HetuRequest, Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache, RawJsonResponse}
 import org.json4s.JValue
 
@@ -21,7 +21,7 @@ class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpec
   post("/hetu") {
     val ykitiedot = ykitiedotPyydetty
     withJsonBody { json =>
-      renderEither(extractAndValidateHetu(json).flatMap(migriOppijaService.findByHetu(_, ykitiedot)(session)))
+      renderEither(HetuRequest.parse(json).flatMap(migriOppijaService.findByHetu(_, ykitiedot)(session)))
     }()
   }
 
@@ -45,11 +45,6 @@ class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpec
       renderEither(extractAndValidateHetus(json).flatMap(valintaTiedotHetuilla))
     }()
   }
-
-  private def extractAndValidateHetu(json: JValue): Either[HttpStatus, String] =
-    JsonSerializer.validateAndExtract[MigriHetuRequest](json)
-      .left.map(errors => KoskiErrorCategory.badRequest.validation.jsonSchema(JsonErrorMessage(errors)))
-      .flatMap(req => Hetu.validFormat(req.hetu))
 
   private def extractAndValidateOid(json: JValue): Either[HttpStatus, String] =
     JsonSerializer.validateAndExtract[MigriOidRequest](json)
@@ -84,8 +79,6 @@ class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpec
     }
   }
 }
-
-case class MigriHetuRequest(hetu: String)
 
 case class MigriOidRequest(oid: String)
 

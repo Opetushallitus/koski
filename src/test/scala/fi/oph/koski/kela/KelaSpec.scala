@@ -11,6 +11,7 @@ import org.json4s.jackson.JsonMethods
 import fi.oph.koski.koskiuser.MockUsers
 import fi.oph.koski.log.{AccessLogTester, AuditLogTester}
 import fi.oph.koski.fixture.AmmatillinenOpiskeluoikeusTestData
+import fi.oph.koski.luovutuspalvelu.HetuRequest
 import fi.oph.koski.organisaatio.MockOrganisaatiot.{EuropeanSchoolOfHelsinki, MuuKuinSäänneltyKoulutusToimija, stadinAmmattiopisto}
 import fi.oph.koski.schema.LocalizedString.finnish
 import fi.oph.koski.schema
@@ -73,7 +74,7 @@ class KelaSpec
     "Palautetaan 403 viranomaiselle, jolla on lukuoikeuksia mutta ei Kela-roolia" in {
       post(
         "api/luovutuspalvelu/kela/hetu",
-        JsonSerializer.writeWithRoot(KelaRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
+        JsonSerializer.writeWithRoot(HetuRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
         headers = viranomainenIlmanKelaRooliaCertificateHeaders ++ jsonContent
       ) {
         verifyResponseStatus(403, KoskiErrorCategory.forbidden())
@@ -1340,7 +1341,7 @@ class KelaSpec
   private def postHetu[A](hetu: String, useSuppeatOikeudet: Boolean = false)(f: => A): A = {
     post(
       "api/luovutuspalvelu/kela/hetu",
-      JsonSerializer.writeWithRoot(KelaRequest(hetu)),
+      JsonSerializer.writeWithRoot(HetuRequest(hetu)),
       headers = (if (useSuppeatOikeudet) kelaSuppeatCertificateHeaders else kelaCertificateHeaders) ++ jsonContent
     )(f)
   }
