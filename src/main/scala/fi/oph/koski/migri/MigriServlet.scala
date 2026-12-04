@@ -11,24 +11,19 @@ import org.json4s.JValue
 class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpecificApiServlet with RequiresLuovutuspalvelu with LuovutuspalveluHeaderAuthenticationSupport with NoCache {
   val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.Migri
 
-  lazy val migriService =
-    if (Environment.isMockEnvironment(application.config)) new MockMigriService else new RemoteMigriService
-
-  private lazy val migriOppijaService = new MigriOppijaService(application)
-
   private lazy val secretsManager = new SecretsManager
 
   post("/hetu") {
     val ykitiedot = ykitiedotPyydetty
     withJsonBody { json =>
-      renderEither(HetuRequest.parse(json).flatMap(migriOppijaService.findByHetu(_, ykitiedot)(session)))
+      renderEither(HetuRequest.parse(json).flatMap(application.migriOppijaService.findByHetu(_, ykitiedot)(session)))
     }()
   }
 
   post("/oid") {
     val ykitiedot = ykitiedotPyydetty
     withJsonBody { json =>
-      renderEither(extractAndValidateOid(json).flatMap(migriOppijaService.findByOid(_, ykitiedot)(session)))
+      renderEither(extractAndValidateOid(json).flatMap(application.migriOppijaService.findByOid(_, ykitiedot)(session)))
     }()
   }
 
@@ -62,11 +57,11 @@ class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpec
       .map(req => req.hetut)
 
   private def valintaTiedotOideilla(oids: List[String]): Either[HttpStatus, RawJsonResponse] = {
-    migriService.getByOids(oids, migriCredentials())
+    application.migriService.getByOids(oids, migriCredentials())
   }
 
   private def valintaTiedotHetuilla(hetut: List[String]): Either[HttpStatus, RawJsonResponse] = {
-    migriService.getByHetus(hetut, migriCredentials())
+    application.migriService.getByHetus(hetut, migriCredentials())
   }
 
   private def migriCredentials(): MigriCredentials = {

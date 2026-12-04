@@ -16,11 +16,15 @@ class SdgService(application: KoskiApplication) extends GlobalExecutionContext w
     Some(SdgKorkeakoulunOpiskeluoikeus.fromKoskiSchema)
   )
 
+  // Palautettavat tiedot rajataan SDG-skeemalla, joten haku tehdään OPH-katselijan järjestelmäsessiolla kuten
+  // Kela- ja Suomi.fi-rajapinnoissa. Kutsujan sessiota käytetään auditlokitukseen.
+  private val systemSession: KoskiSpecificSession = KoskiSpecificSession.systemKatselijaUser
+
   // Valintatietoja ei vielä luovuteta tuotannossa: valintatiedot-parametri jätetään siellä huomiotta.
   protected def valintatiedotKäytössä: Boolean = !Environment.isProdEnvironment(application.config)
 
   def findOppijaByHetu(hetu: String, requestedQueryParams: SdgQueryParams)
-    (implicit koskiSession: KoskiSpecificSession): Either[HttpStatus, SdgOppija] = {
+    (sdgSession: KoskiSpecificSession): Either[HttpStatus, SdgOppija] = {
 
     val queryParams = requestedQueryParams.copy(
       withValintatiedot = requestedQueryParams.withValintatiedot && valintatiedotKäytössä
@@ -32,7 +36,10 @@ class SdgService(application: KoskiApplication) extends GlobalExecutionContext w
           oppija <- findPalautettavaOppija(o.oid, queryParams)
             .left.flatMap(status => oppijaIlmanOpiskeluoikeuksia(o.oid, queryParams, status))
           valintatiedot <- haeValintatiedot(oppija.henkilö.oid, queryParams)
-        } yield oppija.copy(valintatiedot = valintatiedot)
+        } yield {
+          auditLogOppijaHaku(oppija.henkilö.oid)(sdgSession)
+          oppija.copy(valintatiedot = valintatiedot)
+        }
       case None => Left(KoskiErrorCategory.notFound.oppijaaEiLöydyHetulla())
     }
   }
@@ -67,10 +74,9 @@ class SdgService(application: KoskiApplication) extends GlobalExecutionContext w
   private def findPalautettavaOppija(
     oppijaOid: String,
     queryParams: SdgQueryParams
-  )
-    (implicit koskiSession: KoskiSpecificSession): Either[HttpStatus, SdgOppija] = {
+  ): Either[HttpStatus, SdgOppija] = {
 
-    val sdgOppija = opiskeluoikeusFacade.haeOpiskeluoikeudet(oppijaOid, SdgSchema.schemassaTuetutOpiskeluoikeustyypit, useDownloadedYtr = false)
+    val sdgOppija = opiskeluoikeusFacade.haeOpiskeluoikeudet(oppijaOid, SdgSchema.schemassaTuetutOpiskeluoikeustyypit, useDownloadedYtr = false)(systemSession)
       .map(rawOppija => SdgOppija(
         henkilö = SdgHenkilo.fromOppijaHenkilö(rawOppija.henkilö),
         opiskeluoikeudet = suodataPalautettavatSuoritukset(rawOppija.opiskeluoikeudet, queryParams)
@@ -123,4 +129,11 @@ class SdgService(application: KoskiApplication) extends GlobalExecutionContext w
       => true
     }
   }
+
+  private def auditLogOppijaHaku(oppijaOid: String)(sdgSession: KoskiSpecificSession): Unit =
+    AuditLog.log(KoskiAuditLogMessage(
+      KoskiOperation.SDG_OPISKELUOIKEUS_HAKU,
+      sdgSession,
+      Map(KoskiAuditLogMessageField.oppijaHenkiloOid -> oppijaOid)
+    ))
 }

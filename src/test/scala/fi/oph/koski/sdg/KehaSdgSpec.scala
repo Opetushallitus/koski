@@ -356,17 +356,17 @@ class KehaSdgSpec
       val valintatiedotPyydetty = SdgQueryParams(withValintatiedot = true)
 
       "ei palauteta, vaikka valintatiedot=true" in {
-        val oppija = tuotannonSdgService.findOppijaByHetu(KoskiSpecificMockOppijat.ammattilainen.hetu.get, valintatiedotPyydetty)
+        val oppija = tuotannonSdgService.findOppijaByHetu(KoskiSpecificMockOppijat.ammattilainen.hetu.get, valintatiedotPyydetty)(session)
         oppija.map(_.valintatiedot) shouldBe Right(None)
       }
 
       "ei kutsuta Ovaraa, vaikka valintatiedot=true" in {
-        val oppija = tuotannonSdgService.findOppijaByHetu(KoskiSpecificMockOppijat.koululainen.hetu.get, valintatiedotPyydetty)
+        val oppija = tuotannonSdgService.findOppijaByHetu(KoskiSpecificMockOppijat.koululainen.hetu.get, valintatiedotPyydetty)(session)
         oppija.map(_.valintatiedot) shouldBe Right(None)
       }
 
       "oppijaa ilman opiskeluoikeuksia ei palauteta, vaikka valintatiedot=true" in {
-        val oppija = tuotannonSdgService.findOppijaByHetu(KoskiSpecificMockOppijat.eiKoskessa.hetu.get, valintatiedotPyydetty)
+        val oppija = tuotannonSdgService.findOppijaByHetu(KoskiSpecificMockOppijat.eiKoskessa.hetu.get, valintatiedotPyydetty)(session)
         oppija.left.map(_.statusCode) shouldBe Left(404)
       }
     }
