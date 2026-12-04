@@ -1,4 +1,4 @@
-package fi.oph.koski.koskiuser
+package fi.oph.koski.luovutuspalvelu
 
 import jakarta.servlet.http.HttpServletRequest
 

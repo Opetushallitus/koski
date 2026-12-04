@@ -1,12 +1,12 @@
-package fi.oph.koski.luovutuspalvelu.opiskeluoikeus
+package fi.oph.koski.hsl.opiskeluoikeus
 
-import fi.oph.koski.schema.{IBOpiskeluoikeus, Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus}
+import fi.oph.koski.schema.{AikuistenPerusopetuksenOpiskeluoikeus, Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus}
 import fi.oph.scalaschema.annotation.Title
 
 import java.time.{LocalDate, LocalDateTime}
 
-@Title("IB opiskeluoikeus")
-case class HslIBOpiskeluoikeus(
+@Title("Aikuisten perusopetuksen opiskeluoikeus")
+case class HslAikuistenPerusopetuksenOpiskeluoikeus(
   tyyppi: Koodistokoodiviite,
   oid: String,
   oppilaitos: Option[Oppilaitos],
@@ -22,9 +22,9 @@ case class HslIBOpiskeluoikeus(
   sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus]
 ) extends HslOpiskeluoikeus
 
-object HslIBOpiskeluoikeus {
-  def apply(oo: IBOpiskeluoikeus): HslIBOpiskeluoikeus =
-    HslIBOpiskeluoikeus(
+object HslAikuistenPerusopetuksenOpiskeluoikeus {
+  def apply(oo: AikuistenPerusopetuksenOpiskeluoikeus): HslAikuistenPerusopetuksenOpiskeluoikeus =
+    HslAikuistenPerusopetuksenOpiskeluoikeus(
       tyyppi = oo.tyyppi,
       oid = oo.oid.getOrElse(""),
       oppilaitos = oo.oppilaitos,
