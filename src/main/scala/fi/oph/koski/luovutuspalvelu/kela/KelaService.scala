@@ -30,7 +30,9 @@ class KelaService(application: KoskiApplication) extends GlobalExecutionContext 
   def findKelaOppijaByHetu(hetu: String)
     (kelaSession: KoskiSpecificSession): Either[HttpStatus, KelaOppija] = {
 
-    val (opiskeluoikeudet, ytrResult, virtaResult) = haeOpiskeluoikeudet(List(hetu), haeUlkoisetJärjestelmät = true)
+    // Henkilö, jonka opinnot ovat vain Virrassa tai YTR:ssä, ei välttämättä ole oppijanumerorekisterissä.
+    val oppijaOidit = application.henkilöRepository.findByHetuOrCreateIfInYtrOrVirta(hetu).map(_.oid).toList
+    val (opiskeluoikeudet, ytrResult, virtaResult) = haeOpiskeluoikeudet(oppijaOidit, haeUlkoisetJärjestelmät = true)
 
     val oppija = opiskeluoikeudet.headOption.map {
       case (hlö, oos) => virtaResult.getOrElse(hlö, Right(Nil))
@@ -45,7 +47,8 @@ class KelaService(application: KoskiApplication) extends GlobalExecutionContext 
   }
 
   def streamOppijatByHetu(hetut: Seq[String])(kelaSession: KoskiSpecificSession): Observable[JValue] = {
-    val (opiskeluoikeudet, _, _) = haeOpiskeluoikeudet(hetut, haeUlkoisetJärjestelmät = false)
+    val oppijaOidit = application.opintopolkuHenkilöFacade.findOppijatByHetusNoSlaveOids(hetut).map(_.oid).toList
+    val (opiskeluoikeudet, _, _) = haeOpiskeluoikeudet(oppijaOidit, haeUlkoisetJärjestelmät = false)
 
     Observable
       .from(
@@ -67,15 +70,13 @@ class KelaService(application: KoskiApplication) extends GlobalExecutionContext 
       .map(JsonSerializer.serializeWithUser(kelaSession))
   }
 
-  private def haeOpiskeluoikeudet(hetut: Seq[String], haeUlkoisetJärjestelmät: Boolean): (
+  private def haeOpiskeluoikeudet(oppijaOidit: List[String], haeUlkoisetJärjestelmät: Boolean): (
     Map[LaajatOppijaHenkilöTiedot, Seq[RawOpiskeluoikeusData]],
     Map[LaajatOppijaHenkilöTiedot, Seq[KelaYlioppilastutkinnonOpiskeluoikeus]],
     Map[LaajatOppijaHenkilöTiedot, Either[HttpStatus, Seq[KelaKorkeakoulunOpiskeluoikeus]]]
   ) = {
     val masterHenkilötFut: Future[Map[String, LaajatOppijaHenkilöTiedot]] = Future(
-      application.opintopolkuHenkilöFacade.findMasterOppijat(
-        application.opintopolkuHenkilöFacade.findOppijatByHetusNoSlaveOids(hetut).map(_.oid).toList
-      )
+      application.opintopolkuHenkilöFacade.findMasterOppijat(oppijaOidit)
     )
 
     val ytrResultFut: Future[Map[LaajatOppijaHenkilöTiedot, Seq[KelaYlioppilastutkinnonOpiskeluoikeus]]] = {
