@@ -50,7 +50,7 @@ object ConvertMigriSchema {
       päättymispäivä = oo.päättymispäivä,
     )
 
-  private def migriäKiinnostavaOpiskeluoikeus(opiskeluoikeus: Opiskeluoikeus) = opiskeluoikeus match {
+  private[luovutuspalvelu] def migriäKiinnostavaOpiskeluoikeus(opiskeluoikeus: Opiskeluoikeus) = opiskeluoikeus match {
     case _: AikuistenPerusopetuksenOpiskeluoikeus |
          _: AmmatillinenOpiskeluoikeus |
          _: DIAOpiskeluoikeus |
