@@ -4,7 +4,6 @@ import fi.oph.koski.KoskiHttpSpec
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.kela.KelaRequest
 import org.scalatest.freespec.AnyFreeSpec
 
 class LuovutuspalveluV2Spec extends AnyFreeSpec with KoskiHttpSpec {
@@ -13,7 +12,7 @@ class LuovutuspalveluV2Spec extends AnyFreeSpec with KoskiHttpSpec {
     "Toimii LuovutuspalveluV2 headerilla" in {
       post(
         "api/luovutuspalvelu/kela/hetu",
-        JsonSerializer.writeWithRoot(KelaRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
+        JsonSerializer.writeWithRoot(HetuRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
         headers = mockLuovutuspalveluV2KelaHeader ++ jsonContent
       ) {
         verifyResponseStatusOk()
@@ -22,7 +21,7 @@ class LuovutuspalveluV2Spec extends AnyFreeSpec with KoskiHttpSpec {
 
     "Palauttaa virheen väärällä headerilla" in {
       post("api/luovutuspalvelu/kela/hetu",
-        JsonSerializer.writeWithRoot(KelaRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
+        JsonSerializer.writeWithRoot(HetuRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
         headers = mockLuovutuspalveluV2InvalidHeader ++ jsonContent) {
         verifyResponseStatus(401, KoskiErrorCategory.unauthorized("Tuntematon varmenne"))
       }
@@ -30,7 +29,7 @@ class LuovutuspalveluV2Spec extends AnyFreeSpec with KoskiHttpSpec {
 
     "Palauttaa virheen väärällä IP:llä" in {
       post("api/luovutuspalvelu/kela/hetu",
-        JsonSerializer.writeWithRoot(KelaRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
+        JsonSerializer.writeWithRoot(HetuRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
         headers = mockLuovutuspalveluV2KelaInvalidIpHeader ++ jsonContent) {
         verifyResponseStatus(401, KoskiErrorCategory.unauthorized("Tuntematon IP-osoite"))
       }
@@ -38,7 +37,7 @@ class LuovutuspalveluV2Spec extends AnyFreeSpec with KoskiHttpSpec {
 
     "Palauttaa virheen, kun sallittu IP on vain X-Forwarded-For-headerin alussa" in {
       post("api/luovutuspalvelu/kela/hetu",
-        JsonSerializer.writeWithRoot(KelaRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
+        JsonSerializer.writeWithRoot(HetuRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
         headers = mockLuovutuspalveluV2KelaHeader ++ Map("X-Forwarded-For" -> "0.0.0.0, 255.255.255.255") ++ jsonContent) {
         verifyResponseStatus(401, KoskiErrorCategory.unauthorized("Tuntematon IP-osoite"))
       }
@@ -46,7 +45,7 @@ class LuovutuspalveluV2Spec extends AnyFreeSpec with KoskiHttpSpec {
 
     "Palauttaa virheen ilman X-Forwarded-For-headeria" in {
       post("api/luovutuspalvelu/kela/hetu",
-        JsonSerializer.writeWithRoot(KelaRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
+        JsonSerializer.writeWithRoot(HetuRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
         headers = (mockLuovutuspalveluV2KelaHeader - "X-Forwarded-For") ++ jsonContent) {
         verifyResponseStatus(401, KoskiErrorCategory.unauthorized("Tuntematon IP-osoite"))
       }
@@ -54,7 +53,7 @@ class LuovutuspalveluV2Spec extends AnyFreeSpec with KoskiHttpSpec {
 
     "Hyväksyy X-Forwarded-For-headerin, jonka oikeanpuoleisin IP on sallittu" in {
       post("api/luovutuspalvelu/kela/hetu",
-        JsonSerializer.writeWithRoot(KelaRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
+        JsonSerializer.writeWithRoot(HetuRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
         headers = mockLuovutuspalveluV2KelaHeader ++ Map("X-Forwarded-For" -> "255.255.255.255, 0.0.0.0") ++ jsonContent) {
         verifyResponseStatusOk()
       }
@@ -62,7 +61,7 @@ class LuovutuspalveluV2Spec extends AnyFreeSpec with KoskiHttpSpec {
 
     "Palauttaa virheen estetyllä varmenteen myöntäjällä" in {
       post("api/luovutuspalvelu/kela/hetu",
-        JsonSerializer.writeWithRoot(KelaRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
+        JsonSerializer.writeWithRoot(HetuRequest(KoskiSpecificMockOppijat.amis.hetu.get)),
         headers = mockLuovutuspalveluV2DisallowedIssuerHeader ++ jsonContent) {
         verifyResponseStatus(401, KoskiErrorCategory.unauthorized("Virheellinen varmenteen myöntäjä"))
       }
