@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu
+package fi.oph.koski.hsl
 
 import fi.oph.koski.api.misc.OpiskeluoikeusTestMethods
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat

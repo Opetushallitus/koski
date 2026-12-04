@@ -1,12 +1,12 @@
-package fi.oph.koski.luovutuspalvelu.opiskeluoikeus
+package fi.oph.koski.hsl.opiskeluoikeus
 
-import fi.oph.koski.schema.{Koodistokoodiviite, LukionOpiskeluoikeus, Oppilaitos, SisältäväOpiskeluoikeus}
+import fi.oph.koski.schema.{TutkintokoulutukseenValmentavanOpiskeluoikeus, Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus}
 import fi.oph.scalaschema.annotation.Title
 
 import java.time.{LocalDate, LocalDateTime}
 
-@Title("Lukion opiskeluoikeus")
-case class HslLukionOpiskeluoikeus(
+@Title("Tutkintokoulutukseen valmentavan opiskeluoikeus")
+case class HslTutkintokoulutukseenValmentavanOpiskeluoikeus(
   tyyppi: Koodistokoodiviite,
   oid: String,
   oppilaitos: Option[Oppilaitos],
@@ -18,13 +18,12 @@ case class HslLukionOpiskeluoikeus(
   alkamispäivä: Option[LocalDate],
   versionumero: Option[Int],
   päättymispäivä: Option[LocalDate],
-  oppimääräSuoritettu: Option[Boolean] = None,
   organisaatiohistoria: Option[List[HslOpiskeluoikeudenOrganisaatiohistoria]],
   sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus]
 ) extends HslOpiskeluoikeus
 
-object HslLukionOpiskeluoikeus {
-  def apply(oo: LukionOpiskeluoikeus): HslLukionOpiskeluoikeus = HslLukionOpiskeluoikeus(
+object HslTutkintokoulutukseenValmentavanOpiskeluoikeus {
+  def apply(oo: TutkintokoulutukseenValmentavanOpiskeluoikeus): HslTutkintokoulutukseenValmentavanOpiskeluoikeus = HslTutkintokoulutukseenValmentavanOpiskeluoikeus(
     tyyppi = oo.tyyppi,
     oid = oo.oid.getOrElse(""),
     oppilaitos = oo.oppilaitos,
@@ -36,7 +35,6 @@ object HslLukionOpiskeluoikeus {
     alkamispäivä = oo.alkamispäivä,
     versionumero = oo.versionumero,
     päättymispäivä = oo.päättymispäivä,
-    oppimääräSuoritettu = oo.oppimääräSuoritettu,
     organisaatiohistoria = oo.organisaatiohistoria.map(x => x.map(HslOpiskeluoikeudenOrganisaatiohistoria.apply)),
     sisältyyOpiskeluoikeuteen = oo.sisältyyOpiskeluoikeuteen
   )
