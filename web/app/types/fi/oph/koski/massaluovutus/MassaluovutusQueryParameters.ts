@@ -147,9 +147,13 @@ import {
   isMassaluovutusQueryVSTVapaatavoitteinen
 } from './raportit/MassaluovutusQueryVSTVapaatavoitteinen'
 import {
-  MassaluovutusQuerySisaltyvatOpiskeluoikeudet,
-  isMassaluovutusQuerySisaltyvatOpiskeluoikeudet
-} from './sisaltyvatopiskeluoikeudet/MassaluovutusQuerySisaltyvatOpiskeluoikeudet'
+  MassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv,
+  isMassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv
+} from './sisaltyvatopiskeluoikeudet/MassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv'
+import {
+  MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson,
+  isMassaluovutusQuerySisaltyvatOpiskeluoikeudetJson
+} from './sisaltyvatopiskeluoikeudet/MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson'
 import {
   SuorituspalveluMuuttuneetJalkeenQuery,
   isSuorituspalveluMuuttuneetJalkeenQuery
@@ -214,7 +218,8 @@ export type MassaluovutusQueryParameters =
   | MassaluovutusQueryVSTKOPS
   | MassaluovutusQueryVSTOsaamismerkit
   | MassaluovutusQueryVSTVapaatavoitteinen
-  | MassaluovutusQuerySisaltyvatOpiskeluoikeudet
+  | MassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv
+  | MassaluovutusQuerySisaltyvatOpiskeluoikeudetJson
   | SuorituspalveluMuuttuneetJalkeenQuery
   | SuorituspalveluOppijaOidsQuery
   | ValintalaskentaQuery
@@ -261,7 +266,8 @@ export const isMassaluovutusQueryParameters = (
   isMassaluovutusQueryVSTKOPS(a) ||
   isMassaluovutusQueryVSTOsaamismerkit(a) ||
   isMassaluovutusQueryVSTVapaatavoitteinen(a) ||
-  isMassaluovutusQuerySisaltyvatOpiskeluoikeudet(a) ||
+  isMassaluovutusQuerySisaltyvatOpiskeluoikeudetCsv(a) ||
+  isMassaluovutusQuerySisaltyvatOpiskeluoikeudetJson(a) ||
   isSuorituspalveluMuuttuneetJalkeenQuery(a) ||
   isSuorituspalveluOppijaOidsQuery(a) ||
   isValintalaskentaQuery(a) ||
