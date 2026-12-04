@@ -62,6 +62,16 @@ class AhvenanmaanPerusopetuksenVuosiluokkaRaporttiSpec
       rivi.tilaHakupaivalla should equal("Närvarande")
     }
 
+    "Ruotsinkielisellä raportilla suorituskieli on ruotsiksi" in {
+      val ruotsi = new LocalizationReader(KoskiApplicationForTests.koskiLocalizationRepository, "sv")
+      oppijanRivi(raportti("8", kevätlukukausi2025, kieli = ruotsi), perusoppilas).head.suorituskieli should equal(Some("svenska"))
+      AhvenanmaanPerusopetuksenVuosiluokkaRaportti.columnSettings(ruotsi).toMap.apply("suorituskieli").title should equal("Studiespråk")
+    }
+
+    "Sarakkeet ovat samassa järjestyksessä kuin rivin kentät" in {
+      AhvenanmaanPerusopetuksenVuosiluokkaRaportti.columnSettings(t).map(_._1) should equal(kahdeksannenLuokanRivi.productElementNames.toList)
+    }
+
     "Päättävien raportilla oppimäärän suoritus ja päättövuoden luokka" in {
       val rivit = oppijanRivi(raportti("9", kevätlukukausi2026), perusoppilas)
       rivit should equal(List(kahdeksannenLuokanRivi.copy(
@@ -161,9 +171,9 @@ class AhvenanmaanPerusopetuksenVuosiluokkaRaporttiSpec
     lähdejärjestelmä = None,
     lähdejärjestelmänId = None,
     päivitetty = LocalDate.now(),
-    yksiloity = true,
     oppijaOid = perusoppilas.oid,
     oppijaMasterOid = Some(perusoppilas.oid),
+    yksiloity = true,
     hetu = perusoppilas.hetu,
     sukunimi = perusoppilas.sukunimi,
     etunimet = perusoppilas.etunimet,
@@ -175,6 +185,7 @@ class AhvenanmaanPerusopetuksenVuosiluokkaRaporttiSpec
     suorituksenTila = "valmis",
     suorituksenAlkamispaiva = "2024-08-15",
     suorituksenVahvistuspaiva = "2025-06-04",
+    suorituskieli = Some("ruotsi"),
     jaaLuokalle = false,
     luokka = Some("8A"),
     voimassaolevatVuosiluokat = "",
