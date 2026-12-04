@@ -76,8 +76,8 @@ class KoskiSpecificSession(
   def hasLähdejärjestelmäkytkennänPurkaminenAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]): Boolean = hasAccess(organisaatio, koulutustoimija, AccessType.lähdejärjestelmäkytkennänPurkaminen)
 
   // HUOM!
-  // Kun lisäät uuden luovutuspalvelukäyttöoikeuden alle, muista lisätä se myös
-  // KoskiSpecificAuthenticationSupport.requireVirkailijaOrPalvelukäyttäjä -metodiin
+  // Uusi luovutuspalvelukäyttöoikeus lisätään myös Luovutuspalvelukumppani-rekisteriin: sen perusteella
+  // rajapinta suojataan ja luovutuspalvelukäyttäjät estetään muista rajapinnoista.
   def hasHSLAccess: Boolean = globalViranomaisKäyttöoikeudet.flatMap(_.globalPalveluroolit).contains(Palvelurooli("KOSKI", HSL))
   def hasSuomiFiAccess: Boolean = globalViranomaisKäyttöoikeudet.flatMap(_.globalPalveluroolit).contains(Palvelurooli("KOSKI", SUOMIFI))
   def hasMitätöidytOpiskeluoikeudetAccess: Boolean = hasYtlAccess || globalKäyttöoikeudet.exists(_.globalPalveluroolit.exists(_.rooli == MITATOIDYT_OPISKELUOIKEUDET))
@@ -100,11 +100,6 @@ class KoskiSpecificSession(
       .filter(_.palveluName == "KOSKI")
       .flatMap(_.toOmaDataOAuth2Scope())
   }
-  // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  // HUOM!
-  // Kun lisäät uuden luovutuspalvelukäyttöoikeuden ylle, muista lisätä se myös
-  // KoskiSpecificAuthenticationSupport.requireVirkailijaOrPalvelukäyttäjä -metodiin
-
   def hasVarhaiskasvatusAccess(koulutustoimijaOid: Organisaatio.Oid, organisaatioOid: Organisaatio.Oid, accessType: AccessType.Value): Boolean = {
     val onOikeusKoulutustoimijanKautta = varhaiskasvatuksenOstopalvelukäyttöoikeudet.exists(
       k => k.ostavaKoulutustoimija.oid == koulutustoimijaOid &&
