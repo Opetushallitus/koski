@@ -30,7 +30,8 @@ class SdgService(application: KoskiApplication) extends GlobalExecutionContext w
       withValintatiedot = requestedQueryParams.withValintatiedot && valintatiedotKäytössä
     )
 
-    application.opintopolkuHenkilöFacade.findOppijaByHetu(hetu) match {
+    // Henkilö, jonka opinnot ovat vain Virrassa tai YTR:ssä, ei välttämättä ole oppijanumerorekisterissä.
+    application.henkilöRepository.findByHetuOrCreateIfInYtrOrVirta(hetu) match {
       case Some(o) =>
         for {
           oppija <- findPalautettavaOppija(o.oid, queryParams)
