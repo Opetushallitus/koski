@@ -10,7 +10,7 @@ make api-diff SET=luovutuspalvelu BASE=<ref> HEAD=<ref>
 python3 scripts/api-diff/api_diff.py --set luovutuspalvelu --head-dir .   # current checkout, uncommitted changes included
 ```
 
-A run takes about 10 minutes. The report and every response are written to `target/api-diff/<time>-<set>/`.
+A run takes a few minutes once both versions are compiled. The report and every response are written to `target/api-diff/<time>-<set>/`.
 The exit code is 1 when anything differs.
 
 ## What it does
@@ -49,10 +49,17 @@ shared with your own Koski; the fixture load only writes the same mock YTR data 
 A set is a module in `scripts/api-diff/sets/`. See `luovutuspalvelu.py`.
 
 - `run(api, ctx)` makes the requests with `api.call(key, method, path, headers, body)`. Each key must be
-  unique and stable between runs. `api.call` returns `{status, body}`, so later requests can use earlier
-  responses. `api.query(sql)` reads the Koski database, and `ctx["hetut"]` holds every hetu in the mock data.
+  unique and stable between runs. `api.call` returns `{status, body, headers}`, so later requests can use
+  earlier responses; only status and body are recorded. Redirects are not followed. `api.note(key, value)`
+  records a value the set derives itself, such as a redirect's parameters without a random code. `api.query(sql)` reads the Koski database, and `ctx["hetut"]` holds every hetu in the mock data.
 - `setup_sql` (optional): statements run after the fixture load, for state the fixtures lack.
 - `normalize(key, response)` (optional): returns the response with values that legitimately vary removed,
   e.g. request timestamps. Add it only when the second base run shows noise.
 
 Prefer many small requests over a few large ones: a key per oppija points straight at the case that differs.
+
+Sets so far:
+
+- `luovutuspalvelu`: every mTLS partner endpoint for every mock hetu and oid.
+- `omadataoauth2`: mock citizen login, consent, token and resource server for every mock hetu, with each
+  `OPISKELUOIKEUDET_*` and `HENKILOTIEDOT_*` scope and the narrower client; the error cases for one oppija.

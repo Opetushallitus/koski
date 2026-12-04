@@ -1,6 +1,6 @@
 """Luovutuspalvelu: every partner endpoint for every mock hetu and henkilö oid.
 
-OmaData OAuth2 is not included: its access token needs the citizen's consent flow.
+OmaData OAuth2 is its own set, omadataoauth2.
 """
 
 # HSL only answers for oppijat who have consented to HSL.
