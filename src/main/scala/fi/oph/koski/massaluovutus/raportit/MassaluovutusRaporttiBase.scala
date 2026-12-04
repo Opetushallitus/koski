@@ -3,7 +3,7 @@ package fi.oph.koski.massaluovutus.raportit
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.http.HttpStatus
 import fi.oph.koski.json.SensitiveDataAllowed
-import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession, OoPtsMask, Session}
+import fi.oph.koski.koskiuser.{KoskiSpecificSession, OoPtsMask, Session}
 import fi.oph.koski.localization.LocalizationReader
 import fi.oph.koski.log.KoskiAuditLogMessageField.hakuEhto
 import fi.oph.koski.log.KoskiOperation.OPISKELUOIKEUS_RAPORTTI
@@ -66,9 +66,9 @@ trait MassaluovutusRaporttiBase[Self <: MassaluovutusRaporttiBase[Self]]
 
   private def organisaatioSallittu(application: KoskiApplication, u: KoskiSpecificSession): Boolean =
     if (ostopalveluvalinta(application)) {
-      ostopalveluSallittu && u.varhaiskasvatuksenOstopalvelukäyttöoikeudet.exists(_.organisaatioAccessType.contains(AccessType.read))
+      ostopalveluSallittu && u.hasOstopalvelunLuottamuksellisetTiedot
     } else {
-      u.hasGlobalReadAccess || organisaatioOid.exists(oid => u.hasRaporttiReadAccess(oid))
+      organisaatioOid.exists(oid => u.hasReadAccess(oid, None) && u.hasLuottamuksellisetTiedot(oid))
     }
 
   private def ostopalveluvalinta(application: KoskiApplication): Boolean =

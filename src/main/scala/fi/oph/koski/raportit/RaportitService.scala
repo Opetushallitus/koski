@@ -518,7 +518,9 @@ class RaportitService(application: KoskiApplication) {
           oid = organisaatio.oid,
           organisaatiotyypit = organisaatio.organisaatiotyypit,
           raportit = organisaatio.oid match {
-            case organisaatioService.ostopalveluRootOid => Set(EsiopetuksenRaportti.toString, EsiopetuksenOppijaMäärienRaportti.toString)
+            case organisaatioService.ostopalveluRootOid if user.hasOstopalvelunLuottamuksellisetTiedot =>
+              Set(EsiopetuksenRaportti.toString, EsiopetuksenOppijaMäärienRaportti.toString)
+            case organisaatioService.ostopalveluRootOid => Set.empty[String]
             case _: String => accessResolver.mahdollisetRaporttienTyypitOrganisaatiolle(organisaatio, koulutusmuodot).map(_.toString)
           },
           children = organisaatio.oid match {

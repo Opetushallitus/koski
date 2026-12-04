@@ -40,7 +40,6 @@ case class MassaluovutusQueryKunnanOppijat(
       val accessResolver = RaportitAccessResolver(application)
       organisaatioOid.exists(oid =>
         accessResolver.hasKaikkiOpiskeluoikeudenTyypit(oid, RaportitAccessResolver.kotikuntalaskelmanOpiskeluoikeudenTyypit)(u) &&
-          accessResolver.hasLuottamuksellisetTiedot(oid)(u) &&
           accessResolver.kuntakoodi(oid).isDefined
       )
     }

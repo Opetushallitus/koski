@@ -3,7 +3,8 @@
 Tällä sivulla kuvataan raportit, jotka ovat saatavilla massaluovutusrajapinnan kautta. Raportit vastaavat
 raporttinäkymästä ladattavia raportteja ja palauttavat Excel-muotoisia (xlsx) tiedostoja; päällekkäisten
 opiskeluoikeuksien raportti on saatavana myös csv-muodossa. Raporttien hakeminen edellyttää samoja
-käyttöoikeuksia kuin raporttinäkymän käyttö.
+käyttöoikeuksia kuin raporttinäkymän käyttö. Päällekkäisten opiskeluoikeuksien raporttia lukuun ottamatta
+raportit edellyttävät luottamuksellisten tietojen lukuoikeutta raportin organisaatioon.
 
 Raportteja haetaan samalla tavalla kuin muitakin massaluovutuskyselyitä. Kyselyn luonti, tilan seuranta ja
 tulosten lataus on kuvattu [yleisissä ohjeissa](/koski/dokumentaatio/rajapinnat/massaluovutus). Kyselyt

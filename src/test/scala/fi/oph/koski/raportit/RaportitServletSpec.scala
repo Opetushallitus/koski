@@ -140,6 +140,23 @@ class RaportitServletSpec extends AnyFreeSpec with RaportointikantaTestMethods w
           raportit should not contain KunnanOppijatRaportti.toString
         }
       }
+      "Raportteja ei näytetä organisaatiolle, jossa ei ole luottamuksellisten tietojen oikeutta" in {
+        verifyMahdollisetRaportit(helsinginKaupunki, user = helsinkiIlmanLuottamuksellisiaTietoja) { raportit =>
+          raportit shouldBe empty
+        }
+        verifyMahdollisetRaportit(jyväskylänNormaalikoulu, user = helsinkiIlmanLuottamuksellisiaTietoja) { raportit =>
+          raportit should not be empty
+        }
+      }
+      "Ostopalvelu/palveluseteli-valinnan raportit vaativat luottamuksellisten tietojen oikeuden ostavan koulutustoimijan oikeuksissa" in {
+        val ostopalvelu = KoskiApplicationForTests.organisaatioService.ostopalveluRootOid
+        verifyMahdollisetRaportit(ostopalvelu, user = helsinkiTallentaja) { raportit =>
+          raportit should contain theSameElementsAs List(EsiopetuksenRaportti.toString, EsiopetuksenOppijaMäärienRaportti.toString)
+        }
+        verifyMahdollisetRaportit(ostopalvelu, user = helsinkiIlmanLuottamuksellisiaTietoja) { raportit =>
+          raportit shouldBe empty
+        }
+      }
     }
 
     "Käyttäjä oikeuksien tarkistus" - {
