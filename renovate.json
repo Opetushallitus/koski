@@ -148,13 +148,21 @@
       "automerge": true
     },
     {
-      "description": "Group AWS action minor and patch updates into one PR. Not automerged: PR CI never runs these actions, so check the dev and QA deploys after merging. configure-aws-credentials is also used by the nightly Valpas performance tests.",
+      "description": "Group AWS action minor and patch updates into one PR. Not automerged: PR CI never runs these actions, so check the dev and QA deploys after merging.",
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["action"],
-      "matchPackageNames": ["aws-actions/**"],
+      "matchPackageNames": ["aws-actions/**", "!aws-actions/configure-aws-credentials"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "AWS actions",
       "group": { "description": ["Multiple packages: AWS actions"] }
+    },
+    {
+      "description": "Automerge configure-aws-credentials updates, majors included, in their own PR. The QA AppConfig keys job in tests.yml assumes a role with it through OIDC on every PR, as the deploy workflows do.",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "matchPackageNames": ["aws-actions/configure-aws-credentials"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "automerge": true
     },
     {
       "description": "Raise runner image updates on their own. The github-runners datasource has no release dates, so the strict internalChecksFilter would hold these back forever unless minimumReleaseAge is lifted.",
