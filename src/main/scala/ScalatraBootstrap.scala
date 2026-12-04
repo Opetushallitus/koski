@@ -90,6 +90,10 @@ class ScalatraBootstrap extends LifeCycle with Logging with Timing with GlobalEx
 
     val initTasks = application.init() // start parallel initialization tasks
 
+    context
+      .addFilter("crossSiteRequest", new CrossSiteRequestFilter(CrossSiteRequestFilter.sallitutOriginit(application.config)))
+      .addMappingForUrlPatterns(null, false, "/*")
+
     mount("/koski", new IndexServlet)
     mount("/koski/omattiedot", new OmatTiedotHtmlServlet)
     mount("/koski/login", new VirkailijaLoginPageServlet)
