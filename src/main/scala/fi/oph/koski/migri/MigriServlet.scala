@@ -4,11 +4,13 @@ import fi.oph.koski.config.{Environment, KoskiApplication, SecretsManager}
 import fi.oph.koski.henkilo.{HenkilöOid, Hetu}
 import fi.oph.koski.http.{HttpStatus, JsonErrorMessage, KoskiErrorCategory}
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.koskiuser._
+import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache, RawJsonResponse}
 import org.json4s.JValue
 
-class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpecificApiServlet with RequiresMigri with NoCache {
+class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpecificApiServlet with RequiresLuovutuspalvelu with LuovutuspalveluHeaderAuthenticationSupport with NoCache {
+  val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.Migri
+
   lazy val migriService =
     if (Environment.isMockEnvironment(application.config)) new MockMigriService else new RemoteMigriService
 
@@ -19,14 +21,14 @@ class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpec
   post("/hetu") {
     val ykitiedot = ykitiedotPyydetty
     withJsonBody { json =>
-      renderEither(extractAndValidateHetu(json).flatMap(migriOppijaService.findByHetu(_, ykitiedot)(koskiSession)))
+      renderEither(extractAndValidateHetu(json).flatMap(migriOppijaService.findByHetu(_, ykitiedot)(session)))
     }()
   }
 
   post("/oid") {
     val ykitiedot = ykitiedotPyydetty
     withJsonBody { json =>
-      renderEither(extractAndValidateOid(json).flatMap(migriOppijaService.findByOid(_, ykitiedot)(koskiSession)))
+      renderEither(extractAndValidateOid(json).flatMap(migriOppijaService.findByOid(_, ykitiedot)(session)))
     }()
   }
 
@@ -78,7 +80,7 @@ class MigriServlet(implicit val application: KoskiApplication) extends KoskiSpec
       MigriCredentials("migripk", password)
     } else {
       // In mock environment, use the username from the certificate-authenticated session
-      MigriCredentials(koskiSession.user.username, koskiSession.user.username)
+      MigriCredentials(session.user.username, session.user.username)
     }
   }
 }
