@@ -23,7 +23,7 @@ class ValviraRepository(val db: DB) extends QueryMethods with Logging {
       KoskiOpiskeluOikeudet
         .filter(_.oppijaOid inSet oppijaOids)
         .filterNot(_.mitätöity)
-        .filter(_.data.+>("suoritukset").@>(parseJson(s"""[{"tyyppi":{"koodiarvo":"ammatillinentutkinto"}}]""")))
+        .filter(_.data.+>("suoritukset").@>(parseJson(s"""[{"tyyppi":{"koodiarvo":"${ValviraRepository.suorituksenTyyppi}"}}]""")))
         .map(r => (r.data, r.aikaleima, r.versionumero, r.alkamispäivä, r.päättymispäivä))
         .result
     )
@@ -56,7 +56,7 @@ class ValviraRepository(val db: DB) extends QueryMethods with Logging {
   }
 
   private def onValviraSuoritus(suoritus:JValue): Boolean = {
-    suoritus \ "tyyppi" \ "koodiarvo" == JString("ammatillinentutkinto") &&
+    suoritus \ "tyyppi" \ "koodiarvo" == JString(ValviraRepository.suorituksenTyyppi) &&
       valviranTutkinnot.contains(suoritus \ "koulutusmoduuli" \ "tunniste" \ "koodiarvo")
   }
 
@@ -70,4 +70,8 @@ class ValviraRepository(val db: DB) extends QueryMethods with Logging {
     json \ "lisätiedot" \ "koulutusvienti" == JBool.True
   }
 
+}
+
+object ValviraRepository {
+  val suorituksenTyyppi = "ammatillinentutkinto"
 }
