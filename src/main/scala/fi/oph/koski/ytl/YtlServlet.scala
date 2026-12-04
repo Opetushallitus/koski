@@ -14,13 +14,11 @@ import java.time.Instant
 class YtlServlet(implicit val application: KoskiApplication) extends KoskiSpecificApiServlet with RequiresLuovutuspalvelu with LuovutuspalveluHeaderAuthenticationSupport with NoCache with ObservableSupport {
   val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.Ytl
 
-  val ytlService = new YtlService(application)
-
   post("/oppijat") {
     withJsonBody { json =>
       YtlRequest.parseBulk(json) match {
         case Right((oidit, hetut, opiskeluoikeuksiaMuuttunutJälkeen)) =>
-          streamResponse[JValue](ytlService.streamOppijat(oidit, hetut, opiskeluoikeuksiaMuuttunutJälkeen), session)
+          streamResponse[JValue](application.ytlService.streamOppijat(oidit, hetut, opiskeluoikeuksiaMuuttunutJälkeen), session)
         case Left(status) =>
           haltWithStatus(status)
       }

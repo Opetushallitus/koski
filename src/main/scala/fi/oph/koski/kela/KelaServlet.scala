@@ -13,13 +13,11 @@ import org.json4s.JsonAST.JValue
 class KelaServlet(implicit val application: KoskiApplication) extends KoskiSpecificApiServlet with RequiresLuovutuspalvelu with LuovutuspalveluHeaderAuthenticationSupport with NoCache with ObservableSupport {
   val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.Kela
 
-  val kelaService = new KelaService(application)
-
   post("/hetu") {
     withJsonBody { json =>
       val hetu = HetuRequest.parse(json)
         .flatMap(hetu => application.hetu.validate(hetu))
-      val oppija = hetu.flatMap(kelaService.findKelaOppijaByHetu(_)(session))
+      val oppija = hetu.flatMap(application.kelaService.findKelaOppijaByHetu(_)(session))
       renderEither(oppija)
     }()
   }
@@ -32,7 +30,7 @@ class KelaServlet(implicit val application: KoskiApplication) extends KoskiSpeci
           if (hetut.length != validitHetut.length) {
             logger.warn(s"Kelan pyynnöstä filtteröitiin pois ${hetut.length - validitHetut.length}/${hetut.length} epävalidia hetua")
           }
-          streamResponse[JValue](kelaService.streamOppijatByHetu(validitHetut)(session), session)
+          streamResponse[JValue](application.kelaService.streamOppijatByHetu(validitHetut)(session), session)
         }
         case Left(status) =>
           haltWithStatus(status)
@@ -42,14 +40,14 @@ class KelaServlet(implicit val application: KoskiApplication) extends KoskiSpeci
 
   get("/versiohistoria/:opiskeluoikeusOid") {
     renderOption[List[KelaOpiskeluoikeusHistoryPatch]](KoskiErrorCategory.notFound.opiskeluoikeuttaEiLöydyTaiEiOikeuksia) {
-      kelaService.opiskeluoikeudenHistoria(getStringParam("opiskeluoikeusOid"))(session)
+      application.kelaService.opiskeluoikeudenHistoria(getStringParam("opiskeluoikeusOid"))(session)
     }
   }
 
   get("/versiohistoria/:opiskeluoikeusOid/:version") {
     val oppija = for {
       opiskeluoikeusOid <- OpiskeluoikeusOid.validateOpiskeluoikeusOid(getStringParam("opiskeluoikeusOid"))
-      oppija <- kelaService.findKelaOppijaVersion(opiskeluoikeusOid, getIntegerParam("version"))(session)
+      oppija <- application.kelaService.findKelaOppijaVersion(opiskeluoikeusOid, getIntegerParam("version"))(session)
     } yield oppija
 
     renderEither(oppija)
