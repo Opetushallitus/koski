@@ -1,6 +1,7 @@
 package fi.oph.koski.koskiuser
 
 import fi.oph.koski.http.KoskiErrorCategory
+import fi.oph.koski.luovutuspalvelu.KoskiLuovutuspalveluHeaderAuthenticationSupport
 
 trait RequiresOmaDataOAuth2 extends KoskiLuovutuspalveluHeaderAuthenticationSupport {
   implicit def koskiSession: KoskiSpecificSession = koskiSessionOption.get

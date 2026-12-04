@@ -1,6 +1,7 @@
-package fi.oph.koski.koskiuser
+package fi.oph.koski.luovutuspalvelu
 
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
+import fi.oph.koski.koskiuser.{AuthenticationSupport, AuthenticationUser, DirectoryClientLogin}
 
 trait LuovutuspalveluHeaderAuthenticationSupport extends AuthenticationSupport {
 

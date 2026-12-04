@@ -1,7 +1,7 @@
-package fi.oph.koski.koskiuser
+package fi.oph.koski.luovutuspalvelu
 
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
-import fi.oph.koski.luovutuspalvelu.{HslServlet, SoapServlet}
+import fi.oph.koski.koskiuser.{AuthenticationSupport, AuthenticationUser, DirectoryClientLogin}
 import fi.oph.koski.luovutuspalvelu.v2clientlist.XRoadSecurityServer
 
 trait LuovutuspalveluXroadAuthenticationSupport extends AuthenticationSupport with SoapServlet {
@@ -24,7 +24,7 @@ trait LuovutuspalveluXroadAuthenticationSupport extends AuthenticationSupport wi
             KoskiErrorCategory.unauthorized("Tuntematon IP-osoite")
           })
           soap <- xmlBody
-          xroadClient <- HslServlet.extractXRoadClient(soap).toRight {
+          xroadClient <- XRoadClient.fromSoap(soap).toRight {
             defaultLogger.warn("Failed to parse client from X-Road security server request")
             KoskiErrorCategory.badRequest("X-Road clientin parsinta epäonnistui")
           }

@@ -1,6 +1,5 @@
 package fi.oph.koski.luovutuspalvelu
 
-import fi.oph.koski.log.RootLogTester.convertToAnyShouldWrapper
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 
@@ -8,13 +7,13 @@ class LuovutuspalveluV2XRoadAuthSpec extends AnyFreeSpec with Matchers {
 
   "Luovutuspalvelu V2 X-Road autentikointi" - {
     "Parsii X-Road clientin SOAP sanomasta" in {
-      val xRoadClient = HslServlet.extractXRoadClient(exampleSoapRequest)
-      xRoadClient should equal(Some("SUBSYSTEM:FI-TEST/GOV/0245437-2/ServiceViewClient"))
+      val xRoadClient = XRoadClient.fromSoap(exampleSoapRequest)
+      xRoadClient must equal(Some("SUBSYSTEM:FI-TEST/GOV/0245437-2/ServiceViewClient"))
     }
 
     "Parsii X-Road clientin toisesta SOAP sanomasta" in {
-      val xRoadClient = HslServlet.extractXRoadClient(exampleSoapRequest2)
-      xRoadClient should equal(Some("SUBSYSTEM:FI-TEST/GOV/0245437-2/ServiceViewClient"))
+      val xRoadClient = XRoadClient.fromSoap(exampleSoapRequest2)
+      xRoadClient must equal(Some("SUBSYSTEM:FI-TEST/GOV/0245437-2/ServiceViewClient"))
     }
   }
 

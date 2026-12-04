@@ -4,7 +4,7 @@ import fi.oph.koski.ehoks.EhoksOppija
 import fi.oph.koski.hakemuspalvelu.HakemuspalveluOppija
 import fi.oph.koski.kela.KelaOppija
 import fi.oph.koski.kios.KiosOppija
-import fi.oph.koski.luovutuspalvelu.HslResponse
+import fi.oph.koski.hsl.HslResponse
 import fi.oph.koski.migri.MigriOppija
 import fi.oph.koski.sdg.SdgOppija
 import fi.oph.koski.valvira.ValviraOppija
