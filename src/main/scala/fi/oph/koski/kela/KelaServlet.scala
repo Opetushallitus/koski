@@ -4,7 +4,7 @@ import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.henkilo.Hetu
 import fi.oph.koski.http.{HttpStatus, JsonErrorMessage, KoskiErrorCategory}
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
+import fi.oph.koski.luovutuspalvelu.{HetuRequest, Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
 import fi.oph.koski.opiskeluoikeus.OpiskeluoikeusOid
 import fi.oph.koski.schema.Henkilö
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache, ObservableSupport}
@@ -17,7 +17,7 @@ class KelaServlet(implicit val application: KoskiApplication) extends KoskiSpeci
 
   post("/hetu") {
     withJsonBody { json =>
-      val hetu = KelaRequest.parse(json)
+      val hetu = HetuRequest.parse(json)
         .flatMap(hetu => application.hetu.validate(hetu))
       val oppija = hetu.flatMap(kelaService.findKelaOppijaByHetu(_)(session))
       renderEither(oppija)
@@ -57,12 +57,6 @@ class KelaServlet(implicit val application: KoskiApplication) extends KoskiSpeci
 }
 
 object KelaRequest {
-  def parse(json: JValue): Either[HttpStatus, Henkilö.Hetu] = {
-    JsonSerializer.validateAndExtract[KelaRequest](json)
-      .left.map(errors => KoskiErrorCategory.badRequest.validation.jsonSchema(JsonErrorMessage(errors)))
-      .flatMap(req => Hetu.validFormat(req.hetu))
-  }
-
   def parseBulk(json : JValue): Either[HttpStatus, Seq[Henkilö.Hetu]] = {
     val MaxHetus = 1000
 
@@ -73,5 +67,4 @@ object KelaRequest {
   }
 }
 
-case class KelaRequest(hetu: String)
 case class KelaBulkRequest(hetut: List[String])

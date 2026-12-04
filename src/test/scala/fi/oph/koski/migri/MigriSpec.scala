@@ -1,6 +1,7 @@
 package fi.oph.koski.migri
 
 import fi.oph.koski.api.misc.OpiskeluoikeusTestMethodsAmmatillinen
+import fi.oph.koski.luovutuspalvelu.HetuRequest
 import fi.oph.koski.{DirtiesFixtures, KoskiApplicationForTests, KoskiHttpSpec}
 import fi.oph.koski.documentation.AmmatillinenExampleData.arviointiKiitettävä
 import fi.oph.koski.documentation.{AmmatillinenOldExamples, ExamplesLukio2019, MuunAmmatillisenKoulutuksenExample}
@@ -443,7 +444,7 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
   private def postHetu[A](hetu: Option[String], user: MockUser, ykitiedot: Boolean = false)(f: => A): A = {
     post(
       s"api/luovutuspalvelu/migri/hetu?ykitiedot=$ykitiedot",
-      JsonSerializer.writeWithRoot(MigriHetuRequest(hetu.get)),
+      JsonSerializer.writeWithRoot(HetuRequest(hetu.get)),
       headers = migriCertificateHeaders ++ jsonContent
     )(f)
   }
