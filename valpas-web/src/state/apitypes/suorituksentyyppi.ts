@@ -14,8 +14,9 @@ export const suorituksenTyyppiToKoulutustyyppi = (
   } else if (tyyppi.koodiarvo.startsWith("vst")) {
     return t("koulutustyyppi_vst")
   } else if (
-    tyyppi.koodiarvo.startsWith("ib") ||
-    tyyppi.koodiarvo.startsWith("preib")
+    // IB Diplomalle (IBO) näytetään YO-tutkinnon tapaan koodiston nimi.
+    tyyppi.koodiarvo !== "ibdiplomaibo" &&
+    (tyyppi.koodiarvo.startsWith("ib") || tyyppi.koodiarvo.startsWith("preib"))
   ) {
     return t("koulutustyyppi_ib")
   } else if (tyyppi.koodiarvo.startsWith("internationalschool")) {

@@ -17,6 +17,7 @@ export type Opiskeluoikeudentyyppi = KoodistoKoodiviite<
   | "ammatillinenkoulutus"
   | "diatutkinto"
   | "esiopetus"
+  | "ibdiplomaibo"
   | "ibtutkinto"
   | "internationalschool"
   | "europeanschoolofhelsinki"

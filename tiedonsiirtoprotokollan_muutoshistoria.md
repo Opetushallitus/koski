@@ -1,3 +1,7 @@
+# 2.12.2026
+
+- IB Diploma on nyt IB Diploma (IBO), ja sen tyyppi on `ibdiplomaibo`. Osasuoritusten tyypit ovat `ibdiplomanibooppiaine` ja `ibdiplomanibocore`.
+
 # 27.11.2026
 
 - Lisätty uusi opiskeluoikeuden tyyppi `ibdiploma` (IB Diploma) päätason suorituksella `ibdiploma` ja osasuorituksilla `ibdiplomanoppiaine` ja `ibdiplomancore`. Se kuvaa IBO:n myöntämää IB-tutkintoa erotuksena oppilaitosten tallentamasta IB-koulutuksesta (`ibtutkinto`). Opiskeluoikeudet tuodaan Koskeen IBO:n IBIS-järjestelmän tulostiedostosta, ja niiden tallennus on rajattu Opetushallituksen pääkäyttäjille. Opiskeluoikeuden oppilaitoksena ja koulutustoimijana on IBO.

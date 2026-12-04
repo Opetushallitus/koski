@@ -61,7 +61,7 @@ class OppijaServletOppijaAdder(application: KoskiApplication) {
 }
 
 /**
- *  Operating context for data updates. Operates outside the lecixal scope of OppijaServlet to ensure that none of the
+ *  Operating context for data updates. Operates outside the lexical scope of OppijaServlet to ensure that none of the
  *  Scalatra threadlocals are used. This must be done because in batch mode, we are running in several threads.
  */
 case class UpdateContext(user: KoskiSpecificSession, application: KoskiApplication) extends Logging {

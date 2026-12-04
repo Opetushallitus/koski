@@ -330,14 +330,14 @@ object KoskiErrorCategory {
 
       class IBDiploma extends ErrorCategory(
         Validation.this,
-        "ibdiploma",
-        "IB Diploma -opiskeluoikeuden kirjauksiin liittyvä validointivirhe"
+        "ibdiplomaibo",
+        "IB Diploman (IBO) opiskeluoikeuden kirjauksiin liittyvä validointivirhe"
       ) {
-        val puuttuvaKoulutus = subcategory("puuttuvaKoulutus", "IB Diploma -opiskeluoikeutta ei voi kirjata, jos oppijalla ei ole IB-koulutuksen tai International schoolin opiskeluoikeutta, jolla on sama IBO-tunniste")
-        val vääräOrganisaatio = subcategory("vääräOrganisaatio", "IB Diploma -opiskeluoikeuden oppilaitoksen ja koulutustoimijan on oltava diploman myöntävä International Baccalaureate Organization (IBO)")
+        val puuttuvaKoulutus = subcategory("puuttuvaKoulutus", "IB Diploman (IBO) opiskeluoikeutta ei voi kirjata, jos oppijalla ei ole IB-koulutuksen tai International schoolin opiskeluoikeutta, jolla on sama IBO-tunniste")
+        val vääräOrganisaatio = subcategory("vääräOrganisaatio", "IB Diploman (IBO) opiskeluoikeuden oppilaitoksen ja koulutustoimijan on oltava diploman myöntävä International Baccalaureate Organization (IBO)")
       }
 
-      val ibdiploma = new IBDiploma
+      val ibdiplomaibo = new IBDiploma
 
       class Perusopetus extends ErrorCategory(
         Validation.this,

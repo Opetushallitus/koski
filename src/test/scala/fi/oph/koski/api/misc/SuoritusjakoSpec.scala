@@ -2,6 +2,7 @@ package fi.oph.koski.api.misc
 
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.http.{ErrorMatcher, KoskiErrorCategory}
+import fi.oph.koski.ibis.IBO
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.log.{AccessLogTester, AuditLogTester}
 import fi.oph.koski.schema._
@@ -435,6 +436,32 @@ class SuoritusjakoSpec extends AnyFreeSpec with SuoritusjakoTestMethods with Mat
           oppilaitosOid = Some("1.2.246.562.10.52251087186"),
           suorituksenTyyppi = "ammatillinentutkinto",
           koulutusmoduulinTunniste = "351301"
+        )))
+      }
+
+      "jaetun IB Diploman (IBO) salaisuudella" in {
+        val json =
+          s"""[{
+          "oppilaitosOid": "${IBO.oid}",
+          "suorituksenTyyppi": "ibdiplomaibo",
+          "koulutusmoduulinTunniste": "301102"
+        }]"""
+
+        val secret = createSuoritusjako(json, hetu = KoskiSpecificMockOppijat.ibDiploma.hetu.get) {
+          verifyResponseStatusOk()
+          JsonSerializer.parse[Suoritusjako](response.body).secret
+        }
+
+        getSuoritusjako(secret) {
+          verifyResponseStatusOk()
+        }
+
+        verifySuoritusIds(getSuoritusjakoOppija(secret), List(SuoritusIdentifier(
+          lähdejärjestelmänId = None,
+          opiskeluoikeusOid = None,
+          oppilaitosOid = Some(IBO.oid),
+          suorituksenTyyppi = "ibdiplomaibo",
+          koulutusmoduulinTunniste = "301102"
         )))
       }
     }

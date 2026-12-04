@@ -35,7 +35,7 @@ class IbisOppiainekarttaSpec extends AnyFreeSpec with TestEnvironment with Match
       List("112715", "100129", "100058", "100657").flatMap(IbisOppiainekartta.get) should be(empty)
     }
 
-    "tuottaa jokaisesta oppiaineesta skeeman ja koodistojen mukaisen IB Diploman oppiaineen" in {
+    "tuottaa jokaisesta oppiaineesta skeeman ja koodistojen mukaisen IB Diploman (IBO) oppiaineen" in {
       val converter = new IbisOpiskeluoikeusConverter(
         KoskiApplicationForTests.koodistoViitePalvelu,
         KoskiApplicationForTests.validatingAndResolvingExtractor,

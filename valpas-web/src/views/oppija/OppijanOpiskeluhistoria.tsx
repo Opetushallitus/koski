@@ -158,7 +158,7 @@ const OpiskeluhistoriaOpinto = ({
   const tarkastelupäivänTila =
     myöhempienOpintojenTarkastelupäivänTila(opiskeluoikeus)
 
-  const rangeOrYear = !isYlioppilastutkinnonOpiskeluoikeus(opiskeluoikeus)
+  const rangeOrYear = !isYlioppilastutkintoTaiIBDiploma(opiskeluoikeus)
     ? yearRangeString(alkamispäivä, päättymispäivä)
     : yearString(päättymispäivä)
 
@@ -175,7 +175,7 @@ const OpiskeluhistoriaOpinto = ({
           />
         )}
         {isPerusopetuksenJälkeinenOpiskeluoikeus(opiskeluoikeus) &&
-          !isYlioppilastutkinnonOpiskeluoikeus(opiskeluoikeus) &&
+          !isYlioppilastutkintoTaiIBDiploma(opiskeluoikeus) &&
           !isEBTutkinnonOpiskeluoikeus(opiskeluoikeus) && (
             <InfoTableRow
               label={t("oppija__maksuttomuus")}
@@ -203,7 +203,7 @@ const OpiskeluhistoriaOpinto = ({
             value={t("oppija__tavoitekokonaisuuksittain_opiskelu")}
           />
         )}
-        {!isYlioppilastutkinnonOpiskeluoikeus(opiskeluoikeus) && (
+        {!isYlioppilastutkintoTaiIBDiploma(opiskeluoikeus) && (
           <InfoTableRow
             label={t("oppija__opiskeluoikeuden_alkamispäivä")}
             value={formatDate(aiempienOpintojenAlkamispäivä(opiskeluoikeus))}
@@ -483,8 +483,10 @@ const isPerusopetuksenJälkeinenOpiskeluoikeus = (
   opiskeluoikeus: MinimiOpiskeluoikeus,
 ): boolean => opiskeluoikeus.perusopetuksenJälkeinenTiedot !== undefined
 
-const isYlioppilastutkinnonOpiskeluoikeus = (oo: MinimiOpiskeluoikeus) =>
-  oo.tyyppi?.koodiarvo === "ylioppilastutkinto"
+// IB Diploma (IBO) näytetään YO-tutkinnon tapaan pelkällä valmistumisvuodella.
+const isYlioppilastutkintoTaiIBDiploma = (oo: MinimiOpiskeluoikeus) =>
+  oo.tyyppi?.koodiarvo === "ylioppilastutkinto" ||
+  oo.tyyppi?.koodiarvo === "ibdiplomaibo"
 
 const isEBTutkinnonOpiskeluoikeus = (oo: MinimiOpiskeluoikeus) =>
   oo.tyyppi?.koodiarvo === "ebtutkinto"

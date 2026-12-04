@@ -32,6 +32,7 @@ const hetut = {
   huollettavaEiTietoja: "060488-681S",
   eiKoskessaOppivelvollinen: "240105A7049",
   eiKoskessaOppivelvollinenJollaKeskeytyksiäJaIlmoituksia: "260705A1119",
+  ibDiplomastaValmistunut: "150304A382E",
 }
 
 describe("Kansalaisen näkymä", () => {
@@ -133,6 +134,30 @@ describe("Kansalaisen näkymä", () => {
     await loginKansalainenAs(omatTiedotPath, hetut.huoltaja)
     await selectOppija(hetut.huollettavaEiTietoja)
     await expectNotValpasOppija()
+  })
+
+  it("Näyttää IB Diploman (IBO) YO-tutkinnon tapaan", async () => {
+    await loginKansalainenAs(omatTiedotPath, hetut.ibDiplomastaValmistunut)
+    await oppijaHeaderEquals("IB-Diplomasta-valmistunut Valpas", "15.3.2004")
+    await opiskeluhistoriaEquals(
+      merge(
+        historiaOpintoOikeus({
+          otsikko: "IB Diploma (IBO) 2021",
+          tila: "Valmistunut",
+          toimipiste: "International Baccalaureate Organization",
+          päättymispäivä: "6.7.2021",
+        }),
+        historiaOpintoOikeus({
+          otsikko: "IB 2019 – 2021",
+          tila: "Valmistunut",
+          maksuttomuus: ["1.8.2019– maksuton"],
+          toimipiste: "Ressun lukio",
+          ryhmä: "AH",
+          alkamispäivä: "1.8.2019",
+          päättymispäivä: "4.6.2021",
+        }),
+      ),
+    )
   })
 })
 

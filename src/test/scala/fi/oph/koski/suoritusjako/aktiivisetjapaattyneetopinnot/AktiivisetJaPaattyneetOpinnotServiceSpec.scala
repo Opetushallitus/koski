@@ -1,6 +1,6 @@
 package fi.oph.koski.suoritusjako.aktiivisetjapaattyneetopinnot
 
-import fi.oph.koski.aktiivisetjapaattyneetopinnot.{AktiivisetJaPäättyneetOpinnotAikuistenPerusopetuksenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotAmmatillinenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotDIAOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEBTutkinnonOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotIBOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotInternationalSchoolOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotKoskeenTallennettavaOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotLukionOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotTutkintokoulutukseenValmentavanOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotVapaanSivistystyönOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotYlioppilastutkinnonOpiskeluoikeus, ViitekehyksellisenTutkintoSuorituksenKoulutusmoduuli}
+import fi.oph.koski.aktiivisetjapaattyneetopinnot.{AktiivisetJaPäättyneetOpinnotAikuistenPerusopetuksenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotAmmatillinenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotDIAOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEBTutkinnonOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotEuropeanSchoolOfHelsinkiOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotIBOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotInternationalSchoolOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotKoskeenTallennettavaOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotLukionOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotTutkintokoulutukseenValmentavanOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotVapaanSivistystyönOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotYlioppilastutkinnonOpiskeluoikeus, ViitekehyksellisenTutkintoSuorituksenKoulutusmoduuli}
 import fi.oph.koski.api.misc.{OpiskeluoikeusTestMethods, PutOpiskeluoikeusTestMethods}
 import fi.oph.koski.documentation.AmmatillinenExampleData._
 import fi.oph.koski.documentation.ExampleData.{longTimeAgo, opiskeluoikeusLäsnä, opiskeluoikeusMitätöity, valtionosuusRahoitteinen}
@@ -333,6 +333,34 @@ class AktiivisetJaPäättyneetOpinnotServiceSpec
         })
       }
     })
+  }
+
+  "IB Diploma (IBO)" - {
+    "Tiedot palautetaan IB-koulutuksen opiskeluoikeuden rinnalla" in {
+      val oppija = KoskiSpecificMockOppijat.ibDiploma
+
+      // Oletuskäyttäjällä ei ole oikeuksia IBO:n opiskeluoikeuksiin.
+      val expectedOoData = getOpiskeluoikeudet(oppija.oid, MockUsers.paakayttaja).collectFirst { case d: schema.IBDiplomaOpiskeluoikeus => d }.get
+      val expectedSuoritusDatat = expectedOoData.suoritukset
+
+      val result = suoritusjakoService.findAktiivisetJaPäättyneetOpinnotOppija(oppija.oid)
+
+      result.isRight should be(true)
+
+      result.map(o => {
+        verifyOppija(oppija, o)
+
+        o.opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain theSameElementsAs List(
+          schema.OpiskeluoikeudenTyyppi.ibtutkinto.koodiarvo,
+          schema.OpiskeluoikeudenTyyppi.ibdiplomaibo.koodiarvo,
+        )
+
+        val actualOo = o.opiskeluoikeudet.collectFirst { case d: AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus => d }.get
+        val actualSuoritukset = actualOo.suoritukset
+
+        verifyOpiskeluoikeusJaSuoritus(actualOo, actualSuoritukset, expectedOoData, expectedSuoritusDatat)
+      })
+    }
   }
 
   "ESH ja EB" - {

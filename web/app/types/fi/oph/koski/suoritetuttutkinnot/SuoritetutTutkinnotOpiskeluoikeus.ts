@@ -11,6 +11,10 @@ import {
   isSuoritetutTutkinnotEBTutkinnonOpiskeluoikeus
 } from './SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus'
 import {
+  SuoritetutTutkinnotIBDiplomaOpiskeluoikeus,
+  isSuoritetutTutkinnotIBDiplomaOpiskeluoikeus
+} from './SuoritetutTutkinnotIBDiplomaOpiskeluoikeus'
+import {
   SuoritetutTutkinnotKorkeakoulunOpiskeluoikeus,
   isSuoritetutTutkinnotKorkeakoulunOpiskeluoikeus
 } from './SuoritetutTutkinnotKorkeakoulunOpiskeluoikeus'
@@ -28,6 +32,7 @@ export type SuoritetutTutkinnotOpiskeluoikeus =
   | SuoritetutTutkinnotAmmatillinenOpiskeluoikeus
   | SuoritetutTutkinnotDIAOpiskeluoikeus
   | SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus
+  | SuoritetutTutkinnotIBDiplomaOpiskeluoikeus
   | SuoritetutTutkinnotKorkeakoulunOpiskeluoikeus
   | SuoritetutTutkinnotYlioppilastutkinnonOpiskeluoikeus
 
@@ -37,5 +42,6 @@ export const isSuoritetutTutkinnotOpiskeluoikeus = (
   isSuoritetutTutkinnotAmmatillinenOpiskeluoikeus(a) ||
   isSuoritetutTutkinnotDIAOpiskeluoikeus(a) ||
   isSuoritetutTutkinnotEBTutkinnonOpiskeluoikeus(a) ||
+  isSuoritetutTutkinnotIBDiplomaOpiskeluoikeus(a) ||
   isSuoritetutTutkinnotKorkeakoulunOpiskeluoikeus(a) ||
   isSuoritetutTutkinnotYlioppilastutkinnonOpiskeluoikeus(a)

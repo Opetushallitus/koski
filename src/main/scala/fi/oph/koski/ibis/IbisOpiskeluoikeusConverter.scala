@@ -19,7 +19,7 @@ object IbisKonversiovirhe {
   })
 }
 
-// IB Diploman oppilaitos ja koulutustoimija on sen myöntävä IBO.
+// IB Diploman (IBO) oppilaitos ja koulutustoimija on sen myöntävä IBO.
 object IBO {
   val oid = "1.2.246.562.10.58749965420"
   val oppilaitos: Oppilaitos = Oppilaitos(oid)
@@ -37,14 +37,11 @@ class IbisOpiskeluoikeusConverter(
   private val serializationContext = SerializationContext(KoskiSchema.schemaFactory)
   private val deserializationContext = KoskiSchema.strictDeserialization
 
-  // TODO TOR-747: Vain myönnetyt diplomat (tuloskoodit D ja B) tuodaan. Tuloskoodin F (Failed diploma, individual course awarded),
-  // CP:n (J, K) ja CATEGORY-arvon COURSE käsittely on päättämättä.
   private val tuotavatCategoryArvot = Set(IbisCategory.Diploma, IbisCategory.Retake)
   private val tuotavatTulokset = Set(IbisResultCode.DiplomaAwarded, IbisResultCode.BilingualDiplomaAwarded)
 
   private val tutkintokertojenKuukaudet = Set(Month.MAY, Month.NOVEMBER)
 
-  // vahvistuspäivä: todistuksen myöntämispäivä, jota ei ole IBIS-tiedostossa.
   def convert(record: IbisRecord, diplomanOid: Option[String], vahvistuspäivä: LocalDate): Either[IbisKonversiovirhe, IBDiplomaOpiskeluoikeus] = {
     val opiskeluoikeus = for {
       // Riviltä, jota ei tuoda, ei kerätä muita virheitä.
@@ -102,7 +99,7 @@ class IbisOpiskeluoikeusConverter(
   private def koodinNimi(koodistoUri: String, koodiarvo: String): String =
     koodistoViitePalvelu.validate(koodistoUri, koodiarvo).flatMap(_.nimi).map(_.get("fi")).getOrElse(koodiarvo)
 
-  private def tarkistaTuotava(record: IbisRecord): Muunnos[Unit] = {
+  def tarkistaTuotava(record: IbisRecord): Either[List[String], Unit] = {
     if (!tuotavatCategoryArvot.contains(record.category)) {
       Left(List(s"CATEGORY-arvoa ${record.category} ei tuoda Koskeen"))
     } else if (!tuotavatTulokset.contains(record.resultCode)) {
@@ -112,13 +109,10 @@ class IbisOpiskeluoikeusConverter(
     }
   }
 
-  // TODO TOR-747: Oppiaineet ilman arvosanaa (N tai P) jätetään pois. Koodit eivät ole arvosanoja: arviointiasteikkoib ei tunne
-  // niitä, ja arviointiasteikkocorerequirementsib:n P tarkoittaa hyväksyttyä (pass) eikä odottavaa tulosta.
   private def arvioidutOppiaineet(record: IbisRecord): List[IbisSubject] =
     record.subjects.filterNot(s => IbisSubject.noGradeCodes.contains(s.grade))
 
   private def convertSubject(vahvistuspäivä: LocalDate)(subject: IbisSubject): Muunnos[IBDiplomanOsasuoritus] = {
-    // TODO TOR-747: Arviointipäiväksi merkitään vahvistuspäivä, koska IBIS ei kerro tulosten julkaisupäivää.
     val päivä = Some(vahvistuspäivä)
     subject.level match {
       // Extended essayn aine on vapaaehtoinen tieto, joten vastineeton aine ei hylkää riviä kuten HL/SL-oppiaine.

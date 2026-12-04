@@ -1,6 +1,6 @@
 package fi.oph.koski.omadataoauth2.unit
 
-import fi.oph.koski.aktiivisetjapaattyneetopinnot.AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenOpiskeluoikeus
+import fi.oph.koski.aktiivisetjapaattyneetopinnot.{AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus, AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenOpiskeluoikeus}
 import fi.oph.koski.api.misc.{OpiskeluoikeusTestMethods, OpiskeluoikeusTestMethodsPerusopetus}
 import fi.oph.koski.db.KoskiTables.{KoskiOpiskeluoikeusTable, OAuth2JakoKaikki}
 import fi.oph.koski.db.PostgresDriverWithJsonSupport.api._
@@ -14,7 +14,7 @@ import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.{createChallengeAndVerif
 import fi.oph.koski.omadataoauth2._
 import fi.oph.koski.organisaatio.MockOrganisaatioRepository
 import fi.oph.koski.schema.{AmmatillinenOpiskeluoikeus, ComputedPropertyContext, Koodistokoodiviite, KoskiSchema, Organisaatio, PerusopetuksenOpiskeluoikeudenLisätiedot, PerusopetuksenOpiskeluoikeus}
-import fi.oph.koski.suoritetuttutkinnot.SuoritetutTutkinnotAmmatillinenOpiskeluoikeus
+import fi.oph.koski.suoritetuttutkinnot.{SuoritetutTutkinnotAmmatillinenOpiskeluoikeus, SuoritetutTutkinnotIBDiplomaOpiskeluoikeus}
 import fi.oph.koski.suoritusjako.{AktiivisetJaPäättyneetOpinnotOppijaJakolinkillä, SuoritetutTutkinnotOppijaJakolinkillä}
 import fi.oph.koski.suoritusjako.aktiivisetjapaattyneetopinnot.AktiivisetJaPäättyneetOpinnotVerifiers
 import fi.oph.koski.suoritusjako.suoritetuttutkinnot.SuoritetutTutkinnotVerifiers
@@ -851,6 +851,31 @@ class OmaDataOAuth2BackendSpec
           verifyOpiskeluoikeusJaSuoritus(actualOo, actualSuoritus, expectedOoData, expectedSuoritusData)
         }
       }
+      "IB Diploma (IBO) palautetaan" in {
+        val oppija = KoskiSpecificMockOppijat.ibDiploma
+
+        // Oletuskäyttäjällä ei ole oikeuksia IBO:n opiskeluoikeuksiin.
+        val expectedOoData = getOpiskeluoikeudet(oppija.oid, MockUsers.paakayttaja).collectFirst { case d: schema.IBDiplomaOpiskeluoikeus => d }.get
+        val expectedSuoritusData = expectedOoData.suoritukset.head
+
+        val scope = "HENKILOTIEDOT_SYNTYMAAIKA HENKILOTIEDOT_NIMI OPISKELUOIKEUDET_SUORITETUT_TUTKINNOT"
+
+        val pkce = createChallengeAndVerifier()
+        val token = createAuthorizationAndToken(oppija, pkce, scope, MockUsers.omadataOAuth2KaikkiOikeudetPalvelukäyttäjä)
+
+        postResourceServer(token, MockUsers.omadataOAuth2KaikkiOikeudetPalvelukäyttäjä) {
+          verifyResponseStatusOk()
+          val data = JsonSerializer.parse[OmaDataOAuth2SuoritetutTutkinnot](response.body)
+
+          data.opiskeluoikeudet should have length 1
+          data.opiskeluoikeudet.head shouldBe a[SuoritetutTutkinnotIBDiplomaOpiskeluoikeus]
+
+          val actualOo = data.opiskeluoikeudet.head
+          val actualSuoritus = actualOo.suoritukset.head
+
+          verifyOpiskeluoikeusJaSuoritus(actualOo, actualSuoritus, expectedOoData, expectedSuoritusData)
+        }
+      }
       "audit-logitetaan" in {
         val oppija = KoskiSpecificMockOppijat.ammattilainen
 
@@ -899,6 +924,26 @@ class OmaDataOAuth2BackendSpec
           val actualSuoritus = actualOo.suoritukset.head
 
           verifyOpiskeluoikeusJaSuoritus(actualOo, Seq(actualSuoritus), expectedOoData, Seq(expectedSuoritusData))
+        }
+      }
+      "IB Diploma (IBO) palautetaan" in {
+        val oppija = KoskiSpecificMockOppijat.ibDiploma
+
+        // Oletuskäyttäjällä ei ole oikeuksia IBO:n opiskeluoikeuksiin.
+        val expectedOoData = getOpiskeluoikeudet(oppija.oid, MockUsers.paakayttaja).collectFirst { case d: schema.IBDiplomaOpiskeluoikeus => d }.get
+
+        val scope = "HENKILOTIEDOT_SYNTYMAAIKA HENKILOTIEDOT_NIMI OPISKELUOIKEUDET_AKTIIVISET_JA_PAATTYNEET_OPINNOT"
+
+        val pkce = createChallengeAndVerifier()
+        val token = createAuthorizationAndToken(oppija, pkce, scope, MockUsers.omadataOAuth2KaikkiOikeudetPalvelukäyttäjä)
+
+        postResourceServer(token, MockUsers.omadataOAuth2KaikkiOikeudetPalvelukäyttäjä) {
+          verifyResponseStatusOk()
+          val data = JsonSerializer.parse[OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet](response.body)
+
+          val actualOo = data.opiskeluoikeudet.collectFirst { case d: AktiivisetJaPäättyneetOpinnotIBDiplomaOpiskeluoikeus => d }.get
+
+          verifyOpiskeluoikeusJaSuoritus(actualOo, actualOo.suoritukset, expectedOoData, expectedOoData.suoritukset)
         }
       }
       "audit-logitetaan" in {

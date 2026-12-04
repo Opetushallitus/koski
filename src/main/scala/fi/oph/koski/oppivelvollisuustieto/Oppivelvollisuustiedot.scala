@@ -376,6 +376,20 @@ object Oppivelvollisuustiedot {
 
         ),
 
+        ibdiploma as (
+
+            select
+              distinct master_oid,
+              first_value(vahvistus_paiva) over (partition by master_oid order by vahvistus_paiva asc nulls last) ib_diploman_vahvistuspaiva
+            from
+              oppivelvolliset_henkilot
+              join #${s.name}.r_opiskeluoikeus opiskeluoikeus on oppivelvolliset_henkilot.oppija_oid = opiskeluoikeus.oppija_oid
+              join #${s.name}.r_paatason_suoritus paatason_suoritus on opiskeluoikeus.opiskeluoikeus_oid = paatason_suoritus.opiskeluoikeus_oid
+            where paatason_suoritus.suorituksen_tyyppi = 'ibdiplomaibo'
+              and paatason_suoritus.vahvistus_paiva is not null
+
+        ),
+
         oppivelvollisuudesta_vapautus as (
 
           select
@@ -427,6 +441,7 @@ object Oppivelvollisuustiedot {
               oppivelvollisuudesta_vapautus,
               dia_tutkinnon_vahvistuspaiva,
               ebtutkinto_toisen_asteen_vahvistus_paiva,
+              ib_diploman_vahvistuspaiva,
               ylioppilastutkinnon_vahvistus_paiva,
               ammattitutkinnon_vahvistus_paiva,
               (syntymaaika + interval '#$oppivelvollisuusLoppuuIka year' - interval '1 day')::date,
@@ -443,6 +458,7 @@ object Oppivelvollisuustiedot {
                 oppivelvollisuudesta_vapautus + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 dia_tutkinnon_vahvistuspaiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 ebtutkinto_toisen_asteen_vahvistus_paiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
+                ib_diploman_vahvistuspaiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 greatest(ylioppilastutkinnon_vahvistus_paiva, ammattitutkinnon_vahvistus_paiva) + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 greatest(
                   maksuttomuuden_pidennysjakso.loppu,
@@ -457,6 +473,7 @@ object Oppivelvollisuustiedot {
                 oppivelvollisuudesta_vapautus + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 dia_tutkinnon_vahvistuspaiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 ebtutkinto_toisen_asteen_vahvistus_paiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
+                ib_diploman_vahvistuspaiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 greatest(
                   maksuttomuuden_pidennysjakso.loppu,
                   #${s.name}.vuodenViimeinenPaivamaara(syntymaaika + interval '#$maksuttomuusLoppuuIka year') + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki)
@@ -470,6 +487,7 @@ object Oppivelvollisuustiedot {
                 oppivelvollisuudesta_vapautus + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 dia_tutkinnon_vahvistuspaiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 ebtutkinto_toisen_asteen_vahvistus_paiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
+                ib_diploman_vahvistuspaiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 ylioppilastutkinnon_vahvistus_paiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 ammattitutkinnon_vahvistus_paiva + (interval '1 day' * maksuttomuutta_pidennetty_yhteensa_vanha_laki),
                 greatest(
@@ -491,6 +509,7 @@ object Oppivelvollisuustiedot {
           left join lukionaineopinnot on oppivelvolliset_henkilot.master_oid = lukionaineopinnot.master_oid
           left join ebtutkinto on oppivelvolliset_henkilot.master_oid = ebtutkinto.master_oid
           left join diatutkinto on oppivelvolliset_henkilot.master_oid = diatutkinto.master_oid
+          left join ibdiploma on oppivelvolliset_henkilot.master_oid = ibdiploma.master_oid
           left join oppivelvollisuudesta_vapautus on oppivelvolliset_henkilot.master_oid = oppivelvollisuudesta_vapautus.master_oid
           left join ylioppilastutkinto on oppivelvolliset_henkilot.master_oid = ylioppilastutkinto.master_oid
           left join maksuttomuuden_pidennysjakso on oppivelvolliset_henkilot.master_oid = maksuttomuuden_pidennysjakso.master_oid

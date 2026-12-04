@@ -2,7 +2,7 @@ import { Page } from '@playwright/test'
 import { expect, test } from './base'
 import { kansalainen, virkailija } from './setup/auth'
 
-// IB-Diploma Dani (040701A002J): IB-koulutuksen opiskeluoikeus ja IB Diploma.
+// IB-Diploma Dani (040701A002J): IB-koulutuksen opiskeluoikeus ja IB Diploma (IBO).
 const dani = '1.2.246.562.24.00000000234'
 
 const oppiaineidenSarake = (page: Page, prefix: string, sarake: string) =>
@@ -18,7 +18,7 @@ const oppiaineet = [
   'Chemistry'
 ]
 
-test.describe('IB Diploma', () => {
+test.describe('IB Diploma (IBO)', () => {
   test.describe('OPH-pääkäyttäjä', () => {
     test.use({ storageState: virkailija('pää') })
 
@@ -31,13 +31,13 @@ test.describe('IB Diploma', () => {
       oppijaPage
     }) => {
       await oppijaPage.goto(dani)
-      await oppijaPage.selectOpiskeluoikeus('ibdiploma')
+      await oppijaPage.selectOpiskeluoikeus('ibdiplomaibo')
 
       await expect(
-        page.getByTestId('opiskeluoikeustyyppi-ibdiploma')
+        page.getByTestId('opiskeluoikeustyyppi-ibdiplomaibo')
       ).not.toContainText(/2016|valmistunut/i)
       await expect(page.getByTestId('oo.0.opiskeluoikeus.nimi')).toHaveText(
-        'International Baccalaureate Organization, IB Diploma'
+        'International Baccalaureate Organization, IB Diploma (IBO)'
       )
       await expect(
         page.getByTestId('oo.0.opiskeluoikeus.iboTunniste')
@@ -141,11 +141,11 @@ test.describe('IB Diploma', () => {
       await expect(
         page
           .getByTestId(/^oo\.\d+\.opiskeluoikeus\.nimi$/)
-          .filter({ hasText: 'IB Diploma' })
-      ).toHaveText('IB Diploma')
+          .filter({ hasText: 'IB Diploma (IBO)' })
+      ).toHaveText('IB Diploma (IBO)')
       await page
         .getByTestId(/^oo\.\d+\.opiskeluoikeus\.expand$/)
-        .filter({ hasText: 'IB Diploma' })
+        .filter({ hasText: 'IB Diploma (IBO)' })
         .click()
 
       const suoritus = 'oo\\.\\d+\\.suoritukset\\.0'

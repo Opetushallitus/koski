@@ -13,7 +13,7 @@ export type IBDiplomanCoreSuoritus = {
   $class: 'fi.oph.koski.schema.IBDiplomanCoreSuoritus'
   examinationSession: IBExaminationSession
   arviointi?: Array<IBDiplomanCoreArviointi>
-  tyyppi: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomancore'>
+  tyyppi: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomanibocore'>
   tila?: Koodistokoodiviite<'suorituksentila', string>
   koulutusmoduuli: IBDiplomanCoreOppiaine
 }
@@ -21,13 +21,13 @@ export type IBDiplomanCoreSuoritus = {
 export const IBDiplomanCoreSuoritus = (o: {
   examinationSession: IBExaminationSession
   arviointi?: Array<IBDiplomanCoreArviointi>
-  tyyppi?: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomancore'>
+  tyyppi?: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomanibocore'>
   tila?: Koodistokoodiviite<'suorituksentila', string>
   koulutusmoduuli: IBDiplomanCoreOppiaine
 }): IBDiplomanCoreSuoritus => ({
   $class: 'fi.oph.koski.schema.IBDiplomanCoreSuoritus',
   tyyppi: Koodistokoodiviite({
-    koodiarvo: 'ibdiplomancore',
+    koodiarvo: 'ibdiplomanibocore',
     koodistoUri: 'suorituksentyyppi'
   }),
   ...o
