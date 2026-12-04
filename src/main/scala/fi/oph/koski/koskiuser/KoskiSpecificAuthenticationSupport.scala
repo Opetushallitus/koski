@@ -1,6 +1,7 @@
 package fi.oph.koski.koskiuser
 
 import fi.oph.koski.http.KoskiErrorCategory
+import fi.oph.koski.luovutuspalvelu.Luovutuspalvelukumppani
 import fi.oph.koski.servlet.KoskiSpecificBaseServlet
 import fi.oph.koski.sso.KoskiSpecificSSOSupport
 
@@ -18,16 +19,7 @@ trait KoskiSpecificAuthenticationSupport extends AuthenticationSupport with Kosk
         if (!session.hasPalvelurooli(_.palveluName == "KOSKI")) {
           haltWithStatus(KoskiErrorCategory.forbidden.kiellettyKäyttöoikeus("Ei sallittu ilman Koski-palvelun käyttöoikeuksia"))
         }
-        if (
-          session.hasHSLAccess ||
-            session.hasSuomiFiAccess ||
-            session.hasKelaAccess ||
-            session.hasYtlAccess ||
-            session.hasValviraAccess ||
-            session.hasMigriAccess ||
-            session.hasSomeOmaDataOAuth2Access ||
-            session.hasSdgAccess
-        ) {
+        if (Luovutuspalvelukumppani.hasAnyAccess(session)) {
           haltWithStatus(
             KoskiErrorCategory.forbidden.kiellettyKäyttöoikeus(
               "Ei sallittu luovutuspalvelukäyttöoikeuksilla"
