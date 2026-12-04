@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@aws-sdk/client-secrets-manager':
-        specifier: 3.1181.0
-        version: 3.1181.0
+        specifier: 3.1182.0
+        version: 3.1182.0
       express:
         specifier: 5.3.0
         version: 5.3.0(supports-color@10.2.2)
@@ -240,8 +240,8 @@ importers:
 
 packages:
 
-  '@aws-sdk/client-secrets-manager@3.1181.0':
-    resolution: {integrity: sha512-UuFR0yH4onZ8LDyk4B2C8+vY0wd7BxPLK9Am9ZZ+PNAqbNdBHCo6eCARcpUl7m2qfjIgbfsZhyNI5/adjhh2zA==}
+  '@aws-sdk/client-secrets-manager@3.1182.0':
+    resolution: {integrity: sha512-XeG1KRVWgot4UadsWxFvwSGImm3VuchHz2/wpgbUMeffmd9cCj3PGxDca79an/6WFXQtOEqVizUKrV339wlHVw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.2':
@@ -1325,7 +1325,7 @@ packages:
 
 snapshots:
 
-  '@aws-sdk/client-secrets-manager@3.1181.0':
+  '@aws-sdk/client-secrets-manager@3.1182.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/credential-provider-node': 3.972.100
