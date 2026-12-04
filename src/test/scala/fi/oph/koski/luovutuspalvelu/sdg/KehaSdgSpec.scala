@@ -43,6 +43,20 @@ class KehaSdgSpec
     }
   }
 
+  "Oppija, joka löytyy vain Virrasta, eikä oppijanumerorekisteristä, palautetaan" in {
+    postHetu("080795-884U") {
+      verifyResponseStatusOk()
+      JsonSerializer.parse[SdgOppija](body).opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain(OpiskeluoikeudenTyyppi.korkeakoulutus.koodiarvo)
+    }
+  }
+
+  "Oppija, joka löytyy vain YTR:stä, eikä oppijanumerorekisteristä, palautetaan" in {
+    postHetu("140940-558L") {
+      verifyResponseStatusOk()
+      JsonSerializer.parse[SdgOppija](body).opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain(OpiskeluoikeudenTyyppi.ylioppilastutkinto.koodiarvo)
+    }
+  }
+
   "Tuetut opiskeluoikeus- ja suoritustyypit tulevat läpi" in {
     val tuetutTyypit = List(
       (OpiskeluoikeudenTyyppi.ammatillinenkoulutus, classOf[SdgAmmatillisenTutkinnonSuoritus], KoskiSpecificMockOppijat.ammattilainen),
