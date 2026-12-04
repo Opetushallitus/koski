@@ -1,7 +1,7 @@
 package fi.oph.koski.migri
 
 import fi.oph.koski.config.{Environment, KoskiApplication}
-import fi.oph.koski.henkilo.LaajatOppijaHenkilöTiedot
+import fi.oph.koski.henkilo.{LaajatOppijaHenkilöTiedot, OppijaHenkilö}
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.koskiuser.KoskiSpecificSession
 import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, KoskiAuditLogMessageField, KoskiOperation}
@@ -12,28 +12,41 @@ class MigriOppijaService(application: KoskiApplication) {
   // YKI-tietoja ei vielä luovuteta tuotannossa: ykitiedot-parametri jätetään siellä huomiotta.
   protected def ykitiedotKäytössä: Boolean = !Environment.isProdEnvironment(application.config)
 
-  // Migrin käyttöoikeusryhmällä ei ole kielitutkintojen lukuoikeutta, joten YKI-opiskeluoikeudet haetaan
-  // järjestelmäsessiolla kuten Kela- ja SDG-rajapinnoissa. Kutsujan sessiota käytetään henkilöhakuun ja auditlokiin.
+  // Palautettavat opiskeluoikeudet rajaa ConvertMigriSchema, joten haut tehdään järjestelmäsessiolla kuten Kela-,
+  // SDG- ja Suomi.fi-rajapinnoissa. Kutsujan sessiota käytetään auditlokiin ja vastauksen arkaluontoisten kenttien suodatukseen.
   private implicit val katselija: KoskiSpecificSession = KoskiSpecificSession.systemKatselijaUser
 
-  def findByOid(oid: String, ykitiedot: Boolean)(koskiSession: KoskiSpecificSession): Either[HttpStatus, MigriOppija] =
+  def findByOid(oid: String, ykitiedot: Boolean)(koskiSession: KoskiSpecificSession): Either[HttpStatus, MigriOppija] = {
+    val henkilö = application.henkilöRepository.findByOid(oid, findMasterIfSlaveOid = true)
     if (ykitiedot && ykitiedotKäytössä) {
-      ykiOppija(application.henkilöRepository.findByOid(oid, findMasterIfSlaveOid = true))(koskiSession)
+      ykiOppija(henkilö)(koskiSession)
     } else {
-      koskiOppija(application.oppijaFacade.findOppija(oid, findMasterIfSlaveOid = true, useVirta = true, useYtr = true)(koskiSession))
+      koskiOppija(henkilö.toRight(notFound(oid)))(koskiSession)
     }
+  }
 
   def findByHetu(hetu: String, ykitiedot: Boolean)(koskiSession: KoskiSpecificSession): Either[HttpStatus, MigriOppija] =
     if (ykitiedot && ykitiedotKäytössä) {
       ykiOppija(application.henkilöRepository.opintopolku.findByHetu(hetu))(koskiSession)
     } else {
-      koskiOppija(application.oppijaFacade.findOppijaByHetuOrCreateIfInYtrOrVirta(hetu, useVirta = true, useYtr = true)(koskiSession))
+      koskiOppija(application.henkilöRepository.findByHetuOrCreateIfInYtrOrVirta(hetu).toRight(notFound("(hetu)")))(koskiSession)
     }
 
-  private def koskiOppija(oppija: Either[HttpStatus, WithWarnings[Oppija]]): Either[HttpStatus, MigriOppija] =
-    oppija
-      .flatMap(_.warningsToLeft)
+  private def koskiOppija(henkilö: Either[HttpStatus, OppijaHenkilö])(koskiSession: KoskiSpecificSession): Either[HttpStatus, MigriOppija] =
+    henkilö
+      .flatMap { h =>
+        application.opiskeluoikeusRepository.findByOppija(h, useVirta = true, useYtr = true) match {
+          case WithWarnings(Nil, Nil) => Left(notFound(h.oid))
+          case opiskeluoikeudet => opiskeluoikeudet.warningsToLeft.map(oos =>
+            Oppija(application.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(h), oos)
+          )
+        }
+      }
       .flatMap(o => ConvertMigriSchema.convert(o).toRight(notFound))
+      .map { oppija =>
+        auditLogOpiskeluoikeusKatsominen(oppija.henkilö.oid)(koskiSession)
+        oppija
+      }
 
   private def ykiOppija(henkilö: Option[LaajatOppijaHenkilöTiedot])(koskiSession: KoskiSpecificSession): Either[HttpStatus, MigriOppija] =
     henkilö
@@ -56,4 +69,9 @@ class MigriOppijaService(application: KoskiApplication) {
     ))
 
   private def notFound: HttpStatus = KoskiErrorCategory.notFound.oppijaaEiLöydyTaiEiOikeuksia()
+
+  // Sama viesti kuin KoskiOppijaFacadella, jonka kautta haku aiemmin tehtiin
+  private def notFound(tunniste: String): HttpStatus = KoskiErrorCategory.notFound.oppijaaEiLöydyTaiEiOikeuksia(
+    "Oppijaa " + tunniste + " ei löydy tai käyttäjällä ei ole oikeuksia tietojen katseluun."
+  )
 }

@@ -7,14 +7,16 @@ import fi.oph.koski.documentation.AmmatillinenExampleData.arviointiKiitettävä
 import fi.oph.koski.documentation.{AmmatillinenOldExamples, ExamplesLukio2019, MuunAmmatillisenKoulutuksenExample}
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat._
-import fi.oph.koski.http.{ErrorMatcher, KoskiErrorCategory}
+import fi.oph.koski.http.{ErrorMatcher, HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.koskiuser.{MockUser, MockUsers}
+import fi.oph.koski.koskiuser.{AuthenticationUser, KoskiSpecificSession, KäyttöoikeusViranomainen, MockUser, MockUsers, Palvelurooli, Rooli}
 import fi.oph.koski.log.AuditLogTester
 import fi.oph.koski.schema._
+import fi.oph.koski.util.WithWarnings
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
 
+import java.net.InetAddress
 import java.time.LocalDate
 
 class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMethodsAmmatillinen with Matchers with DirtiesFixtures {
@@ -430,6 +432,55 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
         a.hyväksytty shouldBe true
         a.arviointiPäivä.isDefined shouldBe true
       })
+    }
+  }
+
+  "Koski-haku järjestelmäsessiolla" - {
+    "luo auditlogin kutsujan nimissä" in {
+      AuditLogTester.clearMessages()
+      postOid(ammattilainen.oid, user) {
+        verifyResponseStatusOk()
+        AuditLogTester.verifyLastAuditLogMessageForOperation(Map(
+          "operation" -> "OPISKELUOIKEUS_KATSOMINEN",
+          "user" -> Map("oid" -> user.oid),
+          "target" -> Map("oppijaHenkiloOid" -> ammattilainen.oid)
+        ))
+      }
+    }
+
+    // Ennen järjestelmäsessiota haku tehtiin Migrin omalla sessiolla, jolloin sen tuotannon lukuoikeudet rajasivat tuloksen.
+    "palauttaa saman kuin haku Migrin tuotannon lukuoikeuksilla" in {
+      val migrinTuotantoroolit = new KoskiSpecificSession(
+        AuthenticationUser(user.oid, user.username, user.username, None),
+        "fi",
+        InetAddress.getLoopbackAddress,
+        "",
+        Set(KäyttöoikeusViranomainen(
+          List(Rooli.MIGRI, Rooli.GLOBAALI_LUKU_PERUSOPETUS, Rooli.GLOBAALI_LUKU_TOINEN_ASTE, Rooli.GLOBAALI_LUKU_KORKEAKOULU)
+            .map(Palvelurooli("KOSKI", _))
+        ))
+      )
+      val app = KoskiApplicationForTests
+
+      def migrinOmillaOikeuksilla(oppija: => Either[HttpStatus, WithWarnings[Oppija]]): Either[HttpStatus, MigriOppija] =
+        oppija
+          .flatMap(_.warningsToLeft)
+          .flatMap(o => ConvertMigriSchema.convert(o).toRight(KoskiErrorCategory.notFound.oppijaaEiLöydyTaiEiOikeuksia()))
+
+      val vertailut = KoskiSpecificMockOppijat.defaultOppijat.map(_.henkilö).flatMap { henkilö =>
+        val oidilla = (
+          migrinOmillaOikeuksilla(app.oppijaFacade.findOppija(henkilö.oid, findMasterIfSlaveOid = true, useVirta = true, useYtr = true)(migrinTuotantoroolit)),
+          app.migriOppijaService.findByOid(henkilö.oid, ykitiedot = false)(migrinTuotantoroolit)
+        )
+        val hetulla = henkilö.hetu.map(hetu => (
+          migrinOmillaOikeuksilla(app.oppijaFacade.findOppijaByHetuOrCreateIfInYtrOrVirta(hetu, useVirta = true, useYtr = true)(migrinTuotantoroolit)),
+          app.migriOppijaService.findByHetu(hetu, ykitiedot = false)(migrinTuotantoroolit)
+        ))
+        (henkilö.oid, oidilla) :: hetulla.map(henkilö.oid + " (hetu)" -> _).toList
+      }
+
+      vertailut.count { case (_, (vanha, _)) => vanha.isRight } should be > 50
+      vertailut.filter { case (_, (vanha, uusi)) => vanha != uusi }.map(_._1) shouldBe empty
     }
   }
 
