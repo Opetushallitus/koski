@@ -2,6 +2,7 @@ package fi.oph.koski.luovutuspalvelu
 
 import fi.oph.koski.KoskiApplicationForTests
 import fi.oph.koski.documentation.Examples
+import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.luovutuspalvelu.hsl.opiskeluoikeus.HslOpiskeluoikeus
 import fi.oph.koski.luovutuspalvelu.kela.KelaOppija
 import fi.oph.koski.luovutuspalvelu.migri.ConvertMigriSchema
@@ -87,7 +88,7 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
       esimerkkienTyypit(HslOpiskeluoikeus(_).isDefined) should equal(palautettavat("HSL"))
     }
     "Migri" in {
-      val henkilö = Examples.oppijaExamples.head.data.henkilö
+      val henkilö = KoskiApplicationForTests.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(KoskiSpecificMockOppijat.ammattilainen)
       esimerkkienTyypit(oo =>
         ConvertMigriSchema.migriäKiinnostavaOpiskeluoikeus(oo) || ConvertMigriSchema.convertYki(henkilö, List(oo)).isDefined
       ) should equal(palautettavat("Migri"))
