@@ -1,9 +1,9 @@
-package fi.oph.koski.luovutuspalvelu.omadataoauth2
+package fi.oph.koski.omadataoauth2
 
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.log.Logging
 import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
-import fi.oph.koski.luovutuspalvelu.omadataoauth2.OmaDataOAuth2Security.challengeFromVerifier
+import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.challengeFromVerifier
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache}
 import org.scalatra.ContentEncodingSupport
 import org.scalatra.forms._

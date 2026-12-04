@@ -106,7 +106,7 @@ backtest:
 	fi.oph.koski.luovutuspalvelu.ytl,fi.oph.koski.api.misc,fi.oph.koski.api.oppijaupdate,fi.oph.koski.api.oppijavalidation,fi.oph.koski.api.suostumus,\
 	fi.oph.koski.frontendvalvonta,fi.oph.koski.tiedonsiirto,\
 	fi.oph.koski.typemodel,fi.oph.koski.suoritusjako,fi.oph.koski.suoritusjako.suoritetuttutkinnot,fi.oph.koski.suoritusjako.aktiivisetjapaattyneetopinnot,\
-	fi.oph.koski.massaluovutus,fi.oph.koski.massaluovutus.suorituspalvelu,fi.oph.koski.luovutuspalvelu.omadataoauth2.unit,fi.oph.koski.luovutuspalvelu.omadataoauth2.e2e,\
+	fi.oph.koski.massaluovutus,fi.oph.koski.massaluovutus.suorituspalvelu,fi.oph.koski.omadataoauth2.unit,fi.oph.koski.omadataoauth2.e2e,\
 	fi.oph.koski.kielitutkinto,fi.oph.koski.todistus,fi.oph.koski.todistus.tiedote,fi.oph.koski.ovara"
 
 .PHONY: schematest
@@ -146,7 +146,7 @@ lukio-vertailu:
 
 .PHONY: omadataoauth2e2e
 omadataoauth2e2e:
-		./mvnw $(mvn_opts) -DargLine="$(mvn_argline)" test -Dsuites="fi.oph.koski.luovutuspalvelu.omadataoauth2.e2e.OmaDataOAuth2E2ESpec"
+		./mvnw $(mvn_opts) -DargLine="$(mvn_argline)" test -Dsuites="fi.oph.koski.omadataoauth2.e2e.OmaDataOAuth2E2ESpec"
 
 .PHONY: test
 test: backtest backtestnonmock js-unit-test fronttest

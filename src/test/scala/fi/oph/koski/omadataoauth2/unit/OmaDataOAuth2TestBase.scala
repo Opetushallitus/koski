@@ -1,10 +1,10 @@
-package fi.oph.koski.luovutuspalvelu.omadataoauth2.unit
+package fi.oph.koski.omadataoauth2.unit
 
 import fi.oph.koski.KoskiHttpSpec
 import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, OppijaHenkilö}
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.{KoskiMockUser, MockUsers}
-import fi.oph.koski.luovutuspalvelu.omadataoauth2.{ChallengeAndVerifier, OAuth2AccessTokenSuccessResponse, OmaDataOAuth2Security}
+import fi.oph.koski.omadataoauth2.{ChallengeAndVerifier, OAuth2AccessTokenSuccessResponse, OmaDataOAuth2Security}
 import org.http4s.Uri
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers

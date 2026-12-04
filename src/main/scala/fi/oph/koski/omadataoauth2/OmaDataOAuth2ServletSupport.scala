@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu.omadataoauth2
+package fi.oph.koski.omadataoauth2
 
 import org.scalatra.ScalatraServlet
 

@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu.omadataoauth2.unit
+package fi.oph.koski.omadataoauth2.unit
 
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.{KoskiApplicationForTests, KoskiHttpSpec}

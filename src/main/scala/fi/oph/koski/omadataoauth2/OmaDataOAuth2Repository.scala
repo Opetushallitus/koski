@@ -1,11 +1,11 @@
-package fi.oph.koski.luovutuspalvelu.omadataoauth2
+package fi.oph.koski.omadataoauth2
 
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.db.KoskiTables.{OAuth2Jako, OAuth2JakoKaikki}
 import fi.oph.koski.db.PostgresDriverWithJsonSupport.api._
 import fi.oph.koski.db._
 import fi.oph.koski.log.Logging
-import fi.oph.koski.luovutuspalvelu.omadataoauth2.OmaDataOAuth2Security.{generateSecret, sha256}
+import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.{generateSecret, sha256}
 
 import java.sql.Timestamp
 import java.time.{Instant, LocalDateTime}

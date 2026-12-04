@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu.omadataoauth2.e2e
+package fi.oph.koski.omadataoauth2.e2e
 
 import fi.oph.koski.mocha.KoskiCommandLineSpec
 import fi.oph.koski.{KoskiApplicationForTests, SharedJetty}

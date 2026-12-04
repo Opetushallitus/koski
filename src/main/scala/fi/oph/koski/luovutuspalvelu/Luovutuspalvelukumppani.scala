@@ -20,6 +20,8 @@ object Luovutuspalvelukumppani {
   case object Sdg extends Luovutuspalvelukumppani(_.hasSdgAccess, () => KoskiErrorCategory.forbidden())
   case object Ytl extends Luovutuspalvelukumppani(_.hasYtlAccess, () => KoskiErrorCategory.forbidden.kiellettyKäyttöoikeus())
   case object Hsl extends Luovutuspalvelukumppani(_.hasHSLAccess, () => KoskiErrorCategory.forbidden.kiellettyKäyttöoikeus())
+  // Suostumusperustainen OmaData-luovutus ei ole viranomaisluovutus, mutta käyttää samaa mTLS-tunnistusta ja
+  // muiden rajapintojen estoa.
   case object OmaDataOAuth2 extends Luovutuspalvelukumppani(_.hasSomeOmaDataOAuth2Access, () => KoskiErrorCategory.forbidden.vainOmaDataOAuth2())
 
   val kaikki: List[Luovutuspalvelukumppani] = List(Kela, Migri, Valvira, SuomiFi, Sdg, Ytl, Hsl, OmaDataOAuth2)

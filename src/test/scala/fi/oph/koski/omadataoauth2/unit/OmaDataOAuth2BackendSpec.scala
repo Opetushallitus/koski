@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu.omadataoauth2.unit
+package fi.oph.koski.omadataoauth2.unit
 
 import fi.oph.koski.aktiivisetjapaattyneetopinnot.AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenOpiskeluoikeus
 import fi.oph.koski.api.misc.{OpiskeluoikeusTestMethods, OpiskeluoikeusTestMethodsPerusopetus}
@@ -10,8 +10,8 @@ import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.{KoskiMockUser, MockUsers}
 import fi.oph.koski.log.AuditLogTester
-import fi.oph.koski.luovutuspalvelu.omadataoauth2.OmaDataOAuth2Security.{createChallengeAndVerifier, sha256}
-import fi.oph.koski.luovutuspalvelu.omadataoauth2._
+import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.{createChallengeAndVerifier, sha256}
+import fi.oph.koski.omadataoauth2._
 import fi.oph.koski.organisaatio.MockOrganisaatioRepository
 import fi.oph.koski.schema.{AmmatillinenOpiskeluoikeus, ComputedPropertyContext, Koodistokoodiviite, KoskiSchema, Organisaatio, PerusopetuksenOpiskeluoikeudenLisätiedot, PerusopetuksenOpiskeluoikeus}
 import fi.oph.koski.suoritetuttutkinnot.SuoritetutTutkinnotAmmatillinenOpiskeluoikeus

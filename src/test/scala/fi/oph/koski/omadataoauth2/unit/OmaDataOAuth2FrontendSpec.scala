@@ -1,9 +1,9 @@
-package fi.oph.koski.luovutuspalvelu.omadataoauth2.unit
+package fi.oph.koski.omadataoauth2.unit
 
 import fi.oph.koski.KoskiApplicationForTests
 import fi.oph.koski.koskiuser.MockUsers
 import fi.oph.koski.log.AuditLogTester
-import fi.oph.koski.luovutuspalvelu.omadataoauth2.{OmaDataOAuth2Error, OmaDataOAuth2ErrorType}
+import fi.oph.koski.omadataoauth2.{OmaDataOAuth2Error, OmaDataOAuth2ErrorType}
 import org.http4s.Uri
 
 class OmaDataOAuth2FrontendSpec extends OmaDataOAuth2TestBase {

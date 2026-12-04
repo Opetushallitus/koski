@@ -22,7 +22,7 @@ import fi.oph.koski.localization.{KoskiLocalizationConfig, LocalizationRepositor
 import fi.oph.koski.log.{AuditLog, Logging, TimedProxy}
 import fi.oph.koski.luovutuspalvelu.v2clientlist.{LuovutuspalveluV2ClientListService, LuovutuspalveluV2XRoadConfigService}
 import fi.oph.koski.mydata.{MyDataRepository, MyDataService}
-import fi.oph.koski.luovutuspalvelu.omadataoauth2.{OmaDataOAuth2Repository, OmaDataOAuth2Service}
+import fi.oph.koski.omadataoauth2.{OmaDataOAuth2Repository, OmaDataOAuth2Service}
 import fi.oph.koski.ovara.{OpiskelijavalintatietoConverter, OvaraClient}
 import fi.oph.koski.omattiedot.HuoltajaService
 import fi.oph.koski.opiskeluoikeus._
