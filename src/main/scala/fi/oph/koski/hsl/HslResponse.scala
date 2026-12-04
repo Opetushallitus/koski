@@ -1,7 +1,7 @@
-package fi.oph.koski.luovutuspalvelu
+package fi.oph.koski.hsl
 
 import fi.oph.koski.henkilo.OppijaHenkilö
-import fi.oph.koski.luovutuspalvelu.opiskeluoikeus._
+import fi.oph.koski.hsl.opiskeluoikeus._
 import fi.oph.koski.schema
 import fi.oph.scalaschema.{ClassSchema, SchemaToJson}
 import org.json4s.JValue

@@ -1,12 +1,12 @@
-package fi.oph.koski.luovutuspalvelu.opiskeluoikeus
+package fi.oph.koski.hsl.opiskeluoikeus
 
-import fi.oph.koski.schema.{TutkintokoulutukseenValmentavanOpiskeluoikeus, Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus}
+import fi.oph.koski.schema.{Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus, YlioppilastutkinnonOpiskeluoikeus}
 import fi.oph.scalaschema.annotation.Title
 
 import java.time.{LocalDate, LocalDateTime}
 
-@Title("Tutkintokoulutukseen valmentavan opiskeluoikeus")
-case class HslTutkintokoulutukseenValmentavanOpiskeluoikeus(
+@Title("Ylioppilastutkinnon opiskeluoikeus")
+case class HslYlioppilastutkinnonOpiskeluoikeus(
   tyyppi: Koodistokoodiviite,
   oid: String,
   oppilaitos: Option[Oppilaitos],
@@ -22,8 +22,8 @@ case class HslTutkintokoulutukseenValmentavanOpiskeluoikeus(
   sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus]
 ) extends HslOpiskeluoikeus
 
-object HslTutkintokoulutukseenValmentavanOpiskeluoikeus {
-  def apply(oo: TutkintokoulutukseenValmentavanOpiskeluoikeus): HslTutkintokoulutukseenValmentavanOpiskeluoikeus = HslTutkintokoulutukseenValmentavanOpiskeluoikeus(
+object HslYlioppilastutkinnonOpiskeluoikeus {
+  def apply(oo: YlioppilastutkinnonOpiskeluoikeus): HslYlioppilastutkinnonOpiskeluoikeus = HslYlioppilastutkinnonOpiskeluoikeus(
     tyyppi = oo.tyyppi,
     oid = oo.oid.getOrElse(""),
     oppilaitos = oo.oppilaitos,

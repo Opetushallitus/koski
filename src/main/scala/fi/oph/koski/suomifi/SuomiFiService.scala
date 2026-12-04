@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu
+package fi.oph.koski.suomifi
 
 import java.time.LocalDate
 
