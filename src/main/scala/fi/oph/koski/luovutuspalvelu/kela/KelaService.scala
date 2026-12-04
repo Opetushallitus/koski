@@ -21,10 +21,6 @@ import scala.jdk.CollectionConverters._
 import scala.util.{Failure, Success, Try}
 
 class KelaService(application: KoskiApplication) extends GlobalExecutionContext with Logging {
-  private val kelaOpiskeluoikeusRepository = new KelaOpiskeluoikeusRepository(
-    application.replicaDatabase.db,
-    application.validatingAndResolvingExtractor
-  )
 
   // Palautettavat tiedot rajataan Kela-skeemalla ja estolistalla, ei enää koulutusmuotokohtaisilla rooleilla: haut tehdään
   // OPH-katselijan järjestelmäsessiolla, vastaavasti kuin SDG- ja KIOS-rajapinnoissa. Kutsujan omaa
@@ -109,9 +105,7 @@ class KelaService(application: KoskiApplication) extends GlobalExecutionContext 
       masterHenkilötFut
         .map { masterHenkilöt =>
           masterHenkilöt.values.map { henkilö =>
-            henkilö -> kelaOpiskeluoikeusRepository.getOppijanKaikkiOpiskeluoikeudet(
-              oppijaMasterOids = List(henkilö.oid)
-            )
+            henkilö -> application.oppijanOpiskeluoikeudetRepository.hae(oppijaMasterOids = List(henkilö.oid)).map(_.raw)
           }.toMap
         }
 
