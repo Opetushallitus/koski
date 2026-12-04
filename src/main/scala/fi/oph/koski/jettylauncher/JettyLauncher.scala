@@ -90,7 +90,10 @@ class JettyLauncher(requestedPort: Int, val application: KoskiApplication) exten
 
   private def setupConnector(): ServerConnector = {
     val httpConfig = new HttpConfiguration()
-    httpConfig.addCustomizer( new ForwardedRequestCustomizer() )
+    val forwardedRequestCustomizer = new ForwardedRequestCustomizer()
+    forwardedRequestCustomizer.setForwardedHostHeader(null)
+    forwardedRequestCustomizer.setForwardedHeader(null)
+    httpConfig.addCustomizer(forwardedRequestCustomizer)
     httpConfig.setSendServerVersion(false)
     httpConfig.setSendXPoweredBy(false)
     // Allow encoded slashes (%2F) and non-ASCII bytes in path segments. Required by
