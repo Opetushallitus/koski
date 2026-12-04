@@ -157,6 +157,11 @@ test: backtest backtestnonmock js-unit-test fronttest
 run:
 	./mvnw exec:java $(JAVA_OPTS) -Dexec.mainClass=fi.oph.koski.jettylauncher.JettyLauncher
 
+# Sama API-kutsujoukko kahdelle versiolle, ks. documentation/api-diff.md. Esim. make api-diff SET=luovutuspalvelu
+.PHONY: api-diff
+api-diff:
+	python3 scripts/api-diff/api_diff.py --set $(SET) $(if $(BASE),--base $(BASE)) $(if $(HEAD),--head $(HEAD)) $(API_DIFF_ARGS)
+
 docker-dbs:
 	${DOCKER_COMPOSE} up ${DOCKER_COMPOSE_OPTS}
 
