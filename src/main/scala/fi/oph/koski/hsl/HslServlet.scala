@@ -3,13 +3,14 @@ package fi.oph.koski.hsl
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.koskiuser.RequiresHsl
-import fi.oph.koski.luovutuspalvelu.SoapServlet
+import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluXroadAuthenticationSupport, RequiresLuovutuspalvelu, SoapServlet}
 import fi.oph.koski.servlet.NoCache
 
 import scala.xml.{Elem, Node}
 
-class HslServlet(implicit val application: KoskiApplication) extends SoapServlet with RequiresHsl with NoCache {
+class HslServlet(implicit val application: KoskiApplication) extends SoapServlet with RequiresLuovutuspalvelu with LuovutuspalveluXroadAuthenticationSupport with NoCache {
+  val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.Hsl
+
   private val hslService = new HslService(application)
 
   post("/hsl") {
