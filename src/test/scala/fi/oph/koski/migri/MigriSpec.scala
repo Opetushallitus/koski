@@ -433,6 +433,18 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
     }
   }
 
+  "Koski-haun auditloki kirjataan kutsujan nimissä" in {
+    AuditLogTester.clearMessages()
+    postOid(ammattilainen.oid, user) {
+      verifyResponseStatusOk()
+      AuditLogTester.verifyLastAuditLogMessageForOperation(Map(
+        "operation" -> "OPISKELUOIKEUS_KATSOMINEN",
+        "user" -> Map("oid" -> user.oid),
+        "target" -> Map("oppijaHenkiloOid" -> ammattilainen.oid)
+      ))
+    }
+  }
+
   private def postOid[A](oid: String, user: MockUser, ykitiedot: Boolean = false)(f: => A): A = {
     post(
       s"api/luovutuspalvelu/migri/oid?ykitiedot=$ykitiedot",
