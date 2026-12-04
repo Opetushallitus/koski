@@ -1,16 +1,10 @@
 package fi.oph.koski.sdg
 
 import fi.oph.koski.config.KoskiApplication
-import fi.oph.koski.henkilo.Hetu
-import fi.oph.koski.http.{HttpStatus, JsonErrorMessage, KoskiErrorCategory}
-import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.KoskiSpecificSession
 import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, KoskiAuditLogMessageField, KoskiOperation}
-import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
+import fi.oph.koski.luovutuspalvelu.{HetuRequest, Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache}
-import org.json4s.JValue
-
-case class HetuRequest(hetu: String)
 
 case class SdgQueryParams(
   withOsasuoritukset: Boolean = false,
@@ -32,7 +26,7 @@ class SdgServlet(implicit val application: KoskiApplication) extends KoskiSpecif
 
     withJsonBody { json =>
       val result = for {
-        hetu <- extractAndValidateHetu(json)
+        hetu <- HetuRequest.parse(json)
         oppija <- application.sdgService.findOppijaByHetu(hetu, queryParams)(ophKatselijaUser)
       } yield {
         logOppijaAccess(oppija.henkilö.oid)
@@ -42,11 +36,6 @@ class SdgServlet(implicit val application: KoskiApplication) extends KoskiSpecif
       renderEither(result)
     }()
   }
-
-  private def extractAndValidateHetu(json: JValue): Either[HttpStatus, String] =
-    JsonSerializer.validateAndExtract[HetuRequest](json)
-      .left.map(errors => KoskiErrorCategory.badRequest.validation.jsonSchema(JsonErrorMessage(errors)))
-      .flatMap(req => Hetu.validFormat(req.hetu))
 
   private def logOppijaAccess(oppijaOid: String)(implicit user: KoskiSpecificSession): Unit =
     AuditLog
