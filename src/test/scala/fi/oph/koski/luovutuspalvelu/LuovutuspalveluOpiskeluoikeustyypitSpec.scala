@@ -1,6 +1,7 @@
 package fi.oph.koski.luovutuspalvelu
 
 import fi.oph.koski.KoskiApplicationForTests
+import fi.oph.koski.aktiivisetjapaattyneetopinnot.AktiivisetJaPäättyneetOpinnotOppijaLaajatHenkilötiedot
 import fi.oph.koski.documentation.Examples
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.luovutuspalvelu.hsl.opiskeluoikeus.HslOpiskeluoikeus
@@ -10,8 +11,10 @@ import fi.oph.koski.luovutuspalvelu.sdg.SdgSchema
 import fi.oph.koski.luovutuspalvelu.suomifi.SuomiFiService
 import fi.oph.koski.luovutuspalvelu.valvira.ValviraRepository
 import fi.oph.koski.luovutuspalvelu.ytl.YtlSchema
+import fi.oph.koski.omadataoauth2.{OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot}
 import fi.oph.koski.schema.annotation.KoodistoKoodiarvo
 import fi.oph.koski.schema.{KoskiSchema, Opiskeluoikeus}
+import fi.oph.koski.suoritetuttutkinnot.SuoritetutTutkinnotSchema
 import fi.oph.scalaschema._
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
@@ -57,6 +60,17 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
       "kielitutkinto", "korkeakoulutus", "lukiokoulutus", "perusopetus", "ylioppilastutkinto",
     ),
     "Valvira" -> Set("ammatillinenkoulutus"),
+    // OmaData OAuth2 on suostumusperustainen eikä viranomaisluovutus, mutta sen scopet rajaavat tyypit samoin.
+    "OmaData OAuth2 SUORITETUT_TUTKINNOT" -> Set(
+      "ammatillinenkoulutus", "diatutkinto", "ebtutkinto", "korkeakoulutus", "ylioppilastutkinto",
+    ),
+    "OmaData OAuth2 AKTIIVISET_JA_PAATTYNEET_OPINNOT" -> Set(
+      "aikuistenperusopetus", "ammatillinenkoulutus", "diatutkinto", "ebtutkinto", "europeanschoolofhelsinki",
+      "ibtutkinto", "internationalschool", "korkeakoulutus", "lukiokoulutus", "muukuinsaanneltykoulutus", "tuva",
+      "vapaansivistystyonkoulutus", "ylioppilastutkinto",
+    ),
+    "OmaData OAuth2 KAIKKI_TIEDOT" -> päätetytTyypit,
+    "OmaData OAuth2 KAIKKI_TIEDOT_JA_VALINTATIEDOT" -> päätetytTyypit,
   )
 
   "Kaikista koodiston opiskeluoikeustyypeistä on päätetty jokaisen kumppanin osalta" in {
@@ -93,6 +107,22 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
       esimerkkienTyypit(oo =>
         ConvertMigriSchema.migriäKiinnostavaOpiskeluoikeus(oo) || ConvertMigriSchema.convertYki(henkilö, List(oo)).isDefined
       ) should equal(palautettavat("Migri"))
+    }
+    "OmaData OAuth2 SUORITETUT_TUTKINNOT" in {
+      SuoritetutTutkinnotSchema.schemassaTuetutOpiskeluoikeustyypit.toSet should equal(
+        palautettavat("OmaData OAuth2 SUORITETUT_TUTKINNOT"))
+    }
+    "OmaData OAuth2 AKTIIVISET_JA_PAATTYNEET_OPINNOT" in {
+      AktiivisetJaPäättyneetOpinnotOppijaLaajatHenkilötiedot.schemassaTuetutOpiskeluoikeustyypit.toSet should equal(
+        palautettavat("OmaData OAuth2 AKTIIVISET_JA_PAATTYNEET_OPINNOT"))
+    }
+    "OmaData OAuth2 KAIKKI_TIEDOT" in {
+      schemanOpiskeluoikeustyypit(classOf[OmaDataOAuth2KaikkiOpiskeluoikeudet]) should equal(
+        palautettavat("OmaData OAuth2 KAIKKI_TIEDOT"))
+    }
+    "OmaData OAuth2 KAIKKI_TIEDOT_JA_VALINTATIEDOT" in {
+      schemanOpiskeluoikeustyypit(classOf[OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot]) should equal(
+        palautettavat("OmaData OAuth2 KAIKKI_TIEDOT_JA_VALINTATIEDOT"))
     }
   }
 
