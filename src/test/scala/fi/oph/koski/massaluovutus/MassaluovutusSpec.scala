@@ -680,6 +680,20 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
       oppijaOids = List(oid)
     )
 
+    "Käyttöoikeudet" - {
+      "Kyselyä voi käyttää oph-palvelukäyttäjänä" in {
+        addQuerySuccessfully(getQuery(ammattikoululainen), MockUsers.ophkatselija) {
+          _.status should equal(QueryState.pending)
+        }
+      }
+
+      "Kyselyä ei voi käyttää OPH:n katselijana ilman luottamuksellisten tietojen oikeutta" in {
+        addQuery(getQuery(ammattikoululainen), MockUsers.viranomainen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+    }
+
     "Kysely ei palauta vastausta, jos oppijasta ei ole tietoja" in {
       val queryId = addQuerySuccessfully(getQuery(olematon), user)(_.queryId)
       val complete = waitForCompletion(queryId, user)
@@ -792,6 +806,12 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         "Kyselyä voi käyttää oph-palvelukäyttäjänä" in {
           addQuerySuccessfully(query, MockUsers.ophkatselija) {
             _.status should equal(QueryState.pending)
+          }
+        }
+
+        "Kyselyä ei voi käyttää OPH:n katselijana ilman luottamuksellisten tietojen oikeutta" in {
+          addQuery(query, MockUsers.viranomainen) {
+            verifyResponseStatus(403, KoskiErrorCategory.forbidden())
           }
         }
 
@@ -1215,6 +1235,12 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         "Kyselyä voi käyttää oph-palvelukäyttäjänä" in {
           addQuerySuccessfully(query, MockUsers.ophkatselija) {
             _.status should equal(QueryState.pending)
+          }
+        }
+
+        "Kyselyä ei voi käyttää OPH:n katselijana ilman luottamuksellisten tietojen oikeutta" in {
+          addQuery(query, MockUsers.viranomainen) {
+            verifyResponseStatus(403, KoskiErrorCategory.forbidden())
           }
         }
 

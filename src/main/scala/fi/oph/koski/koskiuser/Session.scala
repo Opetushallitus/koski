@@ -160,6 +160,8 @@ class KoskiSpecificSession(
   def hasGlobalKoulutusmuotoReadAccess: Boolean = globalViranomaisKäyttöoikeudet.flatMap(_.globalAccessType).contains(AccessType.read)
 
   def hasGlobalReadAccess = globalAccess.contains(AccessType.read)
+  def hasGlobalLuottamuksellisetTiedot: Boolean =
+    hasGlobalReadAccess && globalKäyttöoikeudet.exists(_.globalPalveluroolit.contains(Palvelurooli(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)))
   def hasAnyWriteAccess = (globalAccess.contains(AccessType.write) || organisationOids(AccessType.write).nonEmpty) && hasRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)
   def hasLocalizationWriteAccess = globalKäyttöoikeudet.find(_.globalPalveluroolit.contains(Palvelurooli("LOKALISOINTI", "CRUD"))).isDefined
   def hasAnyReadAccess = hasGlobalReadAccess || orgKäyttöoikeudet.exists(_.organisaatioAccessType.contains(AccessType.read)) || hasGlobalKoulutusmuotoReadAccess

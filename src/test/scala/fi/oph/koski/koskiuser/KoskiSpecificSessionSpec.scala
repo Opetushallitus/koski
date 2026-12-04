@@ -198,6 +198,25 @@ class KoskiSpecificSessionSpec
         session.sensitiveDataAllowed(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)) should be(false)
       }
     }
+
+    "Luottamuksellisten tietojen oikeus kaikkiin organisaatioihin" - {
+      def session(user: KoskiMockUser) =
+        new KoskiSpecificSession(AuthenticationUser.fromDirectoryUser(user.username, user.ldapUser), "fi", inetAddress("127.0.0.1"), "", user.käyttöoikeudet)
+
+      "edellyttää OPH:ssa myönnettyä roolia" in {
+        session(MockUsers.ophkatselija).hasGlobalLuottamuksellisetTiedot should be(true)
+        session(MockUsers.viranomainen).hasGlobalLuottamuksellisetTiedot should be(false)
+      }
+
+      "muualla kuin OPH:ssa myönnetty rooli ei riitä" in {
+        val user = KoskiMockUser("käyttäjä", "oph-katselija-kevyt-ja-koulu", MockUsers.viranomainen.oid, Seq(
+          MockKäyttöoikeusryhmät.ophKatselijaKevyt,
+          MockKäyttöoikeusryhmät.oppilaitosKatselija(MockOrganisaatiot.jyväskylänNormaalikoulu),
+        ))
+        session(user).hasRole(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT) should be(true)
+        session(user).hasGlobalLuottamuksellisetTiedot should be(false)
+      }
+    }
   }
 
   private def createAndVerifySession(username: String, expected: DirectoryUser, isRoot: Boolean = false) = {

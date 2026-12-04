@@ -6,7 +6,6 @@ import fi.oph.koski.db.PostgresDriverWithJsonSupport.api.actionBasedSQLInterpola
 import fi.oph.koski.db.{DB, KoskiOpiskeluoikeusRow, KoskiTables, QueryMethods}
 import fi.oph.koski.json.SensitiveDataAllowed
 import fi.oph.koski.koskiuser.Session
-import fi.oph.koski.koskiuser.Rooli.{OPHKATSELIJA, OPHPAAKAYTTAJA}
 import fi.oph.koski.log.AuditLogMessage.AuditLogMessageField
 import fi.oph.koski.log._
 import fi.oph.koski.massaluovutus.suorituspalvelu.opiskeluoikeus.{SupaOpiskeluoikeus, SupaPoistettuOpiskeluoikeus, SupaPoistettuTaiOlemassaolevaOpiskeluoikeus, SupaVirheellinenOpiskeluoikeus}
@@ -62,7 +61,7 @@ trait SuorituspalveluQuery extends OpetushallituksenMassaluovutusQueryParameters
   }
 
   override def queryAllowed(application: KoskiApplication)(implicit user: Session): Boolean = withKoskiSpecificSession { u =>
-    u.hasRole(OPHKATSELIJA) || u.hasRole(OPHPAAKAYTTAJA)
+    u.hasGlobalLuottamuksellisetTiedot
   }
 
   private def getOpiskeluoikeus(application: KoskiApplication, db: DB, id: Int): Option[Either[SupaVirheellinenOpiskeluoikeus, SupaPoistettuTaiOlemassaolevaOpiskeluoikeus]] = {
