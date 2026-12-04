@@ -4,7 +4,7 @@ import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.localization.LocalizationReader
 import fi.oph.koski.raportit.{Column, CompactColumn}
 import fi.oph.koski.raportointikanta.ROsasuoritusRow
-import fi.oph.koski.schema.Aikajakso
+import fi.oph.koski.schema.{Aikajakso, Koodistokoodiviite}
 import fi.oph.koski.schema.Organisaatio.Oid
 
 import java.time.LocalDate
@@ -47,9 +47,9 @@ object AhvenanmaanPerusopetuksenVuosiluokkaRaportti extends PerusopetuksenVuosil
       lähdejärjestelmä = lähdejärjestelmä.map(_.lähdejärjestelmä.koodiarvo),
       lähdejärjestelmänId = lähdejärjestelmä.flatMap(_.id),
       päivitetty = row.opiskeluoikeus.aikaleima.toLocalDateTime.toLocalDate,
-      yksiloity = row.henkilo.yksiloity,
       oppijaOid = row.opiskeluoikeus.oppijaOid,
       oppijaMasterOid = row.opiskeluoikeus.oppijaMasterOid,
+      yksiloity = row.henkilo.yksiloity,
       hetu = row.henkilo.hetu,
       sukunimi = row.henkilo.sukunimi,
       etunimet = row.henkilo.etunimet,
@@ -61,6 +61,7 @@ object AhvenanmaanPerusopetuksenVuosiluokkaRaportti extends PerusopetuksenVuosil
       suorituksenTila = suorituksenTila(row, t),
       suorituksenAlkamispaiva = suorituksenAlkamispäivä(row),
       suorituksenVahvistuspaiva = suorituksenVahvistuspäivä(row),
+      suorituskieli = suorituskieli(row, t),
       jaaLuokalle = jääLuokalle(row),
       luokka = row.luokka,
       voimassaolevatVuosiluokat = row.voimassaolevatVuosiluokat.mkString(","),
@@ -108,6 +109,10 @@ object AhvenanmaanPerusopetuksenVuosiluokkaRaportti extends PerusopetuksenVuosil
     )
   }
 
+  private def suorituskieli(row: PerusopetuksenRaporttiRows, t: LocalizationReader): Option[String] =
+    JsonSerializer.extract[Option[Koodistokoodiviite]](row.päätasonSuoritus.data \ "suorituskieli")
+      .map(kieli => kieli.nimi.map(_.get(t.language)).getOrElse(kieli.koodiarvo))
+
   private def isValtakunnallinen(osasuoritus: ROsasuoritusRow): Boolean =
     osasuoritus.koulutusmoduuliKoodisto.contains(oppiainekoodisto)
 
@@ -137,7 +142,31 @@ object AhvenanmaanPerusopetuksenVuosiluokkaRaportti extends PerusopetuksenVuosil
   private def nimiKoodiJaArvosana(osasuoritus: ROsasuoritusRow, t: LocalizationReader): String =
     s"${nimiJaKoodi(osasuoritus, t)} ${arvosanaJaLaajuus(osasuoritus, t)}"
 
-  def columnSettings(t: LocalizationReader): Seq[(String, Column)] = yhteisetAlkusarakkeet(t) ++ Seq(
+  def columnSettings(t: LocalizationReader): Seq[(String, Column)] = Seq(
+    "opiskeluoikeusOid" -> Column(t.get("raportti-excel-kolumni-opiskeluoikeusOid")),
+    "oppilaitoksenNimi" -> Column(t.get("raportti-excel-kolumni-oppilaitoksenNimi"), comment = Some(t.get("raportti-excel-kolumni-oppilaitoksenNimi-comment"))),
+    "oppilaitosRaportointipäivänä" -> Column(t.get("raportti-excel-kolumni-oppilaitosRaportointipäivänä"), comment = Some(t.get("raportti-excel-kolumni-oppilaitosRaportointipäivänä-comment"))),
+    "lähdejärjestelmä" -> Column(t.get("raportti-excel-kolumni-lähdejärjestelmä")),
+    "lähdejärjestelmänId" -> CompactColumn(t.get("raportti-excel-kolumni-lähdejärjestelmänId")),
+    "päivitetty" -> CompactColumn(t.get("raportti-excel-kolumni-päivitetty"), comment = Some(t.get("raportti-excel-kolumni-päivitetty-comment"))),
+    "oppijaOid" -> Column(t.get("raportti-excel-kolumni-oppijaOid")),
+    "oppijaMasterOid" -> Column(t.get("raportti-excel-kolumni-oppijaMasterOid")),
+    "yksiloity" -> Column(t.get("raportti-excel-kolumni-yksiloity"), comment = Some(t.get("raportti-excel-kolumni-yksiloity-comment"))),
+    "hetu" -> Column(t.get("raportti-excel-kolumni-hetu")),
+    "sukunimi" -> Column(t.get("raportti-excel-kolumni-sukunimi")),
+    "etunimet" -> Column(t.get("raportti-excel-kolumni-etunimet")),
+    "sukupuoli" -> Column(t.get("raportti-excel-kolumni-sukupuoli"), comment = Some(t.get("raportti-excel-kolumni-sukupuoli-comment"))),
+    "kotikunta" -> Column(t.get("raportti-excel-kolumni-kotikunta"), comment = Some(t.get("raportti-excel-kolumni-kotikunta-comment"))),
+    "opiskeluoikeudenAlkamispäivä" -> Column(t.get("raportti-excel-kolumni-opiskeluoikeudenAlkamispäivä")),
+    "viimeisinTila" -> CompactColumn(t.get("raportti-excel-kolumni-viimeisinTila"), comment = Some(t.get("raportti-excel-kolumni-viimeisinTila-comment"))),
+    "tilaHakupaivalla" -> CompactColumn(t.get("raportti-excel-kolumni-tilaHakupaivalla"), comment = Some(t.get("raportti-excel-kolumni-tilaHakupaivalla-comment"))),
+    "suorituksenTila" -> CompactColumn(t.get("raportti-excel-kolumni-suorituksenTila")),
+    "suorituksenAlkamispaiva" -> CompactColumn(t.get("raportti-excel-kolumni-suorituksenAlkamispaiva")),
+    "suorituksenVahvistuspaiva" -> CompactColumn(t.get("raportti-excel-kolumni-suorituksenVahvistuspaiva")),
+    "suorituskieli" -> CompactColumn(t.get("Suorituskieli")),
+    "jaaLuokalle" -> CompactColumn(t.get("raportti-excel-kolumni-jaaLuokalle")),
+    "luokka" -> CompactColumn(t.get("raportti-excel-kolumni-luokka")),
+    "voimassaolevatVuosiluokat" -> CompactColumn(t.get("raportti-excel-kolumni-voimassaolevatVuosiluokat"), comment = Some(t.get("raportti-excel-kolumni-voimassaolevatVuosiluokat-comment"))),
     "ruotsi" -> CompactColumn(t.get("raportti-excel-kolumni-ahvenanmaa-ruotsi")),
     "ruotsiToisenaKielena" -> CompactColumn(t.get("raportti-excel-kolumni-ahvenanmaa-ruotsiToisenaKielena")),
     "kieliA1" -> CompactColumn(t.get("raportti-excel-kolumni-kieliA1")),
@@ -172,7 +201,7 @@ object AhvenanmaanPerusopetuksenVuosiluokkaRaportti extends PerusopetuksenVuosil
     "paikallistenOppiaineidenKoodit" -> CompactColumn(t.get("raportti-excel-kolumni-paikallistenOppiaineidenKoodit")),
     "pakollisetPaikalliset" -> CompactColumn(t.get("raportti-excel-kolumni-pakollisetPaikalliset")),
     "valinnaisetPaikalliset" -> CompactColumn(t.get("raportti-excel-kolumni-valinnaisetPaikalliset")),
-    "valinnaisetValtakunnalliset" -> CompactColumn(t.get("raportti-excel-kolumni-valinnaisetValtakunnalliset")),
+    "valinnaisetValtakunnalliset" -> CompactColumn(t.get("raportti-excel-kolumni-ahvenanmaa-valinnaisetValtakunnalliset")),
     "vahvistetutToimintaAlueidenSuoritukset" -> CompactColumn(t.get("raportti-excel-kolumni-vahvistetutToimintaAlueidenSuoritukset")),
     "kotiopetus" -> compactLisätiedotColumn(t.get("raportti-excel-kolumni-kotiopetus"), t),
   )
@@ -185,9 +214,9 @@ private[raportit] case class AhvenanmaanPerusopetusRow(
   lähdejärjestelmä: Option[String],
   lähdejärjestelmänId: Option[String],
   päivitetty: LocalDate,
-  yksiloity: Boolean,
   oppijaOid: String,
   oppijaMasterOid: Option[String],
+  yksiloity: Boolean,
   hetu: Option[String],
   sukunimi: String,
   etunimet: String,
@@ -199,6 +228,7 @@ private[raportit] case class AhvenanmaanPerusopetusRow(
   suorituksenTila: String,
   suorituksenAlkamispaiva: String,
   suorituksenVahvistuspaiva: String,
+  suorituskieli: Option[String],
   jaaLuokalle: Boolean,
   luokka: Option[String],
   voimassaolevatVuosiluokat: String,
