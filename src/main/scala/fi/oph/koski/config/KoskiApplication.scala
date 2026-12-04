@@ -34,6 +34,12 @@ import fi.oph.koski.pulssi.{KoskiPulssi, PrometheusRepository}
 import fi.oph.koski.raportointikanta.{Public, RaportointiDatabase, RaportointikantaService}
 import fi.oph.koski.schedule.{KoskiScheduledTasks, PerustiedotManualSyncScheduler, PerustiedotSyncScheduler, WorkerLeaseRepository}
 import fi.oph.koski.sdg.SdgService
+import fi.oph.koski.kela.KelaService
+import fi.oph.koski.migri.{MigriOppijaService, MigriService, MockMigriService, RemoteMigriService}
+import fi.oph.koski.valvira.ValviraService
+import fi.oph.koski.ytl.YtlService
+import fi.oph.koski.suomifi.SuomiFiService
+import fi.oph.koski.hsl.HslService
 import fi.oph.koski.sso.{CasOppijaCreationService, CasService, KoskiSessionRepository, SSOConfig}
 import fi.oph.koski.suoritetuttutkinnot.SuoritetutTutkinnotService
 import fi.oph.koski.suoritusjako.{SuoritusjakoRepository, SuoritusjakoService}
@@ -194,6 +200,14 @@ class KoskiApplication(
   lazy val kiosService = new KiosService(this)
   lazy val ehoksService = new EhoksService(this)
   lazy val sdgService = new SdgService(this)
+  lazy val kelaService = new KelaService(this)
+  lazy val migriOppijaService = new MigriOppijaService(this)
+  lazy val migriService: MigriService =
+    if (Environment.isMockEnvironment(config)) new MockMigriService()(this) else new RemoteMigriService()(this)
+  lazy val valviraService = new ValviraService(this)
+  lazy val ytlService = new YtlService(this)
+  lazy val suomiFiService = new SuomiFiService(this)
+  lazy val hslService = new HslService(this)
   lazy val hakemuspalveluService = new HakemuspalveluService(this)
 
   lazy val valpasLocalizationRepository = LocalizationRepository(config, new ValpasLocalizationConfig)
