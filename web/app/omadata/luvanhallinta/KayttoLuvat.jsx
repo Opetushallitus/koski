@@ -123,6 +123,7 @@ export const OAuth2Käyttölupa = ({ kayttolupa, removeCallback }) => {
               removeCallback({
                 id: kayttolupa.codeSHA256,
                 name: clientName,
+                clientId: kayttolupa.clientId,
                 oauth2: true
               })
             }}

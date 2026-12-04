@@ -2,6 +2,7 @@ package fi.oph.koski.omadataoauth2
 
 import fi.oph.koski.aktiivisetjapaattyneetopinnot.{AktiivisetJaPäättyneetOpinnotOpiskeluoikeus, Oppilaitos => AktiivisetJaPäättyneetOpinnotOppilaitos}
 import fi.oph.koski.henkilo.LaajatOppijaHenkilöTiedot
+import fi.oph.koski.luovutuspalvelu.opiskeluoikeus.HslOpiskeluoikeus
 import fi.oph.koski.schema
 import fi.oph.koski.schema.annotation.KoodistoUri
 import fi.oph.koski.schema.{Koodistokoodiviite, LocalizedString, Opiskeluoikeus, Oppilaitos, TäydellisetHenkilötiedot}
@@ -23,6 +24,19 @@ case class OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot(
   henkilö: OmaDataOAuth2Henkilötiedot,
   opiskeluoikeudet: List[Opiskeluoikeus],
   valintatiedot: Option[OmaDataOAuth2Valintatieto],
+  tokenInfo: OmaDataOAuth2TokenInfo
+)
+
+object OmaDataOAuth2OpiskeluoikeuksienPerustiedot {
+  lazy val schemaJson: JValue =
+    SchemaToJson.toJsonSchema(schema.KoskiSchema.createSchema(classOf[OmaDataOAuth2OpiskeluoikeuksienPerustiedot]).asInstanceOf[ClassSchema])
+}
+
+// Ei @IncludeComputedProperty: opiskeluoikeudet vastaavat palveluväylän HslResponsea, jossa oppilaitostyyppiä ei ole
+@Title("Omadata OAuth2 opiskeluoikeuksien perustiedot")
+case class OmaDataOAuth2OpiskeluoikeuksienPerustiedot(
+  henkilö: OmaDataOAuth2Henkilötiedot,
+  opiskeluoikeudet: List[HslOpiskeluoikeus],
   tokenInfo: OmaDataOAuth2TokenInfo
 )
 

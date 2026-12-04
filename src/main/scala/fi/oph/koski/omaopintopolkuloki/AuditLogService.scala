@@ -51,6 +51,7 @@ class AuditLogService(val application: KoskiApplication) extends Logging with My
           |  contains (#rawEntry, :oauth2_katsominen_kaikki_tiedot_ja_valintatiedot) or
           |  contains (#rawEntry, :oauth2_katsominen_suoritetut_tutkinnot) or
           |  contains (#rawEntry, :oauth2_katsominen_aktiiviset_ja_paattyneet_opinnot) or
+          |  contains (#rawEntry, :oauth2_katsominen_perustiedot) or
           |  contains (#rawEntry, :valpas_oppija_katsominen) or
           |  contains (#rawEntry, :valpas_kuntailmoituksen_katsominen) or
           |  contains (#rawEntry, :oppivelvollisuusrekisteri_luovutus) or
@@ -71,6 +72,7 @@ class AuditLogService(val application: KoskiApplication) extends Logging with My
         valueMap.put(":oauth2_katsominen_kaikki_tiedot_ja_valintatiedot", AttributeValue.builder.s("\"OAUTH2_KATSOMINEN_KAIKKI_TIEDOT_JA_VALINTATIEDOT\"").build)
         valueMap.put(":oauth2_katsominen_suoritetut_tutkinnot", AttributeValue.builder.s("\"OAUTH2_KATSOMINEN_SUORITETUT_TUTKINNOT\"").build)
         valueMap.put(":oauth2_katsominen_aktiiviset_ja_paattyneet_opinnot", AttributeValue.builder.s("\"OAUTH2_KATSOMINEN_AKTIIVISET_JA_PAATTYNEET_OPINNOT\"").build)
+        valueMap.put(":oauth2_katsominen_perustiedot", AttributeValue.builder.s("\"OAUTH2_KATSOMINEN_PERUSTIEDOT\"").build)
         valueMap.put(":valpas_oppija_katsominen", AttributeValue.builder.s("\"VALPAS_OPPIJA_KATSOMINEN\"").build)
         valueMap.put(":valpas_kuntailmoituksen_katsominen", AttributeValue.builder.s("\"VALPAS_OPPIJA_KUNTAILMOITUKSEN_KATSOMINEN\"").build)
         valueMap.put(":oppivelvollisuusrekisteri_luovutus", AttributeValue.builder.s("\"OPPIVELVOLLISUUSREKISTERI_LUOVUTUS\"").build)

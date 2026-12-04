@@ -7,6 +7,7 @@ import fi.oph.koski.ovara.{OvaraClient, OvaraOpiskelijavalintatieto}
 import fi.oph.koski.log.KoskiAuditLogMessageField.{omaDataKumppani, omaDataOAuth2Scope, oppijaHenkiloOid}
 import fi.oph.koski.log.KoskiOperation.{KANSALAINEN_MYDATA_LISAYS, KANSALAINEN_MYDATA_POISTO, OAUTH2_ACCESS_TOKEN_LUONTI}
 import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, Logging}
+import fi.oph.koski.luovutuspalvelu.HslService
 import fi.oph.koski.omadataoauth2.OmaDataOAuth2ErrorType.invalid_request
 import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.generateSecret
 import fi.oph.koski.schema.{LocalizedString, Opiskeluoikeus, Oppija, TäydellisetHenkilötiedot}
@@ -147,6 +148,29 @@ class OmaDataOAuth2Service(oauth2Repository: OmaDataOAuth2Repository, val applic
         Right(OmaDataOAuth2KaikkiOpiskeluoikeudet(
           henkilö = OmaDataOAuth2Henkilötiedot(henkilö, scope),
           opiskeluoikeudet = opiskeluoikeudet.toList,
+          tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
+        ))
+      case Right(_) =>
+        Left(KoskiErrorCategory.internalError("Datatype not recognized"))
+      case Left(httpStatus) =>
+        Left(httpStatus)
+    }
+  }
+
+  // TODO TOR-2495: Toisin kuin palveluväylässä, OAuth2-luvussa KoskiOppijaFacade piilottaa keskeneräisen perusopetuksen
+  // oppimäärän suorituksen, jos opiskeluoikeudella on muitakin suorituksia (piilotaKeskeneräisetPerusopetuksenPäättötodistukset).
+  // Varmistettava HSL:n kanssa, ettei heidän logiikkansa nojaa siihen.
+  def findPerustiedot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String): Either[HttpStatus, OmaDataOAuth2OpiskeluoikeuksienPerustiedot] = {
+    application.oppijaFacade.findOppija(
+      oppijaOid,
+      findMasterIfSlaveOid = true,
+      useVirta = HslService.useVirta,
+      useYtr = HslService.useYtr
+    )(overrideSession).flatMap(_.warningsToLeft) match {
+      case Right(oppija @ Oppija(henkilö: TäydellisetHenkilötiedot, _)) =>
+        Right(OmaDataOAuth2OpiskeluoikeuksienPerustiedot(
+          henkilö = OmaDataOAuth2Henkilötiedot(henkilö, scope),
+          opiskeluoikeudet = HslService.opiskeluoikeudet(oppija),
           tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
         ))
       case Right(_) =>

@@ -18,6 +18,8 @@ import Text from '../../i18n/Text'
 import { t } from '../../i18n/i18n'
 import { KoodistoProvider } from '../../appstate/koodisto'
 
+const oauth2ClientsWithBenefits = ['hslpk']
+
 const getBirthDate = (editorResponse) => {
   if (!editorResponse) return
 
@@ -190,7 +192,10 @@ export class LuvanHallinta extends React.Component {
                   />
                   {
                     // Näytetään vain HSL luville
-                    lupaToRemove.oauth2 ? null : (
+                    (!lupaToRemove.oauth2 ||
+                      oauth2ClientsWithBenefits.includes(
+                        lupaToRemove.clientId
+                      )) && (
                       <>
                         <span> </span>
                         <Text

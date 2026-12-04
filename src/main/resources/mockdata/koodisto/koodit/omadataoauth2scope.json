@@ -250,5 +250,33 @@
     "koodiUri": "omadataoauth2scope_opiskeluoikeudetsuoritetuttutkinnot",
     "versio": 1,
     "koodiArvo": "opiskeluoikeudet_suoritetut_tutkinnot"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Opiskeluoikeuksien perustiedot kaikilta koulutusasteilta (oppilaitos, tila ja voimassaoloajat) ilman suoritus- ja arvosanatietoja",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Grundläggande uppgifter om studierätter på alla utbildningsnivåer (läroanstalt, status och giltighetstider) utan uppgifter om prestationer och vitsord",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Basic study right data at all levels of education (educational institution, status and validity periods) without completion or grade data",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "omadataoauth2scope_opiskeluoikeudetperustiedot",
+    "versio": 1,
+    "koodiArvo": "opiskeluoikeudet_perustiedot"
   }
 ]

@@ -116,6 +116,17 @@ object MockUsers {
     )))
   )
 
+  val omadataOAuth2HslPalvelukäyttäjä = KoskiMockUser(
+    "hslpk",
+    "hslpk",
+    "1.2.246.562.24.99999984741",
+    Seq(OrganisaatioJaKäyttöoikeudet(MockOrganisaatiot.hsl, List(
+      PalveluJaOikeus("KOSKI", Rooli.OMADATAOAUTH2_HENKILOTIEDOT_OPPIJANUMERO),
+      PalveluJaOikeus("KOSKI", Rooli.OMADATAOAUTH2_HENKILOTIEDOT_SYNTYMAAIKA),
+      PalveluJaOikeus("KOSKI", Rooli.OMADATAOAUTH2_OPISKELUOIKEUDET_PERUSTIEDOT),
+    )))
+  )
+
   val rekisteröimätönOmadataOAuth2Palvelukäyttäjä = KoskiMockUser(
     "oauth2clienteirek",
     "oauth2clienteirek",
@@ -865,6 +876,7 @@ object MockUsers {
     omadataOAuth2SampleAppPalvelukäyttäjä,
     omadataOAuth2SampleAppPalvelukäyttäjäNoLogout,
     omadataOAuth2OphPalvelukäyttäjä,
+    omadataOAuth2HslPalvelukäyttäjä,
     kielitutkintorekisteriKäyttäjä,
     yleisenKielitutkinnonKäyttäjä,
     valtionhallinnonKielitutkinnonKäyttäjä,

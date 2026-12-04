@@ -1,3 +1,7 @@
+# 30.11.2026
+
+- Lisätty OmaData OAuth2 -rajapintaan scope `OPISKELUOIKEUDET_PERUSTIEDOT` (TOR-2495), joka palauttaa kaikkien koulutusasteiden opiskeluoikeuksien perustiedot ilman suoritus- ja arvosanatietoja. Sen palauttamat opiskeluoikeudet ovat samat kuin palveluväylän HSL-rajapinnassa (`opintoOikeudetService`) yhtä poikkeusta lukuun ottamatta: kuten muissakin OAuth2-scopeissa, keskeneräistä perusopetuksen oppimäärän suoritusta ei palauteta, jos opiskeluoikeudella on muitakin suorituksia (esim. vuosiluokat). Henkilötiedot rajataan HENKILOTIEDOT_-scopeilla, ja syntymäaika päätellään henkilötunnuksesta, jos sitä ei ole tallennettu oppijanumerorekisteriin. Lisäksi suostumuksen päättymispäivän (`suostumuksenPaattymispaiva`) korvaa `tokenInfo.expirationTime`. Palveluväylän HSL-rajapinta ei muutu.
+
 # 27.11.2026
 
 - Lisätty uusi opiskeluoikeuden tyyppi `ibdiploma` (IB Diploma) päätason suorituksella `ibdiploma` ja osasuorituksilla `ibdiplomanoppiaine` ja `ibdiplomancore`. Se kuvaa IBO:n myöntämää IB-tutkintoa erotuksena oppilaitosten tallentamasta IB-koulutuksesta (`ibtutkinto`). Opiskeluoikeudet tuodaan Koskeen IBO:n IBIS-järjestelmän tulostiedostosta, ja niiden tallennus on rajattu Opetushallituksen pääkäyttäjille. Opiskeluoikeuden oppilaitoksena ja koulutustoimijana on IBO.

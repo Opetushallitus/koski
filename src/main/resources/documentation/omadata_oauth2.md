@@ -124,6 +124,10 @@ Listan kaikista tuetuista scopeista saa edellisessä kappaleessa mainitusta meta
     opiskeluoikeudet-taulukossa palautetaan kaikki oppijan opiskeluoikeustiedot, mutta ilman luottamuksellisiksi määriteltyjä tietoja. Opiskeluoikeustietojen lisäksi palautetaan oppijaa koskevat valintatiedot. Skeema: <a href="{{var:virkailijaBaseUrl}}/json-schema-viewer/?schema=omadata-oauth2-kaikki-tiedot-ja-valintatiedot-oppija-schema.json">{{var:virkailijaBaseUrl}}/json-schema-viewer/?schema=omadata-oauth2-kaikki-tiedot-ja-valintatiedot-oppija-schema.json</a>.
     Luottamukselliseksi määritellyt opiskeluoikeuksien tiedot on merkitty tekstimuotoiseen skeemaan, ks. <a href="{{var:virkailijaBaseUrl}}/dokumentaatio/koski-oppija-schema.html">{{var:virkailijaBaseUrl}}/dokumentaatio/koski-oppija-schema.html</a>
   </dd>
+  <dt>OPISKELUOIKEUDET_PERUSTIEDOT</dt>
+  <dd>
+    opiskeluoikeudet-taulukossa palautetaan oppijan kaikkien koulutusasteiden opiskeluoikeuksien perustiedot: oppilaitos, tilahistoria, alkamis- ja päättymispäivät sekä päätason suoritusten tyypit ilman suoritus- ja arvosanatietoja. Tietosisältö on sama kuin palveluväylän HSL-rajapinnassa. Skeema: <a href="{{var:virkailijaBaseUrl}}/json-schema-viewer/?schema=omadata-oauth2-perustiedot-oppija-schema.json">{{var:virkailijaBaseUrl}}/json-schema-viewer/?schema=omadata-oauth2-perustiedot-oppija-schema.json</a>
+  </dd>
   <dt>HENKILOTIEDOT_HETU</dt>
   <dd>
     Palautettavassa json-objektissa on henkilö.hetu
