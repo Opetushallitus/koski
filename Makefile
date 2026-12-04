@@ -90,10 +90,10 @@ js-unit-test-watch:
 backtest:
 	./mvnw $(mvn_opts) -DargLine="$(mvn_argline)" test -DmembersOnlySuites="\
 	fi.oph.koski.cache,fi.oph.koski.documentation,fi.oph.koski.editor,fi.oph.koski.environment,\
-	fi.oph.koski.etk,fi.oph.koski.hakemuspalvelu,fi.oph.koski.henkilo,fi.oph.koski.html,fi.oph.koski.http,\
-	fi.oph.koski.integrationtest,fi.oph.koski.json,fi.oph.koski.kela,fi.oph.koski.koodisto,\
+	fi.oph.koski.etk,fi.oph.koski.hakemuspalvelu,fi.oph.koski.henkilo,fi.oph.koski.luovutuspalvelu.hsl,fi.oph.koski.html,fi.oph.koski.http,\
+	fi.oph.koski.integrationtest,fi.oph.koski.json,fi.oph.koski.luovutuspalvelu.kela,fi.oph.koski.koodisto,\
 	fi.oph.koski.koskiuser,fi.oph.koski.localization,fi.oph.koski.cas,fi.oph.koski.log,\
-	fi.oph.koski.luovutuspalvelu,fi.oph.koski.migration,fi.oph.koski.migri,\
+	fi.oph.koski.luovutuspalvelu,fi.oph.koski.migration,fi.oph.koski.luovutuspalvelu.migri,\
 	fi.oph.koski.mydata,fi.oph.koski.omaopintopolkuloki,fi.oph.koski.opensearch,\
 	fi.oph.koski.opiskeluoikeus,fi.oph.koski.oppilaitos,fi.oph.koski.oppivelvollisuustieto,\
 	fi.oph.koski.organisaatio,fi.oph.koski.perftest,fi.oph.koski.perustiedot,fi.oph.koski.preferences,fi.oph.koski.raportit,\
@@ -101,9 +101,9 @@ backtest:
 	fi.oph.koski.sso,fi.oph.koski.sure,fi.oph.koski.supa,fi.oph.koski.tools,fi.oph.koski.turvakielto,fi.oph.koski.userdirectory,fi.oph.koski.util,\
 	fi.oph.koski.valpas,fi.oph.koski.valpas.hakeutumisvalvonta,fi.oph.koski.valpas.kuntailmoitus,\
 	fi.oph.koski.valpas.oppija,fi.oph.koski.valpas.oppivelvollisuudenkeskeytys,fi.oph.koski.valpas.suorittamisenvalvonta,\
-	fi.oph.koski.valvira,fi.oph.koski.versioning,fi.oph.koski.virta,fi.oph.koski.sdg,fi.oph.koski.kios,fi.oph.koski.ehoks,fi.oph.koski.vtj,\
-	fi.oph.koski.ytl,fi.oph.koski.ytr,fi.oph.koski.ytr.download,fi.oph.koski.ibis,fi.oph.koski.ytl,fi.oph.koski.meta,\
-	fi.oph.koski.ytl,fi.oph.koski.api.misc,fi.oph.koski.api.oppijaupdate,fi.oph.koski.api.oppijavalidation,fi.oph.koski.api.suostumus,\
+	fi.oph.koski.luovutuspalvelu.valvira,fi.oph.koski.versioning,fi.oph.koski.virta,fi.oph.koski.luovutuspalvelu.sdg,fi.oph.koski.luovutuspalvelu.suomifi,fi.oph.koski.kios,fi.oph.koski.ehoks,fi.oph.koski.vtj,\
+	fi.oph.koski.luovutuspalvelu.ytl,fi.oph.koski.ytr,fi.oph.koski.ytr.download,fi.oph.koski.ibis,fi.oph.koski.luovutuspalvelu.ytl,fi.oph.koski.meta,\
+	fi.oph.koski.luovutuspalvelu.ytl,fi.oph.koski.api.misc,fi.oph.koski.api.oppijaupdate,fi.oph.koski.api.oppijavalidation,fi.oph.koski.api.suostumus,\
 	fi.oph.koski.frontendvalvonta,fi.oph.koski.tiedonsiirto,\
 	fi.oph.koski.typemodel,fi.oph.koski.suoritusjako,fi.oph.koski.suoritusjako.suoritetuttutkinnot,fi.oph.koski.suoritusjako.aktiivisetjapaattyneetopinnot,\
 	fi.oph.koski.massaluovutus,fi.oph.koski.massaluovutus.suorituspalvelu,fi.oph.koski.omadataoauth2.unit,fi.oph.koski.omadataoauth2.e2e,\

@@ -33,7 +33,13 @@ import fi.oph.koski.perustiedot.{OpiskeluoikeudenPerustiedotIndexer, Opiskeluoik
 import fi.oph.koski.pulssi.{KoskiPulssi, PrometheusRepository}
 import fi.oph.koski.raportointikanta.{Public, RaportointiDatabase, RaportointikantaService}
 import fi.oph.koski.schedule.{KoskiScheduledTasks, PerustiedotManualSyncScheduler, PerustiedotSyncScheduler, WorkerLeaseRepository}
-import fi.oph.koski.sdg.SdgService
+import fi.oph.koski.luovutuspalvelu.sdg.SdgService
+import fi.oph.koski.luovutuspalvelu.kela.KelaService
+import fi.oph.koski.luovutuspalvelu.migri.{MigriOppijaService, MigriService, MockMigriService, RemoteMigriService}
+import fi.oph.koski.luovutuspalvelu.valvira.ValviraService
+import fi.oph.koski.luovutuspalvelu.ytl.YtlService
+import fi.oph.koski.luovutuspalvelu.suomifi.SuomiFiService
+import fi.oph.koski.luovutuspalvelu.hsl.HslService
 import fi.oph.koski.sso.{CasOppijaCreationService, CasService, KoskiSessionRepository, SSOConfig}
 import fi.oph.koski.suoritetuttutkinnot.SuoritetutTutkinnotService
 import fi.oph.koski.suoritusjako.{SuoritusjakoRepository, SuoritusjakoService}
@@ -152,6 +158,7 @@ class KoskiApplication(
   lazy val ytr = TimedProxy[AuxiliaryOpiskeluoikeusRepository](YtrOpiskeluoikeusRepository(ytrRepository, organisaatioRepository, oppilaitosRepository, koodistoViitePalvelu, ytrAccessChecker, Some(validator), koskiLocalizationRepository))
   lazy val opiskeluoikeusRepository = new CompositeOpiskeluoikeusRepository(possu, virta, ytr, hetu)
   lazy val opiskeluoikeusQueryRepository = new OpiskeluoikeusQueryService(replicaDatabase.db)
+  lazy val oppijanOpiskeluoikeudetRepository = new OppijanOpiskeluoikeudetRepository(replicaDatabase.db)
   lazy val validator: KoskiValidator = new KoskiValidator(
     organisaatioRepository,
     possu,
@@ -194,6 +201,14 @@ class KoskiApplication(
   lazy val kiosService = new KiosService(this)
   lazy val ehoksService = new EhoksService(this)
   lazy val sdgService = new SdgService(this)
+  lazy val kelaService = new KelaService(this)
+  lazy val migriOppijaService = new MigriOppijaService(this)
+  lazy val migriService: MigriService =
+    if (Environment.isMockEnvironment(config)) new MockMigriService()(this) else new RemoteMigriService()(this)
+  lazy val valviraService = new ValviraService(this)
+  lazy val ytlService = new YtlService(this)
+  lazy val suomiFiService = new SuomiFiService(this)
+  lazy val hslService = new HslService(this)
   lazy val hakemuspalveluService = new HakemuspalveluService(this)
 
   lazy val valpasLocalizationRepository = LocalizationRepository(config, new ValpasLocalizationConfig)

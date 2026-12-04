@@ -12,13 +12,14 @@ import fi.oph.koski.henkilo.HenkilötiedotServlet
 import fi.oph.koski.history.KoskiHistoryServlet
 import fi.oph.koski.ibis.IbisServlet
 import fi.oph.koski.jsonschemaviewer.JsonSchemaViewerHtmlServlet
-import fi.oph.koski.kela.KelaServlet
+import fi.oph.koski.luovutuspalvelu.kela.KelaServlet
 import fi.oph.koski.koskiuser._
 import fi.oph.koski.massaluovutus.MassaluovutusServlet
 import fi.oph.koski.localization.KoskiSpecificLocalizationServlet
 import fi.oph.koski.log.Logging
-import fi.oph.koski.luovutuspalvelu.{HslServlet, SuomiFiServlet}
-import fi.oph.koski.migri.MigriServlet
+import fi.oph.koski.luovutuspalvelu.hsl.HslServlet
+import fi.oph.koski.luovutuspalvelu.suomifi.SuomiFiServlet
+import fi.oph.koski.luovutuspalvelu.migri.MigriServlet
 import fi.oph.koski.mydata.{MyDataReactServlet, MyDataServlet}
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AuthorizationServerServlet, OmaDataOAuth2CASWorkaroundServlet, OmaDataOAuth2DiscoveryServlet, OmaDataOAuth2LogoutPostResponseServlet, OmaDataOAuth2PostResponseDebugServlet, OmaDataOAuth2ResourceOwnerReactServlet, OmaDataOAuth2ResourceOwnerServlet, OmaDataOAuth2ResourceServerServlet}
 import fi.oph.koski.omaopintopolkuloki.OmaOpintoPolkuLokiServlet
@@ -35,7 +36,7 @@ import fi.oph.koski.pulssi.{PulssiHtmlServlet, PulssiServlet}
 import fi.oph.koski.raamit.RaamiProxyServlet
 import fi.oph.koski.raportit.RaportitServlet
 import fi.oph.koski.raportointikanta.{RaportointikantaService, RaportointikantaStatusServlet, RaportointikantaTestServlet}
-import fi.oph.koski.sdg.SdgServlet
+import fi.oph.koski.luovutuspalvelu.sdg.SdgServlet
 import fi.oph.koski.servlet._
 import fi.oph.koski.sso.{CasServlet, LocalLoginServlet, SSOConfig}
 import fi.oph.koski.suoritusjako.{SuoritusjakoServlet, SuoritusjakoServletV3}
@@ -58,10 +59,10 @@ import fi.oph.koski.valpas.oppija.OppivelvollisuudestaVapautusServlet
 import fi.oph.koski.valpas.rouhinta.ValpasRouhintaApiServlet
 import fi.oph.koski.valpas.sso.ValpasOppijaCasServlet
 import fi.oph.koski.valpas.ytl.ValpasYtlServlet
-import fi.oph.koski.valvira.ValviraServlet
+import fi.oph.koski.luovutuspalvelu.valvira.ValviraServlet
 import fi.oph.koski.ehoks.EhoksServlet
 import fi.oph.koski.kios.KiosServlet
-import fi.oph.koski.ytl.YtlServlet
+import fi.oph.koski.luovutuspalvelu.ytl.YtlServlet
 import fi.oph.koski.ytr.download.{YtrDownloadService, YtrStatusServlet, YtrTestServlet}
 import fi.oph.koski.ytr.{YoTodistusServlet, YtrKoesuoritusApiServlet, YtrKoesuoritusServlet}
 

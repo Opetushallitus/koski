@@ -462,18 +462,19 @@ jobs:
             fi.oph.koski.etk, \
             fi.oph.koski.hakemuspalvelu, \
             fi.oph.koski.henkilo, \
+            fi.oph.koski.luovutuspalvelu.hsl, \
             fi.oph.koski.html, \
             fi.oph.koski.http, \
             fi.oph.koski.cas, \
             fi.oph.koski.json, \
-            fi.oph.koski.kela, \
+            fi.oph.koski.luovutuspalvelu.kela, \
             fi.oph.koski.koodisto, \
             fi.oph.koski.koskiuser, \
             fi.oph.koski.localization, \
             fi.oph.koski.log, \
             fi.oph.koski.luovutuspalvelu, \
             fi.oph.koski.migration, \
-            fi.oph.koski.migri, \
+            fi.oph.koski.luovutuspalvelu.migri, \
             fi.oph.koski.mydata, \
             fi.oph.koski.omaopintopolkuloki, \
             fi.oph.koski.opiskeluoikeus, \
@@ -576,13 +577,14 @@ jobs:
             fi.oph.koski.opensearch, \
             fi.oph.koski.oppivelvollisuustieto, \
             fi.oph.koski.ovara, \
-            fi.oph.koski.valvira, \
+            fi.oph.koski.luovutuspalvelu.valvira, \
             fi.oph.koski.virta, \
-            fi.oph.koski.sdg, \
+            fi.oph.koski.luovutuspalvelu.sdg, \
+            fi.oph.koski.luovutuspalvelu.suomifi, \
             fi.oph.koski.kios, \
             fi.oph.koski.ehoks, \
             fi.oph.koski.vtj, \
-            fi.oph.koski.ytl, \
+            fi.oph.koski.luovutuspalvelu.ytl, \
             fi.oph.koski.ytr, \
             fi.oph.koski.ytr.download, \
             fi.oph.koski.ibis, \
