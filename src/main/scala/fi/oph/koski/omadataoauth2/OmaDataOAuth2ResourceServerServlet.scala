@@ -3,9 +3,7 @@ package fi.oph.koski.omadataoauth2
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.http.HttpStatus
 import fi.oph.koski.koskiuser.KoskiSpecificSession
-import fi.oph.koski.log.KoskiAuditLogMessageField.{omaDataKumppani, omaDataOAuth2Scope, oppijaHenkiloOid}
-import fi.oph.koski.log.KoskiOperation.{OAUTH2_KATSOMINEN_KAIKKI_TIEDOT_JA_VALINTATIEDOT, OAUTH2_KATSOMINEN_AKTIIVISET_JA_PAATTYNEET_OPINNOT, OAUTH2_KATSOMINEN_KAIKKI_TIEDOT, OAUTH2_KATSOMINEN_SUORITETUT_TUTKINNOT}
-import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, KoskiOperation, Logging}
+import fi.oph.koski.log.Logging
 import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
 import fi.oph.koski.schema.ComputedPropertyContext
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache}
@@ -57,38 +55,20 @@ class OmaDataOAuth2ResourceServerServlet(implicit val application: KoskiApplicat
 
     scope.split(" ").filter(_.startsWith("OPISKELUOIKEUDET_")).toSeq match {
       case Seq("OPISKELUOIKEUDET_SUORITETUT_TUTKINNOT") =>
-        val oppija = application.omaDataOAuth2Service.findSuoritetutTutkinnot(oppijaOid, scope, overrideSession, tokenExpirationTime)
-        auditLogKatsominen(OAUTH2_KATSOMINEN_SUORITETUT_TUTKINNOT, session.user.username, session, oppijaOid, scope)
+        val oppija = application.omaDataOAuth2Service.findSuoritetutTutkinnot(oppijaOid, scope, overrideSession, tokenExpirationTime)(session)
         renderOppijaData(oppija)
       case Seq("OPISKELUOIKEUDET_AKTIIVISET_JA_PAATTYNEET_OPINNOT") =>
-        val oppija = application.omaDataOAuth2Service.findAktiivisetJaPäättyneetOpinnot(oppijaOid, scope, overrideSession, tokenExpirationTime)
-        auditLogKatsominen(OAUTH2_KATSOMINEN_AKTIIVISET_JA_PAATTYNEET_OPINNOT, session.user.username, session, oppijaOid, scope)
+        val oppija = application.omaDataOAuth2Service.findAktiivisetJaPäättyneetOpinnot(oppijaOid, scope, overrideSession, tokenExpirationTime)(session)
         renderOppijaData(oppija)
       case Seq("OPISKELUOIKEUDET_KAIKKI_TIEDOT") =>
-        val oppija = application.omaDataOAuth2Service.findKaikkiTiedot(oppijaOid, scope, overrideSession, tokenExpirationTime)
-        auditLogKatsominen(OAUTH2_KATSOMINEN_KAIKKI_TIEDOT, session.user.username, session, oppijaOid, scope)
+        val oppija = application.omaDataOAuth2Service.findKaikkiTiedot(oppijaOid, scope, overrideSession, tokenExpirationTime)(session)
         renderOppijaData(oppija)
       case Seq("OPISKELUOIKEUDET_KAIKKI_TIEDOT_JA_VALINTATIEDOT") =>
-        val oppija = application.omaDataOAuth2Service.findKaikkiTiedotJaValintatiedot(oppijaOid, scope, overrideSession, tokenExpirationTime)
-        auditLogKatsominen(OAUTH2_KATSOMINEN_KAIKKI_TIEDOT_JA_VALINTATIEDOT, session.user.username, session, oppijaOid, scope)
+        val oppija = application.omaDataOAuth2Service.findKaikkiTiedotJaValintatiedot(oppijaOid, scope, overrideSession, tokenExpirationTime)(session)
         renderOppijaData(oppija)
       case _ =>
         renderError(OmaDataOAuth2ErrorType.server_error, s"Internal error, unable to handle OPISKELUOIKEUDET scope defined in ${scope}", msg => logger.error(msg))
     }
-  }
-
-  private def auditLogKatsominen(
-    operation: KoskiOperation.KoskiOperation,
-    expectedClientId: String,
-    koskiSession: KoskiSpecificSession,
-    oppijaOid: String,
-    scope: String
-  ): Unit = {
-    AuditLog.log(KoskiAuditLogMessage(operation, koskiSession, Map(
-      oppijaHenkiloOid -> oppijaOid,
-      omaDataKumppani -> expectedClientId,
-      omaDataOAuth2Scope -> scope
-    )))
   }
 
   private def renderOppijaData[T: TypeTag](oppija: Either[HttpStatus, T]): Unit = oppija match {

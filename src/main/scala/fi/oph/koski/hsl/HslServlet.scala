@@ -11,13 +11,11 @@ import scala.xml.{Elem, Node}
 class HslServlet(implicit val application: KoskiApplication) extends SoapServlet with RequiresLuovutuspalvelu with LuovutuspalveluXroadAuthenticationSupport with NoCache {
   val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.Hsl
 
-  private val hslService = new HslService(application)
-
   post("/hsl") {
     val soapResp = (for {
       xml <- xmlBody
       hetu <- extractHetuHsl(xml)
-      opiskeluoikeudet <- hslService.HslOpiskeluoikeudet(hetu)
+      opiskeluoikeudet <- application.hslService.HslOpiskeluoikeudet(hetu)
     } yield hslBody(xml, opiskeluoikeudet)) match {
       case Right(soap) => soap
       case Left(status) => haltWithStatus(status)
