@@ -1,8 +1,8 @@
 package fi.oph.koski.omadataoauth2
 
 import fi.oph.koski.config.KoskiApplication
-import fi.oph.koski.koskiuser.RequiresOmaDataOAuth2
 import fi.oph.koski.log.Logging
+import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
 import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.challengeFromVerifier
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache}
 import org.scalatra.ContentEncodingSupport
@@ -14,8 +14,10 @@ import java.time.temporal.ChronoUnit
 
 class OmaDataOAuth2AuthorizationServerServlet(implicit val application: KoskiApplication)
   extends KoskiSpecificApiServlet
-    with Logging with ContentEncodingSupport with NoCache with FormSupport with I18nSupport with RequiresOmaDataOAuth2
+    with Logging with ContentEncodingSupport with NoCache with FormSupport with I18nSupport with RequiresLuovutuspalvelu with LuovutuspalveluHeaderAuthenticationSupport
     with OmaDataOAuth2ServletSupport with ConvertErrorsToOAuth2Format {
+  val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.OmaDataOAuth2
+
 
   // in: auth code yms. OAuth2 headerit
   // out: access token, jos käyttäjällä oikeudet kyseiseen authorization codeen
@@ -40,8 +42,8 @@ class OmaDataOAuth2AuthorizationServerServlet(implicit val application: KoskiApp
               expectedClientId = accessTokenRequest.client_id,
               expectedCodeChallenge = challengeFromVerifier(accessTokenRequest.code_verifier),
               expectedRedirectUri = accessTokenRequest.redirect_uri,
-              koskiSession = koskiSession,
-              allowedScopes = koskiSession.omaDataOAuth2Scopes
+              koskiSession = session,
+              allowedScopes = session.omaDataOAuth2Scopes
             ) match {
               case Left(error) => error.getAccessTokenErrorResponse
               case Right(accessTokenInfo: AccessTokenInfo) => OAuth2AccessTokenSuccessResponse(
@@ -72,10 +74,10 @@ class OmaDataOAuth2AuthorizationServerServlet(implicit val application: KoskiApp
   }
 
   private def validateClientIdSamaKuinKäyttäjätunnus(clientId: String): Either[OmaDataOAuth2Error, String] = {
-    if (koskiSession.user.username == clientId) {
+    if (session.user.username == clientId) {
       Right(clientId)
     } else {
-      Left(OmaDataOAuth2Error(OmaDataOAuth2ErrorType.invalid_client, s"Annettu client_id ${clientId} on eri kuin mTLS-käyttäjä ${koskiSession.user.username}"))
+      Left(OmaDataOAuth2Error(OmaDataOAuth2ErrorType.invalid_client, s"Annettu client_id ${clientId} on eri kuin mTLS-käyttäjä ${session.user.username}"))
     }
   }
 }

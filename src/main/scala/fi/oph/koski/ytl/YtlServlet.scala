@@ -4,14 +4,16 @@ import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.henkilo.{HenkilöOid, Hetu}
 import fi.oph.koski.http.{HttpStatus, JsonErrorMessage, KoskiErrorCategory}
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.koskiuser._
+import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
 import fi.oph.koski.schema.Henkilö
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache, ObservableSupport}
 import org.json4s.JsonAST.JValue
 
 import java.time.Instant
 
-class YtlServlet(implicit val application: KoskiApplication) extends KoskiSpecificApiServlet with RequiresYtl with NoCache with ObservableSupport {
+class YtlServlet(implicit val application: KoskiApplication) extends KoskiSpecificApiServlet with RequiresLuovutuspalvelu with LuovutuspalveluHeaderAuthenticationSupport with NoCache with ObservableSupport {
+  val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.Ytl
+
   val ytlService = new YtlService(application)
 
   post("/oppijat") {
