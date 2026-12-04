@@ -12,7 +12,7 @@ import org.json4s.JsonAST.JValue
 import rx.lang.scala.Observable
 
 class YtlService(application: KoskiApplication) extends Logging {
-  private val ytlOpiskeluoikeusRepository = new YtlOpiskeluoikeusRepository(application.replicaDatabase.db, application.validatingAndResolvingExtractor)
+  private val ytlOpiskeluoikeusRepository = new YtlOpiskeluoikeusRepository(application.oppijanOpiskeluoikeudetRepository, application.validatingAndResolvingExtractor)
 
   def streamOppijat(
     oidit: Seq[String],
@@ -59,7 +59,7 @@ class YtlService(application: KoskiApplication) extends Logging {
       })
     }
 
-    def teePalautettavatYtlOppijat(oppijaMasterOid: String, opiskeluoikeusRows: Seq[OppijanOpiskeluoikeusRow]): Iterable[YtlOppija] = {
+    def teePalautettavatYtlOppijat(oppijaMasterOid: String, opiskeluoikeusRows: Seq[YtlOpiskeluoikeusRow]): Iterable[YtlOppija] = {
       val opiskeluoikeudet =
         opiskeluoikeusRows
           .filterNot(_.mitätöity)
@@ -82,7 +82,7 @@ class YtlService(application: KoskiApplication) extends Logging {
       }
     }
 
-    val opiskeluoikeudet: Seq[OppijanOpiskeluoikeusRow] = {
+    val opiskeluoikeudet: Seq[YtlOpiskeluoikeusRow] = {
       ytlOpiskeluoikeusRepository.getOppijanKaikkiOpiskeluoikeudetJosJokinNiistäOnPäivittynytAikaleimanJälkeen(
         palautettavatOpiskeluoikeudenTyypit = YtlSchema.schemassaTuetutOpiskeluoikeustyypit,
         oppijaMasterOids = masterOppijoidenOidit.toList,

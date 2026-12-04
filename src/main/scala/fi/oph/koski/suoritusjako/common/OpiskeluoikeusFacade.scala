@@ -4,11 +4,13 @@ import cats.data.EitherT
 import fi.oph.koski.config.{Environment, KoskiApplication}
 import fi.oph.koski.executors.GlobalExecutionContext
 import fi.oph.koski.henkilo.LaajatOppijaHenkilöTiedot
+import fi.oph.koski.history.RawOpiskeluoikeusData
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.koskiuser.KoskiSpecificSession
 import fi.oph.koski.log.Logging
 import fi.oph.koski.schema
 import fi.oph.koski.util.Futures
+import org.json4s.MappingException
 
 import scala.concurrent.duration.DurationInt
 import scala.concurrent.{Future, TimeoutException}
@@ -20,10 +22,7 @@ class OpiskeluoikeusFacade[OPISKELUOIKEUS: TypeTag](
   val fetchYtrWithConverter: Option[schema.YlioppilastutkinnonOpiskeluoikeus => OPISKELUOIKEUS],
   val fetchVirtaWithConverter: Option[schema.KorkeakoulunOpiskeluoikeus => OPISKELUOIKEUS]
 ) extends Logging with GlobalExecutionContext {
-  val opiskeluoikeusRepository = new OpiskeluoikeusRepository[OPISKELUOIKEUS](
-    application.replicaDatabase.db,
-    application.validatingAndResolvingExtractor
-  )
+  private val opiskeluoikeusRepository = application.oppijanOpiskeluoikeudetRepository
 
   def haeOpiskeluoikeudet(
     oppijaOid: String,
@@ -78,16 +77,16 @@ class OpiskeluoikeusFacade[OPISKELUOIKEUS: TypeTag](
       val onOpiskeluoikeuksiaKoskessaFut: Future[Either[HttpStatus, Boolean]] =
         masterHenkilöFut
           .map(_.flatMap(masterHenkilö =>
-            Right(opiskeluoikeusRepository.oppijallaOnOpiskeluoikeuksiaKoskessa(masterHenkilö.oid))
+            Right(opiskeluoikeusRepository.onOpiskeluoikeuksia(masterHenkilö.oid))
           ))
 
       val opiskeluoikeudetFut: Future[Either[HttpStatus, Seq[OPISKELUOIKEUS]]] =
         masterHenkilöFut
           .map(_.flatMap(masterHenkilö =>
-            Right(opiskeluoikeusRepository.getOppijanKaikkiOpiskeluoikeudet(
-              palautettavatOpiskeluoikeudenTyypit = palautettavatOpiskeluoikeudenTyypit,
-              oppijaMasterOid = masterHenkilö.oid
-            ))
+            Right(opiskeluoikeusRepository.hae(
+              oppijaMasterOids = List(masterHenkilö.oid),
+              koulutusmuodot = Some(palautettavatOpiskeluoikeudenTyypit)
+            ).map(row => deserialize(row.raw)))
           ))
 
       val rawOppija = for {
@@ -113,6 +112,14 @@ class OpiskeluoikeusFacade[OPISKELUOIKEUS: TypeTag](
       Left(notFoundResult)
     }
   }
+
+  private def deserialize(raw: RawOpiskeluoikeusData): OPISKELUOIKEUS =
+    application.validatingAndResolvingExtractor.extract[OPISKELUOIKEUS](
+      schema.KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItemsWithoutValidation
+    )(raw.readAsJValue) match {
+      case Right(oo) => oo
+      case Left(errors) => throw new MappingException(s"Error deserializing opiskeluoikeus ${raw.oid}: ${errors}")
+    }
 
   private def getAndConvertYtrData(
     masterHenkilö: LaajatOppijaHenkilöTiedot,
