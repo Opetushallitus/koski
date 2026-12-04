@@ -1,18 +1,18 @@
-package fi.oph.koski.luovutuspalvelu.opiskeluoikeus
+package fi.oph.koski.hsl.opiskeluoikeus
 
-import fi.oph.koski.schema.{EBOpiskeluoikeus, Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus}
+import fi.oph.koski.schema.{Koodistokoodiviite, Oppilaitos, PerusopetukseenValmistavanOpetuksenOpiskeluoikeus, SisältäväOpiskeluoikeus}
 import fi.oph.scalaschema.annotation.Title
 
 import java.time.{LocalDate, LocalDateTime}
 
-@Title("EB-tutkinnon opiskeluoikeus")
-case class HslEBOpiskeluoikeus(
+@Title("Perusopetukseen valmistavan opetuksen opiskeluoikeus")
+case class HslPerusopetukseenValmistavanOpetuksenOpiskeluoikeus(
   tyyppi: Koodistokoodiviite,
   oid: String,
   oppilaitos: Option[Oppilaitos],
   tila: HslOpiskeluoikeudenTila,
   suoritukset: List[HslDefaultPäätasonSuoritus],
-  lisätiedot: Option[HslDefaultOpiskeluoikeudenLisätiedot],
+  lisätiedot: Option[HslDefaultOpiskeluoikeudenLisätiedot] = None,
   arvioituPäättymispäivä: Option[LocalDate],
   aikaleima: Option[LocalDateTime],
   alkamispäivä: Option[LocalDate],
@@ -22,14 +22,14 @@ case class HslEBOpiskeluoikeus(
   sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus]
 ) extends HslOpiskeluoikeus
 
-object HslEBOpiskeluoikeus {
-  def apply(oo: EBOpiskeluoikeus): HslEBOpiskeluoikeus = HslEBOpiskeluoikeus(
+object HslPerusopetukseenValmistavanOpetuksenOpiskeluoikeus {
+  def apply(oo: PerusopetukseenValmistavanOpetuksenOpiskeluoikeus): HslPerusopetukseenValmistavanOpetuksenOpiskeluoikeus = HslPerusopetukseenValmistavanOpetuksenOpiskeluoikeus(
     tyyppi = oo.tyyppi,
     oid = oo.oid.getOrElse(""),
     oppilaitos = oo.oppilaitos,
     tila = HslOpiskeluoikeudenTila.apply(oo.tila),
     suoritukset = oo.suoritukset.map(HslDefaultPäätasonSuoritus.apply),
-    lisätiedot = oo.lisätiedot.map(HslDefaultOpiskeluoikeudenLisätiedot.apply),
+    lisätiedot = None,
     arvioituPäättymispäivä = oo.arvioituPäättymispäivä,
     aikaleima = oo.aikaleima,
     alkamispäivä = oo.alkamispäivä,

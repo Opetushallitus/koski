@@ -1,6 +1,7 @@
 package fi.oph.koski.koskiuser
 
 import fi.oph.koski.http.KoskiErrorCategory
+import fi.oph.koski.luovutuspalvelu.LuovutuspalveluXroadAuthenticationSupport
 
 trait RequiresHsl extends KoskiSpecificAuthenticationSupport with LuovutuspalveluXroadAuthenticationSupport {
   implicit def koskiSession: KoskiSpecificSession = koskiSessionOption.get

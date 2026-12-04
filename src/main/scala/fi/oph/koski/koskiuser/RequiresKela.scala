@@ -1,6 +1,7 @@
 package fi.oph.koski.koskiuser
 
 import fi.oph.koski.http.KoskiErrorCategory
+import fi.oph.koski.luovutuspalvelu.{KoskiLuovutuspalveluHeaderAuthenticationSupport, LuovutuspalveluHeaderAuthenticationSupport}
 
 trait RequiresKela extends KoskiLuovutuspalveluHeaderAuthenticationSupport
   with LuovutuspalveluHeaderAuthenticationSupport with HasKoskiSpecificSession {

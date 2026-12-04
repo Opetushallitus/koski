@@ -5,7 +5,7 @@ import fi.oph.koski.hakemuspalvelu.HakemuspalveluOppija
 import fi.oph.koski.kela.KelaOppija
 import fi.oph.koski.kios.KiosOppija
 import fi.oph.koski.localization.{LocalizationRepository, SchemaLocalizationEnricher}
-import fi.oph.koski.luovutuspalvelu.HslResponse
+import fi.oph.koski.hsl.HslResponse
 import fi.oph.koski.migri.MigriOppija
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot, OmaDataOAuth2SuoritetutTutkinnot}
 import fi.oph.koski.schema.KoskiSchema

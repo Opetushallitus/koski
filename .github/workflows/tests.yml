@@ -462,6 +462,7 @@ jobs:
             fi.oph.koski.etk, \
             fi.oph.koski.hakemuspalvelu, \
             fi.oph.koski.henkilo, \
+            fi.oph.koski.hsl, \
             fi.oph.koski.html, \
             fi.oph.koski.http, \
             fi.oph.koski.cas, \
@@ -579,6 +580,7 @@ jobs:
             fi.oph.koski.valvira, \
             fi.oph.koski.virta, \
             fi.oph.koski.sdg, \
+            fi.oph.koski.suomifi, \
             fi.oph.koski.kios, \
             fi.oph.koski.ehoks, \
             fi.oph.koski.vtj, \

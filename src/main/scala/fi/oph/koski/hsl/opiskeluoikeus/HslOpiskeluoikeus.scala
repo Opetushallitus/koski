@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu.opiskeluoikeus
+package fi.oph.koski.hsl.opiskeluoikeus
 
 import fi.oph.koski.schema._
 import fi.oph.scalaschema.annotation.Title

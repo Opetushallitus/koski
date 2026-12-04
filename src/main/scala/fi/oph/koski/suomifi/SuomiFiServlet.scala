@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu
+package fi.oph.koski.suomifi
 
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.henkilo.Hetu
