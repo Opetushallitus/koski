@@ -1,3 +1,5 @@
-package fi.oph.koski.koskiuser
+package fi.oph.koski.luovutuspalvelu
+
+import fi.oph.koski.koskiuser.KoskiSpecificAuthenticationSupport
 
 trait KoskiLuovutuspalveluHeaderAuthenticationSupport extends KoskiSpecificAuthenticationSupport with LuovutuspalveluHeaderAuthenticationSupport
