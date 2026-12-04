@@ -22,7 +22,7 @@ class GithubActionsSpec extends AnyFreeSpec with Matchers {
       .filter(containsAnyFile)
       .map(_.getPath.stripPrefix("./src/test/scala/").replace(File.separatorChar, '.'))
       .filterNot(_.contains("fi.oph.koski.e2e")) // Playwright-testit
-      .filterNot(_.contains("fi.oph.koski.omadataoauth2.e2e")) // Playwright-testit
+      .filterNot(_.contains("fi.oph.koski.luovutuspalvelu.omadataoauth2.e2e")) // Playwright-testit
       .filterNot(_.contains("fi.oph.koski.mocha")) // Koski frontend
       .filterNot(_.contains("fi.oph.koski.frontendvalpas")) // Valpas frontend
       .filterNot(_.contains("fi.oph.koski.inenvironmentlocalization")) // Lokalisaatiotestit ympäristöä vastaan, rikki

@@ -9,7 +9,7 @@ import fi.oph.koski.henkilo.{Hetu, OpintopolkuHenkilöFacade, OppijanumeroRekist
 import fi.oph.koski.huoltaja.HuollettavatRepository
 import fi.oph.koski.koodisto.{KoodistoPalvelu, MockKoodistoViitePalvelu}
 import fi.oph.koski.localization.LocalizationRepository
-import fi.oph.koski.omadataoauth2.OmaDataOAuth2DiscoveryServlet
+import fi.oph.koski.luovutuspalvelu.omadataoauth2.OmaDataOAuth2DiscoveryServlet
 import fi.oph.koski.luovutuspalvelu.v2clientlist.{LuovutuspalveluV2ClientListService, LuovutuspalveluV2XRoadConfigService}
 import fi.oph.koski.organisaatio.OrganisaatioRepository
 import fi.oph.koski.ovara.OvaraClient

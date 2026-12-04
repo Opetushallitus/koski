@@ -12,7 +12,7 @@ import fi.oph.koski.massaluovutus.organisaationopiskeluoikeudet.MassaluovutusOpp
 import fi.oph.koski.massaluovutus.suorituspalvelu.SupaResponse
 import fi.oph.koski.massaluovutus.valintalaskenta.ValintalaskentaResult
 import fi.oph.koski.massaluovutus.QueryDocumentation
-import fi.oph.koski.omadataoauth2.OmaDataOAuth2Documentation
+import fi.oph.koski.luovutuspalvelu.omadataoauth2.OmaDataOAuth2Documentation
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache}
 import fi.oph.koski.supa.SupaOpiskeluoikeudenVersioResponse
 import fi.oph.koski.valpas.massaluovutus.{ValpasEiOppivelvollisuuttaSuorittavatMassaluovutusResult, ValpasOppivelvollisetMassaluovutusResult}

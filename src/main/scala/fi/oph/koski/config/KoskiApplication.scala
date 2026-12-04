@@ -22,7 +22,7 @@ import fi.oph.koski.localization.{KoskiLocalizationConfig, LocalizationRepositor
 import fi.oph.koski.log.{AuditLog, Logging, TimedProxy}
 import fi.oph.koski.luovutuspalvelu.v2clientlist.{LuovutuspalveluV2ClientListService, LuovutuspalveluV2XRoadConfigService}
 import fi.oph.koski.mydata.{MyDataRepository, MyDataService}
-import fi.oph.koski.omadataoauth2.{OmaDataOAuth2Repository, OmaDataOAuth2Service}
+import fi.oph.koski.luovutuspalvelu.omadataoauth2.{OmaDataOAuth2Repository, OmaDataOAuth2Service}
 import fi.oph.koski.ovara.{OpiskelijavalintatietoConverter, OvaraClient}
 import fi.oph.koski.omattiedot.HuoltajaService
 import fi.oph.koski.opiskeluoikeus._
@@ -33,13 +33,13 @@ import fi.oph.koski.perustiedot.{OpiskeluoikeudenPerustiedotIndexer, Opiskeluoik
 import fi.oph.koski.pulssi.{KoskiPulssi, PrometheusRepository}
 import fi.oph.koski.raportointikanta.{Public, RaportointiDatabase, RaportointikantaService}
 import fi.oph.koski.schedule.{KoskiScheduledTasks, PerustiedotManualSyncScheduler, PerustiedotSyncScheduler, WorkerLeaseRepository}
-import fi.oph.koski.sdg.SdgService
-import fi.oph.koski.kela.KelaService
-import fi.oph.koski.migri.{MigriOppijaService, MigriService, MockMigriService, RemoteMigriService}
-import fi.oph.koski.valvira.ValviraService
-import fi.oph.koski.ytl.YtlService
-import fi.oph.koski.suomifi.SuomiFiService
-import fi.oph.koski.hsl.HslService
+import fi.oph.koski.luovutuspalvelu.sdg.SdgService
+import fi.oph.koski.luovutuspalvelu.kela.KelaService
+import fi.oph.koski.luovutuspalvelu.migri.{MigriOppijaService, MigriService, MockMigriService, RemoteMigriService}
+import fi.oph.koski.luovutuspalvelu.valvira.ValviraService
+import fi.oph.koski.luovutuspalvelu.ytl.YtlService
+import fi.oph.koski.luovutuspalvelu.suomifi.SuomiFiService
+import fi.oph.koski.luovutuspalvelu.hsl.HslService
 import fi.oph.koski.sso.{CasOppijaCreationService, CasService, KoskiSessionRepository, SSOConfig}
 import fi.oph.koski.suoritetuttutkinnot.SuoritetutTutkinnotService
 import fi.oph.koski.suoritusjako.{SuoritusjakoRepository, SuoritusjakoService}
