@@ -225,7 +225,7 @@ object MockUsers {
     "käyttäjä",
     "viranomais",
     "1.2.246.562.24.99999999993",
-    Seq(viranomaisKatselija)
+    Seq(ophKatselijaKevyt)
   )
 
   val helsinginKaupunkiPalvelukäyttäjä = KoskiMockUser(
