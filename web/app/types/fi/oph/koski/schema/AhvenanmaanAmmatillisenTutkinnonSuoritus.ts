@@ -3,7 +3,7 @@ import { LocalizedString } from './LocalizedString'
 import { Koulutussopimusjakso } from './Koulutussopimusjakso'
 import { AmmatillinenTutkintoKoulutus } from './AmmatillinenTutkintoKoulutus'
 import { OrganisaatioWithOid } from './OrganisaatioWithOid'
-import { AmmatillisenTutkinnonOsanSuoritus } from './AmmatillisenTutkinnonOsanSuoritus'
+import { AhvenanmaanAmmatillisenTutkinnonOsanSuoritus } from './AhvenanmaanAmmatillisenTutkinnonOsanSuoritus'
 import { OsaamisenHankkimistapajakso } from './OsaamisenHankkimistapajakso'
 import { Osaamisalajakso } from './Osaamisalajakso'
 import { HenkilövahvistusValinnaisellaPaikkakunnalla } from './HenkilovahvistusValinnaisellaPaikkakunnalla'
@@ -26,7 +26,7 @@ export type AhvenanmaanAmmatillisenTutkinnonSuoritus = {
   ryhmä?: string
   koulutusmoduuli: AmmatillinenTutkintoKoulutus
   toimipiste: OrganisaatioWithOid
-  osasuoritukset?: Array<AmmatillisenTutkinnonOsanSuoritus>
+  osasuoritukset?: Array<AhvenanmaanAmmatillisenTutkinnonOsanSuoritus>
   osaamisenHankkimistavat?: Array<OsaamisenHankkimistapajakso>
   tutkintonimike?: Array<Koodistokoodiviite<'tutkintonimikkeet', string>>
   tyyppi: Koodistokoodiviite<
@@ -52,7 +52,7 @@ export const AhvenanmaanAmmatillisenTutkinnonSuoritus = (o: {
   ryhmä?: string
   koulutusmoduuli: AmmatillinenTutkintoKoulutus
   toimipiste: OrganisaatioWithOid
-  osasuoritukset?: Array<AmmatillisenTutkinnonOsanSuoritus>
+  osasuoritukset?: Array<AhvenanmaanAmmatillisenTutkinnonOsanSuoritus>
   osaamisenHankkimistavat?: Array<OsaamisenHankkimistapajakso>
   tutkintonimike?: Array<Koodistokoodiviite<'tutkintonimikkeet', string>>
   tyyppi?: Koodistokoodiviite<

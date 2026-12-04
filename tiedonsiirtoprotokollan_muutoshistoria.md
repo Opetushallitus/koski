@@ -1,3 +1,7 @@
+# 7.12.2026
+
+- Ahvenanmaan ammatillisen koulutuksen (`ahvenanmaanammatillinenkoulutus`) lukio-opinnoille (`ammatillinenlukionopintoja`) lisätty oma rakenne (Lukion oppiaineen tai lukion kurssin suoritus (Ahvenanmaa)), jonka koulutusmoduulilla ei ole perusteen diaarinumeroa (`perusteenDiaarinumero`), koska Ahvenanmaan lukio-opinnot eivät noudata manner-Suomen lukion perusteita. Siksi myös Ahvenanmaan yhteisten tutkinnon osien osa-alueita, lukio-opintoja tai muita jatko-opintovalmiuksia tukevia opintoja sisältävillä tutkinnon osilla on skeemassa oma rakenne; niiden kentät ja koodiarvot ovat samat kuin manner-Suomessa. Manner-Suomen rakenteet eivät muutu. Ei vielä käytössä tuotannossa.
+
 # 27.11.2026
 
 - Lisätty uusi opiskeluoikeuden tyyppi `ibdiploma` (IB Diploma) päätason suorituksella `ibdiploma` ja osasuorituksilla `ibdiplomanoppiaine` ja `ibdiplomancore`. Se kuvaa IBO:n myöntämää IB-tutkintoa erotuksena oppilaitosten tallentamasta IB-koulutuksesta (`ibtutkinto`). Opiskeluoikeudet tuodaan Koskeen IBO:n IBIS-järjestelmän tulostiedostosta, ja niiden tallennus on rajattu Opetushallituksen pääkäyttäjille. Opiskeluoikeuden oppilaitoksena ja koulutustoimijana on IBO.

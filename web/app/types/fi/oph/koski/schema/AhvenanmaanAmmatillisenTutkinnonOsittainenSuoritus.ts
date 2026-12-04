@@ -2,7 +2,7 @@ import { LocalizedString } from './LocalizedString'
 import { Koulutussopimusjakso } from './Koulutussopimusjakso'
 import { AmmatillinenTutkintoKoulutus } from './AmmatillinenTutkintoKoulutus'
 import { OrganisaatioWithOid } from './OrganisaatioWithOid'
-import { OsittaisenAmmatillisenTutkinnonOsanSuoritus } from './OsittaisenAmmatillisenTutkinnonOsanSuoritus'
+import { AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus } from './AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus'
 import { OsaamisenHankkimistapajakso } from './OsaamisenHankkimistapajakso'
 import { Koodistokoodiviite } from './Koodistokoodiviite'
 import { Osaamisalajakso } from './Osaamisalajakso'
@@ -21,7 +21,7 @@ export type AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus = {
   ryhmä?: string
   koulutusmoduuli: AmmatillinenTutkintoKoulutus
   toimipiste: OrganisaatioWithOid
-  osasuoritukset?: Array<OsittaisenAmmatillisenTutkinnonOsanSuoritus>
+  osasuoritukset?: Array<AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus>
   osaamisenHankkimistavat?: Array<OsaamisenHankkimistapajakso>
   korotettuKeskiarvoSisältääMukautettujaArvosanoja?: boolean
   toinenTutkintonimike: boolean
@@ -52,7 +52,7 @@ export const AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus = (o: {
   ryhmä?: string
   koulutusmoduuli: AmmatillinenTutkintoKoulutus
   toimipiste: OrganisaatioWithOid
-  osasuoritukset?: Array<OsittaisenAmmatillisenTutkinnonOsanSuoritus>
+  osasuoritukset?: Array<AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus>
   osaamisenHankkimistavat?: Array<OsaamisenHankkimistapajakso>
   korotettuKeskiarvoSisältääMukautettujaArvosanoja?: boolean
   toinenTutkintonimike?: boolean

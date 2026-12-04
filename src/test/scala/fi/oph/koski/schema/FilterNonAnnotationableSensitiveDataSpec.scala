@@ -46,7 +46,7 @@ class FilterNonAnnotationableSensitiveDataSpec extends AnyFreeSpec with Matchers
           lisätiedot = lisätiedot,
           osasuoritukset = Some(List(osaAlue))
         ),
-        AmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+        AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
           koulutusmoduuli = JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa(),
           osasuoritukset = Some(List(osaAlue))
         )
