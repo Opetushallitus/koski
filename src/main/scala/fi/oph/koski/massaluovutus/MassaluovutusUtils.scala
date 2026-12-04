@@ -39,9 +39,10 @@ object MassaluovutusUtils {
       Left(KoskiErrorCategory.forbidden.organisaatio())
   }
 
-  // Kielitutkintorekisterin globaali lukuoikeus koskee vain kielitutkintoja, joten se ei oikeuta muiden kyselyihin
+  // Toisten kyselyt näkee vain OPH:n käyttäjä, ja niistäkin vain ne, jotka saisi tehdä itse.
+  // Kielitutkintorekisterin globaali lukuoikeus koskee vain kielitutkintoja, joten se ei oikeuta muiden kyselyihin.
   def näkeeMuidenKäyttäjienKyselyt(user: KoskiSpecificSession, query: MassaluovutusQueryParameters, application: KoskiApplication): Boolean =
-    user.hasGlobalReadAccess && !user.isKielitutkintorekisteri && query.additionalAccessCheckForOtherUsers(application)(user)
+    user.hasGlobalReadAccess && !user.isKielitutkintorekisteri && query.queryAllowed(application)(user)
 
   def QueryResourceManager(logger: LoggerWithContext)(op: Using.Manager => Unit): Either[String, Unit] =
     TryWithLogging.andResources(logger, op).left.map(_.getMessage)

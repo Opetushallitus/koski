@@ -303,6 +303,32 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
     }
   }
 
+  "Toisen käyttäjän kysely" - {
+    val query = SuorituspalveluMuuttuneetJalkeenQuery(muuttuneetJälkeen = LocalDateTime.now().plusHours(1))
+
+    "näkyy OPH:n käyttäjälle, joka saisi tehdä saman kyselyn" in {
+      withoutRunningQueryScheduler {
+        val queryId = addQuerySuccessfully(query, MockUsers.paakayttaja)(_.queryId)
+        getQuery(queryId, MockUsers.ophkatselija) {
+          verifyResponseStatusOk()
+        }
+        addQuerySuccessfully(query, MockUsers.ophkatselija)(_.queryId) should equal(queryId)
+      }
+    }
+
+    "ei näy OPH:n käyttäjälle, joka ei saisi tehdä samaa kyselyä" in {
+      withoutRunningQueryScheduler {
+        val queryId = addQuerySuccessfully(query, MockUsers.paakayttaja)(_.queryId)
+        getQuery(queryId, MockUsers.viranomainen) {
+          verifyResponseStatus(404, KoskiErrorCategory.notFound())
+        }
+        addQuery(query, MockUsers.viranomainen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+    }
+  }
+
   "Organisaation opiskeluoikeudet" - {
     "JSON" - {
       val query = MassaluovutusQueryOrganisaationOpiskeluoikeudetJson(
