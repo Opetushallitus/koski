@@ -9,7 +9,7 @@ import fi.oph.koski.executors.Pools
 import fi.oph.koski.log.{LogConfiguration, Logging, MaskedSlf4jRequestLogWriter}
 import io.prometheus.client.servlet.jakarta.exporter.MetricsServlet
 import org.eclipse.jetty.jmx.MBeanContainer
-import org.eclipse.jetty.http.UriCompliance
+import org.eclipse.jetty.http.{HttpCookie, UriCompliance}
 import org.eclipse.jetty.compression.gzip.GzipCompression
 import org.eclipse.jetty.compression.server.{CompressionConfig, CompressionHandler}
 import org.eclipse.jetty.server._
@@ -128,6 +128,9 @@ class JettyLauncher(requestedPort: Int, val application: KoskiApplication) exten
     context.setDefaultRequestCharacterEncoding("UTF-8")
     context.setDefaultResponseCharacterEncoding("UTF-8")
     context.setAttribute("org.eclipse.jetty.server.Request.queryEncoding", "UTF-8")
+    // Evästeet eivät lähde toisen sivuston lomakkeiden mukana. Ilman attribuuttia Firefox ja Safari lähettävät ne,
+    // ja Chrome kaksi minuuttia evästeen asettamisen jälkeen.
+    context.setAttribute(HttpCookieUtils.SAME_SITE_DEFAULT_ATTRIBUTE, HttpCookie.SameSite.LAX)
     context.setInitParameter("org.eclipse.jetty.servlet.Default.dirAllowed", "false")
     context.setInitParameter("org.eclipse.jetty.servlet.Default.etags", "true")
 
