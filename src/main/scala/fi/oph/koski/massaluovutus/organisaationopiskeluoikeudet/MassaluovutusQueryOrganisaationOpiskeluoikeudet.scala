@@ -11,6 +11,7 @@ import slick.jdbc.SQLActionBuilder
 
 @Title("Organisaation opiskeluoikeudet")
 @Description("Palauttaa hakuehtojen mukaiset organisaation ja sen alaorganisaatioiden opiskeluoikeudet.")
+@Description("Kysely edellyttää lukuoikeutta kyselyn organisaatioon sekä luottamuksellisten tietojen lukuoikeutta samaan organisaatioon.")
 trait MassaluovutusQueryOrganisaationOpiskeluoikeudet extends MassaluovutusQueryOrganisaationOpiskeluoikeudetBase {
   @EnumValues(Set("organisaationOpiskeluoikeudet"))
   def `type`: String

@@ -7,7 +7,7 @@ import fi.oph.koski.db._
 import fi.oph.koski.henkilo.LaajatOppijaHenkilöTiedot
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.json.SensitiveDataAllowed
-import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession, OoPtsMask, Rooli, Session}
+import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession, OoPtsMask, Session}
 import fi.oph.koski.log.KoskiAuditLogMessageField.hakuEhto
 import fi.oph.koski.log.KoskiOperation.OPISKELUOIKEUS_HAKU
 import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, Logging}
@@ -75,10 +75,13 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
   }
 
   def queryAllowed(application: KoskiApplication)(implicit user: Session): Boolean = withKoskiSpecificSession { u =>
-    u.hasGlobalReadAccess || (
-      organisaatioOid.exists(u.organisationOids(AccessType.read).contains)
-        && koulutusmuoto.forall(k => u.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(OoPtsMask(k)))
-        && u.sensitiveDataAllowed(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT))
+    organisaatioOid.exists(oid =>
+      u.hasLuottamuksellisetTiedot(oid) && (
+        u.hasGlobalReadAccess || (
+          u.organisationOids(AccessType.read).contains(oid)
+            && koulutusmuoto.forall(k => u.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(OoPtsMask(k)))
+        )
+      )
     )
   }
 
