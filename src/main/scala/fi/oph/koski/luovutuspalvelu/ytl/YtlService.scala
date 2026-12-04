@@ -12,7 +12,7 @@ import org.json4s.JsonAST.JValue
 import rx.lang.scala.Observable
 
 class YtlService(application: KoskiApplication) extends Logging {
-  private val ytlOpiskeluoikeusRepository = new YtlOpiskeluoikeusRepository(application.replicaDatabase.db, application.validatingAndResolvingExtractor)
+  private val ytlOpiskeluoikeusRepository = new YtlOpiskeluoikeusRepository(application.oppijanOpiskeluoikeudetRepository, application.validatingAndResolvingExtractor)
 
   def streamOppijat(
     oidit: Seq[String],
