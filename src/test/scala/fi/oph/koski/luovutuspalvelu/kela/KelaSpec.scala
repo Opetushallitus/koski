@@ -103,6 +103,22 @@ class KelaSpec
         ilmoittautumispäivät should not be empty
       }
     }
+    "Oppija, joka löytyy vain Virrasta, eikä oppijanumerorekisteristä, palautetaan" in {
+      postHetu("010190-4473") {
+        verifyResponseStatusOk()
+        val oppija = JsonSerializer.parse[KelaOppija](body)
+        oppija.henkilö.hetu should equal(Some("010190-4473"))
+        oppija.opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain(schema.OpiskeluoikeudenTyyppi.korkeakoulutus.koodiarvo)
+      }
+    }
+    "Oppija, joka löytyy vain YTR:stä, eikä oppijanumerorekisteristä, palautetaan" in {
+      postHetu("120872-781Y") {
+        verifyResponseStatusOk()
+        val oppija = JsonSerializer.parse[KelaOppija](body)
+        oppija.henkilö.hetu should equal(Some("120872-781Y"))
+        oppija.opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain(schema.OpiskeluoikeudenTyyppi.ylioppilastutkinto.koodiarvo)
+      }
+    }
     "Opintosuorituksen laji välitetään, jotta \"ei huomioitava\" -suoritukset erottuvat" in {
       postHetu(KoskiSpecificMockOppijat.virtaLiikkuvuus.hetu.get) {
         verifyResponseStatusOk()
