@@ -1,4 +1,8 @@
 import {
+  AhvenanmaanPaikallinenLukionOpinto,
+  isAhvenanmaanPaikallinenLukionOpinto
+} from './AhvenanmaanPaikallinenLukionOpinto'
+import {
   AhvenanmaanPerusopetuksenPaikallinenOppiaine,
   isAhvenanmaanPerusopetuksenPaikallinenOppiaine
 } from './AhvenanmaanPerusopetuksenPaikallinenOppiaine'
@@ -141,6 +145,7 @@ import {
  * @see `fi.oph.koski.schema.PaikallinenKoulutusmoduuli`
  */
 export type PaikallinenKoulutusmoduuli =
+  | AhvenanmaanPaikallinenLukionOpinto
   | AhvenanmaanPerusopetuksenPaikallinenOppiaine
   | AikuistenPerusopetuksenAlkuvaiheenPaikallinenOppiaine
   | AikuistenPerusopetuksenPaikallinenOppiaine
@@ -179,6 +184,7 @@ export type PaikallinenKoulutusmoduuli =
 export const isPaikallinenKoulutusmoduuli = (
   a: any
 ): a is PaikallinenKoulutusmoduuli =>
+  isAhvenanmaanPaikallinenLukionOpinto(a) ||
   isAhvenanmaanPerusopetuksenPaikallinenOppiaine(a) ||
   isAikuistenPerusopetuksenAlkuvaiheenPaikallinenOppiaine(a) ||
   isAikuistenPerusopetuksenPaikallinenOppiaine(a) ||

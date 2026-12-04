@@ -30,6 +30,12 @@ import {
   LukioOpintojenSuoritus
 } from '../types/fi/oph/koski/schema/LukioOpintojenSuoritus'
 import {
+  AhvenanmaanLukioOpintojenSuoritus,
+  isAhvenanmaanLukioOpintojenSuoritus
+} from '../types/fi/oph/koski/schema/AhvenanmaanLukioOpintojenSuoritus'
+import { AhvenanmaanPaikallinenLukionOpinto } from '../types/fi/oph/koski/schema/AhvenanmaanPaikallinenLukionOpinto'
+import { isAhvenanmaanAmmatillinenOpiskeluoikeus } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillinenOpiskeluoikeus'
+import {
   OsasuoritusProperty,
   OsasuoritusPropertyValue
 } from '../components-v2/opiskeluoikeus/OsasuoritusProperty'
@@ -268,24 +274,35 @@ const NewLukioOpinto = <T extends AmisTaiAhvenanmaanOpiskeluoikeus>({
   suoritusPath
 }: NewYhteisenTutkinnonOsanOsaAlueenSuoritusProps<T>) => {
   const [showModal, setShowModal] = useState(false)
+  const lisää = (
+    lukioOpinto: LukioOpintojenSuoritus | AhvenanmaanLukioOpintojenSuoritus
+  ) => {
+    form.updateAt(suoritusPath.prop('osasuoritukset').valueOr([]), (o) => [
+      ...o,
+      lukioOpinto
+    ])
+    setShowModal(false)
+  }
 
   return (
     <>
       <FlatButton withAddIcon onClick={() => setShowModal(true)}>
         {t('Lisää lukio-opinto')}
       </FlatButton>
-      {showModal && (
-        <NewLukioOpintoModal
-          onClose={() => setShowModal(false)}
-          onSubmit={(nimi, peruste) => {
-            form.updateAt(
-              suoritusPath.prop('osasuoritukset').valueOr([]),
-              (o) => [...o, newLukioOpinto(nimi, peruste)]
-            )
-            setShowModal(false)
-          }}
-        />
-      )}
+      {showModal &&
+        // Ahvenanmaan lukio-opinnoilla ei ole manner-Suomen lukion perustetta
+        (isAhvenanmaanAmmatillinenOpiskeluoikeus(form.state) ? (
+          <NewPaikallinenOpintoModal
+            title="Lisää lukio-opinto"
+            onClose={() => setShowModal(false)}
+            onSubmit={(nimi) => lisää(newAhvenanmaanLukioOpinto(nimi))}
+          />
+        ) : (
+          <NewLukioOpintoModal
+            onClose={() => setShowModal(false)}
+            onSubmit={(nimi, peruste) => lisää(newLukioOpinto(nimi, peruste))}
+          />
+        ))}
     </>
   )
 }
@@ -302,6 +319,16 @@ const newLukioOpinto = (
     })
   })
 }
+
+const newAhvenanmaanLukioOpinto = (
+  nimi: string
+): AhvenanmaanLukioOpintojenSuoritus =>
+  AhvenanmaanLukioOpintojenSuoritus({
+    koulutusmoduuli: AhvenanmaanPaikallinenLukionOpinto({
+      tunniste: PaikallinenKoodi({ koodiarvo: nimi, nimi: localize(nimi) }),
+      kuvaus: localize(nimi)
+    })
+  })
 
 const lukioOpinnonPerusteenSuoritustyyppi = 'lukionoppiaineenoppimaara'
 const aikuistenLukionPerusteet = ['OPH-2267-2019', 'OPH-2263-2019']
@@ -384,7 +411,8 @@ const NewMuidenOpintovalmiuksiaTukevienOpintojenSuoritus = <
         {t('Lisää muu opintovalmiuksia tukeva opinto')}
       </FlatButton>
       {showModal && (
-        <NewMuidenOpintovalmiuksiaTukevienOpintojenSuoritusModal
+        <NewPaikallinenOpintoModal
+          title="Lisää muu opintovalmiuksia tukeva opinto"
           onClose={() => setShowModal(false)}
           onSubmit={(nimi) => {
             form.updateAt(
@@ -413,20 +441,22 @@ const newMuidenOpintovalmiuksiaTukevienOpintojenSuoritus = (
   })
 }
 
-type NewMuidenOpintovalmiuksiaTukevienOpintojenSuoritusModalProps = {
+type NewPaikallinenOpintoModalProps = {
+  title: string
   onClose: () => void
   onSubmit: (nimi: string) => void
 }
 
-const NewMuidenOpintovalmiuksiaTukevienOpintojenSuoritusModal = ({
+const NewPaikallinenOpintoModal = ({
+  title,
   onClose,
   onSubmit
-}: NewMuidenOpintovalmiuksiaTukevienOpintojenSuoritusModalProps) => {
+}: NewPaikallinenOpintoModalProps) => {
   const [nimi, setNimi] = useState('')
 
   return (
     <Modal onClose={onClose}>
-      <ModalTitle>{t('Lisää muu opintovalmiuksia tukeva opinto')}</ModalTitle>
+      <ModalTitle>{t(title)}</ModalTitle>
       <ModalBody>
         <label>
           {t('Nimi')}
@@ -493,9 +523,12 @@ const OsasuoritusProperties = <T extends AmisTaiAhvenanmaanOpiskeluoikeus>({
 }
 
 type LukioTaiMuuOsasuoritus =
-  LukioOpintojenSuoritus | MuidenOpintovalmiuksiaTukevienOpintojenSuoritus
+  | LukioOpintojenSuoritus
+  | AhvenanmaanLukioOpintojenSuoritus
+  | MuidenOpintovalmiuksiaTukevienOpintojenSuoritus
 const isLukioTaiMuuOsasuoritus = (a: unknown): a is LukioTaiMuuOsasuoritus =>
   isLukioOpintojenSuoritus(a) ||
+  isAhvenanmaanLukioOpintojenSuoritus(a) ||
   isMuidenOpintovalmiuksiaTukevienOpintojenSuoritus(a)
 
 type LukionJaMuunOsasoritusPropertiesProps<

@@ -237,6 +237,55 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
       }
     }
 
+    "Lukio-opinnot" - {
+      val lukioOpinto = AhvenanmaanLukioOpintojenSuoritus(
+        koulutusmoduuli = AhvenanmaanPaikallinenLukionOpinto(PaikallinenKoodi("HUTH", "Högskoleförberedande studier"), "Högskoleförberedande utbildningshelhet", Some(LaajuusOsaamispisteissä(5))),
+        arviointi = arviointi("4", date(2025, 12, 12))
+      )
+      val mannerSuomenLukioOpinto = LukioOpintojenSuoritus(
+        koulutusmoduuli = PaikallinenLukionOpinto(PaikallinenKoodi("HUTH", "Högskoleförberedande studier"), "Högskoleförberedande utbildningshelhet", Some(LaajuusOsaamispisteissä(5)), perusteenDiaarinumero = "OPH-2263-2019"),
+        arviointi = arviointi("4", date(2025, 12, 12)),
+        tyyppi = Koodistokoodiviite("ammatillinenlukionopintoja", "suorituksentyyppi")
+      )
+      def tutkinnonLukioOpinnot(opinnot: List[YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus]) =
+        AmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(koulutusmoduuli = JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa(), osasuoritukset = Some(opinnot))
+      def osittaisenLukioOpinnot(opinnot: List[YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus]) =
+        OsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(koulutusmoduuli = JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa(), osasuoritukset = Some(opinnot))
+      def tallennettujenLukioOpintojenLuokat = lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.flatMap(_.rekursiivisetOsasuoritukset).collect {
+        case s @ (_: AhvenanmaanLukioOpintojenSuoritus | _: LukioOpintojenSuoritus) => s.getClass.getSimpleName
+      }
+
+      "Tallennetaan ilman perusteen diaarinumeroa Ahvenanmaan luokkana" in {
+        setupOppijaWithOpiskeluoikeus(tutkinto(List(tutkinnonLukioOpinnot(List(lukioOpinto))))) {
+          verifyResponseStatusOk()
+        }
+        tallennettujenLukioOpintojenLuokat should equal(List("AhvenanmaanLukioOpintojenSuoritus"))
+        setupOppijaWithOpiskeluoikeus(osittainen(List(osittaisenLukioOpinnot(List(lukioOpinto))))) {
+          verifyResponseStatusOk()
+        }
+        tallennettujenLukioOpintojenLuokat should equal(List("AhvenanmaanLukioOpintojenSuoritus"))
+      }
+
+      "Perusteen diaarinumeroa ei hyväksytä" in {
+        setupOppijaWithOpiskeluoikeus(tutkinto(List(tutkinnonLukioOpinnot(List(mannerSuomenLukioOpinto))))) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*perusteenDiaarinumero.*unexpectedProperty.*".r))
+        }
+        setupOppijaWithOpiskeluoikeus(osittainen(List(osittaisenLukioOpinnot(List(mannerSuomenLukioOpinto))))) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*perusteenDiaarinumero.*unexpectedProperty.*".r))
+        }
+      }
+
+      "Manner-Suomen opiskeluoikeudella lukio-opinto ilman perusteen diaarinumeroa hylätään edelleen" in {
+        val mannerSuomenOpiskeluoikeus = AmmatillinenExampleData.opiskeluoikeus(
+          tutkinto = AmmatillinenExampleData.autoalanPerustutkinnonSuoritus().copy(suoritustapa = AmmatillinenExampleData.suoritustapaReformi),
+          osat = Some(List(tutkinnonLukioOpinnot(List(lukioOpinto))))
+        )
+        setupOppijaWithOpiskeluoikeus(mannerSuomenOpiskeluoikeus) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*perusteenDiaarinumero.*missingProperty.*".r))
+        }
+      }
+    }
+
     "Tutkinto validoidaan ePerusteita vasten" - {
       "Koulutustyyppi päätellään perusteesta" in {
         setupOppijaWithOpiskeluoikeus(tutkinto(Nil)) {

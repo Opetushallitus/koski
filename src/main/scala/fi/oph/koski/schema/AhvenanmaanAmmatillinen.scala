@@ -19,6 +19,11 @@ import fi.oph.scalaschema.annotation._
 //   sallivat siksi myös päätason tyypin ahvenanmaanammatillinentutkintoosittainen. Wikin
 //   pudottamat näytön kentät (työssäoppimisenYhteydessä, haluaaTodistuksen) jäävät rakenteeseen,
 //   mutta ne on piilotettu reformin mukaisilta suorituksilta.
+// - Poikkeus: lukio-opinnoilla on oma AhvenanmaanLukioOpintojenSuoritus ilman perusteen
+//   diaarinumeroa, koska Ahvenanmaan lukio-opinnot eivät noudata manner-Suomen lukion perusteita.
+//   Se on samassa unionissa kuin manner-Suomen LukioOpintojenSuoritus, ja @OnlyWhen rajaa sen
+//   Ahvenanmaalle. Ahvenanmaan päätason suorituksen alla se voittaa manner-Suomen luokan, koska
+//   unionin vaihtoehto valitaan @Discriminator- ja @OnlyWhen-ehdoista eniten täsmäävällä.
 // - Manner-Suomen ammatillisia päätason traitteja (AmmatillinenPäätasonSuoritus,
 //   OppivelvollisuudenSuorittamiseenKelpaava ym.) ei käytetä, koska ne vetäisivät suoritukset
 //   manner-Suomen tietoluovutuksiin. Osasuorituksia käsittelevät tietoluovutukset rajautuvat pois
@@ -219,3 +224,38 @@ case class AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(
   korotettuKeskiarvoSisältääMukautettujaArvosanoja: Option[Boolean] = None
 ) extends AhvenanmaanAmmatillinenPäätasonSuoritus
   with MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus
+
+@Title("Ahvenanmaan lukion oppiaineen tai lukion kurssin suoritus")
+@OnlyWhen("../../../../tyyppi/koodiarvo", "ahvenanmaanammatillinentutkinto")
+@OnlyWhen("../../../../tyyppi/koodiarvo", "ahvenanmaanammatillinentutkintoosittainen")
+case class AhvenanmaanLukioOpintojenSuoritus(
+  koulutusmoduuli: AhvenanmaanPaikallinenLukionOpinto,
+  arviointi: Option[List[AmmatillinenArviointi]] = None,
+  override val alkamispäivä: Option[LocalDate] = None,
+  @ComplexObject
+  tunnustettu: Option[OsaamisenTunnustaminen] = None,
+  lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]] = None,
+  suorituskieli: Option[Koodistokoodiviite] = None,
+  @KoodistoKoodiarvo("ammatillinenlukionopintoja")
+  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillinenlukionopintoja", "suorituksentyyppi")
+) extends Suoritus
+  with Vahvistukseton
+  with MahdollisestiSuorituskielellinen
+  with YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
+  with AmmatillisenTutkinnonOsanLisätiedollinen {
+  override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): AhvenanmaanLukioOpintojenSuoritus =
+    copy(lisätiedot = lisätiedot)
+  override def osasuoritusLista: List[Suoritus] = List()
+  override def withOsasuoritukset(oss: Option[List[Suoritus]]): Suoritus = {
+    if (oss.toList.flatten.nonEmpty) {
+      throw new InternalError("withOsasuoritukset-metodia, joka palauttaa objektin muokkaamatta sitä, kutsuttiin listalla osasuorituksia")
+    }
+    this
+  }
+}
+
+case class AhvenanmaanPaikallinenLukionOpinto(
+  tunniste: PaikallinenKoodi,
+  kuvaus: LocalizedString,
+  laajuus: Option[LaajuusOsaamispisteissä] = None
+) extends PaikallinenKoulutusmoduuliValinnainenLaajuus

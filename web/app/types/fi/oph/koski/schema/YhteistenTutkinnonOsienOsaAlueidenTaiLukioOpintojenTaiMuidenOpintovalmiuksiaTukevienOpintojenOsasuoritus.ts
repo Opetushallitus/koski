@@ -1,4 +1,8 @@
 import {
+  AhvenanmaanLukioOpintojenSuoritus,
+  isAhvenanmaanLukioOpintojenSuoritus
+} from './AhvenanmaanLukioOpintojenSuoritus'
+import {
   LukioOpintojenSuoritus,
   isLukioOpintojenSuoritus
 } from './LukioOpintojenSuoritus'
@@ -17,6 +21,7 @@ import {
  * @see `fi.oph.koski.schema.YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus`
  */
 export type YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus =
+  | AhvenanmaanLukioOpintojenSuoritus
   | LukioOpintojenSuoritus
   | MuidenOpintovalmiuksiaTukevienOpintojenSuoritus
   | YhteisenTutkinnonOsanOsaAlueenSuoritus
@@ -25,6 +30,7 @@ export const isYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpint
   (
     a: any
   ): a is YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus =>
+    isAhvenanmaanLukioOpintojenSuoritus(a) ||
     isLukioOpintojenSuoritus(a) ||
     isMuidenOpintovalmiuksiaTukevienOpintojenSuoritus(a) ||
     isYhteisenTutkinnonOsanOsaAlueenSuoritus(a)
