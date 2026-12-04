@@ -48,6 +48,19 @@ class FrontendValvontaServletSpec extends AnyFreeSpec with KoskiHttpSpec with Ht
         }
       }
 
+      "Selaimen toiselta sivustolta lähettämä raportti otetaan vastaan" in {
+        ReportUriLogTester.clearMessages()
+
+        post(
+          "api/frontendvalvonta/report-uri",
+          reportUriSample(),
+          headers = jsonContent ++ Map("Sec-Fetch-Site" -> "cross-site")
+        ){
+          verifyResponseStatusOk()
+          ReportUriLogTester.getLogMessages.length should be(1)
+        }
+      }
+
       "API ei hyväksy requestiä väärällä content-typellä" in {
         ReportUriLogTester.clearMessages()
 
