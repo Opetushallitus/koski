@@ -17,7 +17,7 @@ if [ -z "$pw_version" ]; then
   exit 1
 fi
 
-IMAGE="mcr.microsoft.com/playwright:v1.65.1-jammy@sha256:b0ee5ce5e14ac42c394c0564a0a30adbda052153c611561bb2d31263593d6dd8"
+IMAGE="mcr.microsoft.com/playwright:v1.65.2-jammy@sha256:8f1abdf2c107803994031a9e15192ff02442ac4a37897712e8e88b7e35a4d6c3"
 image_tag="${IMAGE#*:v}"                      # image:v1.2.3-variant@digest → 1.2.3-variant@digest
 image_tag="${image_tag%%@*}"                  # 1.2.3-variant@digest → 1.2.3-variant
 image_version="${image_tag%%-*}"              # 1.2.3-variant → 1.2.3
