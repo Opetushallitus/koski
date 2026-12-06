@@ -37,7 +37,7 @@
     "@types/jquery": "4.0.1",
     "@types/node": "26.6.11",
     "@types/tv4": "1.2.33",
-    "concurrently": "10.0.7",
+    "concurrently": "10.1.0",
     "css-minimizer-webpack-plugin": "8.0.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
