@@ -62,7 +62,7 @@
     "postcss-less": "8.1.0",
     "postcss-loader": "8.2.2",
     "postcss-preset-env": "11.6.3",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "puppeteer": "25.19.0",
     "style-loader": "4.0.0",
     "stylelint": "18.2.0",
