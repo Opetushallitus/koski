@@ -291,6 +291,14 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
     }
   }
 
+  "Toiminta-alueittain opiskelun suorituksia ei palauteta, koska ne ovat luottamuksellisia" in {
+    postHetu(vuonna2003SyntynytPeruskouluValmis2021.hetu, user) {
+      verifyResponseStatusOk()
+      body should not include "perusopetuksentoimintaalue"
+      JsonSerializer.parse[MigriOppija](body).opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain("perusopetus")
+    }
+  }
+
   "Lisätiedot-rakenne palautetaan, jos osasuorituksen lisätietojen tunnisteen koodiarvo on 'mukautettu'" in {
     resetFixtures()
     val lisätiedot = Some(List(AmmatillisenTutkinnonOsanLisätieto(
