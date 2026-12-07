@@ -70,14 +70,6 @@ class KoskiSpecificSession(
   def isPalvelukäyttäjä = orgKäyttöoikeudet.flatMap(_.organisaatiokohtaisetPalveluroolit).contains(Palvelurooli(TIEDONSIIRTO)) || isKielitutkintorekisteri
   def hasReadAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.read)
 
-  def hasRaporttiReadAccess(organisaatio: Organisaatio.Oid): Boolean = {
-    hasReadAccess(organisaatio, None) ||
-      varhaiskasvatuksenOstopalvelukäyttöoikeudet
-        .exists(oikeus =>
-          oikeus.ostajanUlkopuolisetVarhaiskasvatusToimipisteet.exists(oid => oid == organisaatio && hasReadAccess(organisaatio, Some(oikeus.ostavaKoulutustoimija.oid)))
-        )
-  }
-
   def hasWriteAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.write) && hasRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)
   def hasTiedonsiirronMitätöintiAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.tiedonsiirronMitätöinti)
   def hasKäyttöliittymäsiirronMitätöintiAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.käyttöliittymäsiirronMitätöinti)

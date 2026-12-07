@@ -168,6 +168,12 @@ class MassaluovutusRaportitKayttooikeusSpec extends AnyFreeSpec with Massaluovut
       sallitutKyselyt(päällekkäisetKyselyt, MockUsers.kielitutkintorekisteriKäyttäjä) shouldBe empty
       raporttikyselyEstetään(päällekkäiset, MockUsers.kielitutkintorekisteriKäyttäjä)
     }
+
+    "ostopalveluyksikölle sallitaan yksikön oman organisaation käyttäjälle, mutta ei ostavan koulutustoimijan käyttäjälle" in {
+      val touhulanPäällekkäiset = List("Päällekkäiset opiskeluoikeudet" -> päällekkäiset.copy(organisaatioOid = Some(MockOrganisaatiot.päiväkotiTouhula)))
+      estetytKyselyt(touhulanPäällekkäiset, MockUsers.pyhtäänTallentaja) shouldBe empty
+      sallitutKyselyt(touhulanPäällekkäiset, MockUsers.helsinkiTallentaja) shouldBe empty
+    }
   }
 
   "Kielitutkintorekisterin palvelukäyttäjä ei saa toisen käyttäjän kyselyä" - {

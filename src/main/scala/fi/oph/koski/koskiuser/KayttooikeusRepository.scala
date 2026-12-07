@@ -55,8 +55,6 @@ class KäyttöoikeusRepository(organisaatioRepository: OrganisaatioRepository, d
           KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista(
             ostavaKoulutustoimija = koulutustoimija,
             organisaatiokohtaisetPalveluroolit = käyttöoikeus.organisaatiokohtaisetPalveluroolit,
-            ostajanUlkopuolisetVarhaiskasvatusToimipisteet =
-              ostajanUlkopuolisetVarhaiskasvatusToimipaikat.filter(_.varhaiskasvatuksenOrganisaatioTyyppi).map(_.organisaatio.oid).toSet,
             ostajanUlkopuolisetVarhaiskasvatusToimipaikat =
               ostajanUlkopuolisetVarhaiskasvatusToimipaikat.map(_.organisaatio.oid).toSet
           )
