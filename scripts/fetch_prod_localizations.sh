@@ -19,6 +19,11 @@ set -euo pipefail
 # Mockdata entries whose key is in neither production nor the default texts are
 # dropped.
 #
+# Production keys that the default texts once had and have since deleted are
+# left out. Deleting a key in the repo leaves it in Tolgee, and so in
+# production, so without this every refresh would bring it back. The report
+# lists them for deletion in Tolgee.
+#
 # The raw diff runs to tens of thousands of lines and hides real regressions,
 # so after each fetch the script reports how the incoming data diverges from
 # what the repo had, and what to do about it. Both files are compared, because
@@ -116,6 +121,17 @@ ADDED_TOTAL=0
 CHANGED_TOTAL=0
 REWIND_TOTAL=0
 KEPT_TOTAL=0
+DELETED_TOTAL=0
+
+# Says on the terminal what a slow step is doing, until progress_done erases
+# it. Written to stderr, so a report redirected to a file stays free of it.
+function progress() {
+    if [ -t 2 ]; then printf '%s  %s%s' "$C_DIM" "$1" "$C_OFF" >&2; fi
+}
+
+function progress_done() {
+    if [ -t 2 ]; then printf '\r\033[K' >&2; fi
+}
 
 function truncate_text() {
     local -r text="$1"
@@ -389,6 +405,7 @@ function report_divergence() {
 
     declare -A attr_sha attr_pre attr_haspre group_count group_subj
     local key locale sha subj haspre pre
+    progress "Haetaan muutosten lähde-committeja git-historiasta, kestää hetken…"
     while IFS=$'\t' read -r key locale sha subj haspre pre; do
         attr_sha["$key"$'\t'"$locale"]="$sha"
         attr_pre["$key"$'\t'"$locale"]="$pre"
@@ -397,6 +414,7 @@ function report_divergence() {
         group_subj["$sha"]="$subj"
     done < <(changed_keys "${default_diffs[@]}" | attribute_changes "$CURR_DEFAULTS" "$PREV_DEFAULTS"
              changed_keys "${mock_diffs[@]}" | attribute_changes "$CURR_MOCK" "$PREV_MOCK")
+    progress_done
 
     local -a groups_by_size=()
     mapfile -t groups_by_size < <(
@@ -514,6 +532,73 @@ EOF
     fi
 }
 
+# Prints, as a {key: "sha subject"} object, every key that the default texts
+# $1 have had in master's history but $2, their contents before the fetch, lack,
+# with the commit that last deleted it. Reading the whole history takes well
+# under a second.
+function deleted_in_repo() {
+    git -C "$ROOT_DIR" log -p --first-parent --diff-merges=first-parent \
+            --format='%x1e%h %s' -- "$1" \
+        | jq -n -R --slurpfile now "$2" '
+            ($now[0] // {}) as $now
+            | reduce inputs as $line ({commit: null, deleted: {}};
+                if $line | startswith("\u001e") then .commit = $line[1:]
+                elif $line | test("^-\\s+\"") then
+                    ($line[1:] | sub(",\\s*$"; "") | "{\(.)}"
+                     | try (fromjson | keys_unsorted[0]) catch null) as $k
+                    | if $k == null or ($now | has($k)) or (.deleted | has($k)) then .
+                      else .deleted[$k] = .commit end
+                else . end)
+            | .deleted'
+}
+
+# Lists the keys of production ($1) that were left out because the repo deleted
+# them ($2, from deleted_in_repo), grouped under the commit that deleted them.
+function report_deleted_in_repo() {
+    local -r fetched_all="$1"
+    local -r deleted="$2"
+    local -a rows=()
+    mapfile -t rows < <(jq -r -n --slurpfile f "$fetched_all" --slurpfile d "$deleted" '
+        [ $f[0][].key ] | unique[] | . as $k | select($d[0] | has($k))
+        | "\($d[0][$k])\t\($k | gsub("[\n\t\r]"; " "))"' | sort -s -t $'\t' -k1,1)
+    [ "${#rows[@]}" -gt 0 ] || return 0
+    DELETED_TOTAL=$(( DELETED_TOTAL + ${#rows[@]} ))
+
+    printf '\n%s %s\n' "${C_YEL}${C_BOLD}POISTETTU REPOSTA${C_OFF}" \
+        "${C_DIM}(avain on yhä tuotannossa, mutta ei palaa repoon)${C_OFF}"
+    local -A group_size=()
+    local row commit key group="" shown=0
+    for row in "${rows[@]}"; do
+        commit="${row%%$'\t'*}"
+        group_size["$commit"]=$(( ${group_size["$commit"]:-0} + 1 ))
+    done
+    for row in "${rows[@]}"; do
+        IFS=$'\t' read -r commit key <<< "$row"
+        if [ "$commit" != "$group" ]; then
+            group="$commit"; shown=0
+            printf '\n  %spoistettu %s%s\n' "$C_BOLD" "$commit" "$C_OFF"
+        fi
+        if [ "$shown" -lt "$GROUP_LIST_LIMIT" ]; then
+            printf '    %s-%s %s\n' "$C_YEL" "$C_OFF" "$key"
+        elif [ "$shown" -eq "$GROUP_LIST_LIMIT" ]; then
+            printf '    %s… ja %d muuta tästä commitista%s\n' \
+                "$C_DIM" $(( ${group_size["$commit"]} - shown )) "$C_OFF"
+        fi
+        shown=$(( shown + 1 ))
+    done
+    cat <<EOF
+
+  ${C_CYA}Näin käsittelet:${C_OFF}
+    Repo on poistanut nämä avaimet, mutta Tolgeessa ne ovat yhä. Repoon ei
+    tarvitse koskea. Jos avain on taas tarpeen, lisää se oletusteksteihin.
+
+    Poista avaimet Tolgeesta vasta, kun tuotannossa ajetaan versiota, jonka
+    oletusteksteissä niitä ei ole: sovellus lisää käynnistyessään Tolgeehen ne
+    oletustekstien avaimet, jotka lokalisointipalvelusta puuttuvat. Vie sen
+    jälkeen lokalisoinnit QA:lta tuotantoon.
+EOF
+}
+
 function load_and_format() {
     local -r CATEGORY="$1"
     local -r LOCALIZATION_FILE="$2"
@@ -521,7 +606,9 @@ function load_and_format() {
 
     local -r PREVIOUS="$WORK_DIR/$CATEGORY.previous.json"
     local -r PREVIOUS_DEFAULTS="$WORK_DIR/$CATEGORY.previous-defaults.json"
+    local -r FETCHED_ALL="$WORK_DIR/$CATEGORY.fetched-all.json"
     local -r FETCHED="$WORK_DIR/$CATEGORY.fetched.json"
+    local -r DELETED="$WORK_DIR/$CATEGORY.deleted.json"
     cp "$LOCALIZATION_FILE" "$PREVIOUS" 2>/dev/null || : > "$PREVIOUS"
     cp "$DEFAULT_TEXTS_FILE" "$PREVIOUS_DEFAULTS" 2>/dev/null || : > "$PREVIOUS_DEFAULTS"
 
@@ -531,7 +618,11 @@ function load_and_format() {
     curl --silent --show-error --fail \
         "https://virkailija.opintopolku.fi/lokalisointi/cxf/rest/v1/localisation?category=$CATEGORY" \
         | jq -S 'map( . * { createdBy: "anonymousUser", modifiedBy: "anonymousUser" } )' \
-        > "$FETCHED"
+        > "$FETCHED_ALL"
+
+    deleted_in_repo "$DEFAULT_TEXTS_FILE" "$PREVIOUS_DEFAULTS" > "$DELETED"
+    jq --slurpfile deleted "$DELETED" 'map(select(.key as $k | $deleted[0] | has($k) | not))' \
+        "$FETCHED_ALL" > "$FETCHED"
 
     jq -n --slurpfile fetched "$FETCHED" --slurpfile old "$PREVIOUS_DEFAULTS" "$JQ_MERGE"'
         ($fetched[0] | map(select(.locale | contains("fi")) | { (.key): .value }) | add // {}) as $prod
@@ -548,6 +639,7 @@ function load_and_format() {
 
     report_divergence "$CATEGORY" "$PREVIOUS" "$LOCALIZATION_FILE" \
         "$PREVIOUS_DEFAULTS" "$DEFAULT_TEXTS_FILE" "$FETCHED"
+    report_deleted_in_repo "$FETCHED_ALL" "$DELETED"
 }
 
 
@@ -573,6 +665,10 @@ if [ "$KEPT_TOTAL" -gt 0 ]; then
     printf '  %s%d tuotannosta puuttuvaa arvoa säilyy.%s Tarkista niiden käännökset Tolgeessa.\n' \
         "$C_CYA" "$KEPT_TOTAL" "$C_OFF"
 fi
+if [ "$DELETED_TOTAL" -gt 0 ]; then
+    printf '  %s%d repon poistamaa avainta jätettiin pois.%s Ne ovat yhä Tolgeessa.\n' \
+        "$C_YEL" "$DELETED_TOTAL" "$C_OFF"
+fi
 if [ "$CHANGED_TOTAL" -gt 0 ]; then
     printf '  %s%d arvoa muuttuu tai poistuu kaikkiaan.%s Lähde-commitista näet,\n' \
         "$C_YEL" "$CHANGED_TOTAL" "$C_OFF"
@@ -580,6 +676,6 @@ if [ "$CHANGED_TOTAL" -gt 0 ]; then
 elif [ "$ADDED_TOTAL" -gt 0 ]; then
     printf '  %sEi poistuneita eikä muuttuneita arvoja, vain %d uutta käännöstä.%s\n' \
         "$C_GRN" "$ADDED_TOTAL" "$C_OFF"
-elif [ "$KEPT_TOTAL" -eq 0 ]; then
+elif [ "$KEPT_TOTAL" -eq 0 ] && [ "$DELETED_TOTAL" -eq 0 ]; then
     printf '%s\n' "  ${C_GRN}Ei eroja: repon lokalisoinnit vastaavat tuotantoa.${C_OFF}"
 fi
