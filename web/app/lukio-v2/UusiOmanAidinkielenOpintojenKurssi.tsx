@@ -86,7 +86,7 @@ export const UusiOmanÄidinkielenOpintojenKurssi: React.FC<{
       <ModalTitle>{t('Lisää osasuoritus')}</ModalTitle>
       <ModalBody>
         <label>
-          {t('Kurssi')}
+          {t('Osasuoritus')}
           <Select
             options={tunnisteOptions}
             value={tunniste && koodiviiteId(tunniste)}
