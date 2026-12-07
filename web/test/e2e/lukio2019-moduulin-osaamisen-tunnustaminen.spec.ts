@@ -43,10 +43,14 @@ test.describe('Lukiokoulutus 2019: moduulin osaamisen tunnustaminen', () => {
       timeout: 15000
     })
 
+    // Tunnustettu näytetään vain hiiren ollessa kurssin tunnisteen päällä
+    // avautuvassa tietoikkunassa, ei enää pysyvästi rivillä - samalla tavalla
+    // kuin vanhassa käyttöliittymässä.
     const ai1Again = page
       .locator('[data-koodiarvo="AI"]')
       .locator('li.kurssi')
       .filter({ has: page.locator('.tunniste', { hasText: /^ÄI1$/ }) })
+    await ai1Again.locator('.tunniste').hover()
     await expect(
       ai1Again.locator('[data-testid$=".tunnustettu.selite"]')
     ).toHaveText('Tunnustettu aiemmasta opinnosta')

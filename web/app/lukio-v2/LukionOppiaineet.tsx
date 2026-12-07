@@ -647,6 +647,11 @@ const KurssiInfoPopup: React.FC<{
           </TestIdText>
         </KeyValueRow>
       )}
+      {kurssi.tunnustettu && (
+        <KeyValueRow localizableLabel="Tunnustettu" innerKeyValueTable>
+          <OsaamisenTunnustusView value={kurssi.tunnustettu} />
+        </KeyValueRow>
+      )}
     </KeyValueTable>
   )
 }
@@ -928,19 +933,6 @@ function KurssiLista<
                         path={kurssiPath.prop('suorituskieli')}
                       />
                     </span>
-                  )}
-                  {!form.editMode && kurssi.tunnustettu && (
-                    <FormField
-                      form={form}
-                      path={kurssiPath.prop('tunnustettu')}
-                      optional
-                      view={OsaamisenTunnustusView}
-                      edit={OsaamisenTunnustusEdit}
-                      editProps={{
-                        createEmptyTunnustus: () =>
-                          OsaamisenTunnustaminen({ selite: finnish('') })
-                      }}
-                    />
                   )}
                 </li>
               </TestIdLayer>
