@@ -266,15 +266,13 @@ class RaportitService(application: KoskiApplication) {
 
   def esiopetuksenOppijamäärät(request: RaporttiPäivältäRequest, t: LocalizationReader)(implicit u: KoskiSpecificSession) = {
 
-    val oppilaitosOids = request.oppilaitosOid match {
-      case application.organisaatioService.ostopalveluRootOid =>
-        application.organisaatioService.omatOstopalveluOrganisaatiot.map(_.oid)
-      case oid => List(oid)
-    }
+    val ostopalvelu = request.oppilaitosOid == application.organisaatioService.ostopalveluRootOid
+    val oppilaitosOids =
+      if (ostopalvelu) application.organisaatioService.omatOstopalveluOrganisaatiot.map(_.oid) else List(request.oppilaitosOid)
 
     OppilaitosRaporttiResponse(
       sheets = Seq(
-        esiopetuksenOppijamäärätRaportti.build(oppilaitosOids, request.paiva, t),
+        esiopetuksenOppijamäärätRaportti.build(oppilaitosOids, request.paiva, t, ostopalvelu = ostopalvelu),
         DocumentationSheet(t.get("raportti-excel-ohjeet-sheet-name"), t.get("raportti-excel-aikajaksovirheet-ohje-body"))
       ),
       workbookSettings = WorkbookSettings(t.get("raportti-excel-esiopetus-vos-title"), Some(request.password)),

@@ -14,7 +14,9 @@ trait EsiopetuksenOppijamääristäRaportoiva extends QueryMethods{
       ((vaikeasti_vammainen and vammainen) or (pidennetty_oppivelvollisuus and (not erityisen_tuen_paatos or (not vaikeasti_vammainen and not vammainen))) or (not pidennetty_oppivelvollisuus and (vaikeasti_vammainen or vammainen)))
 """)
 
-  protected def fromJoinWhereSqlPart(oppilaitosOidit: List[String], päivä: LocalDate)(implicit u: KoskiSpecificSession): Option[SQLActionBuilder] =
+  protected def fromJoinWhereSqlPart(oppilaitosOidit: List[String], päivä: LocalDate, ostopalvelu: Boolean)(implicit u: KoskiSpecificSession): Option[SQLActionBuilder] = {
+    val globaaliLukuoikeus = u.hasGlobalReadAccess && !ostopalvelu
+    val omatOrganisaatiot = if (ostopalvelu) Seq.empty[String] else käyttäjänOrganisaatioOidit
     Some(sql"""
     from r_opiskeluoikeus
     join r_henkilo on r_henkilo.oppija_oid = r_opiskeluoikeus.oppija_oid
@@ -32,13 +34,14 @@ trait EsiopetuksenOppijamääristäRaportoiva extends QueryMethods{
       and aikajakso.tila = 'lasna'
     -- access check
       and (
-        #${(if (u.hasGlobalReadAccess) "true" else "false")}
+        #${(if (globaaliLukuoikeus) "true" else "false")}
         or
-        r_opiskeluoikeus.oppilaitos_oid = any($käyttäjänOrganisaatioOidit)
+        r_opiskeluoikeus.oppilaitos_oid = any($omatOrganisaatiot)
         or
         (r_opiskeluoikeus.koulutustoimija_oid = any($käyttäjänKoulutustoimijaOidit))
       )
 """)
+  }
 
   private def käyttäjänOrganisaatioOidit(implicit u: KoskiSpecificSession) = u.organisationOids(AccessType.read).toSeq
 

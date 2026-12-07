@@ -280,6 +280,11 @@ class EsiopetuksenOppijamäärätRaporttiSpec
           getRows(raportti).filter(_.oppilaitosNimi == "Jyväskylän normaalikoulu").map(_.esiopetusoppilaidenMäärä) should equal(List(1))
         }
 
+        "ei laske ostopalveluyksikön muiden koulutustoimijoiden oppilaita, vaikka käyttäjällä on oikeudet yksikköön" in {
+          val raportti = buildOstopalveluRaportti(MockUsers.helsinkiTallentajaJaNormaalikouluIlmanLuottamuksellisiaTietoja, tuenPäätöstenRaportointipäivä)
+          getRows(raportti).filter(_.oppilaitosNimi == "Jyväskylän normaalikoulu").map(_.esiopetusoppilaidenMäärä) should equal(List(1))
+        }
+
         "ei näe muiden ostopalvelu/palveluseteli-tietoja" in {
           val raportti = buildOstopalveluRaportti(tornioTallentaja, raportointipäivä)
           getOppilaitokset(raportti) should be(empty)
@@ -296,13 +301,13 @@ class EsiopetuksenOppijamäärätRaporttiSpec
 
   private val esiopetuksenOppijamäärätRaporttiBuilder = EsiopetuksenOppijamäärätRaportti(application.raportointiDatabase.db, application.organisaatioService)
   private lazy val esiopetuksenOppijamäärätRaportti =
-    esiopetuksenOppijamäärätRaporttiBuilder.build(List(oppilaitosOid), raportointipäivä, t)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetuksenOppijamäärätRaporttiRow])
+    esiopetuksenOppijamäärätRaporttiBuilder.build(List(oppilaitosOid), raportointipäivä, t, ostopalvelu = false)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetuksenOppijamäärätRaporttiRow])
   private lazy val esiopetuksenOppijamäärätTuenPäätöksenJaksonRaportti =
-    esiopetuksenOppijamäärätRaporttiBuilder.build(List(oppilaitosOid), tuenPäätöstenRaportointipäivä, t)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetuksenOppijamäärätRaporttiRow])
+    esiopetuksenOppijamäärätRaporttiBuilder.build(List(oppilaitosOid), tuenPäätöstenRaportointipäivä, t, ostopalvelu = false)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetuksenOppijamäärätRaporttiRow])
   private lazy val esiopetuksenOppijamäärätIlmanOikeuksiaRaportti =
-    esiopetuksenOppijamäärätRaporttiBuilder.build(List(oppilaitosOid), raportointipäivä, t)(session(tornioTallentaja)).rows.map(_.asInstanceOf[EsiopetuksenOppijamäärätRaporttiRow])
+    esiopetuksenOppijamäärätRaporttiBuilder.build(List(oppilaitosOid), raportointipäivä, t, ostopalvelu = false)(session(tornioTallentaja)).rows.map(_.asInstanceOf[EsiopetuksenOppijamäärätRaporttiRow])
   private lazy val esiopetuksenOppijamäärätTyhjäVuosiRaportti =
-    esiopetuksenOppijamäärätRaporttiBuilder.build(List(oppilaitosOid), date(2012, 1, 1), t)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetuksenOppijamäärätRaporttiRow])
+    esiopetuksenOppijamäärätRaporttiBuilder.build(List(oppilaitosOid), date(2012, 1, 1), t, ostopalvelu = false)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetuksenOppijamäärätRaporttiRow])
   private val esiopetuksenOppijamäärätRaporttiService = EsiopetuksenOppijamäärätRaportti(application.raportointiDatabase.db, application.organisaatioService)
 
   private def findSingle(rows: Seq[EsiopetuksenOppijamäärätRaporttiRow]) = {
@@ -312,7 +317,7 @@ class EsiopetuksenOppijamäärätRaporttiSpec
   }
 
   private def buildEsiopetuksenOppijamäärätRaportti(user: KoskiMockUser, organisaatio: Oid) =
-    esiopetuksenOppijamäärätRaporttiService.build(List(organisaatio), raportointipäivä, t)(session(user))
+    esiopetuksenOppijamäärätRaporttiService.build(List(organisaatio), raportointipäivä, t, ostopalvelu = false)(session(user))
 
   private def buildOstopalveluRaportti(user: KoskiMockUser, päivä: LocalDate): DataSheet =
     new RaportitService(application)

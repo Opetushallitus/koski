@@ -33,8 +33,8 @@ case class EsiopetuksenOppijamäärätRaportti(db: DB, organisaatioService: Orga
     )
   )
 
-  def build(oppilaitosOids: List[String], päivä: LocalDate, t: LocalizationReader)(implicit u: KoskiSpecificSession): DataSheet = {
-    val raporttiQuery = query(validateOids(oppilaitosOids), päivä, t.language).as[EsiopetuksenOppijamäärätRaporttiRow]
+  def build(oppilaitosOids: List[String], päivä: LocalDate, t: LocalizationReader, ostopalvelu: Boolean)(implicit u: KoskiSpecificSession): DataSheet = {
+    val raporttiQuery = query(validateOids(oppilaitosOids), päivä, t.language, ostopalvelu).as[EsiopetuksenOppijamäärätRaporttiRow]
     val rows = runDbSync(raporttiQuery, timeout = 5.minutes)
     DataSheet(
       title = t.get("raportti-excel-suoritukset-sheet-name"),
@@ -43,7 +43,7 @@ case class EsiopetuksenOppijamäärätRaportti(db: DB, organisaatioService: Orga
     )
   }
 
-  private def query(oppilaitosOidit: List[String], päivä: LocalDate, lang: String)(implicit u: KoskiSpecificSession) = {
+  private def query(oppilaitosOidit: List[String], päivä: LocalDate, lang: String, ostopalvelu: Boolean)(implicit u: KoskiSpecificSession) = {
     val year = päivä.getYear
     val oppilaitosNimiSarake = if(lang == "sv") "oppilaitos_nimi_sv" else "oppilaitos_nimi"
     val koodistoNimiSarake = if(lang == "sv") "nimi_sv" else "nimi"
@@ -68,7 +68,7 @@ Some(sql"""
       count(distinct case when kuljetusetu = true then r_opiskeluoikeus.opiskeluoikeus_oid end) as kuljetusetu,
       count(distinct case when sisaoppilaitosmainen_majoitus = true then r_opiskeluoikeus.opiskeluoikeus_oid end) as sisäoppilaitosmainenMajoitus
 """),
-fromJoinWhereSqlPart(oppilaitosOidit, päivä),
+fromJoinWhereSqlPart(oppilaitosOidit, päivä, ostopalvelu),
 Some(sql"""
     group by r_opiskeluoikeus.#$oppilaitosNimiSarake
 """))

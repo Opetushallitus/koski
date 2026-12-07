@@ -25,7 +25,7 @@ class EsiopetusRaporttiService(application: KoskiApplication) {
       if (ostopalvelu) t.get("raportti-excel-esiopetus-ostopalvelu-tiedoston-etuliite") else organisaatioOid
 
     OppilaitosRaporttiResponse(
-      sheets = Seq(esiopetusRaportti.build(oppilaitokset, date, kotikuntaPäivänä, t)),
+      sheets = Seq(esiopetusRaportti.build(oppilaitokset, date, kotikuntaPäivänä, t, ostopalvelu = ostopalvelu)),
       workbookSettings = WorkbookSettings(t.get("raportti-excel-esiopetus-title"), Some(password)),
       filename = s"${t.get("raportti-excel-esiopetus-tiedoston-etuliite")}_${tiedostonimenOrganisaatio}_${date.toString.replaceAll("-", "")}.xlsx"
     )
