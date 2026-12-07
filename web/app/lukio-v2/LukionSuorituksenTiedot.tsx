@@ -75,6 +75,7 @@ import { BooleanEdit } from '../components-v2/opiskeluoikeus/BooleanField'
 import { UusiOmanÄidinkielenOpinnotModal } from './UusiOmanAidinkielenOpinnot'
 import { UusiOmanÄidinkielenOpintojenKurssi } from './UusiOmanAidinkielenOpintojenKurssi'
 import { Infobox } from '../components/Infobox'
+import { LocalizedExternalLink } from '../i18n/LocalizedExternalLink'
 
 type LukionSuorituksenTiedotProps = {
   form: FormModel<LukionOpiskeluoikeus>
@@ -327,13 +328,39 @@ const KoulutusRow: React.FC<{
     </KeyColumnedValuesRow>
   )
 
+const KoulusivistyskieliLabel: React.FC = () => (
+  <>
+    {t('Koulusivistyskieli')}
+    <Infobox>
+      <>
+        <strong>
+          {t('Koulusivistyskieli määräytyy seuraavien suoritusten perusteella')}
+        </strong>
+        <br />
+        <ol>
+          <li>
+            {t(
+              'Peruskoulun tai lukion päättötodistuksessa hyväksytty arvosana äidinkielenä opiskellusta suomen tai ruotsin kielestä.'
+            )}
+          </li>
+          <li>
+            {t(
+              'Ylioppilastutkinnossa hyväksytty koe äidinkielessä tai vähintään arvosana magna cum laude approbatur suomi toisena kielenä tai ruotsi toisena kielenä -kokeessa.'
+            )}
+          </li>
+        </ol>
+      </>
+    </Infobox>
+  </>
+)
+
 const KoulusivistyskieliRow: React.FC<{
   suoritus: LukionOppimääränSuoritus2019
 }> = ({ suoritus }) => {
   const valitut = suoritus.koulusivistyskieli || []
   if (valitut.length === 0) return null
   return (
-    <KeyValueRow localizableLabel="Koulusivistyskieli">
+    <KeyValueRow labelContent={<KoulusivistyskieliLabel />}>
       <TestIdText id="koulusivistyskieli">
         {valitut.map((k) => t(k.nimi)).join(', ')}
       </TestIdText>
@@ -903,6 +930,30 @@ const UusiPuhviKoeModal: React.FC<{
     </Modal>
   )
 }
+const SUULLISEN_KIELITAIDON_KOKEEN_LINKIT = {
+  fi: 'https://www.oph.fi/fi/koulutus-ja-tutkinnot/kehittyvan-kielitaidon-tasojen-kuvausasteikko',
+  sv: 'https://www.oph.fi/sv/utbildning-och-examina/nivaskalan-sprakkunskap-och-sprakutveckling'
+}
+
+const SuullisenKielitaidonKokeetLabel: React.FC = () => (
+  <>
+    {t('Suullisen kielitaidon kokeet')}
+    <Infobox>
+      <>
+        <strong>{t('Suullisen kielitaidon koe')}</strong>
+        <br />
+        {t(
+          'Lukion toisen kotimaisen ja vieraiden kielten tiettyihin oppimääriin liittyvä suullisen kielitaidon kurssi, jonka suorittamiseen kuuluu Opetushallituksen tuottama suullisen kielitaidon koe.'
+        )}{' '}
+        {t('Suullisen kielitaidon kokeen arvioinnissa käytetään')}{' '}
+        <LocalizedExternalLink options={SUULLISEN_KIELITAIDON_KOKEEN_LINKIT}>
+          {t('kehittyvän kielitaidon tasojen kuvausasteikkoa')}
+        </LocalizedExternalLink>
+      </>
+    </Infobox>
+  </>
+)
+
 const SuullisenKielitaidonKokeetRow: React.FC<{
   form: FormModel<LukionOpiskeluoikeus>
   path: FormOptic<LukionOpiskeluoikeus, TuettuSuoritus>
@@ -914,7 +965,7 @@ const SuullisenKielitaidonKokeetRow: React.FC<{
   if (!form.editMode && kokeet.length === 0) return null
 
   return (
-    <KeyValueRow localizableLabel="Suullisen kielitaidon kokeet">
+    <KeyValueRow labelContent={<SuullisenKielitaidonKokeetLabel />}>
       <>
         {form.editMode ? (
           <TestIdLayer id="suullisenKielitaidonKokeet">
