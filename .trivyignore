@@ -1,0 +1,6 @@
+# Suppressed: OpenSSL QUIC DoS in the amazoncorretto Alpine base image. Java does not use the system OpenSSL and nothing in the image uses QUIC.
+CVE-2026-107494 exp:2026-12-28
+CVE-2026-124709 exp:2026-12-28
+
+# Suppressed: BusyBox httpd information disclosure in the amazoncorretto Alpine base image. The image does not run httpd.
+CVE-2026-140044 exp:2026-12-28
