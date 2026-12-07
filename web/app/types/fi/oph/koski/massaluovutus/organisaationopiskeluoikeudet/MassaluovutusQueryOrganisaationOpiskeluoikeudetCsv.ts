@@ -8,6 +8,7 @@
  * Tällaisessa tilanteessa tee kysely lyhyemmälle aikavälille tai käytä formaattinen text/x-csv-partition,
  * jolloin tiedostot jaetaan useampaan palaseen ja tiedostonimissä on mukana palasen numero.
  * Käyttäjän vastuulle jää tiedostojen yhdistäminen.
+ * Otsikkorivi on vain ensimmäisessä palasessa, joten palaset voi yhdistää sellaisinaan peräkkäin.
  * <ul><li>opiskeluoikeus.csv (<a href="https://db-documentation.testiopintopolku.fi/koski-raportointikanta/tables/r_opiskeluoikeus.html">Opiskeluoikeudet</a>)</li>
 <li>paatason_suoritus.csv (<a href="https://db-documentation.testiopintopolku.fi/koski-raportointikanta/tables/r_paatason_suoritus.html">Päätason suoritukset</a>)</li>
 <li>osasuoritus.csv (<a href="https://db-documentation.testiopintopolku.fi/koski-raportointikanta/tables/r_osasuoritus.html">Osasuoritukset</a>)</li>

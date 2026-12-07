@@ -3,7 +3,6 @@ package fi.oph.koski.massaluovutus.organisaationopiskeluoikeudet
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.koskiuser.KoskiSpecificSession
 import fi.oph.koski.organisaatio.{MockOrganisaatiot, OrganisaationAlaisetOrganisaatiot}
-import fi.oph.koski.massaluovutus.MassaluovutusUtils.QueryResourceManager
 import fi.oph.koski.massaluovutus.{CsvStream, PartitionSupport, QueryFormat, QueryResultWriter}
 import fi.oph.koski.raportointikanta._
 import fi.oph.koski.schema.Organisaatio
@@ -25,6 +24,7 @@ import scala.util.Using
 @Description("Tällaisessa tilanteessa tee kysely lyhyemmälle aikavälille tai käytä formaattinen text/x-csv-partition,")
 @Description("jolloin tiedostot jaetaan useampaan palaseen ja tiedostonimissä on mukana palasen numero.")
 @Description("Käyttäjän vastuulle jää tiedostojen yhdistäminen.")
+@Description("Otsikkorivi on vain ensimmäisessä palasessa, joten palaset voi yhdistää sellaisinaan peräkkäin.")
 @Description(QueryOrganisaationOpiskeluoikeudetCsvDocumentation.fileDescriptionsAsHtml)
 case class MassaluovutusQueryOrganisaationOpiskeluoikeudetCsv(
   `type`: String = "organisaationOpiskeluoikeudet",
@@ -52,53 +52,15 @@ case class MassaluovutusQueryOrganisaationOpiskeluoikeudetCsv(
     application: KoskiApplication,
     writer: QueryResultWriter,
     organisaatiot: OrganisaationAlaisetOrganisaatiot,
-  )(implicit user: KoskiSpecificSession): Either[String, Unit] = QueryResourceManager(logger) { mgr =>
-    implicit val manager: Using.Manager = mgr
-
-    val db = getDb(application)
-    val filters = defaultBaseFilter(organisaatiot)
-    val oppijaOids = getOppijaOids(db, filters)
-
-    val partitionSize = if (format == QueryFormat.csvPartition) Some(QueryResultWriter.defaultPartitionSize(application.config)) else None
-    val opiskeluoikeusCsv = CsvResultFile.opiskeluoikeudet.create(writer, partitionSize)
-    val päätasonSuoritusCsv = CsvResultFile.päätasonSuoritukset.create(writer, partitionSize)
-    val osasuoritusCsv = CsvResultFile.osasuoritukset.create(writer, partitionSize)
-    val opiskeluoikeudenAikajaksoCsv = CsvResultFile.opiskeluoikeudenAikajaksot.create(writer, partitionSize)
-    val esiopetuksenAikajaksoCsv = CsvResultFile.esiopetuksenOpiskeluoikeudenAikajaksot.create(writer, partitionSize)
-    val mitätöityOpiskeluoikeusCsv = CsvResultFile.mitätöidytOpiskeluoikeudet.create(writer, partitionSize)
-
-    val includeAikajaksot = !eiAikajaksoja.contains(true)
-    val includeOsasuoritukset = !eiOsasuorituksia.contains(true)
-
-    forEachOpiskeluoikeus(application, filters, oppijaOids) { (row, masterOid) =>
-      if (row.mitätöity) {
-        OpiskeluoikeusLoaderRowBuilder
-          .buildRowMitätöity(row)
-          .foreach(mitätöityOpiskeluoikeusCsv.put)
-      } else {
-        OpiskeluoikeusLoaderRowBuilder
-          .buildKoskiRow(row, masterOid, includeAikajaksot, includeOsasuoritukset)
-          .foreach { rows =>
-            opiskeluoikeusCsv.put(rows.rOpiskeluoikeusRow)
-            rows.rPäätasonSuoritusRows.foreach(row => päätasonSuoritusCsv.put(new CsvPäätasonSuoritus(row)))
-            if (includeOsasuoritukset) {
-              rows.rOsasuoritusRows.foreach(row => osasuoritusCsv.put(new CsvOsauoritus(row)))
-            }
-            if (includeAikajaksot) {
-              opiskeluoikeudenAikajaksoCsv.put(rows.rOpiskeluoikeusAikajaksoRows)
-              esiopetuksenAikajaksoCsv.put(rows.esiopetusOpiskeluoikeusAikajaksoRows)
-            }
-          }
-      }
-    }
-
-    opiskeluoikeusCsv.save()
-    päätasonSuoritusCsv.save()
-    osasuoritusCsv.save()
-    opiskeluoikeudenAikajaksoCsv.save()
-    esiopetuksenAikajaksoCsv.save()
-    mitätöityOpiskeluoikeusCsv.save()
-  }
+  )(implicit user: KoskiSpecificSession): Either[String, Unit] =
+    fetchDataAsCsv(
+      application,
+      writer,
+      organisaatiot,
+      partitioned = format == QueryFormat.csvPartition,
+      includeAikajaksot = !eiAikajaksoja.contains(true),
+      includeOsasuoritukset = !eiOsasuorituksia.contains(true),
+    )
 }
 
 object CsvResultFile extends Enumeration {
