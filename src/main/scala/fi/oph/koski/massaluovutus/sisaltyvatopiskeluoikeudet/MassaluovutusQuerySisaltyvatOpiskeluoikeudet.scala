@@ -1,6 +1,6 @@
 package fi.oph.koski.massaluovutus.sisaltyvatopiskeluoikeudet
 
-import fi.oph.koski.config.{Environment, KoskiApplication}
+import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.db.PostgresDriverWithJsonSupport.plainAPI._
 import fi.oph.koski.koskiuser.{KoskiSpecificSession, Session}
 import fi.oph.koski.log.AuditLogMessage.AuditLogMessageField
@@ -26,10 +26,6 @@ trait MassaluovutusQuerySisaltyvatOpiskeluoikeudet extends MassaluovutusQueryOrg
   def `type`: String
 
   def withOrganisaatioOid(organisaatioOid: Oid): MassaluovutusQuerySisaltyvatOpiskeluoikeudet
-
-  // Suljettu tuotannossa, kunnes kysely otetaan käyttöön
-  override def queryAllowed(application: KoskiApplication)(implicit user: Session): Boolean =
-    !Environment.isProdEnvironment(application.config) && super.queryAllowed(application)
 
   // Sisältävän opiskeluoikeuden oppilaitoksella on lukuoikeus sisältyvään opiskeluoikeuteen saman sarakkeen
   // perusteella (ks. KoskiTables.KoskiOpiskeluOikeudetWithAccessCheck). Ostopalveluyksiköitä ei huomioida,
