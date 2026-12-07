@@ -46,6 +46,14 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
     }
   }
 
+  "VALMA- ja TELMA-oppijalle palautetaan 404" in {
+    List(valma, telma).foreach { oppija =>
+      postOid(oppija.oid, user) {
+        verifyResponseStatus(404, ErrorMatcher.regex(KoskiErrorCategory.notFound.oppijaaEiLöydyTaiEiOikeuksia, ".*".r))
+      }
+    }
+  }
+
   "Jos taustajärjestelmästä (virta/ytr) ei saa haettua opiskeluoikeuksia, se kerrotaan virheviestissä" in {
     postOid(virtaEiVastaa.oid, user) {
       verifyResponseStatus(503, KoskiErrorCategory.unavailable.virta())
@@ -288,6 +296,14 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
         oppija.map(_.ykitiedot) shouldBe Right(None)
         oppija.map(_.opiskeluoikeudet.map(_.tyyppi.koodiarvo)) shouldBe Right(List("ammatillinenkoulutus"))
       }
+    }
+  }
+
+  "Toiminta-alueittain opiskelun suorituksia ei palauteta, koska ne ovat luottamuksellisia" in {
+    postHetu(vuonna2003SyntynytPeruskouluValmis2021.hetu, user) {
+      verifyResponseStatusOk()
+      body should not include "perusopetuksentoimintaalue"
+      JsonSerializer.parse[MigriOppija](body).opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain("perusopetus")
     }
   }
 

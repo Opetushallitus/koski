@@ -269,7 +269,8 @@ object ConvertMigriSchema {
             case x: KorkeakoulunOpintojaksonSuoritus => x.luokittelu
             case _ => None
           },
-          osasuoritukset = suoritus.osasuoritukset.map(_.map(osasuoritus =>
+          // Toiminta-alueittain opiskelu on luottamuksellinen tieto, eikä Migrillä ole siihen oikeutta.
+          osasuoritukset = suoritus.osasuoritukset.map(_.filterNot(_.isInstanceOf[PerusopetuksenToiminta_AlueenSuoritus]).map(osasuoritus =>
             MigriOsasuoritus(
               koulutusmoduuli = MigriOsasuorituksenKoulutusmoduuli(
                 tunniste = convertKoodistoviite(osasuoritus.koulutusmoduuli.tunniste),
