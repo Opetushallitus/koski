@@ -313,6 +313,11 @@ fallback). Valpas has the same pair under `src/main/resources/valpas/`.
   already exists — so a repo-only edit never reaches production and the next
   `scripts/fetch_prod_localizations.sh` run reverts it (its report lists the revert), while a
   Tolgee-only edit leaves local dev and tests on the old text until someone refreshes.
+- **Deleted key** → delete it from both repo files; a refresh leaves out keys the default texts
+  have deleted (its report lists them). The key stays in Tolgee and production, though. Delete it
+  in Tolgee only once production runs a version without it, then copy the localizations from QA to
+  production: in QA and production, the service imports the keys the app creates on startup into
+  Tolgee, so an older version brings the key back.
 
 - **New schema field** → needs **two** separate things in `koski-default-texts.json`, or
   `KoskiSpecificSchemaLocalizationSpec` fails: a plain title key for the field name

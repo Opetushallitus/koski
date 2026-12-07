@@ -69,7 +69,7 @@ test.describe('IBIS-tiedoston tuonti', () => {
         'Esikatselun tulos'
       )
       await expect(tiedostonTuontiPage.tulosilmoitus).toHaveText(
-        'Tämä on esikatselu: tietoja ei ole tallennettu Koskeen.'
+        'Tämä on esikatselu: tietoja ei ole tallennettu KOSKI-palveluun.'
       )
       await expect(tiedostonTuontiPage.esikatseleButton).toHaveCount(0)
       await expect(tiedostonTuontiPage.uudet).toHaveText('0')
@@ -89,7 +89,7 @@ test.describe('IBIS-tiedoston tuonti', () => {
         'Tuonnin tulos'
       )
       await expect(tiedostonTuontiPage.tulosilmoitus).toHaveText(
-        'Tuonti on tehty: hyväksytyt rivit on tallennettu Koskeen.'
+        'Tuonti on tehty: hyväksytyt rivit on tallennettu KOSKI-palveluun.'
       )
       await expect(tiedostonTuontiPage.päivitykset).toHaveText('1')
       await expect(tiedostonTuontiPage.tila(0)).toHaveText('Päivitetty')

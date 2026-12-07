@@ -86,7 +86,7 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
     await expect(page.locator('.oppiaineet')).toBeVisible()
     await expect(
       page.locator('.perusopetuksen-arviointiasteikko')
-    ).toContainText('Arvostelu 4–10, Hyväksytty, Osallistunut tai Hylätty')
+    ).toContainText('Arvostelu 4–10, G (hyväksytty/suoritettu), D (osallistunut) tai U (hylätty)')
     await expect(
       page.getByTestId(ensimmäisenOppiaineenArvosanaView)
     ).toContainText('9')
