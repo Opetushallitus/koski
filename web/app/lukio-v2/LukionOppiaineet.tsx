@@ -483,7 +483,7 @@ const OppiaineRivi: React.FC<{
         )}
         {(form.editMode || suoritus.suorituskieli) && (
           <div className="LukionOppiaineet__suorituskieli">
-            {t('Suorituskieli')}
+            {t('Suorituskieli, jos muu kuin opetuskieli')}
             {': '}
             <SuorituskieliField
               form={form}
