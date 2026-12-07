@@ -10,7 +10,7 @@ import fi.oph.koski.valpas.opiskeluoikeusfixture.{FixtureUtil, ValpasMockOppijat
 import fi.oph.koski.valpas.opiskeluoikeusrepository.MockValpasRajapäivätService
 import fi.oph.koski.valpas.oppija.ValpasErrorCategory
 import fi.oph.koski.valpas.ytl.YtlMaksuttomuustieto
-import fi.oph.koski.ytl.YtlBulkRequest
+import fi.oph.koski.luovutuspalvelu.ytl.YtlBulkRequest
 import org.scalatest.BeforeAndAfterEach
 
 import java.time.LocalDate

@@ -1,0 +1,51 @@
+package fi.oph.koski.luovutuspalvelu.ytl
+
+import fi.oph.koski.config.KoskiApplication
+import fi.oph.koski.henkilo.{HenkilöOid, Hetu}
+import fi.oph.koski.http.{HttpStatus, JsonErrorMessage, KoskiErrorCategory}
+import fi.oph.koski.json.JsonSerializer
+import fi.oph.koski.luovutuspalvelu.{Luovutuspalvelukumppani, LuovutuspalveluHeaderAuthenticationSupport, RequiresLuovutuspalvelu}
+import fi.oph.koski.schema.Henkilö
+import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache, ObservableSupport}
+import org.json4s.JsonAST.JValue
+
+import java.time.Instant
+
+class YtlServlet(implicit val application: KoskiApplication) extends KoskiSpecificApiServlet with RequiresLuovutuspalvelu with LuovutuspalveluHeaderAuthenticationSupport with NoCache with ObservableSupport {
+  val kumppani: Luovutuspalvelukumppani = Luovutuspalvelukumppani.Ytl
+
+  post("/oppijat") {
+    withJsonBody { json =>
+      YtlRequest.parseBulk(json) match {
+        case Right((oidit, hetut, opiskeluoikeuksiaMuuttunutJälkeen)) =>
+          streamResponse[JValue](application.ytlService.streamOppijat(oidit, hetut, opiskeluoikeuksiaMuuttunutJälkeen), session)
+        case Left(status) =>
+          haltWithStatus(status)
+      }
+    }()
+  }
+}
+
+object YtlRequest {
+  def parseBulk(json : JValue): Either[HttpStatus, (Seq[Henkilö.Oid], Seq[Henkilö.Hetu], Option[Instant])] = {
+    val MaxOppijat = 1000
+
+    JsonSerializer.validateAndExtract[YtlBulkRequest](json)
+      .left.map(errors => KoskiErrorCategory.badRequest.validation.jsonSchema(JsonErrorMessage(errors)))
+      .filterOrElse(input =>
+        input.hetut.getOrElse(List.empty).length + input.oidit.getOrElse(List.empty).length <= MaxOppijat, KoskiErrorCategory.badRequest(s"Liian monta oppijaa, enintään $MaxOppijat sallittu"))
+      .flatMap(req => {
+        for {
+          oidit <- HttpStatus.foldEithers(req.oidit.getOrElse(List.empty).map(HenkilöOid.validateHenkilöOid))
+          hetut <- HttpStatus.foldEithers(req.hetut.getOrElse(List.empty).map(Hetu.validFormat))
+          opiskeluoikeuksiaMuuttunutJälkeen = req.opiskeluoikeuksiaMuuttunutJälkeen.map(Instant.parse)
+        } yield (oidit, hetut, opiskeluoikeuksiaMuuttunutJälkeen)
+      })
+  }
+}
+
+case class YtlBulkRequest(
+  oidit: Option[List[String]],
+  hetut: Option[List[String]],
+  opiskeluoikeuksiaMuuttunutJälkeen: Option[String]
+)
