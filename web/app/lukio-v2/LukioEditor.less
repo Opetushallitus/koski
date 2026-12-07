@@ -201,6 +201,16 @@
   }
 }
 
+// .Column (Columns.less) keskittää lyhyen sisällön pystysuunnassa
+// min-height: 2.5 * @baseline -korkuiseen laatikkoon (align-content: center).
+// Yksirivinen "Kuvaus"-leima on tätä matalampi, joten se valuu muutaman
+// pikselin alaspäin verrattuna monirivisen arvon ensimmäiseen riviin, joka
+// jo ylittää laatikon vähimmäiskorkeuden eikä siis keskity. Kohdistetaan
+// leima arvon tapaan laatikon yläreunaan.
+.LukionSuorituksenTiedot__kuvausRivi .KeyValueRow__name {
+  align-content: flex-start;
+}
+
 .LukionOmanÄidinkielenOpinnot__osasuorituksetEdit {
   list-style: none;
   padding: 0;
