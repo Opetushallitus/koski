@@ -19,6 +19,9 @@ import fi.oph.scalaschema.annotation._
 //   sallivat siksi myös päätason tyypin ahvenanmaanammatillinentutkintoosittainen. Wikin
 //   pudottamat näytön kentät (työssäoppimisenYhteydessä, haluaaTodistuksen) jäävät rakenteeseen,
 //   mutta ne on piilotettu reformin mukaisilta suorituksilta.
+// - Poikkeus: jatko-opintovalmiuksia tukevilla opinnoilla on omat luokat, koska Ahvenanmaan
+//   lukio-opinnoilla ei ole perusteen diaarinumeroa. Näin manner-Suomen ja Ahvenanmaan
+//   lukio-opinnot eivät näy toistensa rakenteissa.
 // - Manner-Suomen ammatillisia päätason traitteja (AmmatillinenPäätasonSuoritus,
 //   OppivelvollisuudenSuorittamiseenKelpaava ym.) ei käytetä, koska ne vetäisivät suoritukset
 //   manner-Suomen tietoluovutuksiin. Osasuorituksia käsittelevät tietoluovutukset rajautuvat pois
@@ -140,7 +143,7 @@ case class AhvenanmaanAmmatillisenTutkinnonSuoritus(
   koulutussopimukset: Option[List[Koulutussopimusjakso]] = None,
   @Description("Ammatilliseen tutkintoon liittyvät tutkinnonosan suoritukset")
   @Title("Tutkinnon osat")
-  override val osasuoritukset: Option[List[AmmatillisenTutkinnonOsanSuoritus]] = None,
+  override val osasuoritukset: Option[List[AhvenanmaanAmmatillisenTutkinnonOsanSuoritus]] = None,
   @Tooltip("Todistuksella näkyvät lisätiedot. Esim. erikoistuminen, tutkintoon kuulumattoman eristyisosaamisen osoittaminen jne.")
   todistuksellaNäkyvätLisätiedot: Option[LocalizedString] = None,
   @KoodistoKoodiarvo("ahvenanmaanammatillinentutkinto")
@@ -187,7 +190,7 @@ case class AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(
   koulutussopimukset: Option[List[Koulutussopimusjakso]] = None,
   @Description("Ammatilliseen tutkintoon liittyvät tutkinnonosan suoritukset")
   @Title("Tutkinnon osat")
-  override val osasuoritukset: Option[List[OsittaisenAmmatillisenTutkinnonOsanSuoritus]] = None,
+  override val osasuoritukset: Option[List[AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus]] = None,
   @Description("Kun kyseessä on toinen osaamisala tai tutkintonimike, viittaus aiempaan suoritukseen välitetään tässä.")
   @Tooltip("Todistuksella näkyvät lisätiedot. Esimerkiksi, kun kyseessä on toinen osaamisala tai tutkintonimike, viittaus aiempaan suoritukseen välitetään tässä.")
   todistuksellaNäkyvätLisätiedot: Option[LocalizedString] = None,
@@ -219,3 +222,90 @@ case class AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(
   korotettuKeskiarvoSisältääMukautettujaArvosanoja: Option[Boolean] = None
 ) extends AhvenanmaanAmmatillinenPäätasonSuoritus
   with MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus
+
+// ---------- Osasuoritukset ----------
+
+trait AhvenanmaanAmmatillisenTutkinnonOsanSuoritus extends MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsanSuoritus
+
+trait AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus extends MannerSuomenTaiAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus
+
+trait AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
+  extends Suoritus
+  with MahdollisestiTunnustettu
+
+@Description("Yhteisten tutkinnon osien osa-alueita, lukio-opintoja tai muita jatko-opintovalmiuksia tukevia opintoja")
+@Title("Yhteisten tutkinnon osien osa-alueita, lukio-opintoja tai muita jatko-opintovalmiuksia tukevia opintoja")
+@OnlyWhen("../../suoritustapa/koodiarvo", "reformi")
+case class AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+  koulutusmoduuli: JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa,
+  @Description("Tieto siitä mihin tutkinnon osan ryhmään osan suoritus (Ammatilliset tutkinnon osat, Yhteiset tutkinnon osat, Vapaavalintaiset tutkinnon osat, Tutkintoa yksilöllisesti laajentavat tutkinnon osat) kuuluu")
+  @KoodistoKoodiarvo("1") // Ammatilliset tutkinnon osat
+  tutkinnonOsanRyhmä: Option[Koodistokoodiviite] = Some(Koodistokoodiviite("1", "ammatillisentutkinnonosanryhma")),
+  override val osasuoritukset: Option[List[AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus]] = None,
+  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillisentutkinnonosa", koodistoUri = "suorituksentyyppi")
+) extends JatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+  with AhvenanmaanAmmatillisenTutkinnonOsanSuoritus {
+  override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus = {
+    if (lisätiedot.toList.flatten.nonEmpty) {
+      throw new InternalError("withLisätiedot-metodia, joka palauttaa objektin muokkaamatta sitä, kutsuttiin listalla lisätietoja")
+    }
+    this
+  }
+}
+
+@Description("Yhteisten tutkinnon osien osa-alueita, lukio-opintoja tai muita jatko-opintovalmiuksia tukevia opintoja")
+@Title("Yhteisten tutkinnon osien osa-alueita, lukio-opintoja tai muita jatko-opintovalmiuksia tukevia opintoja")
+@OnlyWhen("../../suoritustapa/koodiarvo", "reformi")
+case class AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+  koulutusmoduuli: JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa,
+  @Description("Tieto siitä mihin tutkinnon osan ryhmään osan suoritus (Ammatilliset tutkinnon osat, Yhteiset tutkinnon osat, Vapaavalintaiset tutkinnon osat, Tutkintoa yksilöllisesti laajentavat tutkinnon osat) kuuluu")
+  @KoodistoKoodiarvo("1") // Ammatilliset tutkinnon osat
+  tutkinnonOsanRyhmä: Option[Koodistokoodiviite] = Some(Koodistokoodiviite("1", "ammatillisentutkinnonosanryhma")),
+  override val osasuoritukset: Option[List[AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus]] = None,
+  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillisentutkinnonosa", koodistoUri = "suorituksentyyppi")
+) extends JatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+  with AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus {
+  override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus = {
+    if (lisätiedot.toList.flatten.nonEmpty) {
+      throw new InternalError("withLisätiedot-metodia, joka palauttaa objektin muokkaamatta sitä, kutsuttiin listalla lisätietoja")
+    }
+    this
+  }
+}
+
+// @OnlyWhen tarvitaan, jotta manner-Suomen lukio-opinto tunnustettu.osaaminen-kentässä on yksiselitteinen.
+@Title("Lukion oppiaineen tai lukion kurssin suoritus (Ahvenanmaa)")
+@OnlyWhen("../../../../tyyppi/koodiarvo", "ahvenanmaanammatillinentutkinto")
+@OnlyWhen("../../../../tyyppi/koodiarvo", "ahvenanmaanammatillinentutkintoosittainen")
+case class AhvenanmaanLukioOpintojenSuoritus(
+  koulutusmoduuli: AhvenanmaanPaikallinenLukionOpinto,
+  arviointi: Option[List[AmmatillinenArviointi]] = None,
+  override val alkamispäivä: Option[LocalDate] = None,
+  @ComplexObject
+  tunnustettu: Option[OsaamisenTunnustaminen] = None,
+  lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]] = None,
+  suorituskieli: Option[Koodistokoodiviite] = None,
+  @KoodistoKoodiarvo("ammatillinenlukionopintoja")
+  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillinenlukionopintoja", "suorituksentyyppi")
+) extends Suoritus
+  with Vahvistukseton
+  with MahdollisestiSuorituskielellinen
+  with AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
+  with AmmatillisenTutkinnonOsanLisätiedollinen {
+  override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): AhvenanmaanLukioOpintojenSuoritus =
+    copy(lisätiedot = lisätiedot)
+  override def osasuoritusLista: List[Suoritus] = List()
+  override def withOsasuoritukset(oss: Option[List[Suoritus]]): Suoritus = {
+    if (oss.toList.flatten.nonEmpty) {
+      throw new InternalError("withOsasuoritukset-metodia, joka palauttaa objektin muokkaamatta sitä, kutsuttiin listalla osasuorituksia")
+    }
+    this
+  }
+}
+
+@Title("Paikallinen lukion opinto (Ahvenanmaa)")
+case class AhvenanmaanPaikallinenLukionOpinto(
+  tunniste: PaikallinenKoodi,
+  kuvaus: LocalizedString,
+  laajuus: Option[LaajuusOsaamispisteissä] = None
+) extends PaikallinenKoulutusmoduuliValinnainenLaajuus

@@ -3,7 +3,19 @@ import {
   isAhvenanmaanAmmatillinenPäätasonSuoritus
 } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillinenPaatasonSuoritus'
 import { AhvenanmaanAmmatillinenOpiskeluoikeus } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillinenOpiskeluoikeus'
+import { AhvenanmaanAmmatillisenTutkinnonOsanSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillisenTutkinnonOsanSuoritus'
+import {
+  AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus,
+  isAhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+} from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus'
+import { isAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus'
 import { isAhvenanmaanAmmatillisenTutkinnonSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillisenTutkinnonSuoritus'
+import {
+  AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus,
+  isAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+} from '../types/fi/oph/koski/schema/AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus'
+import { AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus'
+import { AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus'
 import { AmmatillinenOpiskeluoikeus } from '../types/fi/oph/koski/schema/AmmatillinenOpiskeluoikeus'
 import {
   AmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus,
@@ -48,6 +60,7 @@ import {
   isYhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus,
   YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus
 } from '../types/fi/oph/koski/schema/YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus'
+import { YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus } from '../types/fi/oph/koski/schema/YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus'
 
 // Ammatillisen tutkinnon (koko tutkinto) ja ammatillisen tutkinnon osan/osien
 // suorituksilla on skeemassa omat, kentiltään samanlaiset tutkinnon osien
@@ -58,7 +71,9 @@ import {
 //
 // Ahvenanmaan ammatillisen koulutuksen päätason suorituksilla on samat
 // tutkinnon osien suoritusluokat kuin manner-Suomen vastineillaan, joten
-// tutkinnon osien komponentit käsittelevät myös niitä.
+// tutkinnon osien komponentit käsittelevät myös niitä. Poikkeus ovat
+// jatko-opintovalmiuksia tukevien opintojen suoritukset, joilla on omat
+// Ahvenanmaan luokat, koska niiden lukio-opinnoilla ei ole perustetta.
 
 export type AmisTutkinnonSuoritus =
   | AmmatillisenTutkinnonSuoritus
@@ -82,6 +97,8 @@ export const isKokoTutkinnonSuoritus = (s: unknown): boolean =>
 export type AmisTutkinnonOsanSuoritus =
   | AmmatillisenTutkinnonOsanSuoritus
   | OsittaisenAmmatillisenTutkinnonOsanSuoritus
+  | AhvenanmaanAmmatillisenTutkinnonOsanSuoritus
+  | AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus
 
 export type AmisYhteisenTutkinnonOsanSuoritus =
   | YhteisenAmmatillisenTutkinnonOsanSuoritus
@@ -116,6 +133,8 @@ export const isAmisKorkeakouluopintoSuoritus = (
 export type AmisJatkoOpintovalmiuksiaTukevienOpintojenSuoritus =
   | AmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
   | OsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+  | AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+  | AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
 
 export const isAmisJatkoOpintovalmiuksiaTukevienOpintojenSuoritus = (
   s: unknown
@@ -125,7 +144,26 @@ export const isAmisJatkoOpintovalmiuksiaTukevienOpintojenSuoritus = (
   ) ||
   isOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
     s
+  ) ||
+  isAhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+    s
+  ) ||
+  isAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+    s
   )
+
+export type AmisJatkoOpintovalmiuksiaTukevienOpintojenOsasuoritus =
+  | YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
+  | AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
+
+export const isOsittaisenTutkinnonJatkoOpintovalmiuksiaTukevienOpintojenSuoritus =
+  (s: unknown): boolean =>
+    isOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+      s
+    ) ||
+    isAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+      s
+    )
 
 type YhteisenOsanKentät = Parameters<
   typeof YhteisenAmmatillisenTutkinnonOsanSuoritus
@@ -166,11 +204,22 @@ export const newKorkeakouluopintoSuoritus = (
 export const newJatkoOpintovalmiuksiaTukevienOpintojenSuoritus = (
   päätasonSuoritus: AmisTutkinnonSuoritus,
   kentät: ValinnanMahdollisuudenKentät
-): AmisJatkoOpintovalmiuksiaTukevienOpintojenSuoritus =>
-  isKokoTutkinnonSuoritus(päätasonSuoritus)
+): AmisJatkoOpintovalmiuksiaTukevienOpintojenSuoritus => {
+  if (isAhvenanmaanAmmatillisenTutkinnonSuoritus(päätasonSuoritus)) {
+    return AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+      kentät
+    )
+  }
+  if (isAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(päätasonSuoritus)) {
+    return AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+      kentät
+    )
+  }
+  return isKokoTutkinnonSuoritus(päätasonSuoritus)
     ? AmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
         kentät
       )
     : OsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
         kentät
       )
+}

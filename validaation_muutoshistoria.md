@@ -1,5 +1,9 @@
 # Koskeen tallennettavien tietojen validaatiosäännöt
 
+## 7.12.2026
+
+- Ahvenanmaan ammatillisessa koulutuksessa (`ahvenanmaanammatillinenkoulutus`) lukio-opinnoille ei voi merkitä perusteen diaarinumeroa (`perusteenDiaarinumero`). Aiemmin se oli pakollinen kuten manner-Suomessa.
+
 ## 2.12.2026
 
 - Kun ammatillisen tutkinnon yhteisen tutkinnon osan osa-alueiden laajuudet tarkistetaan perusteesta, kielivalinnallisen osa-alueen (esim. `VVTK`) laajuutta verrataan perusteen saman kielen osa-alueeseen. Aiemmin vertailu tehtiin perusteen ensimmäiseen saman koodin osa-alueeseen, jolloin esimerkiksi suomea toisena kotimaisena kielenä (2 osp) verrattiin ruotsin laajuuteen (1 osp).

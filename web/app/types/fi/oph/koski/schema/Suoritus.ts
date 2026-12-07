@@ -3,6 +3,10 @@ import {
   isAhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus
 } from './AhvenanmaanAikuistenPerusopetuksenOppimaaranSuoritus'
 import {
+  AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus,
+  isAhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+} from './AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus'
+import {
   AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus,
   isAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus
 } from './AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus'
@@ -10,6 +14,14 @@ import {
   AhvenanmaanAmmatillisenTutkinnonSuoritus,
   isAhvenanmaanAmmatillisenTutkinnonSuoritus
 } from './AhvenanmaanAmmatillisenTutkinnonSuoritus'
+import {
+  AhvenanmaanLukioOpintojenSuoritus,
+  isAhvenanmaanLukioOpintojenSuoritus
+} from './AhvenanmaanLukioOpintojenSuoritus'
+import {
+  AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus,
+  isAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+} from './AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus'
 import {
   AhvenanmaanPerusopetuksenOppiaineenSuoritus,
   isAhvenanmaanPerusopetuksenOppiaineenSuoritus
@@ -688,8 +700,11 @@ import {
  */
 export type Suoritus =
   | AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus
+  | AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
   | AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus
   | AhvenanmaanAmmatillisenTutkinnonSuoritus
+  | AhvenanmaanLukioOpintojenSuoritus
+  | AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
   | AhvenanmaanPerusopetuksenOppiaineenSuoritus
   | AhvenanmaanPerusopetuksenOppimääränSuoritus
   | AhvenanmaanPerusopetuksenToimintaAlueenSuoritus
@@ -865,8 +880,15 @@ export type Suoritus =
 
 export const isSuoritus = (a: any): a is Suoritus =>
   isAhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus(a) ||
+  isAhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+    a
+  ) ||
   isAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(a) ||
   isAhvenanmaanAmmatillisenTutkinnonSuoritus(a) ||
+  isAhvenanmaanLukioOpintojenSuoritus(a) ||
+  isAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+    a
+  ) ||
   isAhvenanmaanPerusopetuksenOppiaineenSuoritus(a) ||
   isAhvenanmaanPerusopetuksenOppimääränSuoritus(a) ||
   isAhvenanmaanPerusopetuksenToimintaAlueenSuoritus(a) ||

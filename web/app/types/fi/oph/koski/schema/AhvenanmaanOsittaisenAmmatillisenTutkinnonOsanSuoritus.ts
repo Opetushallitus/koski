@@ -1,0 +1,37 @@
+import {
+  AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus,
+  isAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+} from './AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus'
+import {
+  MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus,
+  isMuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus
+} from './MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus'
+import {
+  OsittaisenAmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus,
+  isOsittaisenAmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus
+} from './OsittaisenAmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus'
+import {
+  YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus,
+  isYhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus
+} from './YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus'
+
+/**
+ * AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus
+ *
+ * @see `fi.oph.koski.schema.AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus`
+ */
+export type AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus =
+  | AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus
+  | MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus
+  | OsittaisenAmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus
+  | YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus
+
+export const isAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus = (
+  a: any
+): a is AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus =>
+  isAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+    a
+  ) ||
+  isMuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus(a) ||
+  isOsittaisenAmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus(a) ||
+  isYhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus(a)

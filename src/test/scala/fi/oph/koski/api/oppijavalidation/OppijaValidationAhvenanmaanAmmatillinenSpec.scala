@@ -16,6 +16,7 @@ import fi.oph.koski.localization.LocalizedStringImplicits._
 import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.schema._
 import fi.oph.koski.validation.KoskiValidator
+import org.json4s.{JArray, JObject, JString, JValue, jvalue2monadic}
 import org.scalatest.freespec.AnyFreeSpec
 
 import java.time.LocalDate.{of => date}
@@ -39,14 +40,14 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
     suoritukset = List(päätasonSuoritus)
   )
 
-  private def osittainen(osat: List[OsittaisenAmmatillisenTutkinnonOsanSuoritus]) = keskeneräinen(AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(
+  private def osittainen(osat: List[AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus]) = keskeneräinen(AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus(
     koulutusmoduuli = ajoneuvoalanPerustutkinto,
     toimipiste = ålandsYrkesgymnasiumToimipiste,
     suorituskieli = ruotsinKieli,
     osasuoritukset = Some(osat)
   ))
 
-  private def tutkinto(osat: List[AmmatillisenTutkinnonOsanSuoritus]) = keskeneräinen(AhvenanmaanAmmatillisenTutkinnonSuoritus(
+  private def tutkinto(osat: List[AhvenanmaanAmmatillisenTutkinnonOsanSuoritus]) = keskeneräinen(AhvenanmaanAmmatillisenTutkinnonSuoritus(
     koulutusmoduuli = ajoneuvoalanPerustutkinto,
     toimipiste = ålandsYrkesgymnasiumToimipiste,
     suorituskieli = ruotsinKieli,
@@ -80,7 +81,7 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
           arviointi = matemaattisLuonnontieteellinenOsaaminen.arviointi,
           osasuoritukset = osaAlueet(korotettu)
         ),
-        OsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+        AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
           koulutusmoduuli = JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa(),
           osasuoritukset = Some(List(MuidenOpintovalmiuksiaTukevienOpintojenSuoritus(
             koulutusmoduuli = PaikallinenOpintovalmiuksiaTukevaOpinto(PaikallinenKoodi("htm", "Hoitotarpeen määrittäminen"), "Hoitotarpeen määrittäminen"),
@@ -234,6 +235,99 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
       }
       setupOppijaWithOpiskeluoikeus(tunnustettu(rahoituksenPiirissä = false)) {
         verifyResponseStatusOk()
+      }
+    }
+
+    "Lukio-opinnot" - {
+      val lukioOpinto = AhvenanmaanLukioOpintojenSuoritus(
+        koulutusmoduuli = AhvenanmaanPaikallinenLukionOpinto(PaikallinenKoodi("HUTH", "Högskoleförberedande studier"), "Högskoleförberedande utbildningshelhet", Some(LaajuusOsaamispisteissä(5))),
+        arviointi = arviointi("4", date(2025, 12, 12))
+      )
+      val mannerSuomenLukioOpinto = LukioOpintojenSuoritus(
+        koulutusmoduuli = PaikallinenLukionOpinto(PaikallinenKoodi("HUTH", "Högskoleförberedande studier"), "Högskoleförberedande utbildningshelhet", Some(LaajuusOsaamispisteissä(5)), perusteenDiaarinumero = "OPH-2263-2019"),
+        arviointi = arviointi("4", date(2025, 12, 12)),
+        tyyppi = Koodistokoodiviite("ammatillinenlukionopintoja", "suorituksentyyppi")
+      )
+      def tutkinnonLukioOpinnot(opinnot: List[AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus]) =
+        AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(koulutusmoduuli = JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa(), osasuoritukset = Some(opinnot))
+      def osittaisenLukioOpinnot(opinnot: List[AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus]) =
+        AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(koulutusmoduuli = JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa(), osasuoritukset = Some(opinnot))
+      // Luokkahierarkia ei salli väärän alueen lukio-opintoa, joten virheelliset tapaukset muokataan JSONiin.
+      val lukioOpinnonDiaarinumero = "OPH-2263-2019"
+      def lukioOpinnollePerusteenDiaarinumero(oo: Opiskeluoikeus): JValue = makeOppija(defaultHenkilö, List(oo)).transformField {
+        case ("koulutusmoduuli", km: JObject) if km \ "tunniste" \ "koodiarvo" == JString("HUTH") =>
+          ("koulutusmoduuli", JObject(km.obj :+ ("perusteenDiaarinumero" -> JString(lukioOpinnonDiaarinumero))))
+      }
+      def lukioOpinnoltaPoisPerusteenDiaarinumero(oo: Opiskeluoikeus): JValue = makeOppija(defaultHenkilö, List(oo)).removeField {
+        case ("perusteenDiaarinumero", JString(diaarinumero)) => diaarinumero == lukioOpinnonDiaarinumero
+        case _ => false
+      }
+      def tallennettujenLukioOpintojenLuokat = lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.flatMap(_.rekursiivisetOsasuoritukset).collect {
+        case s @ (_: AhvenanmaanLukioOpintojenSuoritus | _: LukioOpintojenSuoritus) => s.getClass.getSimpleName
+      }
+
+      "Tallennetaan ilman perusteen diaarinumeroa Ahvenanmaan luokkana" in {
+        setupOppijaWithOpiskeluoikeus(tutkinto(List(tutkinnonLukioOpinnot(List(lukioOpinto))))) {
+          verifyResponseStatusOk()
+        }
+        tallennettujenLukioOpintojenLuokat should equal(List("AhvenanmaanLukioOpintojenSuoritus"))
+        setupOppijaWithOpiskeluoikeus(osittainen(List(osittaisenLukioOpinnot(List(lukioOpinto))))) {
+          verifyResponseStatusOk()
+        }
+        tallennettujenLukioOpintojenLuokat should equal(List("AhvenanmaanLukioOpintojenSuoritus"))
+      }
+
+      "Perusteen diaarinumeroa ei hyväksytä" in {
+        putOppija(lukioOpinnollePerusteenDiaarinumero(tutkinto(List(tutkinnonLukioOpinnot(List(lukioOpinto)))))) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*perusteenDiaarinumero.*unexpectedProperty.*".r))
+        }
+        putOppija(lukioOpinnollePerusteenDiaarinumero(osittainen(List(osittaisenLukioOpinnot(List(lukioOpinto)))))) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*perusteenDiaarinumero.*unexpectedProperty.*".r))
+        }
+      }
+
+      "Manner-Suomen opiskeluoikeudella lukio-opinto ilman perusteen diaarinumeroa hylätään edelleen" in {
+        val mannerSuomenOpiskeluoikeus = AmmatillinenExampleData.opiskeluoikeus(
+          tutkinto = AmmatillinenExampleData.autoalanPerustutkinnonSuoritus().copy(suoritustapa = AmmatillinenExampleData.suoritustapaReformi),
+          osat = Some(List(AmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
+            koulutusmoduuli = JatkoOpintovalmiuksiaTukeviaOpintojaTutkinnonOsa(),
+            osasuoritukset = Some(List(mannerSuomenLukioOpinto))
+          )))
+        )
+        putOppija(lukioOpinnoltaPoisPerusteenDiaarinumero(mannerSuomenOpiskeluoikeus)) {
+          verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*perusteenDiaarinumero.*missingProperty.*".r))
+        }
+      }
+
+      "Skeemassa manner-Suomen ammatillisen koulutuksen rakenteessa ei ole Ahvenanmaan luokkia eikä päinvastoin" in {
+        val määrittelyt = KoskiSchema.schemaJson \ "definitions"
+        // tunnustettu.osaaminen voi olla minkä tahansa koulutuksen suoritus, joten sitä ei käydä läpi.
+        def viittaukset(json: JValue): List[String] = json match {
+          case JObject(kentät) => kentät.flatMap {
+            case ("tunnustettu", _) => Nil
+            case ("$ref", JString(viittaus)) => List(viittaus.stripPrefix("#/definitions/"))
+            case (_, arvo) => viittaukset(arvo)
+          }
+          case JArray(arvot) => arvot.flatMap(viittaukset)
+          case _ => Nil
+        }
+        def saavutettavat(käsiteltävät: List[String], löydetyt: Set[String]): Set[String] = käsiteltävät match {
+          case Nil => löydetyt
+          case seuraava :: muut =>
+            val uudet = viittaukset(määrittelyt \ seuraava).distinct.filterNot(löydetyt)
+            saavutettavat(uudet ++ muut, löydetyt ++ uudet)
+        }
+
+        val mannerSuomi = saavutettavat(List("ammatillinenopiskeluoikeus"), Set("ammatillinenopiskeluoikeus"))
+        val ahvenanmaa = saavutettavat(List("ahvenanmaanammatillinenopiskeluoikeus"), Set("ahvenanmaanammatillinenopiskeluoikeus"))
+        mannerSuomi should contain("lukioopintojensuoritus")
+        ahvenanmaa should contain("ahvenanmaanlukioopintojensuoritus")
+        mannerSuomi.filter(_.startsWith("ahvenanmaan")) should be(empty)
+        ahvenanmaa should contain noneOf(
+          "lukioopintojensuoritus",
+          "ammatillisentutkinnonosanjatkoopintovalmiuksiatukevienopintojensuoritus",
+          "osittaisenammatillisentutkinnonosanjatkoopintovalmiuksiatukevienopintojensuoritus"
+        )
       }
     }
 

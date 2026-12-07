@@ -187,6 +187,31 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen käyttöliittymä', () => {
       '4'
     )
   })
+
+  test('Lukio-opinto lisätään ilman perustetta', async ({
+    page,
+    oppijaPage,
+    oppijaPageV2
+  }) => {
+    await oppijaPage.goto(ebba)
+    await muokkaa(page)
+
+    await suoritus(page, 'uusi-jatko-opintovalmiuksia').first().click()
+    await page.getByRole('button', { name: 'Lisää lukio-opinto' }).click()
+    const modal = page.locator('.Modal')
+    await modal.locator('input').fill('Högskoleförberedande studier')
+    await expect(modal.getByText('Peruste', { exact: true })).toHaveCount(0)
+    await modal.getByRole('button', { name: 'Lisää' }).click()
+    // Vahvistetulla suorituksella ei saa olla arvioimattomia osia.
+    await valitseArvosana(
+      page,
+      'osasuoritukset.5.properties.osasuoritukset.0.arvosana',
+      '4'
+    )
+    await oppijaPageV2.tallenna()
+
+    await expect(osaRivi(page, 'Högskoleförberedande studier')).toBeVisible()
+  })
 })
 
 test.describe('Ahvenanmaan ammatillinen koulutus kansalaisen näkymässä', () => {

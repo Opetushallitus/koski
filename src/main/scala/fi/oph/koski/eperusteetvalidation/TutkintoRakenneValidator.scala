@@ -34,7 +34,7 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
             HttpStatus.fold {
               validateOsaamisalatJaTutkintonimikkeet(rakenteet, tutkintoSuoritus.osaamisala.toList.flatten.map(_.osaamisala), tutkintoSuoritus.tutkintonimike.toList.flatten)
             }.onSuccess(HttpStatus.fold(suoritus.osasuoritusLista.map {
-              case osaSuoritus: AmmatillisenTutkinnonOsanSuoritus =>
+              case osaSuoritus: MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsanSuoritus =>
                 HttpStatus.fold(osaSuoritus.koulutusmoduuli match {
                   case osa: ValtakunnallinenTutkinnonOsa =>
                     HttpStatus.fold(
@@ -91,7 +91,7 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
             }.onSuccess(
               HttpStatus.fold(
                 suoritus.osasuoritukset.toList.flatten.map {
-                  case osaSuoritus: OsittaisenAmmatillisenTutkinnonOsanSuoritus =>
+                  case osaSuoritus: MannerSuomenTaiAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus =>
                     HttpStatus.fold(osaSuoritus.koulutusmoduuli match {
                       case osa: ValtakunnallinenTutkinnonOsa =>
                         HttpStatus.fold(

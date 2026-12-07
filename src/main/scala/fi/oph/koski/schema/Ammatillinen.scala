@@ -458,11 +458,11 @@ trait MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus e
 }
 
 trait MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonSuoritus extends MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus {
-  override def osasuoritukset: Option[List[AmmatillisenTutkinnonOsanSuoritus]] = None
+  override def osasuoritukset: Option[List[MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsanSuoritus]] = None
 }
 
 trait MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus extends MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsittainenTaiKokoSuoritus {
-  override def osasuoritukset: Option[List[OsittaisenAmmatillisenTutkinnonOsanSuoritus]] = None
+  override def osasuoritukset: Option[List[MannerSuomenTaiAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus]] = None
   def korotettuOpiskeluoikeusOid: Option[String]
 }
 
@@ -527,11 +527,15 @@ trait TutkinnonOsanSuoritus extends Suoritus
   override def ryhmittelytekijä: Option[String] = tutkinnonOsanRyhmä.map(_.toString)
 }
 
-trait AmmatillisenTutkinnonOsanSuoritus extends MahdollisestiToiseenTutkintoonLiittyväTutkinnonOsanSuoritus {
+trait MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsanSuoritus extends MahdollisestiToiseenTutkintoonLiittyväTutkinnonOsanSuoritus
+
+trait MannerSuomenTaiAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus extends MahdollisestiToiseenTutkintoonLiittyväTutkinnonOsanSuoritus
+
+trait AmmatillisenTutkinnonOsanSuoritus extends MannerSuomenTaiAhvenanmaanAmmatillisenTutkinnonOsanSuoritus {
   def toimipisteellä(toimipiste: OrganisaatioWithOid): AmmatillisenTutkinnonOsanSuoritus = lens[AmmatillisenTutkinnonOsanSuoritus].field[Option[OrganisaatioWithOid]]("toimipiste").set(this)(Some(toimipiste))
 }
 
-trait OsittaisenAmmatillisenTutkinnonOsanSuoritus extends MahdollisestiToiseenTutkintoonLiittyväTutkinnonOsanSuoritus
+trait OsittaisenAmmatillisenTutkinnonOsanSuoritus extends MannerSuomenTaiAhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus
 
 trait MahdollisestiToiseenTutkintoonLiittyväTutkinnonOsanSuoritus extends TutkinnonOsanSuoritus with MahdollisestiToiseenTutkintoonLiittyvä
 
@@ -571,6 +575,7 @@ case class YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus(
   override val osasuoritukset: Option[List[YhteisenTutkinnonOsanOsaAlueenSuoritus]] = None,
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillisentutkinnonosa", koodistoUri = "suorituksentyyppi"),
 ) extends OsittaisenAmmatillisenTutkinnonOsanSuoritus
+  with AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus
   with MahdollisestiToimipisteellinen
   with YhteisenTutkinnonOsanSuoritus {
   override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus =
@@ -601,6 +606,7 @@ case class MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus(
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillisentutkinnonosa", koodistoUri = "suorituksentyyppi"),
   korotettu: Option[Koodistokoodiviite] = None
 ) extends OsittaisenAmmatillisenTutkinnonOsanSuoritus
+  with AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus
   with MahdollisestiToimipisteellinen
   with Korotuksellinen {
   override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus =
@@ -638,7 +644,8 @@ case class OsittaisenAmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus(
   override val osasuoritukset: Option[List[KorkeakouluopintojenSuoritus]] = None,
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillisentutkinnonosa", koodistoUri = "suorituksentyyppi")
 ) extends KorkeakouluopintoSuoritus
-  with OsittaisenAmmatillisenTutkinnonOsanSuoritus {
+  with OsittaisenAmmatillisenTutkinnonOsanSuoritus
+  with AhvenanmaanOsittaisenAmmatillisenTutkinnonOsanSuoritus {
   override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): OsittaisenAmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus = {
     if (lisätiedot.toList.flatten.nonEmpty) {
       throw new InternalError("withLisätiedot-metodia, joka palauttaa objektin muokkaamatta sitä, kutsuttiin listalla lisätietoja")
@@ -721,6 +728,7 @@ case class YhteisenAmmatillisenTutkinnonOsanSuoritus(
   override val osasuoritukset: Option[List[YhteisenTutkinnonOsanOsaAlueenSuoritus]] = None,
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillisentutkinnonosa", koodistoUri = "suorituksentyyppi")
 ) extends AmmatillisenTutkinnonOsanSuoritus
+  with AhvenanmaanAmmatillisenTutkinnonOsanSuoritus
   with MahdollisestiToimipisteellinen
   with YhteisenTutkinnonOsanSuoritus {
   override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): YhteisenAmmatillisenTutkinnonOsanSuoritus =
@@ -748,6 +756,7 @@ case class MuunAmmatillisenTutkinnonOsanSuoritus(
   override val osasuoritukset: Option[List[AmmatillisenTutkinnonOsaaPienemmänKokonaisuudenSuoritus]] = None,
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillisentutkinnonosa", koodistoUri = "suorituksentyyppi")
 ) extends AmmatillisenTutkinnonOsanSuoritus
+  with AhvenanmaanAmmatillisenTutkinnonOsanSuoritus
   with MahdollisestiToimipisteellinen {
   override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): MuunAmmatillisenTutkinnonOsanSuoritus =
     shapeless.lens[MuunAmmatillisenTutkinnonOsanSuoritus].field[Option[List[AmmatillisenTutkinnonOsanLisätieto]]]("lisätiedot").set(this)(lisätiedot)
@@ -784,7 +793,8 @@ case class AmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus(
   override val osasuoritukset: Option[List[KorkeakouluopintojenSuoritus]] = None,
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ammatillisentutkinnonosa", koodistoUri = "suorituksentyyppi")
 ) extends KorkeakouluopintoSuoritus
-  with AmmatillisenTutkinnonOsanSuoritus {
+  with AmmatillisenTutkinnonOsanSuoritus
+  with AhvenanmaanAmmatillisenTutkinnonOsanSuoritus {
   override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): AmmatillisenTutkinnonOsanKorkeakouluopintoSuoritus = {
     if (lisätiedot.toList.flatten.nonEmpty) {
       throw new InternalError("withLisätiedot-metodia, joka palauttaa objektin muokkaamatta sitä, kutsuttiin listalla lisätietoja")
@@ -1037,6 +1047,7 @@ case class MuidenOpintovalmiuksiaTukevienOpintojenSuoritus(
   with Vahvistukseton
   with MahdollisestiSuorituskielellinen
   with YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
+  with AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
   with AmmatillisenTutkinnonOsanLisätiedollinen
   with Korotuksellinen {
   override def withLisätiedot(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]): MuidenOpintovalmiuksiaTukevienOpintojenSuoritus =
@@ -1152,6 +1163,7 @@ case class YhteisenTutkinnonOsanOsaAlueenSuoritus(
   with PakollisenTaiValinnaisenSuoritus
   with ValmaKoulutuksenOsanTaiOsanOsaAlueenSuoritus
   with YhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
+  with AhvenanmaanYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
   with TutkinnonOsaaPienemmistäKokonaisuuksistaKoostuvanSuorituksenOsasuoritus
   with MuuAmmatillinenOsasuoritus
   with AmmatillisenTutkinnonOsanLisätiedollinen
