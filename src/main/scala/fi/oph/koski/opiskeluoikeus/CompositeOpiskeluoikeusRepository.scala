@@ -12,7 +12,7 @@ import fi.oph.koski.schema.Henkilö.Oid
 import fi.oph.koski.schema.{KoskeenTallennettavaOpiskeluoikeus, LähdejärjestelmäId, LähdejärjestelmäkytkennänPurkaminen, LähdejärjestelmäkytkentäPurettavissa, Opiskeluoikeus}
 import fi.oph.koski.turvakielto.TurvakieltoService
 import fi.oph.koski.virta.VirtaError
-import fi.oph.koski.util.{Futures, WithWarnings}
+import fi.oph.koski.util.{Futures, Timer, WithWarnings}
 import fi.oph.koski.validation.LahdejarjestelmakytkennanPurkaminenValidation
 
 import scala.concurrent.Future
@@ -55,6 +55,15 @@ class CompositeOpiskeluoikeusRepository(main: KoskiOpiskeluoikeusRepository, vir
   ): Either[HttpStatus, CreateOrUpdateResult] =
     withErrorLogging(() => main.createOrUpdate(oppijaOid, opiskeluoikeus, allowUpdate, allowDeleteCompleted, skipValidations, oppijanKaikkiOidit))
 
+  // Logs how long the task waited for a free thread in the global pool; the repositories' own timings start only after that.
+  private def futureWithQueueTiming[T](blockname: String)(body: => T): Future[T] = {
+    val queueTimer = new Timer(s"$blockname queue", thresholdMs = 50, getClass)
+    Future {
+      queueTimer.complete(())
+      body
+    }
+  }
+
   def mapFailureToVirtaUnavailable(result: Try[Seq[Opiskeluoikeus]], oid: String): Try[WithWarnings[Seq[Opiskeluoikeus]]] = {
     result match {
       case Failure(exception) if VirtaError.isExpectedFailure(exception) =>
@@ -78,7 +87,7 @@ class CompositeOpiskeluoikeusRepository(main: KoskiOpiskeluoikeusRepository, vir
     val oid = tunnisteet.oid
 
     val mainResult = withErrorLogging(() => main.findByOppijaOids(tunnisteet.oid :: tunnisteet.linkitetytOidit))
-    val ytrResultFuture = Future { if (useYtr) ytr.findByOppija(tunnisteet) else Nil }.transform(mapFailureToYtrUnavailable(_, oid))
+    val ytrResultFuture = futureWithQueueTiming("ytr findByOppija") { if (useYtr) ytr.findByOppija(tunnisteet) else Nil }.transform(mapFailureToYtrUnavailable(_, oid))
     val ytrResult = Futures.await(ytrResultFuture)
 
     val virtaResultFuture = {
@@ -89,7 +98,7 @@ class CompositeOpiskeluoikeusRepository(main: KoskiOpiskeluoikeusRepository, vir
         case _ => false
       }
 
-      Future { if (useVirta) virta.findByOppija(if (isRealHetu) { tunnisteet } else { tunnisteet.ilmanHetua }) else Nil }.transform(mapFailureToVirtaUnavailable(_, oid))
+      futureWithQueueTiming("virta findByOppija") { if (useVirta) virta.findByOppija(if (isRealHetu) { tunnisteet } else { tunnisteet.ilmanHetua }) else Nil }.transform(mapFailureToVirtaUnavailable(_, oid))
     }
     val virtaResult = Futures.await(virtaResultFuture)
     WithWarnings(mainResult ++ virtaResult.getIgnoringWarnings ++ ytrResult.getIgnoringWarnings, virtaResult.warnings ++ ytrResult.warnings)
@@ -97,8 +106,8 @@ class CompositeOpiskeluoikeusRepository(main: KoskiOpiskeluoikeusRepository, vir
 
   def findByCurrentUser(tunnisteet: HenkilönTunnisteet)(implicit user: KoskiSpecificSession): WithWarnings[Seq[Opiskeluoikeus]] = {
     val oid = tunnisteet.oid
-    val virtaResultFuture = Future { virta.findByCurrentUser(tunnisteet) }.transform(mapFailureToVirtaUnavailable(_, oid))
-    val ytrResultFuture = Future { ytr.findByCurrentUser(tunnisteet) }.transform(mapFailureToYtrUnavailable(_, oid))
+    val virtaResultFuture = futureWithQueueTiming("virta findByCurrentUser") { virta.findByCurrentUser(tunnisteet) }.transform(mapFailureToVirtaUnavailable(_, oid))
+    val ytrResultFuture = futureWithQueueTiming("ytr findByCurrentUser") { ytr.findByCurrentUser(tunnisteet) }.transform(mapFailureToYtrUnavailable(_, oid))
     val mainResult = main.findByCurrentUserOids(tunnisteet.oid :: tunnisteet.linkitetytOidit)
     val virtaResult = Futures.await(virtaResultFuture)
     val ytrResult = Futures.await(ytrResultFuture)
@@ -107,8 +116,8 @@ class CompositeOpiskeluoikeusRepository(main: KoskiOpiskeluoikeusRepository, vir
 
   def findHuollettavaByOppija(tunnisteet: HenkilönTunnisteet)(implicit user: KoskiSpecificSession): WithWarnings[Seq[Opiskeluoikeus]] = {
     val oid = tunnisteet.oid
-    val virtaResultFuture = Future { virta.findHuollettavaByOppija(tunnisteet) }.transform(mapFailureToVirtaUnavailable(_, oid))
-    val ytrResultFuture = Future { ytr.findHuollettavaByOppija(tunnisteet) }.transform(mapFailureToYtrUnavailable(_, oid))
+    val virtaResultFuture = futureWithQueueTiming("virta findHuollettavaByOppija") { virta.findHuollettavaByOppija(tunnisteet) }.transform(mapFailureToVirtaUnavailable(_, oid))
+    val ytrResultFuture = futureWithQueueTiming("ytr findHuollettavaByOppija") { ytr.findHuollettavaByOppija(tunnisteet) }.transform(mapFailureToYtrUnavailable(_, oid))
     val mainResult = main.findHuollettavaByOppijaOids(tunnisteet.oid :: tunnisteet.linkitetytOidit)
     val virtaResult = Futures.await(virtaResultFuture)
     val ytrResult = Futures.await(ytrResultFuture)
