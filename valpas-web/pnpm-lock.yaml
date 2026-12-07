@@ -2248,8 +2248,8 @@ packages:
     resolution: {integrity: sha512-ts6Wi+2j3jQjqi70w5AlN8DFnkSwC+MqmxEzdEALB2qXZYV3X/b1CTfgPLGJNMeAWxdPfU8FO1ms3NUfaHCPYg==}
     engines: {node: '>=10'}
 
-  get-tsconfig@4.14.4:
-    resolution: {integrity: sha512-4Iu8LtDLsJIvPG4IjvRK55uGLRk1AxQnGkdGI7IOUDIPqgrJ9ng6lNg3vd6536/i/SqNFIyzPxWge/VRshtSxg==}
+  get-tsconfig@4.14.5:
+    resolution: {integrity: sha512-UwWsKQEj4xcsIHCqgU6QEeuPC34yKkcYx1P65CbdOZF+Av9lLanMlYvexwNT/ZFcKi9Is5w/GPUOfxWMFXvEQQ==}
 
   get-user-locale@3.0.1:
     resolution: {integrity: sha512-UqehVpDCnfyVFimMQ4suwCV0vZBDvYe2MyfyR1Qbn3jW7zJle9R7/0g8MEPqxqWiWDgu+oDZuOuK9w4F9Rau4g==}
@@ -5591,7 +5591,7 @@ snapshots:
 
   eslint-import-context@0.1.9(unrs-resolver@1.13.0):
     dependencies:
-      get-tsconfig: 4.14.4
+      get-tsconfig: 4.14.5
       stable-hash-x: 0.2.0
     optionalDependencies:
       unrs-resolver: 1.13.0
@@ -5782,7 +5782,7 @@ snapshots:
 
   get-stream@6.0.1: {}
 
-  get-tsconfig@4.14.4:
+  get-tsconfig@4.14.5:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
