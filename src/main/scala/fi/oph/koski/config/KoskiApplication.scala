@@ -33,13 +33,13 @@ import fi.oph.koski.perustiedot.{OpiskeluoikeudenPerustiedotIndexer, Opiskeluoik
 import fi.oph.koski.pulssi.{KoskiPulssi, PrometheusRepository}
 import fi.oph.koski.raportointikanta.{Public, RaportointiDatabase, RaportointikantaService}
 import fi.oph.koski.schedule.{KoskiScheduledTasks, PerustiedotManualSyncScheduler, PerustiedotSyncScheduler, WorkerLeaseRepository}
-import fi.oph.koski.sdg.SdgService
-import fi.oph.koski.kela.KelaService
-import fi.oph.koski.migri.{MigriOppijaService, MigriService, MockMigriService, RemoteMigriService}
-import fi.oph.koski.valvira.ValviraService
-import fi.oph.koski.ytl.YtlService
-import fi.oph.koski.suomifi.SuomiFiService
-import fi.oph.koski.hsl.HslService
+import fi.oph.koski.luovutuspalvelu.sdg.SdgService
+import fi.oph.koski.luovutuspalvelu.kela.KelaService
+import fi.oph.koski.luovutuspalvelu.migri.{MigriOppijaService, MigriService, MockMigriService, RemoteMigriService}
+import fi.oph.koski.luovutuspalvelu.valvira.ValviraService
+import fi.oph.koski.luovutuspalvelu.ytl.YtlService
+import fi.oph.koski.luovutuspalvelu.suomifi.SuomiFiService
+import fi.oph.koski.luovutuspalvelu.hsl.HslService
 import fi.oph.koski.sso.{CasOppijaCreationService, CasService, KoskiSessionRepository, SSOConfig}
 import fi.oph.koski.suoritetuttutkinnot.SuoritetutTutkinnotService
 import fi.oph.koski.suoritusjako.{SuoritusjakoRepository, SuoritusjakoService}

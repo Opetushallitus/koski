@@ -2,13 +2,13 @@ package fi.oph.koski.schema
 
 import fi.oph.koski.ehoks.EhoksOppija
 import fi.oph.koski.hakemuspalvelu.HakemuspalveluOppija
-import fi.oph.koski.kela.KelaOppija
 import fi.oph.koski.kios.KiosOppija
-import fi.oph.koski.hsl.HslResponse
-import fi.oph.koski.migri.MigriOppija
-import fi.oph.koski.sdg.SdgOppija
-import fi.oph.koski.valvira.ValviraOppija
-import fi.oph.koski.ytl.YtlOppija
+import fi.oph.koski.luovutuspalvelu.hsl.HslResponse
+import fi.oph.koski.luovutuspalvelu.kela.KelaOppija
+import fi.oph.koski.luovutuspalvelu.migri.MigriOppija
+import fi.oph.koski.luovutuspalvelu.sdg.SdgOppija
+import fi.oph.koski.luovutuspalvelu.valvira.ValviraOppija
+import fi.oph.koski.luovutuspalvelu.ytl.YtlOppija
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot, OmaDataOAuth2SuoritetutTutkinnot}
 import fi.oph.koski.schema.annotation.KoodistoKoodiarvo
 import fi.oph.scalaschema._
