@@ -65,15 +65,19 @@ export const raportinOrganisaatiot = (
     })
     .filter((organisaatio) => organisaatio.visible)
 
+const ostopalvelunOid = 'OSTOPALVELUTAIPALVELUSETELI'
+
 export const kaikkiOrganisaatiot = (
   organisaatiot: RaportinOrganisaatio[]
 ): NäkyväOrganisaatio[] =>
-  organisaatiot.map((organisaatio) => ({
-    ...organisaatio,
-    children: kaikkiOrganisaatiot(organisaatio.children),
-    selectable: true,
-    visible: true
-  }))
+  organisaatiot
+    .filter((organisaatio) => organisaatio.oid !== ostopalvelunOid)
+    .map((organisaatio) => ({
+      ...organisaatio,
+      children: kaikkiOrganisaatiot(organisaatio.children),
+      selectable: true,
+      visible: true
+    }))
 
 const raporttityypinOrganisaatiot = (
   raporttityyppi: string,
@@ -104,7 +108,9 @@ export const esivalitseOrganisaatio = (
   valittu: NäkyväOrganisaatio | undefined
 ): NäkyväOrganisaatio | undefined => {
   if (raportti.visibleForAllOrgs) {
-    return valittu
+    return valittu && sisältääOrganisaation(raportti.organisaatiot, valittu.oid)
+      ? valittu
+      : undefined
   }
   const valittavat = raporttityypinOrganisaatiot(
     raportti.id,
