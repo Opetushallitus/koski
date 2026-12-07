@@ -6,7 +6,7 @@ import fi.oph.koski.util.ChainingSyntax._
 import fi.oph.koski.valpas.log.ValpasAuditLog.auditLogOppivelvollisuusrekisteriLuovutus
 import fi.oph.koski.valpas.servlet.ValpasApiServlet
 import fi.oph.koski.valpas.valpasuser.RequiresValpasYtlSession
-import fi.oph.koski.ytl.YtlRequest
+import fi.oph.koski.luovutuspalvelu.ytl.YtlRequest
 
 class ValpasYtlServlet(implicit val application: KoskiApplication) extends ValpasApiServlet with NoCache with RequiresValpasYtlSession {
   private val ytlService = new ValpasYtlService(application)
