@@ -1081,7 +1081,11 @@ const SuullisenKielitaidonKokeetRow: React.FC<{
                     </TestIdText>
                   </KeyValueRow>
                   {koe.kuvaus && (
-                    <KeyValueRow localizableLabel="Kuvaus" innerKeyValueTable>
+                    <KeyValueRow
+                      localizableLabel="Kuvaus"
+                      innerKeyValueTable
+                      className="LukionSuorituksenTiedot__kuvausRivi"
+                    >
                       <TestIdText id="kuvaus">{t(koe.kuvaus)}</TestIdText>
                     </KeyValueRow>
                   )}
@@ -1325,7 +1329,11 @@ const LukiodiplomitRow: React.FC<{
                     </TestIdText>
                   </KeyValueRow>
                   {diplomi.kuvaus && (
-                    <KeyValueRow localizableLabel="Kuvaus" innerKeyValueTable>
+                    <KeyValueRow
+                      localizableLabel="Kuvaus"
+                      innerKeyValueTable
+                      className="LukionSuorituksenTiedot__kuvausRivi"
+                    >
                       <TestIdText id="kuvaus">{t(diplomi.kuvaus)}</TestIdText>
                     </KeyValueRow>
                   )}
