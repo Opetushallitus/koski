@@ -39,7 +39,10 @@ class OmaDataOAuth2ResourceServerServlet(implicit val application: KoskiApplicat
       allowedScopes = koskiSession.omaDataOAuth2Scopes
     ) match {
       case Right(AccessTokenInfo(_, tokenExpirationTime, oppijaOid, scope)) =>
-        renderOpinnot(oppijaOid, scope, tokenExpirationTime.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
+        val opiskeluoikeudetScope = scope.split(" ").filter(_.startsWith("OPISKELUOIKEUDET_")).mkString(" ")
+        timed(s"${koskiSession.user.username} $opiskeluoikeudetScope", thresholdMs = 0) {
+          renderOpinnot(oppijaOid, scope, tokenExpirationTime.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
+        }
       case Left(error) =>
         val errorResult = error.getAccessTokenErrorResponse
         renderErrorWithStatus(errorResult, errorResult.httpStatus)
