@@ -551,7 +551,7 @@ const OmanÄidinkielenOpintojenOsasuorituksetViewTable: React.FC<{
       <thead>
         <tr>
           <th className="LukionOmanÄidinkielenOpinnot__kurssi">
-            {t('Kurssi')}
+            {t('Osasuoritus')}
           </th>
           <th className="LukionOmanÄidinkielenOpinnot__suorituskieli">
             {t('Suorituskieli')}
@@ -578,8 +578,10 @@ const OmanÄidinkielenOpintojenOsasuorituksetViewTable: React.FC<{
                   </TestIdText>
                 </span>
                 <div className="LukionOmanÄidinkielenOpinnot__pieniTieto">
-                  {t('Laajuus')}
-                  {': '}
+                  <span className="LukionOmanÄidinkielenOpinnot__pieniTietoLabel">
+                    {t('Laajuus')}
+                    {': '}
+                  </span>
                   <TestIdText id="laajuus">
                     {osasuoritus.koulutusmoduuli.laajuus.arvo}{' '}
                     {t(osasuoritus.koulutusmoduuli.laajuus.yksikkö.lyhytNimi)}
@@ -597,15 +599,19 @@ const OmanÄidinkielenOpintojenOsasuorituksetViewTable: React.FC<{
                 {paras && (
                   <>
                     <div className="LukionOmanÄidinkielenOpinnot__pieniTieto">
-                      {t('Arvosana')}
-                      {': '}
+                      <span className="LukionOmanÄidinkielenOpinnot__pieniTietoLabel">
+                        {t('Arvosana')}
+                        {': '}
+                      </span>
                       <TestIdText id="arvosana.value">
                         {paras.arvosana.koodiarvo}
                       </TestIdText>
                     </div>
                     <div className="LukionOmanÄidinkielenOpinnot__pieniTieto">
-                      {t('Arviointipäivä')}
-                      {': '}
+                      <span className="LukionOmanÄidinkielenOpinnot__pieniTietoLabel">
+                        {t('Arviointipäivä')}
+                        {': '}
+                      </span>
                       <TestIdText id="arviointipäivä.value">
                         {ISO2FinnishDate(paras.päivä)}
                       </TestIdText>
