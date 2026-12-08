@@ -920,12 +920,12 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "description:IBO:n myöntämän IB-tutkinnon (IB Diploma)...",
+    "key": "description:IB Diploma (IBO) examination session,...",
     "locale": "en",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Right to study for the IB qualification (IB Diploma) awarded by the IBO. The data is imported from the results file of the IBO's IBIS system."
+    "value": "IB Diploma (IBO) examination session, held twice a year: May and November"
   },
   {
     "accesscount": null,
@@ -936,12 +936,12 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "description:IB-tutkintokerta (examination session), joita on...",
+    "key": "description:IBO:n (International Baccalaureate Organization) myöntämä...",
     "locale": "en",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "IB examination session, held twice a year: May and November"
+    "value": "IB Diploma awarded by the IBO (International Baccalaureate Organization). The data is imported from the results file of the IBO's IBIS system."
   },
   {
     "accesscount": null,
@@ -2045,7 +2045,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "The candidate's IBO identifier is abc123. They have an approved IB Diploma and component results in eight subjects, including EE and TOK."
+    "value": "The candidate's IBO identifier is abc123. They have an approved IB Diploma (IBO) and component results in eight subjects, including EE and TOK."
   },
   {
     "accesscount": null,
@@ -2061,7 +2061,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Import IB Diploma study rights from an IBO IBIS results file.\nPreview the file first. The preview checks the rows without saving them.\nThe import saves the accepted rows and leaves the rejected rows unsaved.\nAn existing IB Diploma study right will be updated with the new import.\nThe learner is identified by the IBO identifier (PERSONAL CODE). The learner must have an IB education or International School study right in Koski with the same identifier."
+    "value": "Import IB Diploma (IBO) study rights from an IBO IBIS results file.\nPreview the file first. The preview checks the rows without saving them.\nThe import saves the accepted rows and leaves the rejected rows unsaved.\nAn existing IB Diploma (IBO) study right will be updated with the new import.\nThe learner is identified by the IBO identifier (PERSONAL CODE). The learner must have an IB education or International School study right in Koski with the same identifier."
   },
   {
     "accesscount": null,
@@ -14712,6 +14712,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "description:IB Diploma (IBO) examination session,...",
+    "locale": "fi",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "IB Diploma (IBO) examination session, joita on vuosittain kaksi: toukokuu ja marraskuu"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "description:ib laajuus opintopisteet kursseista",
     "locale": "fi",
     "modified": null,
@@ -14808,12 +14824,12 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "description:IBO:n myöntämän IB-tutkinnon (IB Diploma)...",
+    "key": "description:IBO:n (International Baccalaureate Organization) myöntämä...",
     "locale": "fi",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "IBO:n myöntämän IB-tutkinnon (IB Diploma) opiskeluoikeus. Tiedot tuodaan IBO:n IBIS-järjestelmän tulostiedostosta."
+    "value": "IBO:n (International Baccalaureate Organization) myöntämä IB Diploma. Tiedot tuodaan IBO:n IBIS-järjestelmän tulostiedostosta."
   },
   {
     "accesscount": null,
@@ -14878,22 +14894,6 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "IB-tutkinnon tunnistetiedot"
-  },
-  {
-    "accesscount": null,
-    "accessed": null,
-    "category": "koski",
-    "created": null,
-    "createdBy": "anonymousUser",
-    "description": null,
-    "force": null,
-    "id": null,
-    "key": "description:IB-tutkintokerta (examination session), joita on...",
-    "locale": "fi",
-    "modified": null,
-    "modifiedBy": "anonymousUser",
-    "namespace": "koski",
-    "value": "IB-tutkintokerta (examination session), joita on vuosittain kaksi: toukokuu ja marraskuu"
   },
   {
     "accesscount": null,
@@ -26765,7 +26765,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Kandidaatin IBO-tunniste on abc123. Hänellä on hyväksytty IB Diploman suoritus ja osasuoritukset kahdeksasta oppiaineesta, joihin sisältyvät EE ja TOK."
+    "value": "Kandidaatin IBO-tunniste on abc123. Hänellä on hyväksytty IB Diploman (IBO) suoritus ja osasuoritukset kahdeksasta oppiaineesta, joihin sisältyvät EE ja TOK."
   },
   {
     "accesscount": null,
@@ -26781,7 +26781,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Tuo IB Diploma -opiskeluoikeudet IBO:n IBIS-tulostiedostosta.\nEsikatsele tiedosto ensin. Esikatselu tarkistaa rivit tallentamatta niitä.\nTuonti tallentaa hyväksytyt rivit ja jättää hylätyt rivit tallentamatta.\nOlemassa oleva IB Diploman opiskeluoikeus päivitetään uuden tuonnin myötä.\nOppija tunnistetaan IBO-tunnisteesta (PERSONAL CODE). Oppijalla on oltava Koskessa IB-koulutuksen tai International schoolin opiskeluoikeus samalla tunnisteella."
+    "value": "Tuo IB Diploman (IBO) opiskeluoikeudet IBO:n IBIS-tulostiedostosta.\nEsikatsele tiedosto ensin. Esikatselu tarkistaa rivit tallentamatta niitä.\nTuonti tallentaa hyväksytyt rivit ja jättää hylätyt rivit tallentamatta.\nOlemassa oleva IB Diploman (IBO) opiskeluoikeus päivitetään uuden tuonnin myötä.\nOppija tunnistetaan IBO-tunnisteesta (PERSONAL CODE). Oppijalla on oltava Koskessa IB-koulutuksen tai International schoolin opiskeluoikeus samalla tunnisteella."
   },
   {
     "accesscount": null,
@@ -66264,6 +66264,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "description:IB Diploma (IBO) examination session,...",
+    "locale": "sv",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "IB Diploma (IBO) examination session, som ordnas två gånger om året: i maj och november"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "description:ib laajuus opintopisteet kursseista",
     "locale": "sv",
     "modified": null,
@@ -66360,12 +66376,12 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "description:IBO:n myöntämän IB-tutkinnon (IB Diploma)...",
+    "key": "description:IBO:n (International Baccalaureate Organization) myöntämä...",
     "locale": "sv",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Studierätt för IB-examen (IB Diploma) utfärdad av IBO. Uppgifterna importeras från resultatfilen i IBO:s IBIS-system."
+    "value": "IB Diploma utfärdad av IBO (International Baccalaureate Organization). Uppgifterna importeras från resultatfilen i IBO:s IBIS-system."
   },
   {
     "accesscount": null,
@@ -66430,22 +66446,6 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Identifikationsuppgifter för IB-examen"
-  },
-  {
-    "accesscount": null,
-    "accessed": null,
-    "category": "koski",
-    "created": null,
-    "createdBy": "anonymousUser",
-    "description": null,
-    "force": null,
-    "id": null,
-    "key": "description:IB-tutkintokerta (examination session), joita on...",
-    "locale": "sv",
-    "modified": null,
-    "modifiedBy": "anonymousUser",
-    "namespace": "koski",
-    "value": "IB-examenstillfälle (examination session), som ordnas två gånger om året: i maj och november"
   },
   {
     "accesscount": null,
@@ -78317,7 +78317,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Kandidatens IBO-identifierare är abc123. Kandidaten har en godkänd IB Diploma-examen och delprestationer i åtta läroämnen, inklusive EE och TOK."
+    "value": "Kandidatens IBO-identifierare är abc123. Kandidaten har en godkänd IB Diploma (IBO) -examen och delprestationer i åtta läroämnen, inklusive EE och TOK."
   },
   {
     "accesscount": null,
@@ -78333,7 +78333,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Importera studierätter för IB Diploma från IBO:s IBIS-resultatfil.\nFörhandsgranska filen först. Förhandsgranskningen kontrollerar raderna utan att spara dem.\nImporten sparar de godkända raderna och lämnar de underkända raderna osparade.\nEn befintlig studierätt för IB Diploma uppdateras i samband med en ny import.\nDen studerande identifieras med IBO-identifieraren (PERSONAL CODE). Den studerande måste i Koski ha en studierätt för IB-utbildning eller International school med samma identifierare."
+    "value": "Importera studierätter för IB Diploma (IBO) från IBO:s IBIS-resultatfil.\nFörhandsgranska filen först. Förhandsgranskningen kontrollerar raderna utan att spara dem.\nImporten sparar de godkända raderna och lämnar de underkända raderna osparade.\nEn befintlig studierätt för IB Diploma (IBO) uppdateras i samband med en ny import.\nDen studerande identifieras med IBO-identifieraren (PERSONAL CODE). Den studerande måste i Koski ha en studierätt för IB-utbildning eller International school med samma identifierare."
   },
   {
     "accesscount": null,
