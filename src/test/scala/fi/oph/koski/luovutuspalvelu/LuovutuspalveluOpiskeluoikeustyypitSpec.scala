@@ -6,7 +6,7 @@ import fi.oph.koski.documentation.Examples
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.luovutuspalvelu.hsl.opiskeluoikeus.HslOpiskeluoikeus
 import fi.oph.koski.luovutuspalvelu.kela.KelaOppija
-import fi.oph.koski.luovutuspalvelu.migri.ConvertMigriSchema
+import fi.oph.koski.luovutuspalvelu.migri.{ConvertMigriSchema, MigriSchema}
 import fi.oph.koski.luovutuspalvelu.sdg.SdgSchema
 import fi.oph.koski.luovutuspalvelu.suomifi.SuomiFiService
 import fi.oph.koski.luovutuspalvelu.valvira.ValviraRepository
@@ -105,7 +105,7 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
     "Migri" in {
       val henkilö = KoskiApplicationForTests.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(KoskiSpecificMockOppijat.ammattilainen)
       esimerkkienTyypit(oo =>
-        ConvertMigriSchema.migriäKiinnostavaOpiskeluoikeus(oo) || ConvertMigriSchema.convertYki(henkilö, List(oo)).isDefined
+        MigriSchema.palautettavatOpiskeluoikeustyypit.contains(oo.tyyppi.koodiarvo) || ConvertMigriSchema.convertYki(henkilö, List(oo)).isDefined
       ) should equal(palautettavat("Migri"))
     }
     "OmaData OAuth2 SUORITETUT_TUTKINNOT" in {
