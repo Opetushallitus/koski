@@ -3,6 +3,9 @@ import { expect, nodeText, test } from './schema-viewer-base'
 const viewer = (hash: string, schema = 'migri-oppija-schema.json') =>
   `/koski/json-schema-viewer/?schema=${schema}#viewer-page?${hash}`
 
+// Migrin opiskeluoikeudet ovat tyypeittäin anyOf-haaroja; polut nimeävät ammatillisen haaran.
+const ammatillinen = 'opiskeluoikeudet.Migri ammatillinen opiskeluoikeus'
+
 
 test.describe('JSON Schema Viewer deep links', () => {
   test('v= nimipolulla avaa ja valitsee solmun', async ({ page }) => {
@@ -14,18 +17,16 @@ test.describe('JSON Schema Viewer deep links', () => {
   })
 
   test('v= vanhalla indeksipolulla toimii edelleen', async ({ page }) => {
-    await page.goto(viewer('v=1-0'))
+    await page.goto(viewer('v=1-0-0'))
 
     await expect(page.locator('.node.focus text')).toHaveText(
-      /^Migri opiskeluoikeus/
+      /^Migri .*opiskeluoikeus/
     )
   })
 
-  test('nimipolku voi nimetä abstraktin välisolmun', async ({ page }) => {
+  test('nimipolku voi nimetä anyOf-haaran', async ({ page }) => {
     await page.goto(
-      viewer(
-        'v=opiskeluoikeudet.Migri opiskeluoikeus.lisätiedot.koulutusvienti'
-      )
+      viewer(`v=${ammatillinen}.lisätiedot.koulutusvienti`)
     )
 
     await expect(nodeText(page, 'koulutusvienti').locator('..')).toHaveClass(
@@ -35,7 +36,7 @@ test.describe('JSON Schema Viewer deep links', () => {
 
   test('open= avaa useita polkuja', async ({ page }) => {
     await page.goto(
-      viewer('open=opiskeluoikeudet.tila.opiskeluoikeusjaksot,henkilö')
+      viewer(`open=${ammatillinen}.tila.opiskeluoikeusjaksot,henkilö`)
     )
 
     await expect(nodeText(page, 'alku')).toBeVisible()
@@ -46,7 +47,7 @@ test.describe('JSON Schema Viewer deep links', () => {
   test('mark= korostaa solmut ja avaa niiden vanhemmat', async ({ page }) => {
     await page.goto(
       viewer(
-        'mark=opiskeluoikeudet.lisätiedot.koulutusvienti,opiskeluoikeudet.tila.opiskeluoikeusjaksot'
+        `mark=opiskeluoikeudet.lisätiedot.koulutusvienti,${ammatillinen}.tila.opiskeluoikeusjaksot`
       )
     )
 
@@ -141,7 +142,7 @@ test.describe('JSON Schema Viewer deep links', () => {
 
     await page.evaluate(() => {
       window.location.hash =
-        '#viewer-page?open=opiskeluoikeudet.suoritukset.osasuoritukset.osasuoritukset.tunnustettu'
+        '#viewer-page?open=opiskeluoikeudet.Migri ammatillinen opiskeluoikeus.suoritukset.osasuoritukset.osasuoritukset.tunnustettu'
     })
 
     // Solmut animoituvat juuren kohdalta paikoilleen, joten odotetaan liikkeen päättymistä.
@@ -188,7 +189,7 @@ test.describe('JSON Schema Viewer deep links', () => {
     await expect(shareLink).toBeVisible()
     await expect(shareLink).toHaveAttribute(
       'href',
-      /#viewer-page\?mark=opiskeluoikeudet\.lis%C3%A4tiedot\.koulutusvienti$/
+      /#viewer-page\?mark=opiskeluoikeudet\.Migri%20ammatillinen%20opiskeluoikeus\.lis%C3%A4tiedot\.koulutusvienti$/
     )
     const generatedUrl = (await shareLink.getAttribute('href'))!
     expect(new URL(generatedUrl).search).toBe(
