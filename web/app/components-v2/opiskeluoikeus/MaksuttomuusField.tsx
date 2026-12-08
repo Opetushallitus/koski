@@ -19,7 +19,7 @@ export const MaksuttomuusView: React.FC<MaksuttomuusViewProps> = ({
 }) => {
   return (
     <div>
-      <PäivämääräväliView alku={value?.alku} loppu={value?.loppu} />
+      <PäivämääräväliView alku={value?.alku} loppu={value?.loppu} />{' '}
       <TestIdText id="maksuton">
         {value?.maksuton ? t('Maksuton') : t('Maksullinen')}
       </TestIdText>
