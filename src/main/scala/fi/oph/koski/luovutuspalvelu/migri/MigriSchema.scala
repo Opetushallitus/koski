@@ -3,12 +3,25 @@ package fi.oph.koski.luovutuspalvelu.migri
 import java.time.{LocalDate, LocalDateTime}
 import fi.oph.koski.schema._
 import fi.oph.koski.schema.annotation.{KoodistoKoodiarvo, KoodistoUri}
-import fi.oph.scalaschema.annotation.{Description, Discriminator}
+import fi.oph.scalaschema.annotation.{Description, Discriminator, SkipSerialization, SyntheticProperty}
 import fi.oph.scalaschema.{ClassSchema, SchemaToJson}
 import org.json4s.JValue
 
 
 object MigriSchema {
+  val palautettavatOpiskeluoikeustyypit: List[String] = List(
+    OpiskeluoikeudenTyyppi.aikuistenperusopetus,
+    OpiskeluoikeudenTyyppi.ammatillinenkoulutus,
+    OpiskeluoikeudenTyyppi.diatutkinto,
+    OpiskeluoikeudenTyyppi.ibtutkinto,
+    // TODO: TOR-1685 Eurooppalainen koulu ja TOR-2052 EB-tutkinto: Pitää lisätä tietoluovutussopimuksiin ensin
+    OpiskeluoikeudenTyyppi.internationalschool,
+    OpiskeluoikeudenTyyppi.korkeakoulutus,
+    OpiskeluoikeudenTyyppi.lukiokoulutus,
+    OpiskeluoikeudenTyyppi.perusopetus,
+    OpiskeluoikeudenTyyppi.ylioppilastutkinto,
+  ).map(_.koodiarvo)
+
   lazy val schemaJson: JValue = SchemaToJson.toJsonSchema(KoskiSchema.createSchema(classOf[MigriOppija]).asInstanceOf[ClassSchema])
 }
 
@@ -59,6 +72,7 @@ case class MigriAikuistenPerusopetuksenOpiskeluoikeus(
   tila: MigriOpiskeluoikeudenTila,
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.aikuistenperusopetus.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -79,6 +93,7 @@ case class MigriAmmatillinenOpiskeluoikeus(
   arvioituPäättymispäivä: Option[LocalDate],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.ammatillinenkoulutus.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -101,6 +116,7 @@ case class MigriDIAOpiskeluoikeus(
   arvioituPäättymispäivä: Option[LocalDate],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.diatutkinto.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -120,6 +136,7 @@ case class MigriIBOpiskeluoikeus(
   arvioituPäättymispäivä: Option[LocalDate],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.ibtutkinto.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -135,6 +152,7 @@ case class MigriInternationalSchoolOpiskeluoikeus(
   arvioituPäättymispäivä: Option[LocalDate],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.internationalschool.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -153,6 +171,7 @@ case class MigriKorkeakoulunOpiskeluoikeus(
   arvioituPäättymispäivä: Option[LocalDate],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.korkeakoulutus.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -177,6 +196,7 @@ case class MigriLukionOpiskeluoikeus(
   arvioituPäättymispäivä: Option[LocalDate],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.lukiokoulutus.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -196,6 +216,7 @@ case class MigriPerusopetuksenOpiskeluoikeus(
   tila: MigriOpiskeluoikeudenTila,
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.perusopetus.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -215,6 +236,7 @@ case class MigriYlioppilastutkinnonOpiskeluoikeus(
   tila: MigriOpiskeluoikeudenTila,
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
+  @Discriminator
   @KoodistoUri("opiskeluoikeudentyyppi")
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.ylioppilastutkinto.koodiarvo)
   tyyppi: Koodistokoodiviite,
@@ -291,9 +313,14 @@ case class MigriAmmatillisenTutkinnonSuoritus(
   tyyppi: Koodistokoodiviite,
   tutkintonimike: Option[List[Koodistokoodiviite]],
   alkamispäivä: Option[LocalDate],
-  osaamisenHankkimistapa: Option[List[MigriOsaamisenHankkimistapajakso]],
+  @SkipSerialization
+  osaamisenHankkimistavat: Option[List[MigriOsaamisenHankkimistapajakso]],
   osasuoritukset: Option[List[MigriAmmatillisenOsasuoritus]],
-) extends MigriSuoritus
+) extends MigriSuoritus {
+  // Migri saa osaamisen hankkimistavat nimellä osaamisenHankkimistapa.
+  @SyntheticProperty
+  def osaamisenHankkimistapa: Option[List[MigriOsaamisenHankkimistapajakso]] = osaamisenHankkimistavat
+}
 
 case class MigriDIASuoritus(
   koulutusmoduuli: MigriDIASuorituksenKoulutusmoduuli,
@@ -389,94 +416,80 @@ sealed trait MigriSuorituksenKoulutusmoduuli {
 
 case class MigriAikuistenPerusopetuksenSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
-) extends MigriSuorituksenKoulutusmoduuli
+) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   kieli: Option[Koodistokoodiviite],
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriAikuistenPerusopetuksenOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriAmmatillisenTutkinnonSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
-) extends MigriSuorituksenKoulutusmoduuli
+) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriAmmatillisenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriAmmatillisenOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   kieli: Option[Koodistokoodiviite],
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriDIASuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
-) extends MigriSuorituksenKoulutusmoduuli
+) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriDIAOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   kieli: Option[Koodistokoodiviite],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriDIAOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriIBSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
-) extends MigriSuorituksenKoulutusmoduuli
+) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriIBOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   oppimäärä: Option[Koodistokoodiviite],
   kieli: Option[Koodistokoodiviite],
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
   aine: Option[IBDPCoreAineRyhmäOppiaine],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriIBOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriInternationalSchoolSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   diplomaType: Option[Koodistokoodiviite],
-  nimi: LocalizedString,
-) extends MigriSuorituksenKoulutusmoduuli
+) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriInternationalSchoolOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   kieli: Option[Koodistokoodiviite],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriKorkeakoulunSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
@@ -498,50 +511,51 @@ case class MigriKorkeakoulunOsasuorituksenOsasuorituksenKoulutusmoduuli(
 
 case class MigriLukionSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
-) extends MigriSuorituksenKoulutusmoduuli
+) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriLukionOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   oppimäärä: Option[Koodistokoodiviite],
   kieli: Option[Koodistokoodiviite],
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriLukionOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriPerusopetuksenSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
-) extends MigriSuorituksenKoulutusmoduuli
+) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriPerusopetuksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
   kieli: Option[Koodistokoodiviite],
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriYlioppilastutkinnonSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
-) extends MigriSuorituksenKoulutusmoduuli
+) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
 
 case class MigriYlioppilastutkinnonOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-  nimi: LocalizedString,
-) extends MigriOsasuorituksenKoulutusmoduuli
+) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+
+// Kosken koulutusmoduulin nimi lasketaan tunnisteesta eikä sitä tallenneta; Migri saa sen silti.
+trait NimiTunnisteesta {
+  def tunniste: MigriKoodiviite
+  @SyntheticProperty
+  def nimi: LocalizedString = tunniste.nimiTaiKoodiarvo
+}
 
 sealed trait MigriKoodiviite {
   def koodiarvo: String
+  def nimiTaiKoodiarvo: LocalizedString
 }
 
 case class MigriKoodistokoodiviite(
@@ -551,12 +565,16 @@ case class MigriKoodistokoodiviite(
   @Discriminator
   koodistoUri: String,
   koodistoVersio: Option[Int]
-) extends MigriKoodiviite
+) extends MigriKoodiviite {
+  def nimiTaiKoodiarvo: LocalizedString = nimi.getOrElse(LocalizedString.unlocalized(koodiarvo))
+}
 
 case class MigriPaikallinenKoodi(
   koodiarvo: String,
   nimi: LocalizedString
-) extends MigriKoodiviite
+) extends MigriKoodiviite {
+  def nimiTaiKoodiarvo: LocalizedString = nimi
+}
 
 case class MigriVahvistus(
   päivä: LocalDate
@@ -752,8 +770,13 @@ case class MigriYlioppilastutkinnonOsasuoritus(
 case class MigriArviointi(
   arvosana: MigriKoodiviite,
   hyväksytty: Boolean,
-  arviointiPäivä: Option[LocalDate]
-)
+  @SkipSerialization
+  päivä: Option[LocalDate]
+) {
+  // Migri saa päivän nimellä arviointiPäivä.
+  @SyntheticProperty
+  def arviointiPäivä: Option[LocalDate] = päivä
+}
 
 case class MigriOsaamisenTunnustaminen(
   selite: LocalizedString

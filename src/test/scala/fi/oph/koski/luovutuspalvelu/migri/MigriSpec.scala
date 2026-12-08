@@ -12,6 +12,8 @@ import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.{MockUser, MockUsers}
 import fi.oph.koski.log.AuditLogTester
 import fi.oph.koski.schema._
+import org.json4s.{JNothing, JObject}
+import org.json4s.jackson.JsonMethods
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -427,18 +429,27 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
 
       val tutkinnonOsat = suoritus.osasuoritukset.get
       tutkinnonOsat.length shouldBe 7
-      tutkinnonOsat.flatMap(_.arviointi).flatten.foreach(a => {
-        a.hyväksytty shouldBe true
-        a.arviointiPäivä.isDefined shouldBe true
-      })
+      tutkinnonOsat.flatMap(_.arviointi).flatten.foreach(_.hyväksytty shouldBe true)
       tutkinnonOsat.flatMap(_.tutkinto).length shouldBe 7
 
       val tutkinnonOsanOsaAlueet = tutkinnonOsat.flatMap(_.osasuoritukset).flatten
       tutkinnonOsanOsaAlueet.length shouldBe 15
-      tutkinnonOsanOsaAlueet.flatMap(_.arviointi).flatten.foreach(a => {
-        a.hyväksytty shouldBe true
-        a.arviointiPäivä.isDefined shouldBe true
-      })
+      tutkinnonOsanOsaAlueet.flatMap(_.arviointi).flatten.foreach(_.hyväksytty shouldBe true)
+    }
+  }
+
+  "Palauttaa arvioinnin päivän nimellä arviointiPäivä" in {
+    postOid(osittainenAmmattitutkintoUseastaTutkinnostaKesken.oid, user) {
+      verifyResponseStatusOk()
+      val arvioinnit = JsonMethods.parse(body).filter {
+        case JObject(kentät) => kentät.exists(_._1 == "hyväksytty")
+        case _ => false
+      }
+      arvioinnit.length shouldBe 22
+      arvioinnit.foreach { a =>
+        (a \ "arviointiPäivä") should not be JNothing
+        (a \ "päivä") shouldBe JNothing
+      }
     }
   }
 
