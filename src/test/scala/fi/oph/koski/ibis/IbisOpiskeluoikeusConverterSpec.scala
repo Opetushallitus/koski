@@ -1,5 +1,6 @@
 package fi.oph.koski.ibis
 
+import fi.oph.koski.documentation.ExamplesIBDiploma
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.schema._
 import fi.oph.koski.{KoskiApplicationForTests, TestEnvironment}
@@ -28,7 +29,7 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
     oo.suoritukset.head.osasuoritukset.toList.flatten.collect { case s: IBDiplomanCoreSuoritus => s.koulutusmoduuli }
 
   "Diploma awarded" - {
-    val oo = converter.convert(rivi("abc123"), None, vahvistuspäivä).toOption.get
+    val oo = converter.convert(rivi("abc123"), None).toOption.get
     val suoritus = oo.suoritukset.head
 
     "saa tunnisteen, IBO:n oppilaitokseksi ja valmistunut-tilan vahvistuspäivälle" in {
@@ -42,8 +43,8 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
     }
 
     "saa olemassa olevan diploman oidin, jotta tuonti päivittää sen" in {
-      val diplomanOid = "1.2.246.562.15.12345678901"
-      converter.convert(rivi("abc123"), Some(diplomanOid), vahvistuspäivä).toOption.flatMap(_.oid) should be(Some(diplomanOid))
+      val diploma = ExamplesIBDiploma.opiskeluoikeus.copy(oid = Some("1.2.246.562.15.12345678901"))
+      converter.convert(rivi("abc123"), Some(diploma)).toOption.flatMap(_.oid) should be(diploma.oid)
     }
 
     "saa pisteet, tuloksen, tutkintokerran, IBO:n toimipisteeksi ja vahvistuksen" in {
@@ -69,7 +70,6 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       kieli.kieli.koodiarvo should be("FI")
       kieli.taso.map(_.koodiarvo) should be(Some("HL"))
       oppiaineet.head.viimeisinArvosana should be(Some("7"))
-      oppiaineet.head.arviointi.toList.flatten.head.päivä should be(Some(vahvistuspäivä))
       oppiaineet.map(_.koulutusmoduuli.tunniste.koodiarvo) should be(List("A", "B", "HIS", "BIO", "MATAA", "PHY"))
       oppiaineet.map(_.additionalSubject) should be(List.fill(6)(false))
     }
@@ -92,7 +92,7 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
   }
 
   "Bilingual diploma, RETAKE" - {
-    val oo = converter.convert(rivi("def456"), None, vahvistuspäivä).toOption.get
+    val oo = converter.convert(rivi("def456"), None).toOption.get
     val osasuoritukset = oo.suoritukset.head.osasuoritukset.toList.flatten
 
     "saa tuloskoodin B" in {
@@ -137,7 +137,7 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       val alkuperäinen = rivi("abc123")
       // WELSH A
       val muutettu = alkuperäinen.copy(subjects = alkuperäinen.subjects.map(s => if (s.level == "EE") s.copy(code = "112783") else s))
-      val oo = converter.convert(muutettu, None, vahvistuspäivä).toOption.get
+      val oo = converter.convert(muutettu, None).toOption.get
       val ee = coreOppiaineet(oo).head.asInstanceOf[IBDiplomanExtendedEssay]
       ee.tunniste.koodiarvo should be("EE")
       ee.aine should be(None)
@@ -147,19 +147,19 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
 
   "Ei tuotavat rivit" - {
     "CATEGORY COURSE hylätään" in {
-      converter.convert(rivi("xyz999"), None, vahvistuspäivä) should be(Left(IbisKonversiovirhe("xyz999", List("CATEGORY-arvoa COURSE ei tuoda Koskeen"))))
+      converter.convert(rivi("xyz999"), None) should be(Left(IbisKonversiovirhe("xyz999", List("CATEGORY-arvoa COURSE ei tuoda Koskeen"))))
     }
 
     "failed diploma hylätään" in {
       val failedDiploma = rivi("abc123").copy(resultCode = IbisResultCode.FailedDiploma)
-      converter.convert(failedDiploma, None, vahvistuspäivä) should be(Left(IbisKonversiovirhe("abc123", List("Tuloskoodia 'F' ei tuoda Koskeen"))))
+      converter.convert(failedDiploma, None) should be(Left(IbisKonversiovirhe("abc123", List("Tuloskoodia 'F' ei tuoda Koskeen"))))
     }
 
     "oppiaine, jolle ei ole vastinetta Koskessa, hylkää koko rivin" in {
       val alkuperäinen = rivi("abc123")
       // BIOLOGY -> ART HISTORY
       val muutettu = alkuperäinen.copy(subjects = alkuperäinen.subjects.map(s => if (s.code == "100088") s.copy(code = "100058") else s))
-      converter.convert(muutettu, None, vahvistuspäivä) should be(Left(IbisKonversiovirhe("abc123", List("IBO:n oppiaineelle 100058 ei ole vastinetta Koskessa"))))
+      converter.convert(muutettu, None) should be(Left(IbisKonversiovirhe("abc123", List("IBO:n oppiaineelle 100058 ei ole vastinetta Koskessa"))))
     }
 
     "rivin kaikki virheet kerätään" in {
@@ -170,7 +170,7 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
         case s if s.level == "TK" => s.copy(grade = "X")
         case s => s
       })
-      converter.convert(muutettu, None, vahvistuspäivä) should be(Left(IbisKonversiovirhe("abc123", List(
+      converter.convert(muutettu, None) should be(Left(IbisKonversiovirhe("abc123", List(
         "IBO:n oppiaineelle 100058 ei ole vastinetta Koskessa",
         "Koodiarvoa 'X' ei löydy koodistosta arviointiasteikkoib",
         "IBO:n oppiaineelle 100657 ei ole vastinetta Koskessa",
@@ -181,7 +181,7 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
     "toistuva virhe kerrotaan vain kerran" in {
       val alkuperäinen = rivi("abc123")
       val muutettu = alkuperäinen.copy(month = "JUNE", subjects = alkuperäinen.subjects.map(_.copy(month = "JUNE")))
-      converter.convert(muutettu, None, vahvistuspäivä) should be(Left(IbisKonversiovirhe("abc123", List("Tuntematon tutkintokerran kuukausi JUNE"))))
+      converter.convert(muutettu, None) should be(Left(IbisKonversiovirhe("abc123", List("Tuntematon tutkintokerran kuukausi JUNE"))))
     }
   }
 
@@ -193,7 +193,7 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
   }
 
   "Diploma, jossa on kielioppiaineita usealla kielellä" - {
-    val oo = converter.convert(rivi("ghi789"), None, vahvistuspäivä).toOption.get
+    val oo = converter.convert(rivi("ghi789"), None).toOption.get
     val oppiaineet = oo.suoritukset.head.osasuoritukset.toList.flatten.collect { case s: IBDiplomanOppiaineenSuoritus => s }
 
     "saa kielioppiaineille kielen" in {
@@ -212,6 +212,41 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       aine.tunniste.koodiarvo should be("B")
       aine.kieli.koodiarvo should be("EN")
       aine.taso should be(None)
+    }
+  }
+
+  "Vahvistus- ja valmistumispäivä" - {
+    val lastChangeDate = LocalDate.of(2017, 1, 5)
+    val olemassaOleva = ExamplesIBDiploma.opiskeluoikeus.copy(oid = Some("1.2.246.562.15.12345678901"))
+    def päivät(oo: IBDiplomaOpiskeluoikeus) = (oo.suoritukset.head.vahvistus.map(_.päivä), oo.tila.opiskeluoikeusjaksot.map(_.alku))
+
+    "ovat LAST CHANGE DATE" in {
+      val oo = converter.convert(rivi("abc123").copy(lastChangeDate = Some(lastChangeDate)), None).toOption.get
+      päivät(oo) should be((Some(lastChangeDate), List(lastChangeDate)))
+    }
+
+    "DIPLOMA-rivi korvaa olemassa olevan diploman päivät" in {
+      val oo = converter.convert(rivi("abc123").copy(lastChangeDate = Some(lastChangeDate)), Some(olemassaOleva)).toOption.get
+      päivät(oo) should be((Some(lastChangeDate), List(lastChangeDate)))
+    }
+
+    "RETAKE-rivi säilyttää olemassa olevan diploman päivät, mutta muut tiedot tulevat riviltä" in {
+      val korotus = rivi("def456").copy(lastChangeDate = Some(lastChangeDate), month = "NOVEMBER")
+      val oo = converter.convert(korotus, Some(olemassaOleva)).toOption.get
+      päivät(oo) should be((Some(ExamplesIBDiploma.vahvistuspäivä), List(ExamplesIBDiploma.vahvistuspäivä)))
+      oo.suoritukset.head.examinationSession should be(IBExaminationSession(year = 2016, month = 11))
+      oo.suoritukset.head.result.koodiarvo should be("B")
+    }
+
+    "RETAKE-rivi ilman olemassa olevaa diplomaa saa päivät LAST CHANGE DATEsta" in {
+      val oo = converter.convert(rivi("def456").copy(lastChangeDate = Some(lastChangeDate)), None).toOption.get
+      päivät(oo) should be((Some(lastChangeDate), List(lastChangeDate)))
+    }
+
+    "rivi ilman LAST CHANGE DATEa hylätään" in {
+      converter.convert(rivi("abc123").copy(lastChangeDate = None), None) should be(
+        Left(IbisKonversiovirhe("abc123", List("LAST CHANGE DATE puuttuu")))
+      )
     }
   }
 }

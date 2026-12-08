@@ -12,6 +12,8 @@ import fi.oph.koski.documentation._
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat._
 import fi.oph.koski.raportointikanta.{RaportointiDatabase, RaportointikantaTestMethods}
 import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, OppijaHenkilö}
+import fi.oph.koski.ibis.IBO
+import fi.oph.koski.koskiuser.MockUsers
 import fi.oph.koski.schema._
 import fi.oph.koski.valpas.opiskeluoikeusfixture.{FixtureUtil, ValpasMockOppijat}
 import fi.oph.koski.{DirtiesFixtures, KoskiApplicationForTests, KoskiHttpSpec}
@@ -455,6 +457,19 @@ class OppivelvollisuustietoSpec
         }
       }
 
+      "Jos on suorittanut IB Diploman (IBO), käytetään päättymispäivänä päivää, joka lopettaa aikaisemmin oikeuden maksuttomuuteen tai oppivelvollisuuteen" - {
+        "Vahvistuspäivä päättää molemmat aikaisemmin" in {
+          clearAndInsert(master, ibTutkinto(ibTutkinnonVahvistus = Some(date(2021, 6, 4))).copy(iboTunniste = Some(ExamplesIBDiploma.iboTunniste)).withLisääPuuttuvaMaksuttomuustieto)
+          putOpiskeluoikeudet(List(ibDiploma(vahvistuspäivä = date(2021, 7, 6))), master, authHeaders(MockUsers.paakayttaja) ++ jsonContent) {
+            verifyResponseStatusOk()
+          }
+          clearAndInsert(slave1, ibTutkinto(alkamispäivä = date(2021, 6, 5), ibTutkinnonVahvistus = None).withLisääPuuttuvaMaksuttomuustieto)
+          clearAndInsert(slave2, lukionOppimäärä(vahvistus = None))
+          reloadRaportointikanta()
+          verifyTestiOidit(oppivelvollisuus = date(2021, 7, 6), maksuttomuus = date(2021, 7, 6), kotikuntaSuomessaAlkaen = date(2004, 1, 1))
+        }
+      }
+
       "Jos on suorittanut DIA-tutkinnon, käytetään päättymispäivänä päivää, joka lopettaa aikaisemmin oikeuden maksuttomuuteen tai oppivelvollisuuteen" - {
         "Vahvistuspäivä päättää molemmat aikaisemmin" in {
           clearAndInsert(master, diaTutkinto(diaTutkinnonVahvistus = Some(date(2021, 1, 1))).withLisääPuuttuvaMaksuttomuustieto)
@@ -809,6 +824,12 @@ class OppivelvollisuustietoSpec
       )
     )
   }
+
+  private def ibDiploma(vahvistuspäivä: LocalDate): IBDiplomaOpiskeluoikeus =
+    ExamplesIBDiploma.opiskeluoikeus.copy(
+      tila = IBDiplomaOpiskeluoikeudenTila(List(IBDiplomaOpiskeluoikeusjakso(vahvistuspäivä, opiskeluoikeusValmistunut))),
+      suoritukset = List(ExamplesIBDiploma.suoritus.copy(vahvistus = Some(Päivämäärävahvistus(vahvistuspäivä, IBO.organisaatio))))
+    )
 
   private def diaTutkinto(alkamispäivä: LocalDate = date(2012, 9, 1), diaTutkinnonVahvistus: Option[LocalDate]): DIAOpiskeluoikeus = {
     ExamplesDIA.opiskeluoikeus.copy(

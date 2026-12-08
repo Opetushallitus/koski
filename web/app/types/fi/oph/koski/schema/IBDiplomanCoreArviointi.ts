@@ -9,13 +9,11 @@ import { LocalizedString } from './LocalizedString'
 export type IBDiplomanCoreArviointi = {
   $class: 'fi.oph.koski.schema.IBDiplomanCoreArviointi'
   arvosana: Koodistokoodiviite<'arviointiasteikkocorerequirementsib', string>
-  päivä?: string
   hyväksytty?: boolean
 }
 
 export const IBDiplomanCoreArviointi = (o: {
   arvosana: Koodistokoodiviite<'arviointiasteikkocorerequirementsib', string>
-  päivä?: string
   hyväksytty?: boolean
 }): IBDiplomanCoreArviointi => ({
   $class: 'fi.oph.koski.schema.IBDiplomanCoreArviointi',

@@ -9,13 +9,13 @@ import { IBDiplomaOpiskeluoikeudenTila } from './IBDiplomaOpiskeluoikeudenTila'
 import { LähdejärjestelmäId } from './LahdejarjestelmaId'
 
 /**
- * IBO:n myöntämän IB-tutkinnon (IB Diploma) opiskeluoikeus. Tiedot tuodaan IBO:n IBIS-järjestelmän tulostiedostosta.
+ * IBO:n (International Baccalaureate Organization) myöntämä IB Diploma. Tiedot tuodaan IBO:n IBIS-järjestelmän tulostiedostosta.
  *
  * @see `fi.oph.koski.schema.IBDiplomaOpiskeluoikeus`
  */
 export type IBDiplomaOpiskeluoikeus = {
   $class: 'fi.oph.koski.schema.IBDiplomaOpiskeluoikeus'
-  tyyppi: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiploma'>
+  tyyppi: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiplomaibo'>
   organisaatiohistoria?: Array<OpiskeluoikeudenOrganisaatiohistoria>
   oid?: string
   koulutustoimija?: Koulutustoimija
@@ -33,7 +33,7 @@ export type IBDiplomaOpiskeluoikeus = {
 }
 
 export const IBDiplomaOpiskeluoikeus = (o: {
-  tyyppi?: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiploma'>
+  tyyppi?: Koodistokoodiviite<'opiskeluoikeudentyyppi', 'ibdiplomaibo'>
   organisaatiohistoria?: Array<OpiskeluoikeudenOrganisaatiohistoria>
   oid?: string
   koulutustoimija?: Koulutustoimija
@@ -50,7 +50,7 @@ export const IBDiplomaOpiskeluoikeus = (o: {
   arvioituPäättymispäivä?: string
 }): IBDiplomaOpiskeluoikeus => ({
   tyyppi: Koodistokoodiviite({
-    koodiarvo: 'ibdiploma',
+    koodiarvo: 'ibdiplomaibo',
     koodistoUri: 'opiskeluoikeudentyyppi'
   }),
   suoritukset: [],

@@ -179,7 +179,7 @@ class KoskiSpecificSessionSpec
           internationalschool,
           europeanschoolofhelsinki,
           ebtutkinto,
-          ibdiploma
+          ibdiplomaibo
         ).flatMap(OoPtsMask.fromKoodistokoodiviite)
         session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(expectedOpiskeluoikeustyypit)
       }

@@ -61,7 +61,7 @@ test.describe('IB – visuaaliset regressiot', () => {
 // IB-Diploma Dani. Diploman oppilaitos on IBO, jota kalle ei näe.
 const ibDiploma = '1.2.246.562.24.00000000234'
 
-test.describe('IB Diploma – visuaaliset regressiot', () => {
+test.describe('IB Diploma (IBO) – visuaaliset regressiot', () => {
   test.skip(
     process.platform !== 'linux',
     'Visuaalitestit ajetaan vain Linuxilla. Paikallinen ajo: make visual-test'
@@ -73,9 +73,9 @@ test.describe('IB Diploma – visuaaliset regressiot', () => {
     await fixtures.reset()
   })
 
-  test('IB Diploma, katselunäkymä', async ({ page, oppijaPage }) => {
+  test('IB Diploma (IBO), katselunäkymä', async ({ page, oppijaPage }) => {
     await oppijaPage.goto(ibDiploma)
-    await oppijaPage.selectOpiskeluoikeus('ibdiploma')
+    await oppijaPage.selectOpiskeluoikeus('ibdiplomaibo')
     await expect(page.getByTestId('oo.0.suoritukset.0.koulutus')).toBeVisible()
     await takeFullPageScreenshot(page, 'ib-diploma-katselu.png')
   })

@@ -23,7 +23,7 @@ import org.scalatest.matchers.should.Matchers
 import fi.oph.koski.db.PostgresDriverWithJsonSupport.api._
 import fi.oph.koski.documentation.AmmatillinenExampleData
 import fi.oph.koski.fixture.AmmatillinenOpiskeluoikeusTestData
-import fi.oph.koski.suoritetuttutkinnot.{SuoritetutTutkinnotAmmatillinenOpiskeluoikeus, SuoritetutTutkinnotAmmatillisenTutkinnonSuoritus, SuoritetutTutkinnotDIAOpiskeluoikeus, SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus, SuoritetutTutkinnotKorkeakoulunOpiskeluoikeus, SuoritetutTutkinnotKoskeenTallennettavaOpiskeluoikeus, SuoritetutTutkinnotYlioppilastutkinnonOpiskeluoikeus}
+import fi.oph.koski.suoritetuttutkinnot.{SuoritetutTutkinnotAmmatillinenOpiskeluoikeus, SuoritetutTutkinnotAmmatillisenTutkinnonSuoritus, SuoritetutTutkinnotDIAOpiskeluoikeus, SuoritetutTutkinnotEBTutkinnonOpiskeluoikeus, SuoritetutTutkinnotIBDiplomaOpiskeluoikeus, SuoritetutTutkinnotKorkeakoulunOpiskeluoikeus, SuoritetutTutkinnotKoskeenTallennettavaOpiskeluoikeus, SuoritetutTutkinnotYlioppilastutkinnonOpiskeluoikeus}
 import fi.oph.koski.suoritusjako.SuoritetutTutkinnotOppijaJakolinkillä
 
 import java.net.InetAddress
@@ -328,6 +328,32 @@ class SuoritetutTutkinnotServiceSpec
 
         o.opiskeluoikeudet should have length 1
         o.opiskeluoikeudet.head shouldBe a[SuoritetutTutkinnotDIAOpiskeluoikeus]
+
+        val actualOo = o.opiskeluoikeudet.head
+        val actualSuoritus = actualOo.suoritukset.head
+
+        verifyOpiskeluoikeusJaSuoritus(actualOo, actualSuoritus, expectedOoData, expectedSuoritusData)
+      })
+    }
+  }
+
+  "IB Diploma (IBO)" - {
+    "vahvistetun tutkinnon tiedot palautetaan ilman IB-koulutuksen opiskeluoikeutta" in {
+      val oppija = KoskiSpecificMockOppijat.ibDiploma
+
+      // Oletuskäyttäjällä ei ole oikeuksia IBO:n opiskeluoikeuksiin.
+      val expectedOoData = getOpiskeluoikeudet(oppija.oid, MockUsers.paakayttaja).collectFirst { case d: schema.IBDiplomaOpiskeluoikeus => d }.get
+      val expectedSuoritusData = expectedOoData.suoritukset.head
+
+      val result = suoritusjakoService.findSuoritetutTutkinnotOppija(oppija.oid)
+
+      result.isRight should be(true)
+
+      result.map(o => {
+        verifyOppija(oppija, o)
+
+        o.opiskeluoikeudet should have length 1
+        o.opiskeluoikeudet.head shouldBe a[SuoritetutTutkinnotIBDiplomaOpiskeluoikeus]
 
         val actualOo = o.opiskeluoikeudet.head
         val actualSuoritus = actualOo.suoritukset.head

@@ -16,7 +16,7 @@ object ExamplesIBDiploma {
   val examinationSession: IBExaminationSession = IBExaminationSession(year = 2016, month = 5)
 
   def oppiaineenArviointi(arvosana: String): Option[List[IBDiplomanOppiaineenArviointi]] =
-    Some(List(IBDiplomanOppiaineenArviointi(Koodistokoodiviite(arvosana, "arviointiasteikkoib"), Some(vahvistuspäivä))))
+    Some(List(IBDiplomanOppiaineenArviointi(Koodistokoodiviite(arvosana, "arviointiasteikkoib"))))
 
   def muuOppiaine(tunniste: String, taso: String, arvosana: String, additionalSubject: Boolean = false): IBDiplomanOppiaineenSuoritus =
     IBDiplomanOppiaineenSuoritus(
@@ -38,7 +38,7 @@ object ExamplesIBDiploma {
     )
 
   def coreArviointi(arvosana: String): Option[List[IBDiplomanCoreArviointi]] =
-    Some(List(IBDiplomanCoreArviointi(Koodistokoodiviite(arvosana, "arviointiasteikkocorerequirementsib"), Some(vahvistuspäivä))))
+    Some(List(IBDiplomanCoreArviointi(Koodistokoodiviite(arvosana, "arviointiasteikkocorerequirementsib"))))
 
   def extendedEssay(aine: String, arvosana: String): IBDiplomanCoreSuoritus =
     IBDiplomanCoreSuoritus(
@@ -84,6 +84,6 @@ object ExamplesIBDiploma {
   )
 
   val examples: List[Example] = List(
-    Example("ibdiploma", "IBO:n myöntämä IB Diploma, joka on tuotu IBIS-tulostiedostosta", Oppija(asUusiOppija(KoskiSpecificMockOppijat.ibDiploma), List(opiskeluoikeus)), 400)
+    Example("ibdiplomaibo", "IBO:n myöntämä IB Diploma (IBO), joka on tuotu IBIS-tulostiedostosta", Oppija(asUusiOppija(KoskiSpecificMockOppijat.ibDiploma), List(opiskeluoikeus)), 400)
   )
 }

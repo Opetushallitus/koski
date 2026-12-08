@@ -1,11 +1,14 @@
 package fi.oph.koski.valpas.oppija
 
 import fi.oph.koski.KoskiApplicationForTests
+import fi.oph.koski.ibis.IBO
 import fi.oph.koski.localization.Locale
 import fi.oph.koski.valpas.opiskeluoikeusfixture.{ValpasMockOppijat, ValpasOpiskeluoikeusExampleData}
 import fi.oph.koski.valpas.opiskeluoikeusrepository.{ValpasOpiskeluoikeusDatabaseService, ValpasOppijaRow}
 import fi.oph.koski.valpas.oppija.ValpasOppijaTestData.hakeutumisvelvolliset
 import fi.oph.koski.valpas.valpasuser.ValpasMockUsers
+
+import java.time.LocalDate
 
 class ValpasOppijaLaajatTiedotServiceSpec extends ValpasOppijaTestBase {
   "getOppijaLaajatTiedotYhteystiedoillaJaKuntailmoituksilla Koskesta ja Valppaasta löytyvällä oppijalla" - {
@@ -42,6 +45,27 @@ class ValpasOppijaLaajatTiedotServiceSpec extends ValpasOppijaTestBase {
 
       result.oppija.opiskeluoikeudet.filter(_.isOpiskelu).map(_.onPelkkiäLukionAineopintoja) should contain theSameElementsAs Seq(true, false)
       result.oppija.opiskelee shouldBe true
+    }
+
+    "IB Diploma (IBO)" - {
+      lazy val oppija = KoskiApplicationForTests.valpasOpiskeluoikeusDatabaseService
+        .getOppija(ValpasMockOppijat.ibDiplomastaValmistunut.oid, rajaaOVKelpoisiinOpiskeluoikeuksiin = true, haeMyösOppivelvollisuudestaVapautettu = false)
+        .map(oppijaLaajatTiedotService.asValpasOppijaLaajatTiedot())
+        .get.toOption.get
+
+      "palautetaan YO-tutkinnon tapaan valmistuneena oppivelvollisuuden suorittamiseen kelpaavana opiskeluoikeutena" in {
+        val diploma = oppija.opiskeluoikeudet.find(_.tyyppi.koodiarvo == "ibdiplomaibo").get
+        diploma.oppilaitos.oid should equal(IBO.oid)
+        diploma.oppivelvollisuudenSuorittamiseenKelpaava should be(true)
+        diploma.perusopetuksenJälkeinenTiedot.map(t => (t.alkamispäivä, t.päättymispäivä, t.tarkastelupäivänTila.koodiarvo)) should equal(
+          Some((Some("2021-07-06"), Some("2021-07-06"), "valmistunut"))
+        )
+      }
+
+      "päättää oppivelvollisuuden ja oikeuden maksuttomaan koulutukseen vahvistuspäivänä" in {
+        oppija.oppivelvollisuusVoimassaAsti should equal(LocalDate.of(2021, 7, 6))
+        oppija.oikeusKoulutuksenMaksuttomuuteenVoimassaAsti should equal(LocalDate.of(2021, 7, 6))
+      }
     }
 
     "palautetun oppijan valintatilat ovat oikein" in {

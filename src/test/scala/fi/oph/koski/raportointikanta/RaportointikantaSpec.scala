@@ -4,9 +4,10 @@ import fi.oph.koski.api.misc.{OpiskeluoikeudenMitätöintiJaPoistoTestMethods, O
 import fi.oph.koski.db.KoskiTables.{KoskiOpiskeluOikeudet, PoistetutOpiskeluoikeudet, YtrOpiskeluOikeudet}
 import fi.oph.koski.db.PostgresDriverWithJsonSupport.api._
 import fi.oph.koski.documentation.ExampleData.{helsinki, suomi}
-import fi.oph.koski.documentation.{AhvenanmaanPerusopetusExampleData, AmmatillinenExampleData, ExampleData, YleissivistavakoulutusExampleData}
+import fi.oph.koski.documentation.{AhvenanmaanPerusopetusExampleData, AmmatillinenExampleData, ExampleData, ExamplesIBDiploma, YleissivistavakoulutusExampleData}
 import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, LaajatOppijaHenkilöTiedot}
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat.masterEiKoskessa
+import fi.oph.koski.ibis.IBO
 import fi.oph.koski.json.{JsonFiles, JsonSerializer}
 import fi.oph.koski.koskiuser.MockUsers
 import fi.oph.koski.organisaatio.{MockOrganisaatiot, Organisaatiotyyppi}
@@ -200,6 +201,74 @@ class RaportointikantaSpec
       // näin voi generointivirheiden vuoksi käydä.
       Thread.sleep(5000)
       KoskiApplicationForTests.fixtureCreator.resetFixtures(reloadRaportointikanta = true, reloadYtrData = true)
+    }
+  }
+
+  "IB Diploman (IBO) opiskeluoikeuksien lataus" - {
+    lazy val vahvistuspäivä = Date.valueOf(ExamplesIBDiploma.vahvistuspäivä)
+    lazy val diploma: ROpiskeluoikeusRow = {
+      val rivit = mainRaportointiDb.runDbSync(
+        mainRaportointiDb.ROpiskeluoikeudet
+          .filter(_.oppijaOid === KoskiSpecificMockOppijat.ibDiploma.oid)
+          .filter(_.koulutusmuoto === "ibdiplomaibo")
+          .result
+      )
+      rivit should have length 1
+      rivit.head
+    }
+
+    "Opiskeluoikeus" in {
+      diploma.oppilaitosOid should equal(IBO.oid)
+      diploma.koulutustoimijaOid should equal(IBO.oid)
+      diploma.alkamispäivä should equal(Some(vahvistuspäivä))
+      diploma.päättymispäivä should equal(Some(vahvistuspäivä))
+      diploma.viimeisinTila should equal(Some("valmistunut"))
+      diploma.oppivelvollisuudenSuorittamiseenKelpaava should be(false)
+      JsonSerializer.extract[String](diploma.data \ "iboTunniste") should equal(ExamplesIBDiploma.iboTunniste)
+    }
+    "Aikajakso" in {
+      val aikajaksot = mainRaportointiDb.runDbSync(
+        mainRaportointiDb.ROpiskeluoikeusAikajaksot.filter(_.opiskeluoikeusOid === diploma.opiskeluoikeusOid).result
+      )
+      aikajaksot.map(_.copy(id = 0)) should equal(Seq(
+        ROpiskeluoikeusAikajaksoRow(diploma.opiskeluoikeusOid, vahvistuspäivä, vahvistuspäivä, "valmistunut", vahvistuspäivä, opiskeluoikeusPäättynyt = true)
+      ))
+    }
+    "Päätason suoritus" in {
+      val suoritukset = mainRaportointiDb.runDbSync(
+        mainRaportointiDb.RPäätasonSuoritukset.filter(_.opiskeluoikeusOid === diploma.opiskeluoikeusOid).result
+      )
+      suoritukset should have length 1
+      val suoritus = suoritukset.head
+      suoritus.suorituksenTyyppi should equal("ibdiplomaibo")
+      suoritus.koulutusmoduuliKoodiarvo should equal("301102")
+      suoritus.vahvistusPäivä should equal(Some(vahvistuspäivä))
+      suoritus.toimipisteOid should equal(IBO.oid)
+      JsonSerializer.extract[Int](suoritus.data \ "totalPoints") should equal(37)
+      JsonSerializer.extract[Int](suoritus.data \ "combinedGrade") should equal(2)
+      JsonSerializer.extract[String](suoritus.data \ "result" \ "koodiarvo") should equal("D")
+      JsonSerializer.extract[IBExaminationSession](suoritus.data \ "examinationSession") should equal(IBExaminationSession(2016, 5))
+    }
+    "Osasuoritukset" in {
+      val osasuoritukset = mainRaportointiDb.runDbSync(
+        mainRaportointiDb.ROsasuoritukset.filter(_.opiskeluoikeusOid === diploma.opiskeluoikeusOid).result
+      )
+      osasuoritukset.map(os => (os.suorituksenTyyppi, os.koulutusmoduuliKoodiarvo, os.arviointiArvosanaKoodiarvo)) should contain theSameElementsAs Seq(
+        ("ibdiplomanibooppiaine", "A", Some("7")),
+        ("ibdiplomanibooppiaine", "B", Some("6")),
+        ("ibdiplomanibooppiaine", "HIS", Some("6")),
+        ("ibdiplomanibooppiaine", "BIO", Some("6")),
+        ("ibdiplomanibooppiaine", "MATAA", Some("5")),
+        ("ibdiplomanibooppiaine", "PHY", Some("5")),
+        ("ibdiplomanibooppiaine", "CHE", Some("5")),
+        ("ibdiplomanibocore", "EE", Some("B")),
+        ("ibdiplomanibocore", "TOK", Some("A")),
+      )
+
+      val lisäaine = osasuoritukset.find(_.koulutusmoduuliKoodiarvo == "CHE").get
+      JsonSerializer.extract[String](lisäaine.data \ "koulutusmoduuli" \ "taso" \ "koodiarvo") should equal("SL")
+      JsonSerializer.extract[IBExaminationSession](lisäaine.data \ "examinationSession") should equal(IBExaminationSession(2015, 11))
+      JsonSerializer.extract[Boolean](lisäaine.data \ "additionalSubject") should be(true)
     }
   }
 

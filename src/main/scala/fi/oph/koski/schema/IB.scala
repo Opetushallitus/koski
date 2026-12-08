@@ -6,9 +6,6 @@ import fi.oph.koski.schema.annotation.{ComplexObject, Deprecated, FlattenInUI, H
 import fi.oph.koski.util.DateOrdering.localDateOrdering
 import fi.oph.scalaschema.annotation._
 
-// TODO TOR-747: Tämä opiskeluoikeus on oppilaitoksen antamaa IB-koulutusta, ei IBO:n myöntämää tutkintoa. Nimetään "IB-koulutuksen
-// opiskeluoikeus", kun koodin opiskeluoikeudentyyppi_ibtutkinto nimi on muutettu koodistopalvelussa; samalla IBDiplomaOpiskeluoikeus
-// saa nimen "IB-tutkinnon opiskeluoikeus". Koodiarvo ibtutkinto ei muutu, joten tiedonsiirtoihin tai tietokantaan ei tule muutoksia.
 @Description("IB-tutkinnon opiskeluoikeus")
 @Title("IB-tutkinnon opiskeluoikeus")
 case class IBOpiskeluoikeus(
@@ -334,8 +331,6 @@ object IBArviointi {
 trait CoreRequirementsArvionti extends IBArviointi {
   @KoodistoUri("arviointiasteikkocorerequirementsib")
   def arvosana: Koodistokoodiviite
-  def päivä: Option[LocalDate]
-  override def arviointipäivä: Option[LocalDate] = päivä
   override def hyväksytty: Boolean = CoreRequirementsArvionti.hyväksytty(arvosana)
 }
 object CoreRequirementsArvionti {
@@ -352,7 +347,9 @@ case class IBCoreRequirementsArviointi(
   predicted: Option[Boolean] = None,
   @Description("Arviointipäivämäärä")
   päivä: Option[LocalDate]
-) extends CoreRequirementsArvionti
+) extends CoreRequirementsArvionti {
+  override def arviointipäivä: Option[LocalDate] = päivä
+}
 
 @Description("IB-lukion oppiaineen tunnistetiedot")
 trait IBOppiaine extends KoodistostaLöytyväKoulutusmoduuliValinnainenLaajuus {

@@ -24,7 +24,7 @@ object IBDiplomaValidation {
   // Koulutustoimija tarkistetaan, vaikka KoskiValidator päättelee sen oppilaitoksesta, ettei sääntö riipu päättelystä.
   def validateOrganisaatiot(diploma: IBDiplomaOpiskeluoikeus): HttpStatus =
     HttpStatus.validate(diploma.oppilaitos.exists(_.oid == IBO.oid) && diploma.koulutustoimija.exists(_.oid == IBO.oid))(
-      KoskiErrorCategory.badRequest.validation.ibdiploma.vääräOrganisaatio()
+      KoskiErrorCategory.badRequest.validation.ibdiplomaibo.vääräOrganisaatio()
     )
 
   private def validateKoulutusSamallaIboTunnisteella(
@@ -52,6 +52,6 @@ object IBDiplomaValidation {
       .flatMap(oid => henkilöRepository.findByOid(oid, findMasterIfSlaveOid = true))
       .exists(h => oppijallaOnKoulutusSamallaTunnisteella(h.kaikkiOidit))
 
-    HttpStatus.validate(koulutusLöytyy)(KoskiErrorCategory.badRequest.validation.ibdiploma.puuttuvaKoulutus())
+    HttpStatus.validate(koulutusLöytyy)(KoskiErrorCategory.badRequest.validation.ibdiplomaibo.puuttuvaKoulutus())
   }
 }

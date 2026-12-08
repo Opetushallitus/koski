@@ -35,13 +35,13 @@ class IbisOppiainekarttaSpec extends AnyFreeSpec with TestEnvironment with Match
       List("112715", "100129", "100058", "100657").flatMap(IbisOppiainekartta.get) should be(empty)
     }
 
-    "tuottaa jokaisesta oppiaineesta skeeman ja koodistojen mukaisen IB Diploman oppiaineen" in {
+    "tuottaa jokaisesta oppiaineesta skeeman ja koodistojen mukaisen IB Diploman (IBO) oppiaineen" in {
       val converter = new IbisOpiskeluoikeusConverter(
         KoskiApplicationForTests.koodistoViitePalvelu,
         KoskiApplicationForTests.validatingAndResolvingExtractor,
       )
       val virheet = IbisOppiainekartta.oppiaineet.keys.toList.sorted.flatMap { koodi =>
-        converter.convert(diplomaOppiaineella(koodi), None, LocalDate.of(2026, 7, 6)).left.toOption.map(virhe => s"$koodi: ${virhe.syyt.mkString(", ")}")
+        converter.convert(diplomaOppiaineella(koodi), None).left.toOption.map(virhe => s"$koodi: ${virhe.syyt.mkString(", ")}")
       }
       virheet should be(empty)
     }
@@ -59,7 +59,7 @@ class IbisOppiainekarttaSpec extends AnyFreeSpec with TestEnvironment with Match
     firstName = "",
     studentId = "",
     courseRef = "",
-    lastChangeDate = None,
+    lastChangeDate = Some(LocalDate.of(2026, 7, 6)),
     totalPoints = Some(30),
     resultCode = IbisResultCode.DiplomaAwarded,
     combinedGrade = Some(1),
