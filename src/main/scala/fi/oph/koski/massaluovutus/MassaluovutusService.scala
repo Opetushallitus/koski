@@ -40,15 +40,12 @@ class MassaluovutusService(application: KoskiApplication) extends GlobalExecutio
 
   def add(query: MassaluovutusQueryParameters)(implicit user: Session with SensitiveDataAllowed): Either[HttpStatus, Query] = {
     query.fillAndValidate.flatMap { query =>
-      val existing = queries.getExisting(query, user.oid, näkeeMuidenKyselyt(query))
-
-      existing.fold {
-        if (query.queryAllowed(application)) {
-          query.validateWithApplication(application).map(q => queries.add(q): Query)
-        } else {
-          Left(KoskiErrorCategory.forbidden())
-        }
-      }(Right.apply)
+      if (query.queryAllowed(application)) {
+        val existing = queries.getExisting(query, user.oid, näkeeMuidenKyselyt(query))
+        existing.fold(query.validateWithApplication(application).map(q => queries.add(q): Query))(Right.apply)
+      } else {
+        Left(KoskiErrorCategory.forbidden())
+      }
     }
   }
 

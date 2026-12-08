@@ -124,6 +124,38 @@ describe('esivalitseOrganisaatio', () => {
   })
 })
 
+describe('Ostopalvelu/palveluseteli', () => {
+  const ostopalvelu = organisaatio(
+    'OSTOPALVELUTAIPALVELUSETELI',
+    'Ostopalvelu/palveluseteli',
+    ['esiopetus']
+  )
+  const näkyvät = näkyvätKategoriat(kategoriat, [...organisaatiot, ostopalvelu])
+  const esiopetus = näkyvät[0].raportit[0]
+  const päällekkäiset = näkyvät[3].raportit[0]
+  const esiopetuksenOrganisaatio = (oid: string) =>
+    litistäOrganisaatiot(esiopetus.organisaatiot).find((o) => o.oid === oid)
+
+  it('näkyy raportin omassa listassa, mutta ei kaikille organisaatioille näkyvässä raportissa', () => {
+    expect(oidit(esiopetus.organisaatiot)).toContain(
+      'OSTOPALVELUTAIPALVELUSETELI'
+    )
+    expect(oidit(päällekkäiset.organisaatiot)).toEqual(['helsinki', 'jy'])
+  })
+
+  it('valinta tyhjenee siirryttäessä kaikille organisaatioille näkyvään raporttiin, muun organisaation valinta säilyy', () => {
+    const alussa = alkuvalinta(näkyvät, ['esiopetus', 'esiopetus'])
+    const valinta = (oid: string) =>
+      kategorianValinta(
+        näkyvät,
+        { ...alussa, organisaatio: esiopetuksenOrganisaatio(oid) },
+        3
+      ).organisaatio
+    expect(valinta('OSTOPALVELUTAIPALVELUSETELI')).toBeUndefined()
+    expect(valinta('jnk')?.oid).toBe('jnk')
+  })
+})
+
 describe('viereinenValittavaOrganisaatio', () => {
   const lukio = raportinOrganisaatiot('lukio', organisaatiot)
   const [kulosaari, jnk] = litistäOrganisaatiot(lukio).filter(

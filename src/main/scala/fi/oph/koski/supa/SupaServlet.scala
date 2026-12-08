@@ -5,7 +5,6 @@ import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.history.JsonPatchException
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.koskiuser.RequiresVirkailijaOrPalvelukäyttäjä
-import fi.oph.koski.koskiuser.Rooli.{OPHKATSELIJA, OPHPAAKAYTTAJA}
 import fi.oph.koski.log._
 import fi.oph.koski.massaluovutus.suorituspalvelu.{SuorituspalveluQuery, SupaOpiskeluoikeusO}
 import fi.oph.koski.massaluovutus.suorituspalvelu.opiskeluoikeus.SupaOpiskeluoikeus
@@ -28,7 +27,7 @@ class SupaServlet(implicit val application: KoskiApplication)
 
   before() {
     koskiSessionOption match {
-      case Some(user) if user.hasRole(OPHKATSELIJA) || user.hasRole(OPHPAAKAYTTAJA) =>
+      case Some(user) if user.hasGlobalLuottamuksellisetTiedot =>
       case _ => haltWithStatus(KoskiErrorCategory.forbidden())
     }
   }

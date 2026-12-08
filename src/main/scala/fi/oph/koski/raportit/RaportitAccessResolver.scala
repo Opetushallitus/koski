@@ -4,7 +4,7 @@ import com.typesafe.config.Config
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.koodisto.{KoodistoPalvelu, Kunta}
 import fi.oph.koski.db.PostgresDriverWithJsonSupport.plainAPI._
-import fi.oph.koski.koskiuser.{KoskiSpecificSession, OoPtsMask, Palvelurooli, Rooli}
+import fi.oph.koski.koskiuser.{KoskiSpecificSession, OoPtsMask}
 import fi.oph.koski.organisaatio.{OrganisaatioHierarkia, OrganisaatioRepository, Organisaatiotyyppi}
 import fi.oph.koski.raportointikanta.RaportointiDatabase
 import fi.oph.koski.schema.Organisaatio.Oid
@@ -48,7 +48,7 @@ case class RaportitAccessResolver(
 
     // Kunnan oppijat ei riipu kunnan omista oppilaitoksista, koska kuntalaiset voivat opiskella kaikki muualla
     val kunnanRaportit: Set[RaportinTyyppi] =
-      if (kunnanOppijatSallittu(organisaatioHierarkia)) Set(KunnanOppijatRaportti) else Set.empty
+      if (kuntakoodi(organisaatioHierarkia).isDefined) Set(KunnanOppijatRaportti) else Set.empty
 
     (OrganisaatioHierarkia.flatten(List(organisaatioHierarkia))
       .map(_.oid)
@@ -59,19 +59,13 @@ case class RaportitAccessResolver(
       .filter(checkRaporttiAccessIfAccessIsLimited(_))
       .filter(raportti => session.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(OoPtsMask(raportti.opiskeluoikeudenTyyppi)))
       .filter(raportti => !kotikuntalaskelmanRaportit.contains(raportti) || hasKaikkiOpiskeluoikeudenTyypit(organisaatioHierarkia.oid, kotikuntalaskelmanOpiskeluoikeudenTyypit))
+      .filter(_ => session.hasLuottamuksellisetTiedot(organisaatioHierarkia.oid))
   }
 
   def hasKaikkiOpiskeluoikeudenTyypit(organisaatioOid: Organisaatio.Oid, tyypit: Seq[Koodistokoodiviite])(implicit session: KoskiSpecificSession): Boolean = {
     val sallitutTyypit = session.globalKäyttöoikeudet.flatMap(_.allowedOpiskeluoikeusTyypit) ++
       session.orgKäyttöoikeudet.filter(_.organisaatio.oid == organisaatioOid).flatMap(_.allowedOpiskeluoikeusTyypit)
     sallitutTyypit.satisfiesAll(tyypit.flatMap(OoPtsMask.fromKoodistokoodiviite))
-  }
-
-  // Raportti näyttää kuntalaisten tiedot muidenkin järjestäjien opiskeluoikeuksista, joten oikeus luottamuksellisiin tietoihin muualla ei riitä
-  def hasLuottamuksellisetTiedot(organisaatioOid: Organisaatio.Oid)(implicit session: KoskiSpecificSession): Boolean = {
-    val rooli = Palvelurooli("KOSKI", Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)
-    (session.hasGlobalReadAccess && session.globalKäyttöoikeudet.exists(_.globalPalveluroolit.contains(rooli))) ||
-      session.orgKäyttöoikeudet.exists(k => k.organisaatio.oid == organisaatioOid && k.organisaatiokohtaisetPalveluroolit.contains(rooli))
   }
 
   def kuntakoodi(organisaatioOid: Organisaatio.Oid): Option[String] =
@@ -88,9 +82,6 @@ case class RaportitAccessResolver(
     Kunta.kuntaExists(kuntakoodi, koodistoPalvelu) &&
       !AhvenanmaanKunnat.onAhvenanmaalainenKunta(kuntakoodi) &&
       !Kunta.onPuuttuvaKunta(kuntakoodi)
-
-  private def kunnanOppijatSallittu(organisaatioHierarkia: OrganisaatioHierarkia)(implicit session: KoskiSpecificSession): Boolean =
-    kuntakoodi(organisaatioHierarkia).isDefined && hasLuottamuksellisetTiedot(organisaatioHierarkia.oid)
 
   private def filterOppilaitosOidsByKoulutusmuoto(oppilaitosOids: Seq[String], koulutusmuoto: String): Seq[String] = {
     val query =

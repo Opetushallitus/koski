@@ -120,6 +120,11 @@ class MassaluovutusRaportitKayttooikeusSpec extends AnyFreeSpec with Massaluovut
     }
   }
 
+  "Luottamuksellisten tietojen oikeus vaaditaan raportin organisaatiossa" in {
+    estetytKyselyt(raporttikyselyt, MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) shouldBe empty
+    sallitutKyselyt(raporttikyselytOrganisaatiolle(Some(MockOrganisaatiot.helsinginKaupunki)), MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) shouldBe empty
+  }
+
   "Viranomaisen globaalilla lukuoikeudella kaikki raporttikyselyt estetään" - {
     "ilman organisaation oikeuksia" in {
       sallitutKyselyt(kaikkiRaporttikyselyt, MockUsers.tilastokeskusKäyttäjä) shouldBe empty
@@ -144,6 +149,14 @@ class MassaluovutusRaportitKayttooikeusSpec extends AnyFreeSpec with Massaluovut
     "ei sallita pelkällä globaalilla lukuoikeudella" in {
       sallitutKyselyt(ostopalvelunRaporttikyselyt, MockUsers.paakayttaja) shouldBe empty
     }
+
+    "estetään, jos ostavan koulutustoimijan oikeuksissa ei ole luottamuksellisten tietojen oikeutta" in {
+      sallitutKyselyt(ostopalvelunRaporttikyselyt, MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) shouldBe empty
+    }
+  }
+
+  "Yksittäisen ostopalveluyksikön raportteja ei voi hakea ostavan koulutustoimijan oikeuksilla" in {
+    sallitutKyselyt(raporttikyselytOrganisaatiolle(Some(MockOrganisaatiot.päiväkotiTouhula)), MockUsers.helsinkiTallentaja) shouldBe empty
   }
 
   "Päällekkäiset opiskeluoikeudet" - {
@@ -154,6 +167,12 @@ class MassaluovutusRaportitKayttooikeusSpec extends AnyFreeSpec with Massaluovut
     "estetään kielitutkintorekisterin palvelukäyttäjältä" in {
       sallitutKyselyt(päällekkäisetKyselyt, MockUsers.kielitutkintorekisteriKäyttäjä) shouldBe empty
       raporttikyselyEstetään(päällekkäiset, MockUsers.kielitutkintorekisteriKäyttäjä)
+    }
+
+    "ostopalveluyksikölle sallitaan yksikön oman organisaation käyttäjälle, mutta ei ostavan koulutustoimijan käyttäjälle" in {
+      val touhulanPäällekkäiset = List("Päällekkäiset opiskeluoikeudet" -> päällekkäiset.copy(organisaatioOid = Some(MockOrganisaatiot.päiväkotiTouhula)))
+      estetytKyselyt(touhulanPäällekkäiset, MockUsers.pyhtäänTallentaja) shouldBe empty
+      sallitutKyselyt(touhulanPäällekkäiset, MockUsers.helsinkiTallentaja) shouldBe empty
     }
   }
 

@@ -22,7 +22,7 @@ class EsiopetusRaporttiSpec extends AnyFreeSpec with Matchers with Raportointika
   private val raporttiBuilder = EsiopetusRaportti(application.raportointiDatabase.db, application.organisaatioService)
   private val t = new LocalizationReader(KoskiApplicationForTests.koskiLocalizationRepository, "fi")
   private lazy val raportti =
-    raporttiBuilder.build(List(jyväskylänNormaalikoulu), localDate(2015, 1, 1), None, t)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetusRaporttiRow])
+    raporttiBuilder.build(List(jyväskylänNormaalikoulu), localDate(2015, 1, 1), None, t, ostopalvelu = false)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetusRaporttiRow])
 
   override protected def beforeAll(): Unit = {
     super.beforeAll()
@@ -72,7 +72,7 @@ class EsiopetusRaporttiSpec extends AnyFreeSpec with Matchers with Raportointika
 
     "Kotikunnan hakeminen kotikuntahistoriasta" - {
       def getKotikuntahistoriaaKäyttäväRaportti(kotikuntaPvm: LocalDate) =
-        raporttiBuilder.build(List(jyväskylänNormaalikoulu), localDate(2024, 10, 1), Some(kotikuntaPvm), t)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetusRaporttiRow])
+        raporttiBuilder.build(List(jyväskylänNormaalikoulu), localDate(2024, 10, 1), Some(kotikuntaPvm), t, ostopalvelu = false)(session(defaultUser)).rows.map(_.asInstanceOf[EsiopetusRaporttiRow])
 
       "Kotikunta löytyy historiasta" in {
         val raporttiRows = getKotikuntahistoriaaKäyttäväRaportti(localDate(2024, 1, 1))
@@ -111,6 +111,11 @@ class EsiopetusRaporttiSpec extends AnyFreeSpec with Matchers with Raportointika
       "ei näe muiden ostopalvelu/palveluseteli-tietoja" in {
         val raportti = buildOstopalveluRaportti(tornioTallentaja)
         getOppilaitokset(raportti) should be(empty)
+      }
+
+      "ostopalvelu/palveluseteli-tiedoissa ei ole ostopalveluyksikön muiden koulutustoimijoiden oppilaita, vaikka käyttäjällä on oikeudet yksikköön" in {
+        val raportti = buildOstopalveluRaportti(MockUsers.helsinkiTallentajaJaNormaalikouluIlmanLuottamuksellisiaTietoja)
+        getOppilaitokset(raportti) should equal(List("Päiväkoti Majakka", "Päiväkoti Touhula"))
       }
 
       "globaaleilla käyttöoikeuksilla voi tehdä raportin" in {

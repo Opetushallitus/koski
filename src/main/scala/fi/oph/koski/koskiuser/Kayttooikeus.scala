@@ -125,10 +125,10 @@ object Käyttöoikeus {
         val filteredRoolit = globalPalveluroolit.filter(palvelurooliFilter)
         if (filteredRoolit.isEmpty) Set.empty else Set(KäyttöoikeusViranomainen(filteredRoolit))
       }
-      case KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista(koulutustoimija, organisaatiokohtaisetPalveluroolit, varhaiskasvatusToimipaikat, kaikkiToimipisteet) =>
+      case KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista(koulutustoimija, organisaatiokohtaisetPalveluroolit, toimipaikat) =>
       {
         val filteredRoolit = organisaatiokohtaisetPalveluroolit.filter(palvelurooliFilter)
-        if (filteredRoolit.isEmpty) Set.empty else Set(KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista(koulutustoimija, filteredRoolit, varhaiskasvatusToimipaikat, kaikkiToimipisteet))
+        if (filteredRoolit.isEmpty) Set.empty else Set(KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista(koulutustoimija, filteredRoolit, toimipaikat))
       }
       case _ => Set.empty
     }
@@ -249,7 +249,6 @@ trait OrgKäyttöoikeus extends Käyttöoikeus {
 case class KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista(
   ostavaKoulutustoimija: Koulutustoimija,
   organisaatiokohtaisetPalveluroolit: List[Palvelurooli],
-  ostajanUlkopuolisetVarhaiskasvatusToimipisteet: Set[Organisaatio.Oid],
   ostajanUlkopuolisetVarhaiskasvatusToimipaikat: Set[Organisaatio.Oid]
 ) extends OrgKäyttöoikeus
 

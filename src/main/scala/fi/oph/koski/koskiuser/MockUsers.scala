@@ -225,7 +225,7 @@ object MockUsers {
     "käyttäjä",
     "viranomais",
     "1.2.246.562.24.99999999993",
-    Seq(viranomaisKatselija)
+    Seq(ophKatselijaKevyt)
   )
 
   val helsinginKaupunkiPalvelukäyttäjä = KoskiMockUser(
@@ -407,6 +407,13 @@ object MockUsers {
     "hki-eiluottoa",
     "1.2.246.562.24.99999999899",
     Seq(ilmanLuottamuksellisiaTietoja(helsinginKaupunki), oppilaitosKatselija(MockOrganisaatiot.jyväskylänNormaalikoulu))
+  )
+
+  val helsinkiTallentajaJaNormaalikouluIlmanLuottamuksellisiaTietoja = KoskiMockUser(
+    "hki-tallentaja-norssi-eiluottoa",
+    "hki-tallentaja-norssi-eiluottoa",
+    "1.2.246.562.24.99999999896",
+    Seq(oppilaitosTallentaja(helsinginKaupunki), ilmanLuottamuksellisiaTietoja(MockOrganisaatiot.jyväskylänNormaalikoulu))
   )
 
   val helsinkiPerusopetuksenKatselija = KoskiMockUser(
@@ -874,6 +881,7 @@ object MockUsers {
     kaksiTallentajaoikeutta,
     ruotsinkielinenKatselija,
     helsinkiIlmanLuottamuksellisiaTietoja,
+    helsinkiTallentajaJaNormaalikouluIlmanLuottamuksellisiaTietoja,
     helsinkiPerusopetuksenKatselija,
     helsinkiPelkänPerusopetuksenKatselija,
     ophLukioKatselija,

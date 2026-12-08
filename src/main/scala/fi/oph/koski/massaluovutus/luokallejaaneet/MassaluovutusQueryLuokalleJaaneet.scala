@@ -8,7 +8,7 @@ import fi.oph.koski.db.PostgresDriverWithJsonSupport.plainAPI._
 import fi.oph.koski.db.{DB, DatabaseConverters, QueryMethods}
 import fi.oph.koski.history.OpiskeluoikeusHistoryPatch
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession, Rooli, Session}
+import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession, Session}
 import fi.oph.koski.log.KoskiAuditLogMessageField.oppijaHenkiloOid
 import fi.oph.koski.log.KoskiOperation.OPISKELUOIKEUS_KATSOMINEN
 import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, Logging}
@@ -26,6 +26,7 @@ import java.time.LocalDateTime
 
 @Title("Perusopetuksen luokalle jäämiset")
 @Description("Tämä kysely on tarkoitettu opiskeluoikeusversioiden löytäiseksi KOSKI-varannoksi, joissa perusopetuksen opiskeluoikeuteen on merkitty tieto, että oppilas jää luokalle.")
+@Description("Kysely edellyttää lukuoikeutta kyselyn organisaatioon sekä luottamuksellisten tietojen lukuoikeutta samaan organisaatioon.")
 @Description("Vastauksen skeema on saatavana <a href=\"/koski/json-schema-viewer/?schema=luokalle-jaaneet-result.json\">täältä.</a>")
 trait MassaluovutusQueryLuokalleJaaneet extends KoulutuksenjärjestäjienMassaluovutusQueryParameters with DatabaseConverters with Logging {
   @EnumValues(Set("luokallejaaneet"))
@@ -67,9 +68,8 @@ trait MassaluovutusQueryLuokalleJaaneet extends KoulutuksenjärjestäjienMassalu
   }
 
   override def queryAllowed(application: KoskiApplication)(implicit user: Session): Boolean = withKoskiSpecificSession { u =>
-    u.hasGlobalReadAccess || (
-      organisaatioOid.exists(u.organisationOids(AccessType.read).contains)
-        && u.sensitiveDataAllowed(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT))
+    organisaatioOid.exists(oid =>
+      u.hasLuottamuksellisetTiedot(oid) && (u.hasGlobalReadAccess || u.organisationOids(AccessType.read).contains(oid))
     )
   }
 

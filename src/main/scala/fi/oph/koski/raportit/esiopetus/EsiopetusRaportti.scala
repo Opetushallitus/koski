@@ -53,8 +53,8 @@ case class EsiopetusRaportti(db: DB, organisaatioService: OrganisaatioService) e
     )
   )
 
-  def build(oppilaitosOids: List[String], päivä: LocalDate, kotikuntaPäivänä: Option[LocalDate], t: LocalizationReader)(implicit u: KoskiSpecificSession): DataSheet = {
-    val raporttiQuery = query(validateOids(oppilaitosOids), päivä, kotikuntaPäivänä, t).as[EsiopetusRaporttiRow]
+  def build(oppilaitosOids: List[String], päivä: LocalDate, kotikuntaPäivänä: Option[LocalDate], t: LocalizationReader, ostopalvelu: Boolean)(implicit u: KoskiSpecificSession): DataSheet = {
+    val raporttiQuery = query(validateOids(oppilaitosOids), päivä, kotikuntaPäivänä, t, ostopalvelu).as[EsiopetusRaporttiRow]
     DataSheet(
       title = t.get("raportti-excel-suoritukset-sheet-name"),
       rows = runDbSync(raporttiQuery, timeout = 5.minutes).map(r => r.copy(
@@ -65,7 +65,7 @@ case class EsiopetusRaportti(db: DB, organisaatioService: OrganisaatioService) e
     )
   }
 
-  private def query(oppilaitosOidit: List[String], päivä: LocalDate, kotikuntaPäivänä: Option[LocalDate], t: LocalizationReader)(implicit u: KoskiSpecificSession) = {
+  private def query(oppilaitosOidit: List[String], päivä: LocalDate, kotikuntaPäivänä: Option[LocalDate], t: LocalizationReader, ostopalvelu: Boolean)(implicit u: KoskiSpecificSession) = {
     val lang = t.language
     val koulutustoimijaNimiSarake = if (lang == "sv") "koulutustoimija_nimi_sv" else "koulutustoimija_nimi"
     val oppilaitosNimiSarake = if (lang == "sv") "oppilaitos_nimi_sv" else "oppilaitos_nimi"
@@ -78,6 +78,8 @@ case class EsiopetusRaportti(db: DB, organisaatioService: OrganisaatioService) e
     val koodistoSarake = if(lang == "sv") "nimi_sv" else "nimi"
     val eiTiedossaText = t.get("Ei tiedossa")
     val nykyinenKotikuntaText = t.get("nykyinen kotikunta on")
+    val globaaliLukuoikeus = u.hasGlobalReadAccess && !ostopalvelu
+    val omatOrganisaatiot = if (ostopalvelu) Seq.empty[String] else käyttäjänOrganisaatioOidit
 
     SQLHelpers.concatMany(Some(sql"""
       select distinct
@@ -143,9 +145,9 @@ case class EsiopetusRaportti(db: DB, organisaatioService: OrganisaatioService) e
         and aikajakso.loppu >= $päivä
         -- access check
         and (
-          #${(if (u.hasGlobalReadAccess) "true" else "false")}
+          #${(if (globaaliLukuoikeus) "true" else "false")}
           or
-          r_opiskeluoikeus.oppilaitos_oid = any($käyttäjänOrganisaatioOidit)
+          r_opiskeluoikeus.oppilaitos_oid = any($omatOrganisaatiot)
           or
           (r_opiskeluoikeus.koulutustoimija_oid = any($käyttäjänKoulutustoimijaOidit) and r_opiskeluoikeus.oppilaitos_oid = any($käyttäjänOstopalveluOidit))
         )

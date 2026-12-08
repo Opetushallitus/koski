@@ -461,6 +461,21 @@ test.describe('Raporttinäkymä', () => {
           ensimmäinenValittava!
         )
       })
+
+      test('Yleisiin raportteihin ei voi valita ostopalvelua, eikä sen valinta siirry niihin', async ({
+        raportitPage
+      }) => {
+        await raportitPage.goto()
+        await raportitPage.valitseOrganisaatio('Ostopalvelu/palveluseteli')
+
+        await raportitPage.valitseKategoria('Yleiset')
+        await expect(raportitPage.organisaatiokenttä).toHaveValue('')
+        await expect(
+          raportitPage.organisaatiot.filter({
+            hasText: 'Ostopalvelu/palveluseteli'
+          })
+        ).toHaveCount(0)
+      })
     })
 
     test.describe('Pääkäyttäjä', () => {

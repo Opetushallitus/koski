@@ -111,6 +111,13 @@ class SupaServletSpec
         }
       }
 
+      "OPH-katselija ilman luottamuksellisten tietojen oikeutta ei voi hakea opiskeluoikeuden versiota" in {
+        val opiskeluoikeus = lastOpiskeluoikeusByHetu(KoskiSpecificMockOppijat.amis)
+        getSupaVersio(opiskeluoikeus.oid.get, 1, MockUsers.viranomainen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+
       "Tavallinen virkailija ei voi hakea opiskeluoikeuden versiota" in {
         val opiskeluoikeus = lastOpiskeluoikeusByHetu(KoskiSpecificMockOppijat.amis)
         getSupaVersio(opiskeluoikeus.oid.get, 1, MockUsers.kalle) {

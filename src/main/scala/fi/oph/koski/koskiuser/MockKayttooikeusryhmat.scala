@@ -43,7 +43,7 @@ object MockKäyttöoikeusryhmät {
   val ophKatselija: OrganisaatioJaKäyttöoikeudet =
     organisaatioKäyttäjä(Opetushallitus.organisaatioOid, List(Rooli.OPHKATSELIJA, Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT))
 
-  val viranomaisKatselija: OrganisaatioJaKäyttöoikeudet =
+  val ophKatselijaKevyt: OrganisaatioJaKäyttöoikeudet =
     organisaatioKäyttäjä(Opetushallitus.organisaatioOid, List(Rooli.OPHKATSELIJA))
 
   val localizationAdmin: OrganisaatioJaKäyttöoikeudet =

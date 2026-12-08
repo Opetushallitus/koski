@@ -147,6 +147,7 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         queryId = UUID.randomUUID().toString,
         userOid = MockUsers.tornioTallentaja.oid,
         query = MassaluovutusQueryOrganisaationOpiskeluoikeudetCsv(
+          organisaatioOid = Some(MockOrganisaatiot.tornionKaupunki),
           alkanutAikaisintaan = LocalDate.of(2000, 1, 1),
         ),
         createdAt = LocalDateTime.now(),
@@ -303,6 +304,32 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
     }
   }
 
+  "Toisen käyttäjän kysely" - {
+    val query = SuorituspalveluMuuttuneetJalkeenQuery(muuttuneetJälkeen = LocalDateTime.now().plusHours(1))
+
+    "näkyy OPH:n käyttäjälle, joka saisi tehdä saman kyselyn" in {
+      withoutRunningQueryScheduler {
+        val queryId = addQuerySuccessfully(query, MockUsers.paakayttaja)(_.queryId)
+        getQuery(queryId, MockUsers.ophkatselija) {
+          verifyResponseStatusOk()
+        }
+        addQuerySuccessfully(query, MockUsers.ophkatselija)(_.queryId) should equal(queryId)
+      }
+    }
+
+    "ei näy OPH:n käyttäjälle, joka ei saisi tehdä samaa kyselyä" in {
+      withoutRunningQueryScheduler {
+        val queryId = addQuerySuccessfully(query, MockUsers.paakayttaja)(_.queryId)
+        getQuery(queryId, MockUsers.viranomainen) {
+          verifyResponseStatus(404, KoskiErrorCategory.notFound())
+        }
+        addQuery(query, MockUsers.viranomainen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+    }
+  }
+
   "Organisaation opiskeluoikeudet" - {
     "JSON" - {
       val query = MassaluovutusQueryOrganisaationOpiskeluoikeudetJson(
@@ -323,6 +350,18 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
 
       "Ei onnistu ilman oikeuksia sensitiivisen datan lukemiseen" in {
         addQuery(query.withOrganisaatioOid(MockOrganisaatiot.jyväskylänNormaalikoulu), MockUsers.tallentajaEiLuottamuksellinen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+
+      "Ei onnistu OPH:n katselijalle ilman luottamuksellisten tietojen oikeutta" in {
+        addQuery(query.withOrganisaatioOid(MockOrganisaatiot.jyväskylänNormaalikoulu), MockUsers.viranomainen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+
+      "Luottamuksellisten tietojen oikeus muussa organisaatiossa ei riitä" in {
+        addQuery(query.withOrganisaatioOid(MockOrganisaatiot.helsinginKaupunki), MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) {
           verifyResponseStatus(403, KoskiErrorCategory.forbidden())
         }
       }
@@ -436,6 +475,13 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         }
       }
 
+      "OPH:n katselija ilman luottamuksellisten tietojen oikeutta ei näe toisen käyttäjän kyselyä" in {
+        val queryId = addQuerySuccessfully(query, MockUsers.helsinkiKatselija)(_.queryId)
+        getQuery(queryId, MockUsers.viranomainen) {
+          verifyResponseStatus(404, KoskiErrorCategory.notFound())
+        }
+      }
+
       "Esiopetuksen lukuoikeuksilla saa vain esiopetuksen opiskeluoikeudet" in {
         val user = MockUsers.esiopetusTallentaja
         val queryId = addQuerySuccessfully(query, user) { response =>
@@ -478,14 +524,14 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
           päätasonSuoritustenTyypit(MockUsers.stadinTelma, stadinQuery.copy(koulutusmuoto = Some("ammatillinenkoulutus"))).distinct should equal(List("telma"))
         }
 
-        "Globaali, päätason suoritukseen rajattu lukuoikeus ei avaa muita koulutusmuotoja koulutusmuotoparametrilla" in {
+        "Globaali, koulutusmuotoon rajattu lukuoikeus ei avaa muita koulutusmuotoja koulutusmuotoparametrilla" in {
           val query = MassaluovutusQueryOrganisaationOpiskeluoikeudetJson(
             organisaatioOid = Some(MockOrganisaatiot.jyväskylänNormaalikoulu),
             alkanutAikaisintaan = LocalDate.of(2000, 1, 1),
             koulutusmuoto = Some("perusopetus"),
           )
           päätasonSuoritustenTyypit(MockUsers.paakayttaja, query) should not be empty
-          päätasonSuoritustenTyypit(MockUsers.valtionhallinnonKielitutkinnonKäyttäjä, query) shouldBe empty
+          päätasonSuoritustenTyypit(MockUsers.ophLukioKatselija, query) shouldBe empty
         }
       }
     }
@@ -497,6 +543,18 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
 
       "Ei onnistu väärän organisaation tietoihin" in {
         addQuery(query.withOrganisaatioOid(MockOrganisaatiot.jyväskylänNormaalikoulu), MockUsers.helsinkiKatselija) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+
+      "Ei onnistu OPH:n katselijalle ilman luottamuksellisten tietojen oikeutta" in {
+        addQuery(query.withOrganisaatioOid(MockOrganisaatiot.jyväskylänNormaalikoulu), MockUsers.viranomainen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+
+      "Luottamuksellisten tietojen oikeus muussa organisaatiossa ei riitä" in {
+        addQuery(query.withOrganisaatioOid(MockOrganisaatiot.helsinginKaupunki), MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) {
           verifyResponseStatus(403, KoskiErrorCategory.forbidden())
         }
       }
@@ -680,6 +738,20 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
       oppijaOids = List(oid)
     )
 
+    "Käyttöoikeudet" - {
+      "Kyselyä voi käyttää oph-palvelukäyttäjänä" in {
+        addQuerySuccessfully(getQuery(ammattikoululainen), MockUsers.ophkatselija) {
+          _.status should equal(QueryState.pending)
+        }
+      }
+
+      "Kyselyä ei voi käyttää OPH:n katselijana ilman luottamuksellisten tietojen oikeutta" in {
+        addQuery(getQuery(ammattikoululainen), MockUsers.viranomainen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+    }
+
     "Kysely ei palauta vastausta, jos oppijasta ei ole tietoja" in {
       val queryId = addQuerySuccessfully(getQuery(olematon), user)(_.queryId)
       val complete = waitForCompletion(queryId, user)
@@ -792,6 +864,12 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         "Kyselyä voi käyttää oph-palvelukäyttäjänä" in {
           addQuerySuccessfully(query, MockUsers.ophkatselija) {
             _.status should equal(QueryState.pending)
+          }
+        }
+
+        "Kyselyä ei voi käyttää OPH:n katselijana ilman luottamuksellisten tietojen oikeutta" in {
+          addQuery(query, MockUsers.viranomainen) {
+            verifyResponseStatus(403, KoskiErrorCategory.forbidden())
           }
         }
 
@@ -1215,6 +1293,12 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         "Kyselyä voi käyttää oph-palvelukäyttäjänä" in {
           addQuerySuccessfully(query, MockUsers.ophkatselija) {
             _.status should equal(QueryState.pending)
+          }
+        }
+
+        "Kyselyä ei voi käyttää OPH:n katselijana ilman luottamuksellisten tietojen oikeutta" in {
+          addQuery(query, MockUsers.viranomainen) {
+            verifyResponseStatus(403, KoskiErrorCategory.forbidden())
           }
         }
 
@@ -1644,6 +1728,18 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
 
       "Ei onnistu ilman oikeuksia sensitiivisen datan lukemiseen" in {
         addQuery(MassaluovutusQueryLuokalleJaaneetJson(organisaatioOid = Some(MockOrganisaatiot.jyväskylänNormaalikoulu)), MockUsers.tallentajaEiLuottamuksellinen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+
+      "Ei onnistu OPH:n katselijalle ilman luottamuksellisten tietojen oikeutta" in {
+        addQuery(MassaluovutusQueryLuokalleJaaneetJson(organisaatioOid = Some(MockOrganisaatiot.jyväskylänNormaalikoulu)), MockUsers.viranomainen) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+
+      "Luottamuksellisten tietojen oikeus muussa organisaatiossa ei riitä" in {
+        addQuery(MassaluovutusQueryLuokalleJaaneetJson(organisaatioOid = Some(MockOrganisaatiot.helsinginKaupunki)), MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) {
           verifyResponseStatus(403, KoskiErrorCategory.forbidden())
         }
       }
