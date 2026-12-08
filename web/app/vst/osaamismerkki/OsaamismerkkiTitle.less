@@ -2,6 +2,7 @@
   background: #fafafa;
   color: #333;
   user-select: text;
+  position: relative;
 
   border-bottom: 1px solid #ccc;
 
@@ -11,6 +12,25 @@
 
   font-size: 1.286rem;
   font-weight: 400;
+
+  .OsaamismerkkiTitle__poistuVersiohistoriasta {
+    position: absolute;
+    top: 0;
+    right: @h-padding;
+    transform: translateY(-50%);
+    z-index: 1;
+
+    .LinkButton {
+      background: white;
+      color: @color-link-blue;
+      border: 1px solid @color-link-blue;
+      border-radius: 3px;
+      padding: 8px 18px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+  }
 
   .OsaamismerkkiTitle__kuva {
     img {
