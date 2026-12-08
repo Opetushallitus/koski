@@ -5,27 +5,22 @@ import fi.oph.koski.henkilo.{LaajatOppijaHenkilöTiedot, OppijaHenkilö}
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.koskiuser.KoskiSpecificSession
 import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, KoskiAuditLogMessageField, KoskiOperation}
-import fi.oph.koski.schema.{Opiskeluoikeus, Oppija}
+import fi.oph.koski.schema.{KorkeakoulunOpiskeluoikeus, YlioppilastutkinnonOpiskeluoikeus}
 import fi.oph.koski.suoritusjako.common.OpiskeluoikeusFacade
 
 class MigriOppijaService(application: KoskiApplication) {
   // YKI-tietoja ei vielä luovuteta tuotannossa: ykitiedot-parametri jätetään siellä huomiotta.
   protected def ykitiedotKäytössä: Boolean = !Environment.isProdEnvironment(application.config)
 
-  // Opiskeluoikeudet haetaan järjestelmäsessiolla kuten muissa luovutuspalvelun rajapinnoissa; ConvertMigriSchema
+  // Opiskeluoikeudet haetaan järjestelmäsessiolla kuten muissa luovutuspalvelun rajapinnoissa; Migrin skeema
   // päättää, mitä Migrille palautetaan. Kutsujan sessiota käytetään henkilöhakuun ja auditlokiin.
   private implicit val katselija: KoskiSpecificSession = KoskiSpecificSession.systemKatselijaUser
 
-  private val opiskeluoikeusFacade = new OpiskeluoikeusFacade[Opiskeluoikeus](
+  private val opiskeluoikeusFacade = new OpiskeluoikeusFacade[MigriOpiskeluoikeus](
     application,
-    fetchYtrWithConverter = Some(identity),
-    fetchVirtaWithConverter = Some(identity)
+    fetchYtrWithConverter = Some(ConvertMigriSchema.fromKoskiSchema(_: YlioppilastutkinnonOpiskeluoikeus)),
+    fetchVirtaWithConverter = Some(ConvertMigriSchema.fromKoskiSchema(_: KorkeakoulunOpiskeluoikeus))
   )
-
-  private lazy val kaikkiOpiskeluoikeudenTyypit: Seq[String] = {
-    val koodisto = application.koodistoViitePalvelu
-    koodisto.getKoodistoKoodiViitteet(koodisto.getLatestVersionRequired("opiskeluoikeudentyyppi")).map(_.koodiarvo)
-  }
 
   def findByOid(oid: String, ykitiedot: Boolean)(koskiSession: KoskiSpecificSession): Either[HttpStatus, MigriOppija] =
     if (ykitiedot && ykitiedotKäytössä) {
@@ -46,11 +41,16 @@ class MigriOppijaService(application: KoskiApplication) {
     }
 
   private def koskiOppija(henkilö: OppijaHenkilö, tunniste: String)(koskiSession: KoskiSpecificSession): Either[HttpStatus, MigriOppija] =
-    opiskeluoikeusFacade.haeOpiskeluoikeudet(henkilö.oid, kaikkiOpiskeluoikeudenTyypit)
+    opiskeluoikeusFacade.haeOpiskeluoikeudet(henkilö.oid, MigriSchema.palautettavatOpiskeluoikeustyypit)
       .left.map(status => if (status.statusCode == 404) notFound(tunniste) else status)
       .flatMap { raw =>
-        val oppija = Oppija(application.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(henkilö), raw.opiskeluoikeudet)
-        ConvertMigriSchema.convert(oppija).toRight(notFound(tunniste))
+        val opiskeluoikeudet = raw.opiskeluoikeudet.map(ConvertMigriSchema.withMigrinPoikkeukset).filter(_.suoritukset.nonEmpty)
+        if (opiskeluoikeudet.isEmpty) {
+          Left(notFound(tunniste))
+        } else {
+          val henkilötiedot = application.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(henkilö)
+          Right(MigriOppija(ConvertMigriSchema.convertHenkilö(henkilötiedot), opiskeluoikeudet.toList))
+        }
       }
       .map { oppija =>
         auditLogOpiskeluoikeusKatsominen(henkilö.oid)(koskiSession)
