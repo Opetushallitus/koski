@@ -1,16 +1,16 @@
-package fi.oph.koski.luovutuspalvelu
+package fi.oph.koski.schema
 
 import fi.oph.koski.ehoks.EhoksOppija
 import fi.oph.koski.hakemuspalvelu.HakemuspalveluOppija
 import fi.oph.koski.kela.KelaOppija
 import fi.oph.koski.kios.KiosOppija
+import fi.oph.koski.luovutuspalvelu.HslResponse
 import fi.oph.koski.migri.MigriOppija
 import fi.oph.koski.sdg.SdgOppija
 import fi.oph.koski.valvira.ValviraOppija
 import fi.oph.koski.ytl.YtlOppija
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot, OmaDataOAuth2SuoritetutTutkinnot}
 import fi.oph.koski.schema.annotation.KoodistoKoodiarvo
-import fi.oph.koski.schema.{KoskiSchema, Koodistokoodiviite, Oppija}
 import fi.oph.scalaschema._
 import fi.oph.scalaschema.annotation.DefaultValue
 import org.scalatest.freespec.AnyFreeSpec
@@ -24,7 +24,7 @@ import scala.collection.mutable
 // kumppanilla pakollinen: kumppanin skeemaan suoraan luettava opiskeluoikeus kaatuisi siihen. Mukana ovat myös muut
 // integraatiot, jotka lukevat Kosken tietoja omaan skeemaansa (eHOKS, Hakemuspalvelu, KIOS). Suomi.fi:n vastaus on
 // oppilaitoksittain koottu näkymä eikä Kosken tietojen osajoukko, joten se ei ole mukana.
-class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
+class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
 
   private val kumppanit: List[(String, Class[_])] = List(
     "Kela" -> classOf[KelaOppija],
