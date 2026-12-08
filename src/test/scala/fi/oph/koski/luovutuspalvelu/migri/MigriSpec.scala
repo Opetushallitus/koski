@@ -62,7 +62,7 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
     postHetu(Some("250668-293Y"), user) {
       verifyResponseStatusOk()
       val oppija = JsonSerializer.parse[MigriOppija](body)
-      val maksettavatLukuvuosimaksut = oppija.opiskeluoikeudet.flatMap(_.lisätiedot).flatMap(_.maksettavatLukuvuosimaksut).flatten
+      val maksettavatLukuvuosimaksut = oppija.opiskeluoikeudet.collect { case oo: MigriKorkeakoulunOpiskeluoikeus => oo }.flatMap(_.lisätiedot).flatMap(_.maksettavatLukuvuosimaksut).flatten
 
       maksettavatLukuvuosimaksut shouldBe List(KorkeakoulunOpiskeluoikeudenLukuvuosimaksu(
         alku = LocalDate.of(2015, 10, 20),
@@ -74,7 +74,9 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
 
   "Ammatillisen opiskeluoikeuden jaksoilta palautetaan opintojen rahoitus" in {
     verifyResponseContent(ammattilainen.oid, user) { migriOppija =>
-      val jaksot = migriOppija.opiskeluoikeudet.flatMap(_.tila.opiskeluoikeusjaksot)
+      val jaksot = migriOppija.opiskeluoikeudet
+        .collect { case oo: MigriAmmatillinenOpiskeluoikeus => oo }
+        .flatMap(_.tila.opiskeluoikeusjaksot)
 
       jaksot should have length 2
       jaksot.map(_.opintojenRahoitus.map(_.koodiarvo)) shouldBe List(Some("4"), Some("4"))
@@ -82,17 +84,16 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
   }
 
   "Muiden kuin ammatillisten opiskeluoikeuksien jaksoilta ei palauteta opintojen rahoitusta" in {
-    verifyResponseContent(uusiLukio.oid, user) { migriOppija =>
-      val jaksot = migriOppija.opiskeluoikeudet.flatMap(_.tila.opiskeluoikeusjaksot)
-
-      jaksot should not be empty
-      jaksot.flatMap(_.opintojenRahoitus) shouldBe empty
+    postOid(uusiLukio.oid, user) {
+      verifyResponseStatusOk()
+      body should include("opiskeluoikeusjaksot")
+      body should not include("opintojenRahoitus")
     }
   }
 
   "Korkeakoulun opiskeluoikeuden lisätiedoista palautetaan rahoituslähdejaksot" in {
     verifyResponseContent(amkKesken.oid, user) { migriOppija =>
-      val rahoituslähdeJaksot = migriOppija.opiskeluoikeudet.flatMap(_.lisätiedot).flatMap(_.rahoituslähdeJaksot).flatten
+      val rahoituslähdeJaksot = migriOppija.opiskeluoikeudet.collect { case oo: MigriKorkeakoulunOpiskeluoikeus => oo }.flatMap(_.lisätiedot).flatMap(_.rahoituslähdeJaksot).flatten
 
       rahoituslähdeJaksot.map(j => (j.alku, j.loppu, j.rahoituslähde.koodiarvo)) shouldBe List(
         (LocalDate.of(2011, 8, 25), Some(LocalDate.of(2011, 7, 31)), "1"),
@@ -417,11 +418,11 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
     verifyResponseContent(osittainenAmmattitutkintoUseastaTutkinnostaKesken.oid, user) { migriOppija =>
       migriOppija.opiskeluoikeudet.length shouldBe 1
       migriOppija.opiskeluoikeudet.head.suoritukset.length shouldBe 1
-      migriOppija.opiskeluoikeudet.head.lisätiedot.get.majoitus.get.length shouldBe 1
+      migriOppija.opiskeluoikeudet.head.asInstanceOf[MigriAmmatillinenOpiskeluoikeus].lisätiedot.get.majoitus.get.length shouldBe 1
 
-      val suoritus = migriOppija.opiskeluoikeudet.head.suoritukset.head
+      val suoritus = migriOppija.opiskeluoikeudet.head.suoritukset.head.asInstanceOf[MigriAmmatillisenTutkinnonSuoritus]
       suoritus.koulutusmoduuli.tunniste.koodiarvo shouldBe "ammatillinentutkintoosittainenuseastatutkinnosta"
-      suoritus.koulutusmoduuli.tunniste.koodistoUri shouldBe Some("suorituksentyyppi")
+      suoritus.koulutusmoduuli.tunniste.asInstanceOf[MigriKoodistokoodiviite].koodistoUri shouldBe "suorituksentyyppi"
       suoritus.tyyppi.koodiarvo shouldBe "ammatillinentutkintoosittainen"
 
       val tutkinnonOsat = suoritus.osasuoritukset.get
@@ -478,7 +479,9 @@ class MigriSpec extends AnyFreeSpec with KoskiHttpSpec with OpiskeluoikeusTestMe
   }
 
   private def lisätiedotRakenteet(opiskeluoikeus: MigriOpiskeluoikeus): Seq[AmmatillisenTutkinnonOsanLisätieto] = {
-    val osasuoritukset = opiskeluoikeus.suoritukset.flatMap(_.osasuoritukset).flatten
+    val osasuoritukset = opiskeluoikeus.suoritukset
+      .collect { case s: MigriAmmatillisenTutkinnonSuoritus => s }
+      .flatMap(_.osasuoritukset).flatten
     val osasuoritustenOsasuoritukset = osasuoritukset.flatMap(_.osasuoritukset).flatten
     (osasuoritukset.flatMap(_.lisätiedot) ++ osasuoritustenOsasuoritukset.flatMap(_.lisätiedot)).flatten
   }
