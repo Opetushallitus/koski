@@ -112,6 +112,27 @@ class IbisServletSpec extends AnyFreeSpec with KoskiHttpSpec with PutOpiskeluoik
       )))
     }
 
+    "puuttuva LAST CHANGE DATE näkyy esikatselussa ja tiedonsiirtolokissa" in {
+      val oppijaOid = luoOppijaIbKoulutuksella()
+      val ennen = iboTiedonsiirrot()
+      val ilmanPäivää = tiedostoTunnisteella(tunniste).replace("\"06/07/2016\"", "\"\"")
+
+      postTiedosto("esikatselu", Some(ilmanPäivää)) {
+        verifyResponseStatusOk()
+        JsonSerializer.parse[IbisTuonninTulos](body).rivit.map(rivi => (rivi.tila, rivi.virheet)) should be(
+          List((IbisTuonninRivinTila.Hylätty, List("LAST CHANGE DATE puuttuu")))
+        )
+      }
+      postTiedosto("tuonti", Some(ilmanPäivää)) {
+        verifyResponseStatusOk()
+      }
+
+      iboTiedonsiirrot().filterNot(ennen.contains).map(rivi => (rivi.oppija.flatMap(_.oid), rivi.virhe.map(_.message))) should be(List((
+        Some(oppijaOid),
+        List(JString("LAST CHANGE DATE puuttuu")),
+      )))
+    }
+
     "tuonti ei kirjaa tiedonsiirtolokiin rivejä, joita ei tuoda" in {
       luoOppijaIbKoulutuksella()
       val ennen = iboTiedonsiirrot()

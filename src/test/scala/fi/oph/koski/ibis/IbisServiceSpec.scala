@@ -49,11 +49,11 @@ class IbisServiceSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers with 
     }
 
     "olemassa oleva diploma päivitetään" in {
-      yhdistä(oppija -> valmistunut, oppija -> diploma) should be(Right(IbisYhdistettyOppija(oppija, diploma.oid)))
+      yhdistä(oppija -> valmistunut, oppija -> diploma) should be(Right(IbisYhdistettyOppija(oppija, Some(diploma))))
     }
 
     "diploma päivitetään, vaikka IB-koulutus ei ole valmistunut" in {
-      yhdistä(oppija -> keskeneräinen, oppija -> diploma) should be(Right(IbisYhdistettyOppija(oppija, diploma.oid)))
+      yhdistä(oppija -> keskeneräinen, oppija -> diploma) should be(Right(IbisYhdistettyOppija(oppija, Some(diploma))))
     }
 
     "saman oppijan useasta valmistuneesta IB-koulutuksesta saadaan oppija" in {

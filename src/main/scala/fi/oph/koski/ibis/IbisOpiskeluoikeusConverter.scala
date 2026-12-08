@@ -42,17 +42,18 @@ class IbisOpiskeluoikeusConverter(
 
   private val tutkintokertojenKuukaudet = Set(Month.MAY, Month.NOVEMBER)
 
-  def convert(record: IbisRecord, diplomanOid: Option[String], vahvistuspäivä: LocalDate): Either[IbisKonversiovirhe, IBDiplomaOpiskeluoikeus] = {
+  def convert(record: IbisRecord, olemassaOlevaDiploma: Option[IBDiplomaOpiskeluoikeus]): Either[IbisKonversiovirhe, IBDiplomaOpiskeluoikeus] = {
     val opiskeluoikeus = for {
       // Riviltä, jota ei tuoda, ei kerätä muita virheitä.
       _ <- tarkistaTuotava(record)
       diploma <- yhdessä(
+        vahvistuspäivä(record, olemassaOlevaDiploma),
         koodi("ibdiplomaresult", record.resultCode),
         examinationSession(record.session),
-        kaikki(arvioidutOppiaineet(record).map(convertSubject(vahvistuspäivä))),
-      ) { (result, session, osasuoritukset) =>
+        kaikki(arvioidutOppiaineet(record).map(convertSubject)),
+      ) { (vahvistuspäivä, result, session, osasuoritukset) =>
         IBDiplomaOpiskeluoikeus(
-          oid = diplomanOid,
+          oid = olemassaOlevaDiploma.flatMap(_.oid),
           oppilaitos = Some(IBO.oppilaitos),
           tila = IBDiplomaOpiskeluoikeudenTila(List(
             IBDiplomaOpiskeluoikeusjakso(vahvistuspäivä, Koodistokoodiviite("valmistunut", "koskiopiskeluoikeudentila"))
@@ -109,19 +110,29 @@ class IbisOpiskeluoikeusConverter(
     }
   }
 
+  private def vahvistuspäivä(record: IbisRecord, olemassaOlevaDiploma: Option[IBDiplomaOpiskeluoikeus]): Muunnos[LocalDate] = {
+    val alkuperäinen = olemassaOlevaDiploma
+      .filter(_ => record.category == IbisCategory.Retake)
+      .flatMap(_.suoritukset.headOption)
+      .flatMap(_.vahvistus)
+      .map(_.päivä)
+    record.lastChangeDate
+      .toRight(List("LAST CHANGE DATE puuttuu"))
+      .map(päivä => alkuperäinen.getOrElse(päivä))
+  }
+
   private def arvioidutOppiaineet(record: IbisRecord): List[IbisSubject] =
     record.subjects.filterNot(s => IbisSubject.noGradeCodes.contains(s.grade))
 
-  private def convertSubject(vahvistuspäivä: LocalDate)(subject: IbisSubject): Muunnos[IBDiplomanOsasuoritus] = {
-    val päivä = Some(vahvistuspäivä)
+  private def convertSubject(subject: IbisSubject): Muunnos[IBDiplomanOsasuoritus] = {
     subject.level match {
       // Extended essayn aine on vapaaehtoinen tieto, joten vastineeton aine ei hylkää riviä kuten HL/SL-oppiaine.
       case "EE" =>
         val essay = sequenceOption(IbisOppiainekartta.get(subject.code).map(diplomanOppiaine(_, taso = None)))
           .map(aine => IBDiplomanExtendedEssay(aine = aine))
-        coreSuoritus(subject, essay, päivä)
+        coreSuoritus(subject, essay)
       case "TK" =>
-        coreSuoritus(subject, Right(IBDiplomanTheoryOfKnowledge()), päivä)
+        coreSuoritus(subject, Right(IBDiplomanTheoryOfKnowledge()))
       case "HL" | "SL" =>
         val koulutusmoduuli = for {
           oppiaine <- IbisOppiainekartta.get(subject.code).toRight(List(s"IBO:n oppiaineelle ${subject.code} ei ole vastinetta Koskessa"))
@@ -132,7 +143,7 @@ class IbisOpiskeluoikeusConverter(
           IBDiplomanOppiaineenSuoritus(
             koulutusmoduuli = moduuli,
             examinationSession = session,
-            arviointi = Some(List(IBDiplomanOppiaineenArviointi(arvosana, päivä))),
+            arviointi = Some(List(IBDiplomanOppiaineenArviointi(arvosana))),
             additionalSubject = subject.additional,
           )
         }
@@ -141,16 +152,12 @@ class IbisOpiskeluoikeusConverter(
     }
   }
 
-  private def coreSuoritus(
-    subject: IbisSubject,
-    koulutusmoduuli: Muunnos[IBDiplomanCoreOppiaine],
-    päivä: Option[LocalDate],
-  ): Muunnos[IBDiplomanCoreSuoritus] =
+  private def coreSuoritus(subject: IbisSubject, koulutusmoduuli: Muunnos[IBDiplomanCoreOppiaine]): Muunnos[IBDiplomanCoreSuoritus] =
     yhdessä(koulutusmoduuli, examinationSession(subject.session), koodi("arviointiasteikkocorerequirementsib", subject.grade)) { (moduuli, session, arvosana) =>
       IBDiplomanCoreSuoritus(
         koulutusmoduuli = moduuli,
         examinationSession = session,
-        arviointi = Some(List(IBDiplomanCoreArviointi(arvosana, päivä))),
+        arviointi = Some(List(IBDiplomanCoreArviointi(arvosana))),
       )
     }
 
@@ -183,6 +190,12 @@ class IbisOpiskeluoikeusConverter(
     (a, b, c) match {
       case (Right(x), Right(y), Right(z)) => Right(f(x, y, z))
       case _ => Left(List(a, b, c).flatMap(_.left.getOrElse(Nil)))
+    }
+
+  private def yhdessä[A, B, C, D, E](a: Muunnos[A], b: Muunnos[B], c: Muunnos[C], d: Muunnos[D])(f: (A, B, C, D) => E): Muunnos[E] =
+    (a, b, c, d) match {
+      case (Right(w), Right(x), Right(y), Right(z)) => Right(f(w, x, y, z))
+      case _ => Left(List(a, b, c, d).flatMap(_.left.getOrElse(Nil)))
     }
 
   private def kaikki[A](muunnokset: List[Muunnos[A]]): Muunnos[List[A]] =

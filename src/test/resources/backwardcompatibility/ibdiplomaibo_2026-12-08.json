@@ -77,7 +77,6 @@
             "koodiarvo" : "7",
             "koodistoUri" : "arviointiasteikkoib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "additionalSubject" : false,
@@ -109,7 +108,6 @@
             "koodiarvo" : "6",
             "koodistoUri" : "arviointiasteikkoib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "additionalSubject" : false,
@@ -137,7 +135,6 @@
             "koodiarvo" : "6",
             "koodistoUri" : "arviointiasteikkoib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "additionalSubject" : false,
@@ -165,7 +162,6 @@
             "koodiarvo" : "6",
             "koodistoUri" : "arviointiasteikkoib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "additionalSubject" : false,
@@ -193,7 +189,6 @@
             "koodiarvo" : "5",
             "koodistoUri" : "arviointiasteikkoib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "additionalSubject" : false,
@@ -221,7 +216,6 @@
             "koodiarvo" : "5",
             "koodistoUri" : "arviointiasteikkoib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "additionalSubject" : false,
@@ -249,7 +243,6 @@
             "koodiarvo" : "5",
             "koodistoUri" : "arviointiasteikkoib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "additionalSubject" : true,
@@ -279,7 +272,6 @@
             "koodiarvo" : "B",
             "koodistoUri" : "arviointiasteikkocorerequirementsib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "tyyppi" : {
@@ -302,7 +294,6 @@
             "koodiarvo" : "A",
             "koodistoUri" : "arviointiasteikkocorerequirementsib"
           },
-          "päivä" : "2016-07-06",
           "hyväksytty" : true
         } ],
         "tyyppi" : {

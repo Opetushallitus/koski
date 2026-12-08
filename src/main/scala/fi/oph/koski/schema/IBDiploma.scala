@@ -149,15 +149,13 @@ case class IBDiplomanExtendedEssay(
 case class IBDiplomanOppiaineenArviointi(
   @KoodistoUri("arviointiasteikkoib")
   arvosana: Koodistokoodiviite,
-  @Description("Arviointipäivämäärä")
-  päivä: Option[LocalDate] = None
 ) extends IBArviointi {
-  override def arviointipäivä: Option[LocalDate] = päivä
+  override def arviointipäivä: Option[LocalDate] = None
 }
 
 @Title("IB Diploman (IBO) core-arviointi")
 case class IBDiplomanCoreArviointi(
   arvosana: Koodistokoodiviite,
-  @Description("Arviointipäivämäärä")
-  päivä: Option[LocalDate] = None
-) extends CoreRequirementsArvionti
+) extends CoreRequirementsArvionti {
+  override def arviointipäivä: Option[LocalDate] = None
+}

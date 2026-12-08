@@ -331,8 +331,6 @@ object IBArviointi {
 trait CoreRequirementsArvionti extends IBArviointi {
   @KoodistoUri("arviointiasteikkocorerequirementsib")
   def arvosana: Koodistokoodiviite
-  def päivä: Option[LocalDate]
-  override def arviointipäivä: Option[LocalDate] = päivä
   override def hyväksytty: Boolean = CoreRequirementsArvionti.hyväksytty(arvosana)
 }
 object CoreRequirementsArvionti {
@@ -349,7 +347,9 @@ case class IBCoreRequirementsArviointi(
   predicted: Option[Boolean] = None,
   @Description("Arviointipäivämäärä")
   päivä: Option[LocalDate]
-) extends CoreRequirementsArvionti
+) extends CoreRequirementsArvionti {
+  override def arviointipäivä: Option[LocalDate] = päivä
+}
 
 @Description("IB-lukion oppiaineen tunnistetiedot")
 trait IBOppiaine extends KoodistostaLöytyväKoulutusmoduuliValinnainenLaajuus {

@@ -11,12 +11,12 @@ import fi.oph.koski.schema.{IBDiplomaOpiskeluoikeus, OidHenkilö, Oppija}
 import fi.oph.koski.tiedonsiirto.TiedonsiirtoError
 import org.json4s.JsonAST.{JObject, JString}
 
-import java.time.LocalDate
-
 case class IbisYhdistettyOppija(
   oppijaOid: String,
-  diplomanOid: Option[String],
-)
+  diploma: Option[IBDiplomaOpiskeluoikeus],
+) {
+  def diplomanOid: Option[String] = diploma.flatMap(_.oid)
+}
 
 case class IbisTuonninTulos(
   tallennettu: Boolean,
@@ -40,9 +40,6 @@ object IbisTuonninRivinTila {
 }
 
 class IbisService(application: KoskiApplication) {
-  // TODO TOR-747: Vahvistuspäivä on kiinteä, kunnes PO päättää, mistä se saadaan.
-  private val vahvistuspäivä = LocalDate.of(2026, 7, 6)
-
   // Audit-lokiviestin pituus on rajattu (ks. OpiskeluoikeusOiditAuditLog).
   private val tunnisteitaAuditLokiviestissä = 100
 
@@ -110,7 +107,7 @@ class IbisService(application: KoskiApplication) {
             kirjaaHylätty(rivi, None, virhe)
             IbisTuonninRivi(rivi.iboTunniste, IbisTuonninRivinTila.Hylätty, virheet = IbisKonversiovirhe.syyt(virhe))
           case (Right(_), Right(oppija)) =>
-            val tulos = converter.convert(rivi, oppija.diplomanOid, vahvistuspäivä) match {
+            val tulos = converter.convert(rivi, oppija.diploma) match {
               case Left(konversiovirhe) =>
                 val virhe = HttpStatus.fold(konversiovirhe.syyt.map(KoskiErrorCategory.badRequest(_)))
                 kirjaaHylätty(rivi, Some(oppija.oppijaOid), virhe)
@@ -159,7 +156,7 @@ class IbisService(application: KoskiApplication) {
 object IbisService {
   def yhdistäOppijaan(löydetyt: Seq[IbisTunnisteenOpiskeluoikeus]): Either[HttpStatus, IbisYhdistettyOppija] = {
     val oppijat = löydetyt.map(_.oppijaOid).distinct
-    val diplomat = löydetyt.filter(_.opiskeluoikeus.isInstanceOf[IBDiplomaOpiskeluoikeus])
+    val diplomat = löydetyt.map(_.opiskeluoikeus).collect { case diploma: IBDiplomaOpiskeluoikeus => diploma }
 
     if (oppijat.size > 1) {
       Left(KoskiErrorCategory.conflict.löytyiEnemmänKuinYksiRivi(s"IBO-tunnisteella löytyy usean oppijan opiskeluoikeuksia (${oppijat.sorted.mkString(", ")})"))
@@ -167,7 +164,7 @@ object IbisService {
       Left(KoskiErrorCategory.conflict.löytyiEnemmänKuinYksiRivi(s"IBO-tunnisteella löytyy oppijalta ${oppijat.mkString(", ")} useampi IB Diploman (IBO) opiskeluoikeus"))
     } else {
       oppijat.headOption
-        .map(oppijaOid => IbisYhdistettyOppija(oppijaOid, diplomat.headOption.flatMap(_.opiskeluoikeus.oid)))
+        .map(oppijaOid => IbisYhdistettyOppija(oppijaOid, diplomat.headOption))
         .toRight(KoskiErrorCategory.notFound.oppijaaEiLöydy("Oppijaa ei voitu tunnistaa, koska IBO-tunnisteella ei löytynyt olemassa olevaa opiskeluoikeutta"))
     }
   }
