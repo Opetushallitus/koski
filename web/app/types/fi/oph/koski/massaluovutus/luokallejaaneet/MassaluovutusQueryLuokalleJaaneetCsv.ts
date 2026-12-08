@@ -1,5 +1,6 @@
 /**
  * Tämä kysely on tarkoitettu opiskeluoikeusversioiden löytäiseksi KOSKI-varannoksi, joissa perusopetuksen opiskeluoikeuteen on merkitty tieto, että oppilas jää luokalle.
+ * Kysely edellyttää lukuoikeutta kyselyn organisaatioon sekä luottamuksellisten tietojen lukuoikeutta samaan organisaatioon.
  * Vastauksen skeema on saatavana <a href="/koski/json-schema-viewer/?schema=luokalle-jaaneet-result.json">täältä.</a>
  *
  * @see `fi.oph.koski.massaluovutus.luokallejaaneet.MassaluovutusQueryLuokalleJaaneetCsv`
