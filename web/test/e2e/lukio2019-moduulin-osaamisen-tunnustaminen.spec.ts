@@ -43,9 +43,6 @@ test.describe('Lukiokoulutus 2019: moduulin osaamisen tunnustaminen', () => {
       timeout: 15000
     })
 
-    // Tunnustettu näytetään vain hiiren ollessa kurssin tunnisteen päällä
-    // avautuvassa tietoikkunassa, ei enää pysyvästi rivillä - samalla tavalla
-    // kuin vanhassa käyttöliittymässä.
     const ai1Again = page
       .locator('[data-koodiarvo="AI"]')
       .locator('li.kurssi')

@@ -189,11 +189,6 @@
   color: @color-label;
 }
 
-// Vain muokkaustilassa: TextEdit__input-tekstialueen oma rivinkorkeus on
-// 2.5 * @baseline, kun taas KeyValueTablen (ja siis myös katselutilan pelkän
-// tekstin) oletusrivinkorkeus on 2 * @baseline. Jos leima pakotettaisiin
-// samaan korkeuteen myös katselutilassa, se siirtyisi pois tekstin
-// ensimmäisen rivin kohdalta, koska katselutilan arvo pysyy 2 * @baseline:ssa.
 @supports selector(:has(*)) {
   // stylelint-disable-next-line plugin/no-unsupported-browser-features -- ilman tukea leima ei kohdistu muokkaustilan tekstialueen kanssa; hyväksyttävä heikennys
   .LukionSuorituksenTiedot__kuvausRivi:has(textarea) .KeyValueRow__name {
@@ -201,12 +196,6 @@
   }
 }
 
-// .Column (Columns.less) keskittää lyhyen sisällön pystysuunnassa
-// min-height: 2.5 * @baseline -korkuiseen laatikkoon (align-content: center).
-// Yksirivinen "Kuvaus"-leima on tätä matalampi, joten se valuu muutaman
-// pikselin alaspäin verrattuna monirivisen arvon ensimmäiseen riviin, joka
-// jo ylittää laatikon vähimmäiskorkeuden eikä siis keskity. Kohdistetaan
-// leima arvon tapaan laatikon yläreunaan.
 .LukionSuorituksenTiedot__kuvausRivi .KeyValueRow__name {
   align-content: flex-start;
 }
