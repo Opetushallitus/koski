@@ -1,23 +1,29 @@
 package fi.oph.koski.luovutuspalvelu
 
-import fi.oph.koski.luovutuspalvelu.HslResponse
+import fi.oph.koski.ehoks.EhoksOppija
+import fi.oph.koski.hakemuspalvelu.HakemuspalveluOppija
 import fi.oph.koski.kela.KelaOppija
+import fi.oph.koski.kios.KiosOppija
 import fi.oph.koski.migri.MigriOppija
 import fi.oph.koski.sdg.SdgOppija
 import fi.oph.koski.valvira.ValviraOppija
 import fi.oph.koski.ytl.YtlOppija
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot, OmaDataOAuth2SuoritetutTutkinnot}
 import fi.oph.koski.schema.annotation.KoodistoKoodiarvo
-import fi.oph.koski.schema.{KoskiSchema, Oppija}
+import fi.oph.koski.schema.{KoskiSchema, Koodistokoodiviite, Oppija}
 import fi.oph.scalaschema._
+import fi.oph.scalaschema.annotation.DefaultValue
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
 
+import java.time.LocalDate
 import scala.collection.mutable
 
 // Kumppanin skeeman pitää olla Kosken skeeman osajoukko: kumppani voi jättää kenttiä pois ja rajata arvoja, mutta ei
-// nimetä kenttiä uudelleen, muuttaa niiden tyyppiä tai keksiä uusia. Suomi.fi:n vastaus on oppilaitoksittain koottu
-// näkymä eikä Kosken tietojen osajoukko, joten se ei ole mukana.
+// nimetä kenttiä uudelleen, muuttaa niiden tyyppiä tai keksiä uusia. Kenttä, joka Koskessa voi puuttua, ei saa olla
+// kumppanilla pakollinen: kumppanin skeemaan suoraan luettava opiskeluoikeus kaatuisi siihen. Mukana ovat myös muut
+// integraatiot, jotka lukevat Kosken tietoja omaan skeemaansa (eHOKS, Hakemuspalvelu, KIOS). Suomi.fi:n vastaus on
+// oppilaitoksittain koottu näkymä eikä Kosken tietojen osajoukko, joten se ei ole mukana.
 class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
 
   private val kumppanit: List[(String, Class[_])] = List(
@@ -27,6 +33,9 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
     "Migri" -> classOf[MigriOppija],
     "Valvira" -> classOf[ValviraOppija],
     "HSL" -> classOf[HslResponse],
+    "eHOKS" -> classOf[EhoksOppija],
+    "Hakemuspalvelu" -> classOf[HakemuspalveluOppija],
+    "KIOS" -> classOf[KiosOppija],
     "OmaData OAuth2 SUORITETUT_TUTKINNOT" -> classOf[OmaDataOAuth2SuoritetutTutkinnot],
     "OmaData OAuth2 AKTIIVISET_JA_PAATTYNEET_OPINNOT" -> classOf[OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet],
     "OmaData OAuth2 KAIKKI_TIEDOT" -> classOf[OmaDataOAuth2KaikkiOpiskeluoikeudet],
@@ -51,6 +60,7 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
   // ilman tyyppi-koodiarvon rajausta.
   private val tunnetutPoikkeamat: Map[String, Set[String]] = Map(
     "Kela" -> Set(
+      "Henkilo.kutsumanimi: pakollinen, Koskessa valinnainen",
       "KelaAikuistenPerusopetuksenOpiskeluoikeus.organisaatioHistoria: ei Koskessa",
       "KelaAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli.kieli: ei Koskessa",
       "KelaAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli.pakollinen: ei Koskessa",
@@ -163,13 +173,21 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
       "SdgAmmatillinenKorkeakouluopintoja.tyyppi: rajaamaton",
       "SdgAmmatillinenKorkeakouluopintojenSuoritus.tyyppi: rajaamaton",
       "SdgAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus.tyyppi: rajaamaton",
+      "SdgHenkilo.kutsumanimi: pakollinen, Koskessa valinnainen",
       "SdgLukioOpintojenSuoritus.tyyppi: rajaamaton",
       "SdgLukionModuulinSuoritusMuissaOpinnoissa2019.tyyppi: rajaamaton",
+      "SdgLukionOmanÄidinkielenOpinnot.laajuus: pakollinen, Koskessa valinnainen",
       "SdgMuidenOpintovalmiuksiaTukevienOpintojenSuoritus.tyyppi: rajaamaton",
       "SdgMuunTutkinnonOsanSuoritus.tyyppi: rajaamaton",
       "SdgPreIBLukionModuulinSuoritusOppiaineissa2019.tyyppi: rajaamaton",
       "SdgYhteisenTutkinnonOsanOsaAlueenSuoritus.tyyppi: rajaamaton",
       "ValtakunnallinenLukionKurssi2015.kurssinTyyppi: ei Koskessa",
+    ),
+    "YTL" -> Set(
+      "Tutkintotoimikunta.nimi: pakollinen, Koskessa valinnainen",
+      "Yritys.nimi: pakollinen, Koskessa valinnainen",
+      "Yritys.yTunnus: pakollinen, Koskessa valinnainen",
+      "YtlHenkilö.kutsumanimi: pakollinen, Koskessa valinnainen",
     ),
     "Migri" -> Set(
       "MigriArviointi.arviointiPäivä: ei Koskessa",
@@ -183,6 +201,12 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
       "MigriSuorituksenKoulutusmoduuli.nimi: ei Koskessa",
       "MigriSuoritus.osaamisenHankkimistapa: ei Koskessa",
       "MigriSuoritus.tyyppi: rajaamaton",
+    ),
+    "Valvira" -> Set(
+      "Henkilo.hetu: pakollinen, Koskessa valinnainen",
+      "Koulutusmoduuli.koulutustyyppi: pakollinen, Koskessa valinnainen",
+      "Koulutusmoduuli.perusteenDiaarinumero: pakollinen, Koskessa valinnainen",
+      "ValviraOpiskeluoikeus.oppilaitos: pakollinen, Koskessa valinnainen",
     ),
     "HSL" -> Set(
       "HslAikuistenPerusopetuksenOpiskeluoikeus.tyyppi: rajaamaton",
@@ -201,6 +225,21 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
       "HslTutkintokoulutukseenValmentavanOpiskeluoikeus.tyyppi: rajaamaton",
       "HslYlioppilastutkinnonOpiskeluoikeus.tyyppi: rajaamaton",
     ),
+    "eHOKS" -> Set(
+      "EhoksAmmatillinenOpiskeluoikeus.tyyppi: rajaamaton",
+      "EhoksAmmatillisenTutkinnonSuoritus.tyyppi: rajaamaton",
+      "EhoksMuunAmmatillisenKoulutuksenSuoritus.tyyppi: rajaamaton",
+      "EhoksTuvaOpiskeluoikeus.tyyppi: rajaamaton",
+      "EhoksTuvaSuoritus.tyyppi: rajaamaton",
+    ),
+    "Hakemuspalvelu" -> Set(
+      "HakemuspalveluHenkilo.kutsumanimi: pakollinen, Koskessa valinnainen",
+      "HakemuspalveluOpiskeluoikeusjakso.opintojenRahoitus: ei Koskessa",
+    ),
+    "KIOS" -> Set(
+      "Henkilo.kutsumanimi: pakollinen, Koskessa valinnainen",
+      "KiosOpiskeluoikeusjakso.opintojenRahoitus: ei Koskessa",
+    ),
     "OmaData OAuth2 SUORITETUT_TUTKINNOT" -> Set(
       "SuoritetutTutkinnotMuunAmmatillisenKoulutuksenSuoritus.suoritustapa: ei Koskessa",
     ),
@@ -211,6 +250,8 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
       "AktiivisetJaPäättyneetOpinnotInternationalSchoolOpiskeluoikeus.sisältyyOpiskeluoikeuteen: ei Koskessa",
       "AktiivisetJaPäättyneetOpinnotMuunKuinSäännellynKoulutuksenOpiskeluoikeus.sisältyyOpiskeluoikeuteen: ei Koskessa",
       "AktiivisetJaPäättyneetOpinnotOpiskeluoikeusjakso.opintojenRahoitus: ei Koskessa",
+      "AktiivisetJaPäättyneetOpinnotPaikallinenKoodi.nimi: pakollinen, Koskessa valinnainen",
+      "AktiivisetJaPäättyneetOpinnotPaikallinenMuuAmmatillinenKoulutus.kuvaus: pakollinen, Koskessa valinnainen",
       "AktiivisetJaPäättyneetOpinnotPäätasonKoulutusmoduuli.perusteenDiaarinumero: ei Koskessa",
       "AktiivisetJaPäättyneetOpinnotPäätasonSuoritus.tyyppi: rajaamaton",
       "AktiivisetJaPäättyneetOpinnotTutkintokoulutukseenValmentavanOpiskeluoikeus.sisältyyOpiskeluoikeuteen: ei Koskessa",
@@ -224,6 +265,20 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
         s"Korjatut, poista listalta:\n${(tunnetutPoikkeamat.getOrElse(nimi, Set.empty) -- poikkeamat).toList.sorted.mkString("\n")}\n") {
         poikkeamat should equal(tunnetutPoikkeamat.getOrElse(nimi, Set.empty))
       }
+    }
+  }
+
+  "Vertailu löytää" - {
+    "uudelleen nimetyn ja väärän tyyppisen kentän, rajaamattoman tyypin ja pakollisen kentän, joka Koskessa voi puuttua" in {
+      new Vertailu(classOf[VirheellinenKumppaninOppija]).poikkeamat.toSet should equal(Set(
+        "VirheellinenKumppaninOpiskeluoikeus.tyyppi: rajaamaton",
+        "VirheellinenKumppaninOpiskeluoikeus.oid: NumberSchema, Koskessa StringSchema",
+        "VirheellinenKumppaninOpiskeluoikeus.alkamisPäivä: ei Koskessa",
+        "VirheellinenKumppaninOpiskeluoikeus.arvioituPäättymispäivä: pakollinen, Koskessa valinnainen",
+      ))
+    }
+    "eikä mitään Kosken osajoukosta" in {
+      new Vertailu(classOf[KelvollinenKumppaninOppija]).poikkeamat shouldBe empty
     }
   }
 
@@ -286,7 +341,8 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
       else yleistetty ++ a.properties.flatMap { p =>
         val vastineet = ehdokkaat.flatMap(b => b.properties.find(_.key == p.key).map(b -> _))
         if (vastineet.isEmpty) List(puuttuu(a, p))
-        else vertaaUseaan(p.schema, vastineet.map(_._2.schema)).map(v => if (v.startsWith(":")) s"${lyhyt(a)}.${p.key}$v" else v)
+        else pakollisuus(a, p, vastineet.map(_._2)) ++
+          vertaaUseaan(p.schema, vastineet.map(_._2.schema)).map(v => if (v.startsWith(":")) s"${lyhyt(a)}.${p.key}$v" else v)
       }.distinct
     }
 
@@ -323,12 +379,23 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
           val tulos = a.properties.flatMap { p =>
             b.properties.find(_.key == p.key) match {
               case None => List(puuttuu(a, p))
-              case Some(q) => vertaaKenttää(a, p, q)
+              case Some(q) => pakollisuus(a, p, List(q)) ++ vertaaKenttää(a, p, q)
             }
           }.distinct
           muisti(avain) = tulos
           tulos
       }
+    }
+
+    // Kosken lasketut kentät ovat aina tallennetussa JSONissa, vaikka skeema merkitsee ne valinnaisiksi, samoin
+    // tietokantarivin sarakkeista lisättävät kentät.
+    private val ainaTallennetussa = Set("oid", "versionumero", "aikaleima")
+
+    private def pakollisuus(a: ClassSchema, p: Property, kosken: List[Property]): List[String] = {
+      val pakollinen = !p.schema.isInstanceOf[OptionalSchema] && DefaultValue.getDefaultValue[Any](p.metadata).isEmpty
+      val voiPuuttuaKoskessa = !ainaTallennetussa.contains(p.key) &&
+        kosken.exists(q => q.schema.isInstanceOf[OptionalSchema] && !q.synthetic && !q.computed)
+      if (pakollinen && voiPuuttuaKoskessa) List(s"${lyhyt(a)}.${p.key}: pakollinen, Koskessa valinnainen") else Nil
     }
 
     private def puuttuu(a: ClassSchema, p: Property): String =
@@ -343,3 +410,22 @@ class LuovutuspalveluSchemaSpec extends AnyFreeSpec with Matchers {
     }
   }
 }
+
+// Vertailun omien testien kumppaniskeemat.
+case class VirheellinenKumppaninOppija(opiskeluoikeudet: List[VirheellinenKumppaninOpiskeluoikeus])
+
+case class VirheellinenKumppaninOpiskeluoikeus(
+  oid: Option[Int],
+  alkamisPäivä: Option[LocalDate],
+  arvioituPäättymispäivä: LocalDate,
+  tyyppi: Koodistokoodiviite,
+)
+
+case class KelvollinenKumppaninOppija(opiskeluoikeudet: List[KelvollinenKumppaninOpiskeluoikeus])
+
+case class KelvollinenKumppaninOpiskeluoikeus(
+  oid: Option[String],
+  arvioituPäättymispäivä: Option[LocalDate],
+  @KoodistoKoodiarvo("lukiokoulutus")
+  tyyppi: Koodistokoodiviite,
+)
