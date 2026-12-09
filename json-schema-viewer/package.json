@@ -1,10 +1,10 @@
 {
   "name": "koski-json-schema-viewer",
   "private": true,
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.27.0",
   "engines": {
     "node": ">=24",
-    "pnpm": "12.26.0"
+    "pnpm": "12.27.0"
   },
   "scripts": {
     "build:prod": "webpack --bail --mode production",
