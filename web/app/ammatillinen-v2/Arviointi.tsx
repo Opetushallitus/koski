@@ -27,6 +27,17 @@ import {
 import { TestIdLayer, TestIdText } from '../appstate/useTestId'
 import { parasArviointi } from '../util/arvioinnit'
 import { hasErrorInField } from '../components-v2/forms/validator'
+import { KoodistokoodiviiteKoodistonNimellä } from '../appstate/koodisto'
+
+// Numeeriset arvosanat koodiarvoina kuten vanhassa käyttöliittymässä: T1–K3-koodien nimet
+// ovat sanallisia (3 = kiitettävä). Muiden koodiarvot (Hyväksytty) ovat suomeksi, joten niistä nimi.
+export const amisArvosananTeksti = (arvosana: Koodistokoodiviite): string =>
+  /^\d+$/.test(arvosana.koodiarvo)
+    ? arvosana.koodiarvo
+    : t(arvosana.nimi) || arvosana.koodiarvo
+
+const amisArvosanaOptionTeksti = (k: KoodistokoodiviiteKoodistonNimellä) =>
+  amisArvosananTeksti(k.koodiviite)
 
 export const ArviointiView = ({
   value
@@ -34,7 +45,9 @@ export const ArviointiView = ({
   return (
     <KeyValueTable>
       <KeyValueRow localizableLabel="Arvosana">
-        <TestIdText id="arvosana">{value?.arvosana.koodiarvo}</TestIdText>
+        <TestIdText id="arvosana">
+          {value && amisArvosananTeksti(value.arvosana)}
+        </TestIdText>
       </KeyValueRow>
       <KeyValueRow localizableLabel="Arviointipäivä">
         {ISO2FinnishDate(value?.päivä)}
@@ -179,7 +192,7 @@ export const AmisArvosanaSelect = ({
       'arviointiasteikkoammatillinent1k3',
       'arviointiasteikkoammatillinen15'
     ],
-    (k) => k.koodiviite.koodiarvo
+    amisArvosanaOptionTeksti
   )
   return (
     <Select
@@ -197,7 +210,7 @@ export const AmisArvosanaInTableView = ({
   const paras = parasArviointi(value)
   return (
     <TestIdText id="arvosana.value">
-      {paras ? paras.arvosana.koodiarvo : '–'}
+      {paras ? amisArvosananTeksti(paras.arvosana) : '–'}
     </TestIdText>
   )
 }
