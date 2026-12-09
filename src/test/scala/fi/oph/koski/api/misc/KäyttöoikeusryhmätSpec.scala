@@ -296,6 +296,16 @@ class KäyttöoikeusryhmätSpec
     }
   }
 
+  "koulutustoimijan katselija, jolla luottamuksellisten tietojen oikeus vain yhdessä oppilaitoksessa" - {
+    "ei näe koulutustoimijan muiden oppilaitosten luottamuksellista dataa" in {
+      resetTestioppijat()
+      authGet("api/oppija/" + KoskiSpecificMockOppijat.eero.oid, MockUsers.helsinkiVastuukäyttäjäJaKulosaarenKatselija) {
+        verifyResponseStatusOk()
+        kaikkiSensitiveDataPiilotettu()
+      }
+    }
+  }
+
   "palvelukäyttäjä, jolla useampi juuriorganisaatio" - {
     "voi tallentaa tietoja" in {
       val tietokannassaOlevaOo = resetTestioppijat()(defaultHenkilö.hetu)

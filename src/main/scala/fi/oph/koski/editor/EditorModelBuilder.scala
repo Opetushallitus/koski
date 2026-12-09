@@ -5,7 +5,7 @@ import java.time.{LocalDate, LocalDateTime}
 import fi.oph.koski.editor.ClassFinder.{forName, forSchema}
 import fi.oph.koski.editor.EditorModelBuilder._
 import fi.oph.koski.editor.MetadataToModel.classesFromMetadata
-import fi.oph.koski.json.{JsonSerializer, SensitiveAndRedundantDataFilter}
+import fi.oph.koski.json.{JsonSerializer, SensitiveAndRedundantDataFilter, SensitiveDataAllowed}
 import fi.oph.koski.koodisto.KoodistoViitePalvelu
 import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession}
 import fi.oph.koski.localization._
@@ -90,12 +90,15 @@ case class ModelBuilderContext(
   // Versiohistoriassa katseltava opiskeluoikeus lukitaan muokkaukselta ja
   // mitätöinniltä. Koko mallia ei rakenneta editable = false, koska sivun muut
   // opiskeluoikeudet ovat nykyisiä ja niitä saa muokata ja mitätöidä.
-  historiaversionOpiskeluoikeusOid: Option[String] = None
+  historiaversionOpiskeluoikeusOid: Option[String] = None,
+  opiskeluoikeudenSensitiveDataAllowed: Option[SensitiveDataAllowed] = None
 )(
   implicit val user: KoskiSpecificSession,
   val koodisto: KoodistoViitePalvelu,
   val localizationRepository: LocalizationRepository
-) extends LocalizedHtml
+) extends LocalizedHtml {
+  def sensitiveDataAllowed: SensitiveDataAllowed = opiskeluoikeudenSensitiveDataAllowed.getOrElse(user)
+}
 
 case class NumberModelBuilder(t: NumberSchema) extends ModelBuilderWithData[Number] {
   override def buildModelForObject(x: Number, metadata: List[Metadata]) = NumberModel(ValueWithData(x, classesFromMetadata(metadata)), metadata)
@@ -277,11 +280,15 @@ case class ObjectModelBuilder(schema: ClassSchema)(implicit context: ModelBuilde
       throw new RuntimeException("None value not allowed for ClassSchema")
     }
     val objectContext = newContext(obj, metadata)
-    val sensitiveDataFilter = SensitiveAndRedundantDataFilter(context.user)
+    val sensitiveDataFilter = SensitiveAndRedundantDataFilter(objectContext.sensitiveDataAllowed)
+    val filteredObj = obj match {
+      case oo: KoskeenTallennettavaOpiskeluoikeus => FilterNonAnnotationableSensitiveData.filter(oo)(objectContext.sensitiveDataAllowed)
+      case _ => obj
+    }
 
     val properties: List[EditorProperty] = schema.properties
       .filter(p => !sensitiveDataFilter.shouldHideField(p.metadata))
-      .map(property => createModelProperty(obj, objectContext, property))
+      .map(property => createModelProperty(filteredObj, objectContext, property))
 
     val objectTitle = obj match {
       case o: Localized => Some(context.i(o))
@@ -317,7 +324,7 @@ case class ObjectModelBuilder(schema: ClassSchema)(implicit context: ModelBuilde
     if (property.metadata.contains(ComplexObject())) props += ("complexObject" -> JBool(true))
     if (property.metadata.contains(Tabular())) props += ("tabular" -> JBool(true))
     if (readOnly) props += ("readOnly" -> JBool(true))
-    if (SensitiveAndRedundantDataFilter(context.user).shouldHideField(property.metadata)) props += ("sensitiveHidden" -> JBool(true))
+    if (SensitiveAndRedundantDataFilter(context.sensitiveDataAllowed).shouldHideField(property.metadata)) props += ("sensitiveHidden" -> JBool(true))
     if (onlyWhen.nonEmpty) props += ("onlyWhen" -> JArray(onlyWhen))
     if (hiddenWhen.nonEmpty) props += ("hiddenWhen" -> JArray(hiddenWhen))
     KoskiSpecificSchemaLocalization.deprecated(property)
@@ -427,7 +434,18 @@ case class ObjectModelBuilder(schema: ClassSchema)(implicit context: ModelBuilde
       case _ => context.invalidatable
     }
 
-    context.copy(editable = editable, invalidatable = invalidatable, root = false, prototypesBeingCreated = SchemaSet.empty)(context.user, context.koodisto, context.localizationRepository)
+    val opiskeluoikeudenSensitiveDataAllowed = obj match {
+      case oo: Opiskeluoikeus => Some(context.user.forOpiskeluoikeus(oo))
+      case _ => context.opiskeluoikeudenSensitiveDataAllowed
+    }
+
+    context.copy(
+      editable = editable,
+      invalidatable = invalidatable,
+      root = false,
+      prototypesBeingCreated = SchemaSet.empty,
+      opiskeluoikeudenSensitiveDataAllowed = opiskeluoikeudenSensitiveDataAllowed
+    )(context.user, context.koodisto, context.localizationRepository)
   }
 }
 

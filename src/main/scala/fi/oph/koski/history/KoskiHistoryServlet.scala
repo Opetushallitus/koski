@@ -6,6 +6,7 @@ import fi.oph.koski.koskiuser.RequiresVirkailijaOrPalvelukäyttäjä
 import fi.oph.koski.log._
 import fi.oph.koski.schema.KoskeenTallennettavaOpiskeluoikeus
 import fi.oph.koski.servlet.{KoskiSpecificApiServlet, NoCache}
+import org.json4s.JsonAST.JNothing
 import org.json4s.jackson.JsonMethods
 
 class KoskiHistoryServlet(implicit val application: KoskiApplication)
@@ -16,9 +17,13 @@ class KoskiHistoryServlet(implicit val application: KoskiApplication)
     renderOption[List[OpiskeluoikeusHistoryPatch]](KoskiErrorCategory.notFound.opiskeluoikeuttaEiLöydyTaiEiOikeuksia) {
       val history: Option[List[OpiskeluoikeusHistoryPatch]] = application.historyRepository.findByOpiskeluoikeusOid(oid)(session)
       history.foreach { _ => logHistoryView(oid)}
-      history
+      history.map(patches => if (hasLuottamuksellisetTiedot(oid)) patches else patches.map(_.copy(muutos = JNothing)))
     }
   }
+
+  private def hasLuottamuksellisetTiedot(oid: String): Boolean =
+    application.opiskeluoikeusRepository.findByOid(oid)(session)
+      .exists(row => session.hasOpiskeluoikeudenLuottamuksellisetTiedot(row.toOpiskeluoikeusUnsafe(session)))
 
   get("/:oid/:version") {
     val oid = getStringParam("oid")

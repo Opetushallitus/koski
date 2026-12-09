@@ -135,6 +135,12 @@ class SensitiveAndRedundantDataFilterSpec extends AnyFreeSpec with TestEnvironme
       vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.ophKatselijaKevytJaNormaalikoulunKatselija) should be(false)
     }
 
+    "oppilaitoksessa myönnetty oikeus ei näytä koulutustoimijan muiden oppilaitosten tietoja" in {
+      val kulosaarenOpiskeluoikeus = AmmatillinenOpiskeluoikeusTestData.opiskeluoikeus(MockOrganisaatiot.kulosaarenAlaAste)
+      vankilaopetusNäkyy(kulosaarenOpiskeluoikeus, MockUsers.helsinkiVastuukäyttäjäJaKulosaarenKatselija) should be(true)
+      vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.helsinkiVastuukäyttäjäJaKulosaarenKatselija) should be(false)
+    }
+
     "esiopetuksen ostopalvelussa ratkaisee ostavassa koulutustoimijassa myönnetty oikeus" in {
       val ostopalvelu = ExamplesEsiopetus.ostopalveluOpiskeluoikeus.copy(
         oppilaitos = Some(Oppilaitos(MockOrganisaatiot.päiväkotiTouhula)),

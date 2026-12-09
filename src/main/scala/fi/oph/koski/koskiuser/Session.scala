@@ -9,7 +9,7 @@ import fi.oph.koski.koskiuser.Rooli._
 import fi.oph.koski.log.{LogUserContext, Loggable, Logging}
 import fi.oph.koski.organisaatio.Opetushallitus
 import fi.oph.koski.schema.Organisaatio.Oid
-import fi.oph.koski.schema.{OpiskeluoikeudenTyyppi, Organisaatio, OrganisaatioWithOid}
+import fi.oph.koski.schema.{EsiopetuksenOpiskeluoikeus, OpiskeluoikeudenTyyppi, Opiskeluoikeus, Organisaatio, OrganisaatioWithOid}
 import org.scalatra.servlet.RichRequest
 
 import java.net.InetAddress
@@ -70,7 +70,7 @@ class KoskiSpecificSession(
   def isPalvelukäyttäjä = orgKäyttöoikeudet.flatMap(_.organisaatiokohtaisetPalveluroolit).contains(Palvelurooli(TIEDONSIIRTO)) || isKielitutkintorekisteri
   def hasReadAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.read)
 
-  def hasWriteAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.write) && hasRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)
+  def hasWriteAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.write)
   def hasTiedonsiirronMitätöintiAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.tiedonsiirronMitätöinti)
   def hasKäyttöliittymäsiirronMitätöintiAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.käyttöliittymäsiirronMitätöinti)
   def hasLähdejärjestelmäkytkennänPurkaminenAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]): Boolean = hasAccess(organisaatio, koulutustoimija, AccessType.lähdejärjestelmäkytkennänPurkaminen)
@@ -146,7 +146,7 @@ class KoskiSpecificSession(
       organisationOids(accessType).contains(organisaatio) ||
       koulutustoimija.exists(kt => hasVarhaiskasvatusAccess(kt, organisaatio, accessType))
 
-    access && (accessType != AccessType.write || hasRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT))
+    access && (accessType != AccessType.write || hasLuottamuksellisetTiedotJossakin(organisaatio :: koulutustoimija.toList))
   }
 
   def hasGlobalKoulutusmuotoReadAccess: Boolean = globalViranomaisKäyttöoikeudet.flatMap(_.globalAccessType).contains(AccessType.read)
@@ -161,7 +161,9 @@ class KoskiSpecificSession(
     ostavienKoulutustoimijoidenLukuoikeudet.nonEmpty &&
       ostavienKoulutustoimijoidenLukuoikeudet.forall(_.organisaatiokohtaisetPalveluroolit.contains(Palvelurooli(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)))
   }
-  def hasAnyWriteAccess = (globalAccess.contains(AccessType.write) || organisationOids(AccessType.write).nonEmpty) && hasRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)
+  def hasAnyWriteAccess =
+    (globalAccess.contains(AccessType.write) && hasRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)) ||
+      organisationOids(AccessType.write).exists(oid => hasLuottamuksellisetTiedotJossakin(List(oid)))
   def hasLocalizationWriteAccess = globalKäyttöoikeudet.find(_.globalPalveluroolit.contains(Palvelurooli("LOKALISOINTI", "CRUD"))).isDefined
   def hasAnyReadAccess = hasGlobalReadAccess || orgKäyttöoikeudet.exists(_.organisaatioAccessType.contains(AccessType.read)) || hasGlobalKoulutusmuotoReadAccess
   def hasAnyMitätöintiAccess = globalAccess.contains(AccessType.tiedonsiirronMitätöinti) || globalAccess.contains(AccessType.käyttöliittymäsiirronMitätöinti) || organisationOids(AccessType.tiedonsiirronMitätöinti).nonEmpty || organisationOids(AccessType.käyttöliittymäsiirronMitätöinti).nonEmpty
@@ -176,12 +178,40 @@ class KoskiSpecificSession(
   def hasHenkiloUiWriteAccess = globalKäyttöoikeudet.exists(ko => ko.globalPalveluroolit.contains(OppijanumerorekisteriRekisterinpitäjä) || ko.globalPalveluroolit.contains(OppijanumerorekisteriReadUpdate)) ||
     orgKäyttöoikeudet.exists(ko => ko.organisaatiokohtaisetPalveluroolit.contains(OppijanumerorekisteriRekisterinpitäjä) || ko.organisaatiokohtaisetPalveluroolit.contains(OppijanumerorekisteriReadUpdate))
 
-  def hasRole(role: String): Boolean = {
+  def hasRole(role: String): Boolean =
+    hasGlobalRole(role) || orgKäyttöoikeudet.exists(_.organisaatiokohtaisetPalveluroolit.contains(Palvelurooli("KOSKI", role)))
+
+  private def hasGlobalRole(role: String): Boolean = {
     val palveluRooli = Palvelurooli("KOSKI", role)
     globalKäyttöoikeudet.exists(_.globalPalveluroolit.contains(palveluRooli)) ||
-    globalViranomaisKäyttöoikeudet.exists(_.globalPalveluroolit.contains(palveluRooli)) ||
-    orgKäyttöoikeudet.exists(_.organisaatiokohtaisetPalveluroolit.contains(palveluRooli))
+    globalViranomaisKäyttöoikeudet.exists(_.globalPalveluroolit.contains(palveluRooli))
   }
+
+  def hasOpiskeluoikeudenLuottamuksellisetTiedot(opiskeluoikeus: Opiskeluoikeus): Boolean = {
+    val ostavaKoulutustoimija = opiskeluoikeus match {
+      case e: EsiopetuksenOpiskeluoikeus if e.järjestämismuoto.isDefined => e.koulutustoimija.map(_.oid)
+      case _ => None
+    }
+    hasLuottamuksellisetTiedotJossakin(
+      opiskeluoikeus.oppilaitos.map(_.oid).toList ++ opiskeluoikeus.sisältyyOpiskeluoikeuteen.map(_.oppilaitos.oid) ++ ostavaKoulutustoimija
+    )
+  }
+
+  override def forOpiskeluoikeus(opiskeluoikeus: Opiskeluoikeus): SensitiveDataAllowed =
+    if (hasOpiskeluoikeudenLuottamuksellisetTiedot(opiskeluoikeus)) this else ilmanLuottamuksellisiaTietoja
+
+  private lazy val ilmanLuottamuksellisiaTietoja: SensitiveDataAllowed = new SensitiveDataAllowed {
+    def sensitiveDataAllowed(allowedRoles: Set[Role]): Boolean = (allowedRoles - LUOTTAMUKSELLINEN_KAIKKI_TIEDOT).exists(hasRole)
+  }
+
+  private lazy val luottamuksellisetTiedotGlobaalisti: Boolean = hasGlobalRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)
+
+  private lazy val luottamuksellistenTietojenOrganisaatiot: Set[Oid] = orgKäyttöoikeudet
+    .filter(_.organisaatiokohtaisetPalveluroolit.contains(Palvelurooli("KOSKI", LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)))
+    .map(_.organisaatio.oid)
+
+  private def hasLuottamuksellisetTiedotJossakin(organisaatiot: List[Oid]): Boolean =
+    luottamuksellisetTiedotGlobaalisti || organisaatiot.exists(luottamuksellistenTietojenOrganisaatiot.contains)
 
   def hasRoleInOrganisaatio(role: String, organisaatioOid: Oid): Boolean = {
     val palveluRooli = Palvelurooli("KOSKI", role)

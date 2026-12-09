@@ -4,7 +4,7 @@ import fi.oph.koski.db.PostgresDriverWithJsonSupport.api._
 import fi.oph.koski.db._
 import fi.oph.koski.henkilo._
 import fi.oph.koski.http.HttpStatus
-import fi.oph.koski.koskiuser.{KoskiSpecificSession, Rooli}
+import fi.oph.koski.koskiuser.KoskiSpecificSession
 import fi.oph.koski.log.Logging
 import fi.oph.koski.schema._
 import org.json4s.JValue
@@ -46,7 +46,7 @@ class PostgresYtrOpiskeluoikeusRepository(
   }
 
   override def findAlkuperäinenYTRJsonByOppijaOid(oppijaOid: String)(implicit user: KoskiSpecificSession): Option[JValue] = {
-    if (!(user.hasGlobalReadAccess && user.sensitiveDataAllowed(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)))) {
+    if (!user.hasGlobalLuottamuksellisetTiedot) {
       throw new RuntimeException(s"Ei oikeuksia hakea alkuperäistä jsonia")
     }
 
