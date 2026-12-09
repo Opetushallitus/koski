@@ -71,11 +71,13 @@ const moduulinKoulutusmoduuli = (
 
 export const UusiLukionModuuliModaali = <TValtakunnallinenSuoritus,>({
   olemassaOlevatKoodiarvot,
+  kysyKieli,
   buildValtakunnallinenSuoritus,
   onAdd,
   onClose
 }: {
   olemassaOlevatKoodiarvot: string[]
+  kysyKieli: boolean
   buildValtakunnallinenSuoritus: (
     tunniste: Koodistokoodiviite<'moduulikoodistolops2021'>,
     laajuus: LaajuusOpintopisteissä,
@@ -100,7 +102,8 @@ export const UusiLukionModuuliModaali = <TValtakunnallinenSuoritus,>({
   const [kieli, setKieli] = useState<
     Koodistokoodiviite<'kielivalikoima'> | undefined
   >(undefined)
-  const vaatiiKielen = Boolean(tunniste?.koodiarvo.startsWith('VK'))
+  const vaatiiKielen =
+    kysyKieli && Boolean(tunniste?.koodiarvo.startsWith('VK'))
   const [paikallinenKoodiarvo, setPaikallinenKoodiarvo] = useState('')
   const [paikallinenNimi, setPaikallinenNimi] = useState('')
   const [paikallinenKuvaus, setPaikallinenKuvaus] = useState('')
@@ -297,6 +300,7 @@ export const UusiLukionModuuli: React.FC<{
 }> = ({ oppiaineKoodiarvo, olemassaOlevatKoodiarvot, onAdd, onClose }) => (
   <UusiLukionModuuliModaali
     olemassaOlevatKoodiarvot={olemassaOlevatKoodiarvot}
+    kysyKieli={false}
     buildValtakunnallinenSuoritus={(tunniste, laajuus, _kieli, pakollinen) =>
       LukionModuulinSuoritusOppiaineissa2019({
         koulutusmoduuli: moduulinKoulutusmoduuli(
