@@ -910,6 +910,10 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä ruotsiksi', () => {
         'osasuoritukset.5.properties.osasuoritukset.0.arvosana.value'
       )
     ).toHaveText('Godkänd')
+    // Näytön arvosana
+    await expect(
+      suoritus(page, 'osasuoritukset.5.properties.arvosana')
+    ).toHaveText('3')
   })
 })
 
