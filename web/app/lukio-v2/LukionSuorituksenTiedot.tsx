@@ -74,7 +74,7 @@ import { ISO2FinnishDate } from '../date/date'
 import { BooleanEdit } from '../components-v2/opiskeluoikeus/BooleanField'
 import { UusiOmanÄidinkielenOpinnotModal } from './UusiOmanAidinkielenOpinnot'
 import { UusiOmanÄidinkielenOpintojenKurssi } from './UusiOmanAidinkielenOpintojenKurssi'
-import { Infobox } from '../components/Infobox'
+import { Infobox } from '../components-v2/texts/Infobox'
 import { LocalizedExternalLink } from '../i18n/LocalizedExternalLink'
 
 type LukionSuorituksenTiedotProps = {
