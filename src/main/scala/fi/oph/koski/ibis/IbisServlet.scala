@@ -15,7 +15,7 @@ class IbisServlet(implicit val application: KoskiApplication)
 {
   // Tuonti hakee opiskeluoikeudet ilman käyttöoikeusrajausta.
   before() {
-    if (!session.hasRole(OPHPAAKAYTTAJA)) {
+    if (!session.hasGlobalRole(OPHPAAKAYTTAJA)) {
       haltWithStatus(KoskiErrorCategory.forbidden("Sallittu vain OPH-pääkäyttäjälle"))
     }
   }

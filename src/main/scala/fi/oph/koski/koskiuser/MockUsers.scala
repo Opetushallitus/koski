@@ -416,6 +416,20 @@ object MockUsers {
     Seq(oppilaitosTallentaja(helsinginKaupunki), ilmanLuottamuksellisiaTietoja(MockOrganisaatiot.jyväskylänNormaalikoulu))
   )
 
+  val ophKatselijaKevytJaNormaalikoulunKatselija = KoskiMockUser(
+    "oph-katselija-kevyt-norssi",
+    "oph-katselija-kevyt-norssi",
+    "1.2.246.562.24.99999999895",
+    Seq(ophKatselijaKevyt, oppilaitosKatselija(MockOrganisaatiot.jyväskylänNormaalikoulu))
+  )
+
+  val helsinkiVastuukäyttäjäJaKulosaarenKatselija = KoskiMockUser(
+    "hki-vastuu-kulosaari-katselija",
+    "hki-vastuu-kulosaari-katselija",
+    "1.2.246.562.24.99999999894",
+    Seq(vastuukäyttäjä(helsinginKaupunki), oppilaitosKatselija(MockOrganisaatiot.kulosaarenAlaAste))
+  )
+
   val helsinkiPerusopetuksenKatselija = KoskiMockUser(
     "hki-perusopetus",
     "hki-perusopetus",
@@ -882,6 +896,8 @@ object MockUsers {
     ruotsinkielinenKatselija,
     helsinkiIlmanLuottamuksellisiaTietoja,
     helsinkiTallentajaJaNormaalikouluIlmanLuottamuksellisiaTietoja,
+    ophKatselijaKevytJaNormaalikoulunKatselija,
+    helsinkiVastuukäyttäjäJaKulosaarenKatselija,
     helsinkiPerusopetuksenKatselija,
     helsinkiPelkänPerusopetuksenKatselija,
     ophLukioKatselija,

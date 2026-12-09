@@ -63,7 +63,7 @@ class TodistusJobRepository(val db: DB, val workerId: String, config: Config) ex
   }
 
   def addOrReuseExisting(todistusJob: TodistusJob)(implicit user: KoskiSpecificSession): Either[HttpStatus, TodistusJob] = {
-    if (todistusJob.userOid.contains(user.oid) || user.hasRole(OPHPAAKAYTTAJA)) {
+    if (todistusJob.userOid.contains(user.oid) || user.hasGlobalRole(OPHPAAKAYTTAJA)) {
       // Huom! Tämä CTE ei ole täysin robusti: jos tehdään 2 todistuksen luontia samaan aikaan, on mahdollista, että syntyy 2 jobia,
       // jos kummatkin tekevät ensin SELECT:in ennenkuin kumpikaan tekee INSERT-osuutta. Tämän korjaaminen on kuitenkin vaikeaa täysin robustisti,
       // koska henkilötiedot hash ja versionumero lukitaan vasta todistus-jobia suoritettaessa. Jos esim. tekisi unique constraintin opiskeluoikeus_oidille ja template_variantille, niin

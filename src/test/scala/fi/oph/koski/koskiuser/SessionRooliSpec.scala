@@ -12,9 +12,8 @@ class SessionRooliSpec extends AnyFreeSpec with TestEnvironment with Matchers {
     "true, kun rooli on annettu kysytyssä organisaatiossa" in {
       session(MockUsers.helsinkiAiemmatOpiskeluoikeudet).hasRoleInOrganisaatio(Rooli.AIEMMAT_OPISKELUOIKEUDET, helsinginKaupunki) shouldBe true
     }
-    "false, kun rooli on vain toisessa organisaatiossa, vaikka hasRole olisi true" in {
+    "false, kun rooli on vain toisessa organisaatiossa" in {
       val s = session(MockUsers.tornioAiemmatOpiskeluoikeudetHelsinkiKatselija)
-      s.hasRole(Rooli.AIEMMAT_OPISKELUOIKEUDET) shouldBe true
       s.hasRoleInOrganisaatio(Rooli.AIEMMAT_OPISKELUOIKEUDET, helsinginKaupunki) shouldBe false
       s.hasRoleInOrganisaatio(Rooli.AIEMMAT_OPISKELUOIKEUDET, tornionKaupunki) shouldBe true
     }

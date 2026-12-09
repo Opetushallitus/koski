@@ -68,6 +68,11 @@ object Serializer {
   }
 
   private def serializeObject(s: ClassSchema, x: Any)(implicit context: SerializationContext, rootSchema: Schema): JValue = {
+    val (value, objectContext) = context.objectProcessor(x, context)
+    serializeProperties(s, value)(objectContext, rootSchema)
+  }
+
+  private def serializeProperties(s: ClassSchema, x: Any)(implicit context: SerializationContext, rootSchema: Schema): JValue = {
     val visibleProperties = s.properties.filterNot(_.metadata.exists(_.isInstanceOf[SkipSerialization]))
     JObject(visibleProperties.flatMap { p =>
       context.propertyProcessor(s, p).flatMap { p =>
@@ -119,7 +124,13 @@ object Serializer {
   }
 }
 
-case class SerializationContext(schemaFactory: SchemaFactory, propertyProcessor: SchemaPropertyProcessor = (s, p) => List(p), omitEmptyFields: Boolean = true, includeClassReferences: Boolean = false)
+case class SerializationContext(
+  schemaFactory: SchemaFactory,
+  propertyProcessor: SchemaPropertyProcessor = (s, p) => List(p),
+  omitEmptyFields: Boolean = true,
+  includeClassReferences: Boolean = false,
+  objectProcessor: (Any, SerializationContext) => (Any, SerializationContext) = (x, context) => (x, context)
+)
 
 object SchemaPropertyProcessor {
   type SchemaPropertyProcessor = (ClassSchema, Property) => List[Property]

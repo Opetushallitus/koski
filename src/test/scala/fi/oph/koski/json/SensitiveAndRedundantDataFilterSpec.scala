@@ -6,10 +6,13 @@ import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.documentation.AmmatillinenExampleData.{k3, lisätietoOsaamistavoitteet, yhteisenTutkinnonOsanSuoritus}
 import fi.oph.koski.documentation.PerusopetusExampleData.{oppiaine, suoritus}
 import fi.oph.koski.documentation._
+import fi.oph.koski.fixture.AmmatillinenOpiskeluoikeusTestData
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
-import fi.oph.koski.koskiuser.{KäyttöoikeusRepository, MockUsers}
+import fi.oph.koski.koskiuser.{KoskiMockUser, KäyttöoikeusRepository, MockUsers}
 import fi.oph.koski.localization.LocalizedStringImplicits._
+import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.schema._
+import org.json4s.JsonAST.JNothing
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -93,6 +96,68 @@ class SensitiveAndRedundantDataFilterSpec extends AnyFreeSpec with TestEnvironme
     roundtrip[PerusopetuksenKäyttäytymisenArviointi](perusopetuksenKäyttäytymisenArviointi) should equal(perusopetuksenKäyttäytymisenArviointi)
     roundtrip[PerusopetuksenLisäopetuksenOppiaineenSuoritus](perusopetuksenLisäopetuksenOppiaineenSuoritus) should equal(perusopetuksenLisäopetuksenOppiaineenSuoritus)
     roundtrip[NuortenPerusopetuksenOppiaineenSuoritus](nuortenPerusopetuksenOppiaineenSuoritus) should equal(nuortenPerusopetuksenOppiaineenSuoritus)
+  }
+
+  "Luottamuksellisten tietojen oikeus tarkistetaan opiskeluoikeuden organisaatiosta" - {
+    def stadinOpiskeluoikeus = AmmatillinenOpiskeluoikeusTestData.opiskeluoikeus(MockOrganisaatiot.stadinAmmattiopisto)
+    def normaalikoulunOpiskeluoikeus = AmmatillinenOpiskeluoikeusTestData.opiskeluoikeus(MockOrganisaatiot.jyväskylänNormaalikoulu)
+
+    "oppilaitoksessa myönnetty oikeus näyttää tiedot" in {
+      vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.stadinAmmattiopistoKatselija) should be(true)
+    }
+
+    "koulutustoimijassa myönnetty oikeus näyttää sen oppilaitosten tiedot" in {
+      vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.helsinkiTallentaja) should be(true)
+    }
+
+    "OPH:ssa myönnetty oikeus näyttää tiedot" in {
+      vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.paakayttaja) should be(true)
+    }
+
+    "viranomaiselle myönnetty oikeus näyttää tiedot" in {
+      vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.tilastokeskusKäyttäjä) should be(true)
+    }
+
+    "sisältävän opiskeluoikeuden oppilaitoksessa myönnetty oikeus näyttää tiedot" in {
+      val sisältyväOpiskeluoikeus = AmmatillinenOpiskeluoikeusTestData.opiskeluoikeus(MockOrganisaatiot.omnia).copy(
+        sisältyyOpiskeluoikeuteen = Some(SisältäväOpiskeluoikeus(Oppilaitos(MockOrganisaatiot.stadinAmmattiopisto), "1.2.246.562.15.12345678901"))
+      )
+      vankilaopetusNäkyy(sisältyväOpiskeluoikeus, MockUsers.stadinAmmattiopistoKatselija) should be(true)
+    }
+
+    "vain toisessa organisaatiossa myönnetty oikeus ei näytä tietoja" in {
+      vankilaopetusNäkyy(normaalikoulunOpiskeluoikeus, MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) should be(true)
+      vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) should be(false)
+    }
+
+    "OPH:n katselijalle muualla kuin OPH:ssa myönnetty oikeus ei näytä muiden organisaatioiden tietoja" in {
+      vankilaopetusNäkyy(normaalikoulunOpiskeluoikeus, MockUsers.ophKatselijaKevytJaNormaalikoulunKatselija) should be(true)
+      vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.ophKatselijaKevytJaNormaalikoulunKatselija) should be(false)
+    }
+
+    "oppilaitoksessa myönnetty oikeus ei näytä koulutustoimijan muiden oppilaitosten tietoja" in {
+      val kulosaarenOpiskeluoikeus = AmmatillinenOpiskeluoikeusTestData.opiskeluoikeus(MockOrganisaatiot.kulosaarenAlaAste)
+      vankilaopetusNäkyy(kulosaarenOpiskeluoikeus, MockUsers.helsinkiVastuukäyttäjäJaKulosaarenKatselija) should be(true)
+      vankilaopetusNäkyy(stadinOpiskeluoikeus, MockUsers.helsinkiVastuukäyttäjäJaKulosaarenKatselija) should be(false)
+    }
+
+    "esiopetuksen ostopalvelussa ratkaisee ostavassa koulutustoimijassa myönnetty oikeus" in {
+      val ostopalvelu = ExamplesEsiopetus.ostopalveluOpiskeluoikeus.copy(
+        oppilaitos = Some(Oppilaitos(MockOrganisaatiot.päiväkotiTouhula)),
+        koulutustoimija = Some(Koulutustoimija(MockOrganisaatiot.helsinginKaupunki)),
+        lisätiedot = Some(EsiopetuksenOpiskeluoikeudenLisätiedot(pidennettyOppivelvollisuus = Some(aikajakso)))
+      )
+      lisätietoNäkyy(ostopalvelu, "pidennettyOppivelvollisuus", MockUsers.helsinkiTallentaja) should be(true)
+      lisätietoNäkyy(ostopalvelu, "pidennettyOppivelvollisuus", MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) should be(false)
+    }
+  }
+
+  private def vankilaopetusNäkyy(oo: AmmatillinenOpiskeluoikeus, user: KoskiMockUser): Boolean =
+    lisätietoNäkyy(oo, "vankilaopetuksessa", user)
+
+  private def lisätietoNäkyy[T <: Opiskeluoikeus : TypeTag](oo: T, kenttä: String, user: KoskiMockUser): Boolean = {
+    implicit val session: SensitiveDataAllowed = user.toKoskiSpecificSession(käyttöoikeusRepository)
+    (JsonSerializer.serialize(oo) \ "lisätiedot" \ kenttä) != JNothing
   }
 
   private val pvm = LocalDate.of(2001, 1, 1)

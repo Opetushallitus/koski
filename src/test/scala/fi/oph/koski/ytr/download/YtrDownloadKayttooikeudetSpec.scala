@@ -167,6 +167,42 @@ class YtrDownloadKäyttöoikeudetSpec
     }
   }
 
+  "OPH-katselija, jolla luottamuksellisten tietojen oikeus vain koulussa, ei pysty lukemaan" - {
+    val user = MockUsers.ophKatselijaKevytJaNormaalikoulunKatselija
+
+    "Jsonia" in {
+      downloadYtrData(birthmonthStart, birthmonthEnd, force = true)
+
+      authGet("api/oppija/" + oppijaOid + "/ytr-json", user) {
+        verifyResponseStatus(403, KoskiErrorCategory.forbidden.kiellettyKäyttöoikeus())
+      }
+    }
+
+    "Versioitua jsonia" in {
+      downloadYtrData(birthmonthStart, birthmonthEnd, force = true)
+
+      authGet("api/oppija/" + oppijaOid + "/ytr-json/" + 1, user) {
+        verifyResponseStatus(403, KoskiErrorCategory.forbidden.kiellettyKäyttöoikeus())
+      }
+    }
+
+    "Tallennettua alkuperäistä jsonia" in {
+      downloadYtrData(birthmonthStart, birthmonthEnd, force = true)
+
+      authGet("api/oppija/" + oppijaOid + "/ytr-saved-original-json", user) {
+        verifyResponseStatus(403, KoskiErrorCategory.forbidden.kiellettyKäyttöoikeus())
+      }
+    }
+
+    "YTR:stä haettua alkuperäistä jsonia" in {
+      downloadYtrData(birthmonthStart, birthmonthEnd, force = true)
+
+      authGet("api/oppija/" + oppijaOid + "/ytr-current-original-json", user) {
+        verifyResponseStatus(403, KoskiErrorCategory.forbidden.kiellettyKäyttöoikeus())
+      }
+    }
+  }
+
   "Tavallinen käyttäjä ei pysty lukemaan" - {
 
     "Jsonia" in {

@@ -82,7 +82,7 @@ class OppijaServlet(implicit val application: KoskiApplication)
   }
 
   private def onOikeusNähdäYtrJson: Boolean = {
-    session.hasGlobalReadAccess && session.sensitiveDataAllowed(Set(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT))
+    session.hasGlobalLuottamuksellisetTiedot
   }
 
   get("/:oid/ytr-json/:versionumero") {

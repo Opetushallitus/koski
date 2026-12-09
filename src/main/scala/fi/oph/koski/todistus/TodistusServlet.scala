@@ -26,14 +26,14 @@ trait TodistusServlet extends ScalatraServlet with RequiresSession with Logging 
 
   protected def requireKansalainenOrTodistuksiaLataavaOphKäyttäjä: Unit = {
     getUser match {
-      case Right(user) if user.kansalainen || session.hasRole(OPHPAAKAYTTAJA) || service.hasYleinenKielitutkintoViewerRole(session) => // OK
+      case Right(user) if user.kansalainen || session.hasGlobalRole(OPHPAAKAYTTAJA) || service.hasYleinenKielitutkintoViewerRole(session) => // OK
       case Right(_) => haltWithStatus(KoskiErrorCategory.forbidden("Sallittu vain kansalaiselle tai OPH-pääkäyttäjälle"))
       case Left(error) => haltWithStatus(error)
     }
   }
 
   protected def requireOphPääkäyttäjä: Unit = {
-    if (!session.hasRole(OPHPAAKAYTTAJA)) {
+    if (!session.hasGlobalRole(OPHPAAKAYTTAJA)) {
       haltWithStatus(KoskiErrorCategory.forbidden("Sallittu vain OPH-pääkäyttäjälle"))
     }
   }
