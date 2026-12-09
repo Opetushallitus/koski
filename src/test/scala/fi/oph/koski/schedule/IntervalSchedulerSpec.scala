@@ -316,24 +316,19 @@ class IntervalSchedulerSpec extends AnyFreeSpec with TestEnvironment with Matche
 
       Wait.until(executionCount.get >= 1, timeoutMs = 5000)
 
-      // Set nextFireTime to year 9999 — scheduler should stop firing.
-      // An in-flight fire() may overwrite our value, so keep setting it until it sticks.
       import java.sql.Timestamp
       val farFuture = Timestamp.valueOf("9999-12-31 23:59:59")
-      def setFarFuture(): Unit = QueryMethods.runDbSync(KoskiApplicationForTests.masterDatabase.db,
+      QueryMethods.runDbSync(KoskiApplicationForTests.masterDatabase.db,
         KoskiTables.Scheduler.filter(_.name === schedulerName).map(_.nextFireTime).update(farFuture))
       def getNextFireTime: Timestamp = QueryMethods.runDbSync(KoskiApplicationForTests.masterDatabase.db,
         KoskiTables.Scheduler.filter(_.name === schedulerName).map(_.nextFireTime).result.head)
 
-      Wait.until({
-        setFarFuture()
-        Thread.sleep(50)
-        getNextFireTime == farFuture
-      }, timeoutMs = 5000)
-
+      // A task that claimed its run before our write may still be running.
+      Wait.until(!scheduler.isTaskRunning, timeoutMs = 5000)
       val countAfterDisable = executionCount.get
       Thread.sleep(500)
       executionCount.get should equal(countAfterDisable)
+      getNextFireTime should equal(farFuture)
 
       scheduler.shutdown()
 
@@ -350,6 +345,39 @@ class IntervalSchedulerSpec extends AnyFreeSpec with TestEnvironment with Matche
       executionCount2.get should equal(0)
 
       scheduler2.shutdown()
+    }
+
+    "fires once per due time even if two instances both believe they hold the lease" in {
+      val schedulerName = "global-double-lease"
+
+      resetSchedulerRow(schedulerName)
+
+      val executionCount = new AtomicInteger(0)
+      val leaseA = new ControllableLeaseElector
+      val leaseB = new ControllableLeaseElector
+      leaseA.leaseHeld = true
+      leaseB.leaseHeld = true
+
+      def createScheduler(lease: ControllableLeaseElector) = GlobalIntervalScheduler.withLeaseElectorOverrideForTests(
+        KoskiApplicationForTests, schedulerName, Duration.ofHours(1),
+        () => executionCount.incrementAndGet(),
+        shouldFireCheckIntervalMillis = 1,
+        leaseElectorOverrideForTests = lease
+      )
+      val schedulerA = createScheduler(leaseA)
+      val schedulerB = createScheduler(leaseB)
+
+      val triggers = 20
+      (1 to triggers).foreach { i =>
+        schedulerA.triggerNow()
+        Wait.until(executionCount.get >= i, timeoutMs = 5000)
+      }
+      Wait.until(!schedulerA.isTaskRunning && !schedulerB.isTaskRunning, timeoutMs = 5000)
+      Thread.sleep(200)
+      executionCount.get should equal(triggers)
+
+      schedulerA.shutdown()
+      schedulerB.shutdown()
     }
 
     "withContext" - {
