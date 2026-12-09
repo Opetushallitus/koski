@@ -4,7 +4,7 @@ import fi.oph.koski.db.KoskiTables
 import fi.oph.koski.db.PostgresDriverWithJsonSupport.api._
 import fi.oph.koski.documentation.AmmatillinenExampleData._
 import fi.oph.koski.documentation.ExampleData.suomenKieli
-import fi.oph.koski.documentation.{AmmatillinenExampleData, ExamplesEsiopetus, ExamplesKielitutkinto}
+import fi.oph.koski.documentation.{AmmatillinenExampleData, ExamplesEsiopetus, ExamplesKielitutkinto, ExamplesPerusopetus}
 import fi.oph.koski.fixture.AmmatillinenOpiskeluoikeusTestData
 import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, LaajatOppijaHenkilöTiedot}
 import fi.oph.koski.http.KoskiErrorCategory
@@ -15,6 +15,7 @@ import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.perustiedot.OpiskeluoikeudenPerustiedotResponse
 import fi.oph.koski.schema._
 import fi.oph.koski.{DatabaseTestMethods, DirtiesFixtures, KoskiApplicationForTests, KoskiHttpSpec}
+import org.json4s.JsonAST.JNothing
 import org.json4s.jackson.JsonMethods.parse
 import org.scalatest.freespec.AnyFreeSpec
 
@@ -26,6 +27,7 @@ class KäyttöoikeusryhmätSpec
     with OpiskeluoikeusTestMethodsAmmatillinen
     with SearchTestMethods
     with QueryTestMethods
+    with HistoryTestMethods
     with DatabaseTestMethods
     with DirtiesFixtures {
 
@@ -212,6 +214,82 @@ class KäyttöoikeusryhmätSpec
     val user = MockUsers.stadinVastuukäyttäjä
     "ei näe luottamuksellista dataa" in {
       authGet("api/oppija/" + KoskiSpecificMockOppijat.eero.oid, user) {
+        verifyResponseStatusOk()
+        kaikkiSensitiveDataPiilotettu()
+      }
+    }
+  }
+
+  "luottamuksellisten tietojen oikeus vain toisessa organisaatiossa" - {
+    val user = MockUsers.helsinkiIlmanLuottamuksellisiaTietoja
+
+    "ei näe luottamuksellista dataa organisaatiossa, jossa oikeutta ei ole" in {
+      resetTestioppijat()
+      authGet("api/oppija/" + KoskiSpecificMockOppijat.eero.oid, MockUsers.helsinkiTallentaja) {
+        verifyResponseStatusOk()
+        kaikkiSensitiveDataNäkyy()
+      }
+      authGet("api/oppija/" + KoskiSpecificMockOppijat.eero.oid, user) {
+        verifyResponseStatusOk()
+        kaikkiSensitiveDataPiilotettu()
+      }
+    }
+
+    "ei näe luottamuksellista dataa opiskeluoikeuden rajapinnasta" in {
+      val oo = resetTestioppijat()(KoskiSpecificMockOppijat.eero.hetu.get)
+      authGet("api/opiskeluoikeus/" + oo.oid.get, user) {
+        verifyResponseStatusOk()
+        kaikkiSensitiveDataPiilotettu(List(readOpiskeluoikeus))
+      }
+    }
+
+    "ei näe luottamuksellista dataa kyselyrajapinnasta" in {
+      resetTestioppijat()
+      val eero = queryOppijat("?opiskeluoikeudenTyyppi=ammatillinenkoulutus", user)
+        .find(_.henkilö.asInstanceOf[TäydellisetHenkilötiedot].oid == KoskiSpecificMockOppijat.eero.oid)
+        .get
+      kaikkiSensitiveDataPiilotettu(eero.opiskeluoikeudet)
+    }
+
+    "ei näe luottamuksellista dataa opiskeluoikeuden versiosta" in {
+      val oo = resetTestioppijat()(KoskiSpecificMockOppijat.eero.hetu.get)
+      authGet("api/opiskeluoikeus/historia/" + oo.oid.get + "/" + oo.versionumero.get, user) {
+        verifyResponseStatusOk()
+        kaikkiSensitiveDataPiilotettu(List(readOpiskeluoikeus))
+      }
+    }
+
+    "ei näe muutoshistorian muutoksia" in {
+      val oo = resetTestioppijat()(KoskiSpecificMockOppijat.eero.hetu.get)
+      authGet("api/opiskeluoikeus/historia/" + oo.oid.get, user) {
+        verifyResponseStatusOk()
+        readHistory.map(_.muutos) should equal(List(JNothing))
+      }
+    }
+
+    "ei voi muokata opiskeluoikeutta organisaatiossa, jossa oikeutta ei ole" in {
+      val oo = resetTestioppijat()(KoskiSpecificMockOppijat.eero.hetu.get)
+      putOpiskeluoikeus(oo, henkilö = OidHenkilö(KoskiSpecificMockOppijat.eero.oid), headers = authHeaders(user) ++ jsonContent) {
+        verifyResponseStatus(403, KoskiErrorCategory.forbidden.organisaatio("Ei oikeuksia organisatioon " + MockOrganisaatiot.stadinAmmattiopisto))
+      }
+    }
+
+    "voi muokata vain organisaatiossa, jossa oikeus on" in {
+      val tallentaja = MockUsers.helsinkiTallentajaJaNormaalikouluIlmanLuottamuksellisiaTietoja
+      val oo = resetTestioppijat()(KoskiSpecificMockOppijat.eero.hetu.get)
+      putOpiskeluoikeus(oo, henkilö = OidHenkilö(KoskiSpecificMockOppijat.eero.oid), headers = authHeaders(tallentaja) ++ jsonContent) {
+        verifyResponseStatusOk()
+      }
+      putOpiskeluoikeus(ExamplesPerusopetus.ysinOpiskeluoikeusKesken, henkilö = KoskiSpecificMockOppijat.tyhjä, headers = authHeaders(tallentaja) ++ jsonContent) {
+        verifyResponseStatus(403, KoskiErrorCategory.forbidden.organisaatio("Ei oikeuksia organisatioon " + MockOrganisaatiot.jyväskylänNormaalikoulu))
+      }
+    }
+  }
+
+  "OPH:n katselija, jolla luottamuksellisten tietojen oikeus vain koulussa" - {
+    "ei näe muiden organisaatioiden luottamuksellista dataa" in {
+      resetTestioppijat()
+      authGet("api/oppija/" + KoskiSpecificMockOppijat.eero.oid, MockUsers.ophKatselijaKevytJaNormaalikoulunKatselija) {
         verifyResponseStatusOk()
         kaikkiSensitiveDataPiilotettu()
       }
