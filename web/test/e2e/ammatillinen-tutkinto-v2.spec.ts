@@ -880,6 +880,39 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä', () => {
   })
 })
 
+test.describe('Ammatillisen tutkinnon uusi käyttöliittymä ruotsiksi', () => {
+  test.use({ storageState: virkailija('ruotsinkielinen') })
+
+  test('Hyväksytty-arvosana näytetään nimellä ja numeerinen arvosana koodiarvona', async ({
+    page,
+    oppijaPage,
+    fixtures
+  }) => {
+    await fixtures.reset()
+    await oppijaPage.goto(ammattilainen)
+
+    // Vesistöjen kunnostaminen ja hoitaminen, asteikko Hyväksytty/Hylätty
+    await expect(suoritus(page, 'osasuoritukset.5.arvosana.value')).toHaveText(
+      'Godkänd'
+    )
+    // T1–K3-asteikon arvosanan nimi olisi "berömlig"
+    await expect(suoritus(page, 'osasuoritukset.1.arvosana.value')).toHaveText(
+      '3'
+    )
+
+    await suoritus(page, 'osasuoritukset.5.expand').click()
+    await expect(
+      suoritus(page, 'osasuoritukset.5.properties.arviointi.0.arvosana')
+    ).toHaveText('Godkänd')
+    await expect(
+      suoritus(
+        page,
+        'osasuoritukset.5.properties.osasuoritukset.0.arvosana.value'
+      )
+    ).toHaveText('Godkänd')
+  })
+})
+
 test.describe('Ammatillisen tutkinnon uusi käyttöliittymä kansalaiselle', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     const virkailijaSessionPath = await getVirkailijaSession(
