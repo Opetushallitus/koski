@@ -205,7 +205,7 @@ sealed trait SchemaWithClassName extends Schema {
   def title: String = {
     this.metadata.collect{case Title(t) => t} match {
       case Nil =>
-        simpleClassName.split("(?=\\p{Lu})").map(_.toLowerCase).mkString(" ").replaceAll("_ ", "-").capitalize
+        Schema.titleFromName(simpleClassName)
       case titles =>
         titles.mkString(" ")
     }
@@ -220,6 +220,14 @@ sealed trait SchemaWithClassName extends Schema {
   def resolve(factory: SchemaFactory, rootSchema: Schema): SchemaWithClassName = resolve(factory)
 }
 
+object Schema {
+  // A run of capitals is an abbreviation and stays one word: MigriDIAOpiskeluoikeus -> "Migri DIA opiskeluoikeus".
+  def titleFromName(name: String): String =
+    name.split("(?<=[^\\p{Lu}])(?=\\p{Lu})|(?<=\\p{Lu})(?=\\p{Lu}\\p{Ll})")
+      .map(word => if (word.count(_.isUpper) > 1) word else word.toLowerCase)
+      .mkString(" ").replaceAll("_ ", "-").capitalize
+}
+
 case class Property(key: String, schema: Schema, metadata: List[Metadata] = Nil, synthetic: Boolean = false, computed: Boolean = false) extends ObjectWithMetadata[Property] {
   def replaceMetadata(metadata: List[Metadata]) =
     copy(
@@ -230,7 +238,7 @@ case class Property(key: String, schema: Schema, metadata: List[Metadata] = Nil,
   def title = metadata.flatMap {
     case Title(t) => Some(t)
     case _ => None
-  }.headOption.getOrElse(key.split("(?=\\p{Lu})").map(_.toLowerCase).mkString(" ").replaceAll("_ ", "-").capitalize)
+  }.headOption.getOrElse(Schema.titleFromName(key))
 }
 
 case class AnySchema() extends SimpleSchema
