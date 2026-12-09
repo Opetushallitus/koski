@@ -8,6 +8,13 @@ import {
   VanhaLukioKatselu
 } from './pages/oppija/components/LukioKatselu'
 
+async function luettuYhteensä(katselu: LukioKatselu): Promise<number[]> {
+  const teksti = await katselu.kurssitYhteensä.innerText()
+  return [...teksti.matchAll(/yhteensä:\s*([\d,]+)/g)].map((m) =>
+    parseFloat(m[1].replace(',', '.'))
+  )
+}
+
 const VARIANTIT: Array<{
   nimi: string
   luoKatselu: (page: Page, otsikko: string | RegExp) => LukioKatselu
@@ -58,6 +65,8 @@ for (const variantti of VARIANTIT) {
     }) => {
       const katselu = variantti.luoKatselu(page, 'lukion aineopinnot')
       await katselu.goto(oid)
+      const yhteensäEnnen = await luettuYhteensä(katselu)
+
       await katselu.aloitaMuokkaus()
 
       await katselu.lisääOppiaine('Psykologia')
@@ -78,6 +87,13 @@ for (const variantti of VARIANTIT) {
       // Lipun asettaminen yhdelle oppiaineelle ei vaikuta muihin.
       const ai = katselu.oppiaineRivi('ÄI')
       await expect(katselu.oppiaineenFootnoteHint(ai)).toHaveCount(0)
+
+      // Erityisenä tutkintona suoritetun oppiaineen laajuus lasketaan
+      // oppiaineen omasta laajuudesta (ei osasuorituksista) myös
+      // yhteensä-summassa.
+      const yhteensäJälkeen = await luettuYhteensä(katselu)
+      expect(yhteensäJälkeen[0]).toBeCloseTo(yhteensäEnnen[0] + 6, 5)
+      expect(yhteensäJälkeen[1]).toBeCloseTo(yhteensäEnnen[1] + 6, 5)
     })
 
     test.describe('suoritustason lippu', () => {
@@ -98,6 +114,7 @@ for (const variantti of VARIANTIT) {
 
         const katselu = variantti.luoKatselu(page, 'Lukion oppimäärä')
         await katselu.goto(luotuOid)
+
         await katselu.aloitaMuokkaus()
         await katselu.erityinenTutkintoCheckbox().check()
 
@@ -116,6 +133,14 @@ for (const variantti of VARIANTIT) {
         await expect(
           katselu.oppiaineenLaajuusHyväksytystiArvioitu(biAgain)
         ).toHaveText('12')
+
+        // Suoritustason erityinen tutkinto -lippu vaikuttaa myös
+        // yhteensä-summaan, ei vain yksittäisen oppiaineen laajuuteen. Vasta
+        // luodulla opiskeluoikeudella ei ole muita oppiaineita, joten summa
+        // on suoraan lisätyn Biologian laajuus.
+        const yhteensä = await luettuYhteensä(katselu)
+        expect(yhteensä[0]).toBeCloseTo(12, 5)
+        expect(yhteensä[1]).toBeCloseTo(12, 5)
       })
     })
   })

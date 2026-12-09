@@ -3,6 +3,19 @@ import { expect, test } from './base'
 import { kansalainen } from './setup/auth'
 import { KoskiKansalainenPage } from './pages/kansalainen/KoskiKansalainenPage'
 
+// Vanhan Mocha-testisarjan mobiilinäkymän testit ("Näytetään taulukko
+// oppiaineista" ja "Kun oppiainetta klikataan > Näytetään oppiaineen
+// kurssit") on jätetty tarkoituksella portaamatta tähän tiedostoon. Uudella
+// käyttöliittymällä ei ole omaa mobiilimurtokohtaa - LukioEditor.less ei
+// sisällä yhtäkään media querya, eikä kurssilistalla ole avaa/sulje-tilaa -
+// sisältö ja käyttäytyminen ovat kapealla näytölläkin identtiset
+// työpöytänäkymän kanssa. Erillinen mobiilileveydellä ajettava funktionaalinen
+// testi toistaisi siis jo olemassa olevan työpöytätestin ilman lisäarvoa;
+// aito mobiiliasettelun CSS-regressio (esim. ylivuoto) kuuluu
+// visuaaliregressiotestien (lukio2019.visual.spec.ts) piiriin, ei
+// funktionaalisten assertioiden. Jos uusi käyttöliittymä joskus saa omaa
+// mobiiliasettelua, tämä päätös kannattaa tarkistaa uudelleen.
+
 type OmatTiedotKatselu = {
   nimi: string
   goto: (page: Page) => Promise<void>
