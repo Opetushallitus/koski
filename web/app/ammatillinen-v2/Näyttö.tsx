@@ -30,10 +30,11 @@ import { LocalizedString } from '../types/fi/oph/koski/schema/LocalizedString'
 import { NäytönArvioitsija } from '../types/fi/oph/koski/schema/NaytonArvioitsija'
 import { CommonProps } from '../components-v2/CommonProps'
 import { NäytönSuorituspaikka } from '../types/fi/oph/koski/schema/NaytonSuorituspaikka'
-import { AmisArvosanaSelect } from './Arviointi'
+import { amisArvosananTeksti, AmisArvosanaSelect } from './Arviointi'
 import { NäyttöAmmatillinenOsittainen } from '../types/fi/oph/koski/schema/NayttoAmmatillinenOsittainen'
 import { Näyttö } from '../types/fi/oph/koski/schema/Naytto'
 import { hasErrorInField } from '../components-v2/forms/validator'
+import { TestIdText } from '../appstate/useTestId'
 
 type AnyNäyttö = Näyttö | NäyttöAmmatillinenOsittainen
 
@@ -218,7 +219,9 @@ const NäytönArviointiView = ({
   return (
     <>
       <KeyValueRow localizableLabel="Arvosana">
-        {t(value?.arvosana.nimi)}
+        <TestIdText id="arvosana">
+          {value && amisArvosananTeksti(value.arvosana)}
+        </TestIdText>
       </KeyValueRow>
       <KeyValueRow localizableLabel="Arviointipäivä">
         {ISO2FinnishDate(value?.päivä)}
