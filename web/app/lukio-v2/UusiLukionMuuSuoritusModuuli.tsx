@@ -14,6 +14,7 @@ export const UusiLukionMuuSuoritusModuuli: React.FC<{
 }> = ({ olemassaOlevatKoodiarvot, onAdd, onClose }) => (
   <UusiLukionModuuliModaali
     olemassaOlevatKoodiarvot={olemassaOlevatKoodiarvot}
+    kysyKieli
     buildValtakunnallinenSuoritus={(tunniste, laajuus, kieli, pakollinen) =>
       LukionModuulinSuoritusMuissaOpinnoissa2019({
         koulutusmoduuli: kieli

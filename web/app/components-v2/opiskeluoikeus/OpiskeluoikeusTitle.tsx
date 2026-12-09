@@ -2,6 +2,7 @@ import React from 'react'
 import { TreeHook } from '../../appstate/tree'
 import { TestIdLayer, TestIdRoot, TestIdText } from '../../appstate/useTestId'
 import { useKansalainenTaiSuoritusjako } from '../../appstate/user'
+import { useVersionumero } from '../../appstate/sivunTila'
 import { formatYearRange, yearFromIsoDateString } from '../../date/date'
 import { t } from '../../i18n/i18n'
 import ChevronDownIcon from '../../icons/ChevronDownIcon'
@@ -16,7 +17,10 @@ import { Column, ColumnRow } from '../containers/Columns'
 import { ExpandButton } from '../controls/ExpandButton'
 import { Lowercase } from '../texts/Lowercase'
 import { Trans } from '../texts/Trans'
-import { VersiohistoriaButton } from './VersiohistoriaButton'
+import {
+  PoistuVersiohistoriastaButton,
+  VersiohistoriaButton
+} from './VersiohistoriaButton'
 
 export type OpiskeluoikeusTitleProps = CommonProps<{
   opiskeluoikeus: Opiskeluoikeus
@@ -67,6 +71,7 @@ export const OpiskeluoikeusTitle = (props: OpiskeluoikeusTitleProps) => {
     )
 
   const oid: string | undefined = (props.opiskeluoikeus as any).oid
+  const inVersiohistoria = useVersionumero(oid) !== null
 
   const titleSpan = 12
   const oidSpan = 12
@@ -78,6 +83,13 @@ export const OpiskeluoikeusTitle = (props: OpiskeluoikeusTitleProps) => {
         kansalainenTaiSuoritusjako && 'OpiskeluoikeusTitle__kansalainen'
       ])}
     >
+      {inVersiohistoria && oid && (
+        <VirkailijaOnly>
+          <div className="OpiskeluoikeusTitle__poistuVersiohistoriasta">
+            <PoistuVersiohistoriastaButton opiskeluoikeusOid={oid} showLabel />
+          </div>
+        </VirkailijaOnly>
+      )}
       <ColumnRow>
         <Column
           className="OpiskeluoikeusTitle__title"

@@ -185,12 +185,19 @@
   width: 26%;
 }
 
-.LukionOmanÄidinkielenOpinnot__pieniTieto {
+.LukionOmanÄidinkielenOpinnot__pieniTietoLabel {
   color: @color-label;
 }
 
+@supports selector(:has(*)) {
+  // stylelint-disable-next-line plugin/no-unsupported-browser-features -- ilman tukea leima ei kohdistu muokkaustilan tekstialueen kanssa; hyväksyttävä heikennys
+  .LukionSuorituksenTiedot__kuvausRivi:has(textarea) .KeyValueRow__name {
+    line-height: 2.5 * @baseline;
+  }
+}
+
 .LukionSuorituksenTiedot__kuvausRivi .KeyValueRow__name {
-  line-height: 2.5 * @baseline;
+  align-content: flex-start;
 }
 
 .LukionOmanÄidinkielenOpinnot__osasuorituksetEdit {

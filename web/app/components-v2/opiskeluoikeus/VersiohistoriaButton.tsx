@@ -46,7 +46,6 @@ export const VersiohistoriaButton: React.FC<VersiohistoriaButtonProps> = (
         </FlatButton>
         <PositionalPopup
           align="right"
-          onDismiss={hideList}
           open={versiohistoriaVisible}
           parentRef={buttonRef}
         >

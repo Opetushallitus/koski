@@ -19,6 +19,8 @@ import {
   LukionOppiaineenSuoritus2019
 } from '../types/fi/oph/koski/schema/LukionOppiaineenSuoritus2019'
 import { isLukionPaikallisenOpintojaksonSuoritus2019 } from '../types/fi/oph/koski/schema/LukionPaikallisenOpintojaksonSuoritus2019'
+import { isLukionVieraanKielenModuuliMuissaOpinnoissa2019 } from '../types/fi/oph/koski/schema/LukionVieraanKielenModuuliMuissaOpinnoissa2019'
+import { isLukionVieraanKielenModuuliOppiaineissa2019 } from '../types/fi/oph/koski/schema/LukionVieraanKielenModuuliOppiaineissa2019'
 import {
   isPaikallinenLukionOppiaine2019,
   PaikallinenLukionOppiaine2019
@@ -406,6 +408,24 @@ const SuorituskieliField: React.FC<{
   />
 )
 
+const KieliField: React.FC<{
+  form: FormModel<LukionOpiskeluoikeus>
+  path: FormOptic<
+    LukionOpiskeluoikeus,
+    Koodistokoodiviite<'kielivalikoima'> | undefined
+  >
+}> = ({ form, path }) => (
+  <FormField
+    form={form}
+    path={path}
+    optional
+    view={KoodistoViewSpan}
+    edit={KoodistoEdit}
+    editProps={{ koodistoUri: 'kielivalikoima' }}
+    testId="kieli"
+  />
+)
+
 type OsasuoritusRivi =
   | { kind: 'oppiaine'; suoritus: LukionOppiaineenSuoritus2019; index: number }
   | {
@@ -483,7 +503,7 @@ const OppiaineRivi: React.FC<{
         )}
         {(form.editMode || suoritus.suorituskieli) && (
           <div className="LukionOppiaineet__suorituskieli">
-            {t('Suorituskieli')}
+            {t('Suorituskieli, jos muu kuin opetuskieli')}
             {': '}
             <SuorituskieliField
               form={form}
@@ -586,6 +606,7 @@ type KurssiData = {
     pakollinen: boolean
     laajuus: LaajuusOpintopisteissä
     kuvaus?: LocalizedString
+    kieli?: Koodistokoodiviite<'kielivalikoima'>
   }
   arviointi?: Arviointi[]
   tunnustettu?: OsaamisenTunnustaminen
@@ -616,6 +637,15 @@ const KurssiInfoPopup: React.FC<{
           testId="popup.pakollinen"
         />
       </KeyValueRow>
+      {kurssi.koulutusmoduuli.kieli && (
+        <KeyValueRow localizableLabel="Kieli" innerKeyValueTable>
+          <KoodistoViewSpan
+            value={kurssi.koulutusmoduuli.kieli}
+            koodistoUri="kielivalikoima"
+            testId="popup.kieli"
+          />
+        </KeyValueRow>
+      )}
       {kurssi.suorituskieli && (
         <KeyValueRow localizableLabel="Suorituskieli" innerKeyValueTable>
           <KoodistoViewSpan
@@ -645,6 +675,11 @@ const KurssiInfoPopup: React.FC<{
           <TestIdText id="popup.kuvaus">
             {t(kurssi.koulutusmoduuli.kuvaus)}
           </TestIdText>
+        </KeyValueRow>
+      )}
+      {kurssi.tunnustettu && (
+        <KeyValueRow localizableLabel="Tunnustettu" innerKeyValueTable>
+          <OsaamisenTunnustusView value={kurssi.tunnustettu} />
         </KeyValueRow>
       )}
     </KeyValueTable>
@@ -722,6 +757,13 @@ const KurssinTietojenMuokkausModaali = <T extends KurssiData>({
   onClose: () => void
 }) => {
   const arviointiIndex = parasArviointiIndex(kurssi.arviointi || [])
+  const onKieliMuokattavissa = isLukionVieraanKielenModuuliMuissaOpinnoissa2019(
+    kurssi.koulutusmoduuli
+  )
+  const onKieliVainKatseltavissa =
+    !onKieliMuokattavissa &&
+    isLukionVieraanKielenModuuliOppiaineissa2019(kurssi.koulutusmoduuli) &&
+    kurssi.koulutusmoduuli.kieli
   return (
     <Modal onClose={onClose}>
       <ModalTitle>{t(kurssi.koulutusmoduuli.tunniste.nimi)}</ModalTitle>
@@ -747,6 +789,28 @@ const KurssinTietojenMuokkausModaali = <T extends KurssiData>({
               testId="laajuus"
             />
           </KeyValueRow>
+          {onKieliMuokattavissa && (
+            <KeyValueRow localizableLabel="Kieli" innerKeyValueTable>
+              <KieliField
+                form={form}
+                path={(
+                  kurssiPath.prop('koulutusmoduuli') as unknown as FormOptic<
+                    LukionOpiskeluoikeus,
+                    { kieli?: Koodistokoodiviite<'kielivalikoima'> }
+                  >
+                ).prop('kieli')}
+              />
+            </KeyValueRow>
+          )}
+          {onKieliVainKatseltavissa && (
+            <KeyValueRow localizableLabel="Kieli" innerKeyValueTable>
+              <KoodistoViewSpan
+                value={kurssi.koulutusmoduuli.kieli!}
+                koodistoUri="kielivalikoima"
+                testId="kieli"
+              />
+            </KeyValueRow>
+          )}
           <KeyValueRow localizableLabel="Suorituskieli" innerKeyValueTable>
             <SuorituskieliField
               form={form}
@@ -928,19 +992,6 @@ function KurssiLista<
                         path={kurssiPath.prop('suorituskieli')}
                       />
                     </span>
-                  )}
-                  {!form.editMode && kurssi.tunnustettu && (
-                    <FormField
-                      form={form}
-                      path={kurssiPath.prop('tunnustettu')}
-                      optional
-                      view={OsaamisenTunnustusView}
-                      edit={OsaamisenTunnustusEdit}
-                      editProps={{
-                        createEmptyTunnustus: () =>
-                          OsaamisenTunnustaminen({ selite: finnish('') })
-                      }}
-                    />
                   )}
                 </li>
               </TestIdLayer>

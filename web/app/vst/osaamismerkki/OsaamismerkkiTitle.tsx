@@ -2,11 +2,15 @@ import React from 'react'
 import { TreeHook } from '../../appstate/tree'
 import { TestIdLayer, TestIdRoot, TestIdText } from '../../appstate/useTestId'
 import { useKansalainenTaiSuoritusjako } from '../../appstate/user'
+import { useVersionumero } from '../../appstate/sivunTila'
 import { CommonProps, common } from '../../components-v2/CommonProps'
 import { VirkailijaOnly } from '../../components-v2/access/VirkailijaOnly'
 import { Column, ColumnRow } from '../../components-v2/containers/Columns'
 import { ExpandButton } from '../../components-v2/controls/ExpandButton'
-import { VersiohistoriaButton } from '../../components-v2/opiskeluoikeus/VersiohistoriaButton'
+import {
+  PoistuVersiohistoriastaButton,
+  VersiohistoriaButton
+} from '../../components-v2/opiskeluoikeus/VersiohistoriaButton'
 import { Lowercase } from '../../components-v2/texts/Lowercase'
 import { Trans } from '../../components-v2/texts/Trans'
 import { formatYearRange, yearFromIsoDateString } from '../../date/date'
@@ -69,6 +73,7 @@ export const OsaamismerkkiTitle = (props: OsaamismerkkiTitleProps) => {
   )
 
   const oid: string | undefined = (props.opiskeluoikeus as any).oid
+  const inVersiohistoria = useVersionumero(oid) !== null
 
   const kuvaSpan = props.kuva ? span(2, 4) : span(0)
   const expandSpan = props.tree ? span(1) : span(0)
@@ -82,6 +87,13 @@ export const OsaamismerkkiTitle = (props: OsaamismerkkiTitleProps) => {
         kansalainenTaiSuoritusjako && 'OsaamismerkkiTitle__kansalainen'
       ])}
     >
+      {inVersiohistoria && oid && (
+        <VirkailijaOnly>
+          <div className="OsaamismerkkiTitle__poistuVersiohistoriasta">
+            <PoistuVersiohistoriastaButton opiskeluoikeusOid={oid} showLabel />
+          </div>
+        </VirkailijaOnly>
+      )}
       <ColumnRow>
         {props.kuva && (
           <Column className="OsaamismerkkiTitle__kuva" span={kuvaSpan}>

@@ -19,7 +19,6 @@ import {
   useMuokattavaOpiskeluoikeus,
   useVersionumero
 } from '../../appstate/sivunTila'
-import { PoistuVersiohistoriastaButton } from './VersiohistoriaButton'
 import { RequiresLahdejarjestelmakytkennanPurkaminenAccess } from '../access/RequiresLahdejarjestelmakytkennanPurkaminenAccess'
 import { setInvalidationNotification } from '../../components/InvalidationNotification'
 
@@ -71,17 +70,7 @@ export const OpiskeluoikeusEditToolbar = (
         {mitätöintiTarjolla && opiskeluoikeusOid && (
           <MitätöintiButton opiskeluoikeusOid={opiskeluoikeusOid} />
         )}
-        {inVersiohistoria ? (
-          // Versiohistoriasta poistuminen on pelkkä navigaatio (?versionumero
-          // pois URL:sta), ei muokkaus, joten sitä ei saa rajata
-          // RequiresWriteAccess:lla. Muuten käyttäjä jää jumiin
-          // versiohistoriaan, jos historian versiossa on lähdejärjestelmänId
-          // (RequiresWriteAccess piilottaa lapset silloin).
-          <PoistuVersiohistoriastaButton
-            opiskeluoikeusOid={opiskeluoikeusOid}
-            showLabel
-          />
-        ) : (
+        {!inVersiohistoria && (
           <RequiresWriteAccess opiskeluoikeus={props.opiskeluoikeus}>
             {!props.editMode && !muokkausKäynnissä && (
               <RaisedButton onClick={props.onStartEdit} testId="edit">

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { CommonProps } from '../CommonProps'
 import { t } from '../../i18n/i18n'
-import { Infobox } from '../../components/Infobox'
+import { Infobox } from './Infobox'
 import { useSchema } from '../../appstate/constraints'
 import { isObjectConstraint } from '../../types/fi/oph/koski/typemodel/ObjectConstraint'
 import { isOptionalConstraint } from '../../types/fi/oph/koski/typemodel/OptionalConstraint'

@@ -74,7 +74,8 @@ import { ISO2FinnishDate } from '../date/date'
 import { BooleanEdit } from '../components-v2/opiskeluoikeus/BooleanField'
 import { UusiOmanÄidinkielenOpinnotModal } from './UusiOmanAidinkielenOpinnot'
 import { UusiOmanÄidinkielenOpintojenKurssi } from './UusiOmanAidinkielenOpintojenKurssi'
-import { Infobox } from '../components/Infobox'
+import { Infobox } from '../components-v2/texts/Infobox'
+import { LocalizedExternalLink } from '../i18n/LocalizedExternalLink'
 
 type LukionSuorituksenTiedotProps = {
   form: FormModel<LukionOpiskeluoikeus>
@@ -327,13 +328,39 @@ const KoulutusRow: React.FC<{
     </KeyColumnedValuesRow>
   )
 
+const KoulusivistyskieliLabel: React.FC = () => (
+  <>
+    {t('Koulusivistyskieli')}
+    <Infobox>
+      <>
+        <strong>
+          {t('Koulusivistyskieli määräytyy seuraavien suoritusten perusteella')}
+        </strong>
+        <br />
+        <ol>
+          <li>
+            {t(
+              'Peruskoulun tai lukion päättötodistuksessa hyväksytty arvosana äidinkielenä opiskellusta suomen tai ruotsin kielestä.'
+            )}
+          </li>
+          <li>
+            {t(
+              'Ylioppilastutkinnossa hyväksytty koe äidinkielessä tai vähintään arvosana magna cum laude approbatur suomi toisena kielenä tai ruotsi toisena kielenä -kokeessa.'
+            )}
+          </li>
+        </ol>
+      </>
+    </Infobox>
+  </>
+)
+
 const KoulusivistyskieliRow: React.FC<{
   suoritus: LukionOppimääränSuoritus2019
 }> = ({ suoritus }) => {
   const valitut = suoritus.koulusivistyskieli || []
   if (valitut.length === 0) return null
   return (
-    <KeyValueRow localizableLabel="Koulusivistyskieli">
+    <KeyValueRow labelContent={<KoulusivistyskieliLabel />}>
       <TestIdText id="koulusivistyskieli">
         {valitut.map((k) => t(k.nimi)).join(', ')}
       </TestIdText>
@@ -551,7 +578,7 @@ const OmanÄidinkielenOpintojenOsasuorituksetViewTable: React.FC<{
       <thead>
         <tr>
           <th className="LukionOmanÄidinkielenOpinnot__kurssi">
-            {t('Kurssi')}
+            {t('Osasuoritus')}
           </th>
           <th className="LukionOmanÄidinkielenOpinnot__suorituskieli">
             {t('Suorituskieli')}
@@ -578,8 +605,10 @@ const OmanÄidinkielenOpintojenOsasuorituksetViewTable: React.FC<{
                   </TestIdText>
                 </span>
                 <div className="LukionOmanÄidinkielenOpinnot__pieniTieto">
-                  {t('Laajuus')}
-                  {': '}
+                  <span className="LukionOmanÄidinkielenOpinnot__pieniTietoLabel">
+                    {t('Laajuus')}
+                    {': '}
+                  </span>
                   <TestIdText id="laajuus">
                     {osasuoritus.koulutusmoduuli.laajuus.arvo}{' '}
                     {t(osasuoritus.koulutusmoduuli.laajuus.yksikkö.lyhytNimi)}
@@ -597,15 +626,19 @@ const OmanÄidinkielenOpintojenOsasuorituksetViewTable: React.FC<{
                 {paras && (
                   <>
                     <div className="LukionOmanÄidinkielenOpinnot__pieniTieto">
-                      {t('Arvosana')}
-                      {': '}
+                      <span className="LukionOmanÄidinkielenOpinnot__pieniTietoLabel">
+                        {t('Arvosana')}
+                        {': '}
+                      </span>
                       <TestIdText id="arvosana.value">
                         {paras.arvosana.koodiarvo}
                       </TestIdText>
                     </div>
                     <div className="LukionOmanÄidinkielenOpinnot__pieniTieto">
-                      {t('Arviointipäivä')}
-                      {': '}
+                      <span className="LukionOmanÄidinkielenOpinnot__pieniTietoLabel">
+                        {t('Arviointipäivä')}
+                        {': '}
+                      </span>
                       <TestIdText id="arviointipäivä.value">
                         {ISO2FinnishDate(paras.päivä)}
                       </TestIdText>
@@ -897,6 +930,30 @@ const UusiPuhviKoeModal: React.FC<{
     </Modal>
   )
 }
+const SUULLISEN_KIELITAIDON_KOKEEN_LINKIT = {
+  fi: 'https://www.oph.fi/fi/koulutus-ja-tutkinnot/kehittyvan-kielitaidon-tasojen-kuvausasteikko',
+  sv: 'https://www.oph.fi/sv/utbildning-och-examina/nivaskalan-sprakkunskap-och-sprakutveckling'
+}
+
+const SuullisenKielitaidonKokeetLabel: React.FC = () => (
+  <>
+    {t('Suullisen kielitaidon kokeet')}
+    <Infobox>
+      <>
+        <strong>{t('Suullisen kielitaidon koe')}</strong>
+        <br />
+        {t(
+          'Lukion toisen kotimaisen ja vieraiden kielten tiettyihin oppimääriin liittyvä suullisen kielitaidon kurssi, jonka suorittamiseen kuuluu Opetushallituksen tuottama suullisen kielitaidon koe.'
+        )}{' '}
+        {t('Suullisen kielitaidon kokeen arvioinnissa käytetään')}{' '}
+        <LocalizedExternalLink options={SUULLISEN_KIELITAIDON_KOKEEN_LINKIT}>
+          {t('kehittyvän kielitaidon tasojen kuvausasteikkoa')}
+        </LocalizedExternalLink>
+      </>
+    </Infobox>
+  </>
+)
+
 const SuullisenKielitaidonKokeetRow: React.FC<{
   form: FormModel<LukionOpiskeluoikeus>
   path: FormOptic<LukionOpiskeluoikeus, TuettuSuoritus>
@@ -908,7 +965,7 @@ const SuullisenKielitaidonKokeetRow: React.FC<{
   if (!form.editMode && kokeet.length === 0) return null
 
   return (
-    <KeyValueRow localizableLabel="Suullisen kielitaidon kokeet">
+    <KeyValueRow labelContent={<SuullisenKielitaidonKokeetLabel />}>
       <>
         {form.editMode ? (
           <TestIdLayer id="suullisenKielitaidonKokeet">
@@ -1024,7 +1081,11 @@ const SuullisenKielitaidonKokeetRow: React.FC<{
                     </TestIdText>
                   </KeyValueRow>
                   {koe.kuvaus && (
-                    <KeyValueRow localizableLabel="Kuvaus" innerKeyValueTable>
+                    <KeyValueRow
+                      localizableLabel="Kuvaus"
+                      innerKeyValueTable
+                      className="LukionSuorituksenTiedot__kuvausRivi"
+                    >
                       <TestIdText id="kuvaus">{t(koe.kuvaus)}</TestIdText>
                     </KeyValueRow>
                   )}
@@ -1268,7 +1329,11 @@ const LukiodiplomitRow: React.FC<{
                     </TestIdText>
                   </KeyValueRow>
                   {diplomi.kuvaus && (
-                    <KeyValueRow localizableLabel="Kuvaus" innerKeyValueTable>
+                    <KeyValueRow
+                      localizableLabel="Kuvaus"
+                      innerKeyValueTable
+                      className="LukionSuorituksenTiedot__kuvausRivi"
+                    >
                       <TestIdText id="kuvaus">{t(diplomi.kuvaus)}</TestIdText>
                     </KeyValueRow>
                   )}
