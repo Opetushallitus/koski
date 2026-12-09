@@ -80,6 +80,35 @@ for (const variantti of VARIANTIT) {
         await expect(vahvistus.henkilöTeksti).toContainText('rehtori')
       })
 
+      test('Puhvi-koe, suullisen kielitaidon kokeet ja lukiodiplomit näytetään', async () => {
+        const puhviKoe = katselu.puhviKoe()
+        await expect(puhviKoe.arvosana).toHaveText('7')
+        await expect(puhviKoe.kuvaus).toContainText('Puhvikokeen kuvaus')
+        await expect(puhviKoe.päivä).toContainText('30.8.2019')
+
+        const kokeet = katselu.suullisenKielitaidonKokeet()
+        await expect(kokeet).toHaveCount(2)
+
+        const englanti = katselu.suullisenKielitaidonKoe(kokeet.nth(0))
+        await expect(englanti.kieli).toHaveText('englanti')
+        await expect(englanti.arvosana).toHaveText('6')
+        await expect(englanti.taitotaso).toHaveText('B1.1')
+        await expect(englanti.päivä).toContainText('3.9.2019')
+
+        const espanja = katselu.suullisenKielitaidonKoe(kokeet.nth(1))
+        await expect(espanja.kieli).toHaveText('espanja')
+        await expect(espanja.arvosana).toHaveText('S')
+        await expect(espanja.taitotaso).toContainText('C1.1')
+        await expect(espanja.kuvaus).toContainText('Puhetaito äidinkielen tasolla')
+
+        const diplomit = katselu.lukiodiplomit()
+        await expect(diplomit).toHaveCount(1)
+        const liikunta = katselu.lukiodiplomi(diplomit.nth(0))
+        await expect(liikunta.tunniste).toContainText('Liikunnan lukiodiplomi')
+        await expect(liikunta.arvosana).toHaveText('6')
+        await expect(liikunta.päivä).toContainText('15.8.2025')
+      })
+
       test('Oppiaineiden ja kurssien arvosanat näytetään', async () => {
         const ai = katselu.oppiaineRivi('AI')
 
@@ -159,6 +188,20 @@ for (const variantti of VARIANTIT) {
             { päivä: '5.9.2021', tila: 'Valmistunut' },
             { päivä: '1.8.2019', tila: 'Läsnä' }
           ])
+        })
+
+        test('Suullisen kielitaidon koe näytetään', async () => {
+          const kokeet = katselu.suullisenKielitaidonKokeet()
+          await expect(kokeet).toHaveCount(1)
+
+          const espanja = katselu.suullisenKielitaidonKoe(kokeet.nth(0))
+          await expect(espanja.kieli).toHaveText('espanja')
+          await expect(espanja.arvosana).toHaveText('S')
+          await expect(espanja.taitotaso).toContainText('C1.1')
+          await expect(espanja.kuvaus).toContainText(
+            'Puhetaito äidinkielen tasolla'
+          )
+          await expect(espanja.päivä).toContainText('3.9.2019')
         })
       })
     })
