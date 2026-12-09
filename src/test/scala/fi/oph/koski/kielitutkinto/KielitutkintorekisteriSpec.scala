@@ -48,7 +48,6 @@ class KielitutkintorekisteriSpec
     "lukuoikeus on koulutusmuotoon rajattu globaali lukuoikeus, ei OPH:n yleisoikeus" in {
       session.hasGlobalReadAccess should equal(false)
       session.hasGlobalKoulutusmuotoReadAccess should equal(true)
-      session.hasAnyReadAccess should equal(true)
       session.isRoot should equal(false)
       session.hasRaportitAccess should equal(false)
     }
@@ -124,7 +123,6 @@ class KielitutkintorekisteriSpec
       session.isKielitutkintorekisteri should equal(false)
       session.isPalvelukäyttäjä should equal(false)
       session.hasGlobalKoulutusmuotoReadAccess should equal(false)
-      session.hasAnyReadAccess should equal(false)
       session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(Set.empty)
     }
     "ei saa kielitutkinto-oikeutta omaan eikä muihin organisaatioihin" in {

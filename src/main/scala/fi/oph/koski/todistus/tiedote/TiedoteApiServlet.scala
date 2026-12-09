@@ -17,7 +17,7 @@ class TiedoteApiServlet(implicit val application: KoskiApplication)
     with RequiresSession
 {
   before() {
-    if (!session.hasRole(OPHPAAKAYTTAJA)) {
+    if (!session.hasGlobalRole(OPHPAAKAYTTAJA)) {
       haltWithStatus(KoskiErrorCategory.forbidden("Sallittu vain OPH-pääkäyttäjälle"))
     }
   }

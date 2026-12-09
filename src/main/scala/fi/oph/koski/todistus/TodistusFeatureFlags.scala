@@ -11,5 +11,5 @@ class TodistusFeatureFlags(config: Config) {
   val isServiceEnabled: Boolean = enabledForAll || enabledForPääkäyttäjä
 
   def isEnabledForUser(session: KoskiSpecificSession): Boolean =
-    enabledForAll || (enabledForPääkäyttäjä && session.hasRole(OPHPAAKAYTTAJA))
+    enabledForAll || (enabledForPääkäyttäjä && session.hasGlobalRole(OPHPAAKAYTTAJA))
 }

@@ -42,7 +42,7 @@ class TodistusService(application: KoskiApplication) extends Logging with Timing
   private val commitHash: String = BuildVersion.read().flatMap(_.version).getOrElse("local")
 
   def hasYleinenKielitutkintoViewerRole(implicit user: KoskiSpecificSession): Boolean = {
-    user.hasRole(Rooli.rooliPäätasonSuoritukseen(KIELITUTKINTO, SuorituksenTyyppi.yleinenKielitutkinto)) && user.hasRole(OPHKATSELIJA)
+    user.hasGlobalRole(Rooli.rooliPäätasonSuoritukseen(KIELITUTKINTO, SuorituksenTyyppi.yleinenKielitutkinto)) && user.hasGlobalRole(OPHKATSELIJA)
   }
 
   def createTodistusJobForSystem(
@@ -83,7 +83,7 @@ class TodistusService(application: KoskiApplication) extends Logging with Timing
   }
 
   def currentStatus(req: TodistusIdRequest)(implicit user: KoskiSpecificSession): Either[HttpStatus, TodistusJob] = {
-    if (user.hasRole(OPHPAAKAYTTAJA)) {
+    if (user.hasGlobalRole(OPHPAAKAYTTAJA)) {
       todistusRepository
         .get(req.id)
     } else if (hasYleinenKielitutkintoViewerRole) {
@@ -154,7 +154,7 @@ class TodistusService(application: KoskiApplication) extends Logging with Timing
   private def templateVarianttiOnKäyttäjälleSallittu(req: TodistusGenerateRequest)(implicit user: KoskiSpecificSession) = {
     Either.cond(
       (user.user.kansalainen && TodistusTemplateVariant.isKansalainenVariant(req.templateVariant)) ||
-        (user.hasRole(OPHPAAKAYTTAJA) || hasYleinenKielitutkintoViewerRole),
+        (user.hasGlobalRole(OPHPAAKAYTTAJA) || hasYleinenKielitutkintoViewerRole),
       (),
       KoskiErrorCategory.notFound()
     )
@@ -194,7 +194,7 @@ class TodistusService(application: KoskiApplication) extends Logging with Timing
   private def tarkistaKäyttöoikeudetOpiskeluoikeuteen(rawOpiskeluoikeus: KoskiOpiskeluoikeusRow)(implicit user: KoskiSpecificSession): Either[HttpStatus, KoskiOpiskeluoikeusRow] = {
     if (rawOpiskeluoikeus.mitätöity) {
       Left(KoskiErrorCategory.notFound.opiskeluoikeuttaEiLöydyTaiEiOikeuksia())
-    } else if (user.hasRole(OPHPAAKAYTTAJA)) {
+    } else if (user.hasGlobalRole(OPHPAAKAYTTAJA)) {
       Right(rawOpiskeluoikeus)
     } else if (hasYleinenKielitutkintoViewerRole && rawOpiskeluoikeus.koulutusmuoto == "kielitutkinto" && rawOpiskeluoikeus.suoritustyypit.contains(SuorituksenTyyppi.yleinenKielitutkinto.koodiarvo)) {
       Right(rawOpiskeluoikeus)

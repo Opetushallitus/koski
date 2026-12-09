@@ -23,7 +23,7 @@ class UserServlet(implicit val application: KoskiApplication) extends KoskiSpeci
           varhaiskasvatuksenJärjestäjäKoulutustoimijat = session.varhaiskasvatusKoulutustoimijat.toList,
           hasOneKoulutustoimijaWriteAccess = session.getKoulutustoimijatWithWriteAccess.size == 1,
           hasLähdejärjestelmäkytkennänPurkaminenAccess = session.hasAnyLähdejärjestelmäkytkennänPurkaminenAccess,
-          hasPääkäyttäjäAccess = session.hasRole(OPHPAAKAYTTAJA),
+          hasPääkäyttäjäAccess = session.hasGlobalRole(OPHPAAKAYTTAJA),
           hasYleinenKielitutkintoViewerAccess = application.todistusService.hasYleinenKielitutkintoViewerRole(session)
         )
       }

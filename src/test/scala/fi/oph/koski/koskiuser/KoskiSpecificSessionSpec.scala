@@ -12,7 +12,7 @@ import fi.oph.koski.organisaatio.{MockOrganisaatioRepository, MockOrganisaatiot,
 import fi.oph.koski.schema.OpiskeluoikeudenTyyppi
 import fi.oph.koski.schema.OpiskeluoikeudenTyyppi._
 import fi.oph.koski.sso.CasService
-import fi.oph.koski.userdirectory.{DirectoryClient, DirectoryUser, OpintopolkuDirectoryClient}
+import fi.oph.koski.userdirectory.{DirectoryClient, DirectoryUser, OpintopolkuDirectoryClient, OrganisaatioJaKäyttöoikeudet, PalveluJaOikeus}
 import org.json4s.{DefaultFormats, Formats}
 import org.json4s.jackson.Serialization.write
 import org.mockito.Mockito.{mock, when}
@@ -200,12 +200,9 @@ class KoskiSpecificSessionSpec
     }
 
     "Luottamuksellisten tietojen oikeus kaikkiin organisaatioihin" - {
-      def session(user: KoskiMockUser) =
-        new KoskiSpecificSession(AuthenticationUser.fromDirectoryUser(user.username, user.ldapUser), "fi", inetAddress("127.0.0.1"), "", user.käyttöoikeudet)
-
       "edellyttää OPH:ssa myönnettyä roolia" in {
-        session(MockUsers.ophkatselija).hasGlobalLuottamuksellisetTiedot should be(true)
-        session(MockUsers.viranomainen).hasGlobalLuottamuksellisetTiedot should be(false)
+        mockKäyttäjänSessio(MockUsers.ophkatselija).hasGlobalLuottamuksellisetTiedot should be(true)
+        mockKäyttäjänSessio(MockUsers.viranomainen).hasGlobalLuottamuksellisetTiedot should be(false)
       }
 
       "muualla kuin OPH:ssa myönnetty rooli ei riitä" in {
@@ -213,11 +210,28 @@ class KoskiSpecificSessionSpec
           MockKäyttöoikeusryhmät.ophKatselijaKevyt,
           MockKäyttöoikeusryhmät.oppilaitosKatselija(MockOrganisaatiot.jyväskylänNormaalikoulu),
         ))
-        session(user).hasRole(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT) should be(true)
-        session(user).hasGlobalLuottamuksellisetTiedot should be(false)
+        mockKäyttäjänSessio(user).hasRoleInOrganisaatio(Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT, MockOrganisaatiot.jyväskylänNormaalikoulu) should be(true)
+        mockKäyttäjänSessio(user).hasGlobalLuottamuksellisetTiedot should be(false)
+      }
+    }
+
+    "Kielitutkintorekisterin lukuoikeus" - {
+      "OPH:ssa myönnetty rooli antaa lukuoikeuden" in {
+        mockKäyttäjänSessio(MockUsers.kielitutkintorekisteriKäyttäjä).hasAnyReadAccess should be(true)
+      }
+
+      "muualla kuin OPH:ssa myönnetty rooli ei anna lukuoikeutta" in {
+        val käyttäjä = KoskiMockUser("Kielitutkintorekisteri", "kitu-muualla", "1.2.246.562.24.00000000777", Seq(OrganisaatioJaKäyttöoikeudet(
+          MockOrganisaatiot.jyväskylänNormaalikoulu,
+          List(PalveluJaOikeus("KOSKI", Rooli.KIELITUTKINTOREKISTERI)),
+        )))
+        mockKäyttäjänSessio(käyttäjä).hasAnyReadAccess should be(false)
       }
     }
   }
+
+  private def mockKäyttäjänSessio(user: KoskiMockUser) =
+    new KoskiSpecificSession(AuthenticationUser.fromDirectoryUser(user.username, user.ldapUser), "fi", inetAddress("127.0.0.1"), "", user.käyttöoikeudet)
 
   private def createAndVerifySession(username: String, expected: DirectoryUser, isRoot: Boolean = false) = {
     val authUser = AuthenticationUser.fromDirectoryUser(username, expected)

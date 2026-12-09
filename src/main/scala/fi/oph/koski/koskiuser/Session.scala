@@ -35,11 +35,12 @@ abstract class Session(val user: AuthenticationUser, langProvider: => String, va
   lazy val globalViranomaisKäyttöoikeudet: Set[KäyttöoikeusViranomainen] = kaikkiKäyttöoikeudet.collect { case k: KäyttöoikeusViranomainen => k}
 
   def varhaiskasvatusKoulutustoimijat: Set[Oid]
+  // Mikä tahansa ostopalveluoikeus: ei kerro, minkä koulutustoimijan ostopalveluihin oikeus on
   def hasKoulutustoimijaVarhaiskasvatuksenJärjestäjäAccess: Boolean
 
   def hasGlobalReadAccess: Boolean
 
-  def hasPalvelurooli(palvelurooliFilter: Palvelurooli => Boolean) = Käyttöoikeus.hasPalvelurooli(kaikkiKäyttöoikeudet, palvelurooliFilter)
+  private[koskiuser] def hasPalvelurooli(palvelurooliFilter: Palvelurooli => Boolean) = Käyttöoikeus.hasPalvelurooli(kaikkiKäyttöoikeudet, palvelurooliFilter)
 
   protected def kaikkiKäyttöoikeudet: Set[Käyttöoikeus]
 }
@@ -55,6 +56,7 @@ class KoskiSpecificSession(
   lazy val varhaiskasvatuksenOstopalvelukäyttöoikeudet: Set[KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista] = käyttöoikeudet.collect { case k: KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista => k }
   lazy val varhaiskasvatusKoulutustoimijat: Set[Oid] = varhaiskasvatuksenOstopalvelukäyttöoikeudet.map(_.ostavaKoulutustoimija.oid)
   lazy val hasKoulutustoimijaVarhaiskasvatuksenJärjestäjäAccess: Boolean = varhaiskasvatusKoulutustoimijat.nonEmpty
+  // Kaikkien organisaatioiden koulutusmuoto-oikeuksien yhdiste: ei kerro, missä organisaatiossa oikeus on myönnetty
   lazy val allowedOpiskeluoikeudetJaPäätasonSuoritukset: Set[OoPtsMask] =
     if (isRoot) OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset
     else käyttöoikeudet.flatMap(_.allowedOpiskeluoikeusTyypit)
@@ -67,6 +69,7 @@ class KoskiSpecificSession(
   def organisationOids(accessType: AccessType.Value): Set[String] = orgKäyttöoikeudet.collect { case k: KäyttöoikeusOrg if k.organisaatioAccessType.contains(accessType) => k.organisaatio.oid }
   lazy val globalAccess = globalKäyttöoikeudet.flatMap { _.globalAccessType }
   def isRoot = globalAccess.contains(AccessType.write)
+  // TIEDONSIIRTO-rooli missä tahansa organisaatiossa: ei kerro, mihin organisaatioon käyttäjä saa siirtää tietoja
   def isPalvelukäyttäjä = orgKäyttöoikeudet.flatMap(_.organisaatiokohtaisetPalveluroolit).contains(Palvelurooli(TIEDONSIIRTO)) || isKielitutkintorekisteri
   def hasReadAccess(organisaatio: Organisaatio.Oid, koulutustoimija: Option[Organisaatio.Oid]) = hasAccess(organisaatio, koulutustoimija, AccessType.read)
 
@@ -125,6 +128,7 @@ class KoskiSpecificSession(
     .flatMap(_.organisaatio.toKoulutustoimija).map(_.oid)
     .toList
 
+  // Kirjoitusoikeus mihin tahansa koulutustoimijaan: ei kerro, mihin
   def hasKoulutustoimijaOrganisaatioTaiGlobaaliWriteAccess = {
     val koulutustoimijat = getKoulutustoimijatWithWriteAccess
     koulutustoimijat.nonEmpty || globalAccess.contains(AccessType.write)
@@ -161,15 +165,18 @@ class KoskiSpecificSession(
     ostavienKoulutustoimijoidenLukuoikeudet.nonEmpty &&
       ostavienKoulutustoimijoidenLukuoikeudet.forall(_.organisaatiokohtaisetPalveluroolit.contains(Palvelurooli(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)))
   }
+  // Kertoo vain, että käyttäjä saa tallentaa johonkin organisaatioon: tarkista tallennettava organisaatio hasWriteAccess-metodilla
   def hasAnyWriteAccess =
     (globalAccess.contains(AccessType.write) && hasRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)) ||
       organisationOids(AccessType.write).exists(oid => hasLuottamuksellisetTiedotJossakin(List(oid)))
   def hasLocalizationWriteAccess = globalKäyttöoikeudet.find(_.globalPalveluroolit.contains(Palvelurooli("LOKALISOINTI", "CRUD"))).isDefined
-  def hasAnyReadAccess = hasGlobalReadAccess || orgKäyttöoikeudet.exists(_.organisaatioAccessType.contains(AccessType.read)) || hasGlobalKoulutusmuotoReadAccess
-  def hasAnyMitätöintiAccess = globalAccess.contains(AccessType.tiedonsiirronMitätöinti) || globalAccess.contains(AccessType.käyttöliittymäsiirronMitätöinti) || organisationOids(AccessType.tiedonsiirronMitätöinti).nonEmpty || organisationOids(AccessType.käyttöliittymäsiirronMitätöinti).nonEmpty
+  private[koskiuser] def hasAnyReadAccess = hasGlobalReadAccess || orgKäyttöoikeudet.exists(_.organisaatioAccessType.contains(AccessType.read)) || hasGlobalKoulutusmuotoReadAccess
+  private[koskiuser] def hasAnyMitätöintiAccess = globalAccess.contains(AccessType.tiedonsiirronMitätöinti) || globalAccess.contains(AccessType.käyttöliittymäsiirronMitätöinti) || organisationOids(AccessType.tiedonsiirronMitätöinti).nonEmpty || organisationOids(AccessType.käyttöliittymäsiirronMitätöinti).nonEmpty
+  // Karkea ehto raporttinäkymälle: tarkasta käyttöoikeudet raportin pyydettyyn organisaatioon aina erikseen
   def hasRaportitAccess = hasAnyReadAccess && hasRole(LUOTTAMUKSELLINEN_KAIKKI_TIEDOT) && !hasGlobalKoulutusmuotoReadAccess
+  // Koko session laajuinen: opiskeluoikeuden tietoihin käytä forOpiskeluoikeus-metodia
   def sensitiveDataAllowed(allowedRoles: Set[Role]) = allowedRoles.exists(hasRole)
-  def hasAnyLähdejärjestelmäkytkennänPurkaminenAccess = globalAccess.contains(AccessType.lähdejärjestelmäkytkennänPurkaminen) || organisationOids(AccessType.lähdejärjestelmäkytkennänPurkaminen).nonEmpty
+  private[koskiuser] def hasAnyLähdejärjestelmäkytkennänPurkaminenAccess = globalAccess.contains(AccessType.lähdejärjestelmäkytkennänPurkaminen) || organisationOids(AccessType.lähdejärjestelmäkytkennänPurkaminen).nonEmpty
   def isKielitutkintorekisteri: Boolean = globalViranomaisKäyttöoikeudet.exists(_.globalPalveluroolit.contains(Palvelurooli("KOSKI", KIELITUTKINTOREKISTERI)))
 
   // Note: keep in sync with PermissionCheckServlet's hasSufficientRoles function. See PermissionCheckServlet for more comments.
@@ -178,10 +185,10 @@ class KoskiSpecificSession(
   def hasHenkiloUiWriteAccess = globalKäyttöoikeudet.exists(ko => ko.globalPalveluroolit.contains(OppijanumerorekisteriRekisterinpitäjä) || ko.globalPalveluroolit.contains(OppijanumerorekisteriReadUpdate)) ||
     orgKäyttöoikeudet.exists(ko => ko.organisaatiokohtaisetPalveluroolit.contains(OppijanumerorekisteriRekisterinpitäjä) || ko.organisaatiokohtaisetPalveluroolit.contains(OppijanumerorekisteriReadUpdate))
 
-  def hasRole(role: String): Boolean =
+  private def hasRole(role: String): Boolean =
     hasGlobalRole(role) || orgKäyttöoikeudet.exists(_.organisaatiokohtaisetPalveluroolit.contains(Palvelurooli("KOSKI", role)))
 
-  private def hasGlobalRole(role: String): Boolean = {
+  def hasGlobalRole(role: String): Boolean = {
     val palveluRooli = Palvelurooli("KOSKI", role)
     globalKäyttöoikeudet.exists(_.globalPalveluroolit.contains(palveluRooli)) ||
     globalViranomaisKäyttöoikeudet.exists(_.globalPalveluroolit.contains(palveluRooli))
