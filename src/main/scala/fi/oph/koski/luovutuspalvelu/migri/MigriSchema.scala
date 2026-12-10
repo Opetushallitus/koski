@@ -1,8 +1,9 @@
 package fi.oph.koski.luovutuspalvelu.migri
 
+import fi.oph.koski.koskiuser.Rooli
 import java.time.{LocalDate, LocalDateTime}
 import fi.oph.koski.schema._
-import fi.oph.koski.schema.annotation.{KoodistoKoodiarvo, KoodistoUri}
+import fi.oph.koski.schema.annotation.{KoodistoKoodiarvo, KoodistoUri, SensitiveData}
 import fi.oph.scalaschema.annotation.{Description, Discriminator, SkipSerialization, SyntheticProperty}
 import fi.oph.scalaschema.{ClassSchema, SchemaToJson}
 import org.json4s.JValue
@@ -82,6 +83,7 @@ case class MigriAikuistenPerusopetuksenOpiskeluoikeus(
 
 case class MigriAikuistenPerusopetuksenOpiskeluoikeudenLisätiedot(
   majoitusetu: Option[Aikajakso],
+  @SensitiveData(Set(Rooli.MIGRI))
   sisäoppilaitosmainenMajoitus: Option[List[Aikajakso]],
 )
 
@@ -103,6 +105,7 @@ case class MigriAmmatillinenOpiskeluoikeus(
 
 case class MigriAmmatillisenOpiskeluoikeudenLisätiedot(
   majoitus: Option[List[Aikajakso]],
+  @SensitiveData(Set(Rooli.MIGRI))
   sisäoppilaitosmainenMajoitus: Option[List[Aikajakso]],
   ulkomaanjaksot: Option[List[Aikajakso]],
   koulutusvienti: Option[Boolean],
@@ -185,6 +188,7 @@ case class MigriKorkeakoulunOpiskeluoikeudenLisätiedot(
   virtaOpiskeluoikeudenTyyppi: Option[Koodistokoodiviite],
   lukukausiIlmoittautuminen: Option[MigriLukukausi_Ilmoittautuminen],
   maksettavatLukuvuosimaksut: Option[List[KorkeakoulunOpiskeluoikeudenLukuvuosimaksu]],
+  @SensitiveData(Set(Rooli.MIGRI))
   rahoituslähdeJaksot: Option[List[RahoituslähdeJakso]] = None,
 )
 
@@ -205,6 +209,7 @@ case class MigriLukionOpiskeluoikeus(
 ) extends MigriOpiskeluoikeus
 
 case class MigriLukionOpiskeluoikeudenLisätiedot(
+  @SensitiveData(Set(Rooli.MIGRI))
   sisäoppilaitosmainenMajoitus: Option[List[Aikajakso]],
   ulkomaanjaksot: Option[List[Aikajakso]],
 )
@@ -226,6 +231,7 @@ case class MigriPerusopetuksenOpiskeluoikeus(
 
 case class MigriPerusopetuksenOpiskeluoikeudenLisätiedot(
   majoitusetu: Option[Aikajakso],
+  @SensitiveData(Set(Rooli.MIGRI))
   sisäoppilaitosmainenMajoitus: Option[List[Aikajakso]],
 )
 

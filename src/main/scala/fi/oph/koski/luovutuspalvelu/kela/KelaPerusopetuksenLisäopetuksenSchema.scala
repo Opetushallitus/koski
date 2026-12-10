@@ -38,6 +38,7 @@ case class KelaPerusopetuksenLisäopetuksenOpiskeluoikeus(
 }
 
 case class KelaPerusopetuksenLisäopetuksenOpiskeluoikeudenLisätiedot(
+  @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   sisäoppilaitosmainenMajoitus: Option[List[KelaAikajakso]],
   ulkomaanjaksot: Option[List[KelaAikajakso]],
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
