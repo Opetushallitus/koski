@@ -1,10 +1,10 @@
+# 9.12.2026
+
+- Lisätty OmaData OAuth2 -rajapintaan HSL:lle tarkoitettu scope `OPISKELUOIKEUDET_HSL` (TOR-2495). Sen palauttamat opiskeluoikeudet ovat samat kuin palveluväylän HSL-rajapinnassa (`opintoOikeudetService`) seuraavin poikkeuksin: kuten muissakin OAuth2-scopeissa, keskeneräistä perusopetuksen oppimäärän suoritusta ei palauteta, jos opiskeluoikeudella on muitakin suorituksia (esim. vuosiluokat), eikä korkeakoulujen lukuvuosimaksutietoja (`maksetutLukuvuosimaksut`) palauteta. Oppijalle, jolla on vain kielitutkintoja, palautetaan tyhjä opiskeluoikeuslista, kun palveluväylä palauttaa virheen `notFound.oppijaaEiLöydyTaiEiOikeuksia`. Henkilötiedot rajataan HENKILOTIEDOT_-scopeilla, ja syntymäaika päätellään henkilötunnuksesta, jos sitä ei ole tallennettu oppijanumerorekisteriin. Lisäksi suostumuksen päättymispäivän (`suostumuksenPaattymispaiva`) korvaa `tokenInfo.expirationTime`. Palveluväylän HSL-rajapinta ei muutu.
+
 # 7.12.2026
 
 - Ahvenanmaan ammatillisen koulutuksen (`ahvenanmaanammatillinenkoulutus`) lukio-opinnoille (`ammatillinenlukionopintoja`) lisätty oma rakenne (Lukion oppiaineen tai lukion kurssin suoritus (Ahvenanmaa)), jonka koulutusmoduulilla ei ole perusteen diaarinumeroa (`perusteenDiaarinumero`), koska Ahvenanmaan lukio-opinnot eivät noudata manner-Suomen lukion perusteita. Siksi myös Ahvenanmaan yhteisten tutkinnon osien osa-alueita, lukio-opintoja tai muita jatko-opintovalmiuksia tukevia opintoja sisältävillä tutkinnon osilla on skeemassa oma rakenne; niiden kentät ja koodiarvot ovat samat kuin manner-Suomessa. Manner-Suomen rakenteet eivät muutu. Ei vielä käytössä tuotannossa.
-
-# 30.11.2026
-
-- Lisätty OmaData OAuth2 -rajapintaan HSL:lle tarkoitettu scope `OPISKELUOIKEUDET_HSL` (TOR-2495). Sen palauttamat opiskeluoikeudet ovat samat kuin palveluväylän HSL-rajapinnassa (`opintoOikeudetService`) yhtä poikkeusta lukuun ottamatta: kuten muissakin OAuth2-scopeissa, keskeneräistä perusopetuksen oppimäärän suoritusta ei palauteta, jos opiskeluoikeudella on muitakin suorituksia (esim. vuosiluokat). Henkilötiedot rajataan HENKILOTIEDOT_-scopeilla, ja syntymäaika päätellään henkilötunnuksesta, jos sitä ei ole tallennettu oppijanumerorekisteriin. Lisäksi suostumuksen päättymispäivän (`suostumuksenPaattymispaiva`) korvaa `tokenInfo.expirationTime`. Palveluväylän HSL-rajapinta ei muutu.
 
 # 27.11.2026
 

@@ -158,8 +158,9 @@ class OmaDataOAuth2Service(oauth2Repository: OmaDataOAuth2Repository, val applic
   }
 
   // TODO TOR-2495: Toisin kuin palveluväylässä, OAuth2-luvussa KoskiOppijaFacade piilottaa keskeneräisen perusopetuksen
-  // oppimäärän suorituksen, jos opiskeluoikeudella on muitakin suorituksia (piilotaKeskeneräisetPerusopetuksenPäättötodistukset).
-  // Varmistettava HSL:n kanssa, ettei heidän logiikkansa nojaa siihen.
+  // oppimäärän suorituksen, jos opiskeluoikeudella on muitakin suorituksia (piilotaKeskeneräisetPerusopetuksenPäättötodistukset),
+  // sekä korkeakoulujen lukuvuosimaksutiedot (piilotaTietojaSuoritusjaosta). Lisäksi vain kielitutkintoja suorittaneelle
+  // palautetaan tyhjä lista, kun palveluväylä palauttaa notFound. Varmistettava HSL:n kanssa, ettei heidän logiikkansa nojaa näihin.
   def findHslOpiskeluoikeudet(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String): Either[HttpStatus, OmaDataOAuth2HslOpiskeluoikeudet] = {
     application.oppijaFacade.findOppija(
       oppijaOid,
