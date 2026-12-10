@@ -8,11 +8,15 @@ import {
   VanhaLukioKatselu
 } from './pages/oppija/components/LukioKatselu'
 
-async function luettuYhteensä(katselu: LukioKatselu): Promise<number[]> {
+async function luettuYhteensä(
+  katselu: LukioKatselu
+): Promise<{ arvioitu: number; hyväksytystiArvioitu: number }> {
+  await expect(katselu.kurssitYhteensä).toBeVisible()
   const teksti = await katselu.kurssitYhteensä.innerText()
-  return [...teksti.matchAll(/yhteensä:\s*([\d,]+)/g)].map((m) =>
-    parseFloat(m[1].replace(',', '.'))
-  )
+  const [arvioitu, hyväksytystiArvioitu] = [
+    ...teksti.matchAll(/yhteensä:\s*([\d,]+)/g)
+  ].map((m) => parseFloat(m[1].replace(',', '.')))
+  return { arvioitu, hyväksytystiArvioitu }
 }
 
 const VARIANTIT: Array<{
@@ -92,8 +96,14 @@ for (const variantti of VARIANTIT) {
       // oppiaineen omasta laajuudesta (ei osasuorituksista) myös
       // yhteensä-summassa.
       const yhteensäJälkeen = await luettuYhteensä(katselu)
-      expect(yhteensäJälkeen[0]).toBeCloseTo(yhteensäEnnen[0] + 6, 5)
-      expect(yhteensäJälkeen[1]).toBeCloseTo(yhteensäEnnen[1] + 6, 5)
+      expect(yhteensäJälkeen.arvioitu).toBeCloseTo(
+        yhteensäEnnen.arvioitu + 6,
+        5
+      )
+      expect(yhteensäJälkeen.hyväksytystiArvioitu).toBeCloseTo(
+        yhteensäEnnen.hyväksytystiArvioitu + 6,
+        5
+      )
     })
 
     test.describe('suoritustason lippu', () => {
@@ -139,8 +149,8 @@ for (const variantti of VARIANTIT) {
         // luodulla opiskeluoikeudella ei ole muita oppiaineita, joten summa
         // on suoraan lisätyn Biologian laajuus.
         const yhteensä = await luettuYhteensä(katselu)
-        expect(yhteensä[0]).toBeCloseTo(12, 5)
-        expect(yhteensä[1]).toBeCloseTo(12, 5)
+        expect(yhteensä.arvioitu).toBeCloseTo(12, 5)
+        expect(yhteensä.hyväksytystiArvioitu).toBeCloseTo(12, 5)
       })
     })
   })

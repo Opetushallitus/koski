@@ -89,17 +89,25 @@ for (const variantti of VARIANTIT) {
         const kokeet = katselu.suullisenKielitaidonKokeet()
         await expect(kokeet).toHaveCount(2)
 
-        const englanti = katselu.suullisenKielitaidonKoe(kokeet.nth(0))
+        const englanti = katselu.suullisenKielitaidonKoe(
+          kokeet.filter({ hasText: 'englanti' })
+        )
         await expect(englanti.kieli).toHaveText('englanti')
         await expect(englanti.arvosana).toHaveText('6')
         await expect(englanti.taitotaso).toHaveText('B1.1')
+        await expect(englanti.kuvaus).toContainText(
+          'Englannin suullisen kielitaidon koe'
+        )
         await expect(englanti.päivä).toContainText('3.9.2019')
 
-        const espanja = katselu.suullisenKielitaidonKoe(kokeet.nth(1))
+        const espanja = katselu.suullisenKielitaidonKoe(
+          kokeet.filter({ hasText: 'espanja' })
+        )
         await expect(espanja.kieli).toHaveText('espanja')
         await expect(espanja.arvosana).toHaveText('S')
-        await expect(espanja.taitotaso).toContainText('C1.1')
+        await expect(espanja.taitotaso).toHaveText('Yli C1.1')
         await expect(espanja.kuvaus).toContainText('Puhetaito äidinkielen tasolla')
+        await expect(espanja.päivä).toContainText('3.9.2019')
 
         const diplomit = katselu.lukiodiplomit()
         await expect(diplomit).toHaveCount(1)
@@ -190,6 +198,19 @@ for (const variantti of VARIANTIT) {
           ])
         })
 
+        test('Oppimäärä-only-kentät eivät näy aineopinnoilla', async () => {
+          // "Lukion oppimäärä" -suoritustyypille ominaiset kentät/rivit eivät
+          // kuulu "Lukion aineopinnot" -suoritukseen skeemassa (koulusivistys-
+          // kieli, oman äidinkielen opinnot) tai niitä ei vaadita/tallenneta
+          // sille (vahvistus - backend tyhjentää sen jokaisella tallennuksella,
+          // ks. KoskiValidator.clearVahvistukset).
+          await expect(katselu.koulusivistyskieli).toHaveCount(0)
+          await expect(katselu.omanÄidinkielenOpinnot().arvosana).toHaveCount(
+            0
+          )
+          await expect(katselu.vahvistus().tila).toHaveCount(0)
+        })
+
         test('Suullisen kielitaidon koe näytetään', async () => {
           const kokeet = katselu.suullisenKielitaidonKokeet()
           await expect(kokeet).toHaveCount(1)
@@ -197,7 +218,7 @@ for (const variantti of VARIANTIT) {
           const espanja = katselu.suullisenKielitaidonKoe(kokeet.nth(0))
           await expect(espanja.kieli).toHaveText('espanja')
           await expect(espanja.arvosana).toHaveText('S')
-          await expect(espanja.taitotaso).toContainText('C1.1')
+          await expect(espanja.taitotaso).toHaveText('Yli C1.1')
           await expect(espanja.kuvaus).toContainText(
             'Puhetaito äidinkielen tasolla'
           )
@@ -208,46 +229,53 @@ for (const variantti of VARIANTIT) {
   })
 }
 
-test.describe('Lukiokoulutus 2019: saavutettavuus, uusi käyttöliittymä', () => {
-  test.use({ storageState: virkailija('pää') })
+const SAAVUTETTAVUUS_OIDIT: Array<{ nimi: string; oid: string }> = [
+  // Uusilukio, Ulla (250605A518Y) - "Lukion oppimäärä"
+  { nimi: 'oppimäärä', oid: '1.2.246.562.24.00000000015' },
+  // Uusilukionaineopiskelija, Urho (010705A6119) - "Lukion aineopinnot",
+  // rakenteellisesti erilainen (ei vahvistus-lohkoa, vähemmän rivejä).
+  { nimi: 'aineopinnot', oid: '1.2.246.562.24.00000000016' }
+]
 
-  // Uusilukio, Ulla (250605A518Y)
-  const oid = '1.2.246.562.24.00000000015'
+for (const { nimi, oid } of SAAVUTETTAVUUS_OIDIT) {
+  test.describe(`Lukiokoulutus 2019: saavutettavuus, uusi käyttöliittymä, ${nimi}`, () => {
+    test.use({ storageState: virkailija('pää') })
 
-  test.beforeEach(async ({ fixtures }) => {
-    await fixtures.reset()
+    test.beforeEach(async ({ fixtures }) => {
+      await fixtures.reset()
+    })
+
+    test('Sivulla ei saavutettavuusvirheitä, katselutila', async ({
+      page,
+      makeAxeBuilder
+    }) => {
+      const katselu = new UusiLukioKatselu(page)
+      await katselu.goto(oid)
+
+      const accessibilityScanResults = await makeAxeBuilder()
+        .exclude('.oppija-haku')
+        .analyze()
+      expect(accessibilityScanResults.violations).toEqual([])
+    })
+
+    test('Sivulla ei saavutettavuusvirheitä, muokkaustila', async ({
+      page,
+      makeAxeBuilder
+    }) => {
+      const katselu = new UusiLukioKatselu(page)
+      await katselu.goto(oid)
+      await katselu.aloitaMuokkaus()
+
+      const ai1 = katselu.kurssi(katselu.oppiaineRivi('AI'), 'ÄI1')
+      await katselu.avaaKurssinMuokkausModaali(ai1)
+
+      const accessibilityScanResults = await makeAxeBuilder()
+        .exclude('.oppija-haku')
+        .analyze()
+      expect(accessibilityScanResults.violations).toEqual([])
+    })
   })
-
-  test('Sivulla ei saavutettavuusvirheitä, katselutila', async ({
-    page,
-    makeAxeBuilder
-  }) => {
-    const katselu = new UusiLukioKatselu(page)
-    await katselu.goto(oid)
-
-    const accessibilityScanResults = await makeAxeBuilder()
-      .exclude('.oppija-haku')
-      .analyze()
-    expect(accessibilityScanResults.violations).toEqual([])
-  })
-
-  test('Sivulla ei saavutettavuusvirheitä, muokkaustila', async ({
-    page,
-    makeAxeBuilder
-  }) => {
-    const katselu = new UusiLukioKatselu(page)
-    await katselu.goto(oid)
-    await katselu.aloitaMuokkaus()
-
-    const ai1 = katselu.kurssi(katselu.oppiaineRivi('AI'), 'ÄI1')
-    await katselu.avaaKurssinMuokkausModaali(ai1)
-
-    const accessibilityScanResults = await makeAxeBuilder()
-      .exclude('.oppija-haku')
-      .analyze()
-    expect(accessibilityScanResults.violations).toEqual([])
-  })
-})
+}
 
 test.describe('Lukiokoulutus 2019: kurssin tietopopup katselutilassa', () => {
   test.use({ storageState: virkailija('pää') })
