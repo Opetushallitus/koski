@@ -43,6 +43,7 @@ case class KelaTuvaOpiskeluoikeudenLisätiedot(
   maksuttomuus: Option[List[KelaMaksuttomuus]],
   oikeuttaMaksuttomuuteenPidennetty: Option[List[KelaOikeuttaMaksuttomuuteenPidennetty]],
   majoitus: Option[List[KelaAikajakso]],
+  @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   sisäoppilaitosmainenMajoitus: Option[List[KelaAikajakso]],
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_SUPPEA, Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   vaativanErityisenTuenYhteydessäJärjestettäväMajoitus: Option[List[KelaAikajakso]],
@@ -54,8 +55,10 @@ case class KelaTuvaOpiskeluoikeudenLisätiedot(
   vaativanErityisenTuenErityinenTehtävä: Option[List[KelaAikajakso]],
   ulkomaanjaksot: Option[List[Ulkomaanjakso]],
   osaAikaisuusjaksot: Option[List[KelaOsaAikaisuusJakso]],
+  @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   vankilaopetuksessa: Option[List[KelaAikajakso]],
   majoitusetu: Option[KelaAikajakso],
+  @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   koulukoti: Option[List[KelaAikajakso]],
   koulutusvienti: Option[Boolean],
 ) extends KelaOpiskeluoikeudenLisätiedot
