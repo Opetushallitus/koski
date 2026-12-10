@@ -31,7 +31,7 @@ object HslKorkeakoulunOpiskeluoikeus {
       tyyppi = oo.tyyppi,
       oid = oo.oid.getOrElse(""),
       oppilaitos = oo.oppilaitos,
-      tila = HslOpiskeluoikeudenTila(Some(oo.tila.opiskeluoikeusjaksot.map(j => HslOpiskeluoikeusJakso(j.tila, j.alku, j.nimi)))),
+      tila = HslOpiskeluoikeudenTila(Some(oo.tila.opiskeluoikeusjaksot.map(j => HslOpiskeluoikeusjakso(j.tila, j.alku, j.nimi)))),
       suoritukset = oo.suoritukset.map(HslDefaultPäätasonSuoritus.apply),
       lisätiedot = oo.lisätiedot.map(HslKorkeakouluOpiskeluoikeudenLisätiedot.apply),
       arvioituPäättymispäivä = oo.arvioituPäättymispäivä,

@@ -64,10 +64,10 @@ trait MigriOpiskeluoikeus {
 }
 
 case class MigriOpiskeluoikeudenTila(
-  opiskeluoikeusjaksot: List[MigriOpiskeluoikeusJakso]
+  opiskeluoikeusjaksot: List[MigriOpiskeluoikeusjakso]
 )
 
-case class MigriOpiskeluoikeusJakso(
+case class MigriOpiskeluoikeusjakso(
   alku: LocalDate,
   tila: Koodistokoodiviite
 )

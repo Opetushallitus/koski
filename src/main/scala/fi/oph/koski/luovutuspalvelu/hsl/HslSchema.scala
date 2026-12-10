@@ -87,14 +87,14 @@ object HslOpiskeluoikeudenOrganisaatiohistoria {
 }
 
 case class HslOpiskeluoikeudenTila(
-  opiskeluoikeusjaksot: Option[List[HslOpiskeluoikeusJakso]]
+  opiskeluoikeusjaksot: Option[List[HslOpiskeluoikeusjakso]]
 )
 
 object HslOpiskeluoikeudenTila {
-  def apply(t: OpiskeluoikeudenTila): HslOpiskeluoikeudenTila = HslOpiskeluoikeudenTila(Some(t.opiskeluoikeusjaksot.map(j => HslOpiskeluoikeusJakso(j.tila, j.alku))))
+  def apply(t: OpiskeluoikeudenTila): HslOpiskeluoikeudenTila = HslOpiskeluoikeudenTila(Some(t.opiskeluoikeusjaksot.map(j => HslOpiskeluoikeusjakso(j.tila, j.alku))))
 }
 
-case class HslOpiskeluoikeusJakso(
+case class HslOpiskeluoikeusjakso(
   tila: Koodistokoodiviite,
   alku: LocalDate,
   nimi: Option[LocalizedString] = None,
