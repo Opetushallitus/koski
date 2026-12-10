@@ -151,7 +151,7 @@ object ConvertMigriSchema {
   private def oppilaitos(oo: Opiskeluoikeus) = oo.oppilaitos.map(o => MigriOppilaitos(o.nimi))
 
   private def tila(oo: Opiskeluoikeus) =
-    MigriOpiskeluoikeudenTila(oo.tila.opiskeluoikeusjaksot.map(j => MigriOpiskeluoikeusJakso(j.alku, j.tila)))
+    MigriOpiskeluoikeudenTila(oo.tila.opiskeluoikeusjaksot.map(j => MigriOpiskeluoikeusjakso(j.alku, j.tila)))
 
   private def vahvistus(s: Suoritus) = s.vahvistus.map(v => MigriVahvistus(v.päivä))
 
