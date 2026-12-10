@@ -4,7 +4,7 @@ import fi.oph.koski.KoskiApplicationForTests
 import fi.oph.koski.aktiivisetjapaattyneetopinnot.AktiivisetJaPäättyneetOpinnotOppijaLaajatHenkilötiedot
 import fi.oph.koski.documentation.Examples
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
-import fi.oph.koski.luovutuspalvelu.hsl.opiskeluoikeus.HslOpiskeluoikeus
+import fi.oph.koski.luovutuspalvelu.hsl.HslOpiskeluoikeus
 import fi.oph.koski.luovutuspalvelu.kela.KelaOppija
 import fi.oph.koski.luovutuspalvelu.migri.{ConvertMigriSchema, MigriSchema}
 import fi.oph.koski.luovutuspalvelu.sdg.SdgSchema

@@ -1,4 +1,4 @@
-package fi.oph.koski.luovutuspalvelu.hsl.opiskeluoikeus
+package fi.oph.koski.luovutuspalvelu.hsl
 
 import fi.oph.koski.schema.{Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus, YlioppilastutkinnonOpiskeluoikeus}
 import fi.oph.scalaschema.annotation.Title
