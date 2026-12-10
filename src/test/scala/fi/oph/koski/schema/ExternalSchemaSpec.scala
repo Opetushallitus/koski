@@ -10,7 +10,7 @@ import fi.oph.koski.luovutuspalvelu.sdg.SdgOppija
 import fi.oph.koski.luovutuspalvelu.valvira.ValviraOppija
 import fi.oph.koski.luovutuspalvelu.ytl.YtlOppija
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot, OmaDataOAuth2SuoritetutTutkinnot}
-import fi.oph.koski.schema.annotation.KoodistoKoodiarvo
+import fi.oph.koski.schema.annotation.{KoodistoKoodiarvo, SensitiveData}
 import fi.oph.scalaschema._
 import fi.oph.scalaschema.annotation.DefaultValue
 import org.scalatest.freespec.AnyFreeSpec
@@ -281,6 +281,49 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
     }
   }
 
+  // Kosken luottamuksellinen tieto (@SensitiveData) on luottamuksellista myös kumppanin skeemassa: vastaus sarjallistetaan
+  // kutsujan sessiolla, joten annotaatio vaatii kumppanin käyttäjältä roolin käyttöoikeuspalvelussa. Ilman sitä tieto
+  // muuttuisi kumppanin skeemassa huomaamatta tavalliseksi. Kumppani voi käyttää omia roolejaan (esim. Kelan
+  // LUOTTAMUKSELLINEN_KELA_LAAJA). Luokkatason luottamuksellisuutta sarjallistus ei suodata, joten Kosken luottamuksellisen
+  // luokan vastaava kumppanin luokka on aina puute. Lista saa vain lyhentyä.
+  private val luottamuksellisuusPuuttuu: Map[String, Set[String]] = Map(
+    "Kela" -> Set(
+      "KelaAikuistenPerusopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "KelaAmmatillisenOpiskeluoikeudenLisätiedot.opiskeluvalmiuksiaTukevatOpinnot: luottamuksellinen Koskessa",
+      "KelaAmmatillisenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "KelaAmmatillisenOpiskeluoikeudenLisätiedot.vankilaopetuksessa: luottamuksellinen Koskessa",
+      "KelaLukionOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "KelaLuvaOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "KelaPerusopetuksenLisäopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "KelaPerusopetuksenLisäopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenLisäopetuksenToiminta_AlueenSuoritus",
+      "KelaPerusopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "KelaPerusopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenToiminta_AlueenSuoritus",
+      "KelaPerusopetuksenSuoritus.jääLuokalle: luottamuksellinen Koskessa",
+      "KelaTehostetunTuenPäätös.tukimuodot: luottamuksellinen Koskessa",
+      "KelaTuvaOpiskeluoikeudenLisätiedot.koulukoti: luottamuksellinen Koskessa",
+      "KelaTuvaOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "KelaTuvaOpiskeluoikeudenLisätiedot.vankilaopetuksessa: luottamuksellinen Koskessa",
+    ),
+    "Migri" -> Set(
+      "MigriAikuistenPerusopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "MigriAmmatillisenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "MigriKorkeakoulunOpiskeluoikeudenLisätiedot.rahoituslähdeJaksot: luottamuksellinen Koskessa",
+      "MigriLukionOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+      "MigriPerusopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
+    ),
+  )
+
+  kumppanit.foreach { case (nimi, luokka) =>
+    s"$nimi merkitsee Kosken luottamukselliset tiedot luottamuksellisiksi" in {
+      val havaitut = new Vertailu(luokka).luottamuksellisuusPuuttuu
+      val tunnetut = luottamuksellisuusPuuttuu.getOrElse(nimi, Set.empty)
+      withClue(s"Uudet puutteet:\n${(havaitut -- tunnetut).toList.sorted.mkString("\n")}\n" +
+        s"Korjatut, poista listalta:\n${(tunnetut -- havaitut).toList.sorted.mkString("\n")}\n") {
+        havaitut should equal(tunnetut)
+      }
+    }
+  }
+
   "Vertailu löytää" - {
     "uudelleen nimetyn ja väärän tyyppisen kentän, rajaamattoman tyypin ja pakollisen kentän, joka Koskessa voi puuttua" in {
       new Vertailu(classOf[VirheellinenKumppaninOppija]).poikkeamat.toSet should equal(Set(
@@ -305,8 +348,24 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
     private val kosken = määritykset(KoskiSchema.createSchema(classOf[Oppija]))
     private val muisti = mutable.Map[(DefinitionKey, DefinitionKey), List[String]]()
 
+    private val puutteet = mutable.Set[String]()
+
     lazy val poikkeamat: List[String] =
       vertaa(KoskiSchema.createSchema(kumppaninLuokka), KoskiSchema.createSchema(classOf[Oppija]))
+
+    lazy val luottamuksellisuusPuuttuu: Set[String] = {
+      poikkeamat
+      puutteet.toSet
+    }
+
+    private def luottamuksellinen(metadata: List[Metadata]): Boolean = metadata.exists(_.isInstanceOf[SensitiveData])
+
+    private def tarkistaLuokka(a: ClassSchema, koski: ClassSchema): Unit =
+      if (luottamuksellinen(koski.metadata)) puutteet += s"${lyhyt(a)}: vastaa Kosken luottamuksellista luokkaa ${lyhyt(koski)}"
+
+    private def tarkistaKenttä(a: ClassSchema, p: Property, kosken: List[Property]): Unit =
+      if (kosken.exists(q => luottamuksellinen(q.metadata)) && !luottamuksellinen(p.metadata))
+        puutteet += s"${lyhyt(a)}.${p.key}: luottamuksellinen Koskessa"
 
     private def määritykset(schema: Schema): Map[DefinitionKey, SchemaWithClassName] = schema match {
       case s: SchemaWithDefinitions => (s :: s.definitions).map(d => d.definitionKey -> d).toMap
@@ -350,9 +409,11 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
         if (luokat.exists(tyypit(_).nonEmpty) && a.properties.exists(_.key == "tyyppi") && tyypit(a).isEmpty)
           List(s"${lyhyt(a)}.tyyppi: rajaamaton")
         else Nil
+      ehdokkaat.foreach(tarkistaLuokka(a, _))
       if (ehdokkaat.isEmpty) List(s"${lyhyt(a)}: ei vastinetta Kosken unionissa")
       else yleistetty ++ a.properties.flatMap { p =>
         val vastineet = ehdokkaat.flatMap(b => b.properties.find(_.key == p.key).map(b -> _))
+        tarkistaKenttä(a, p, vastineet.map(_._2))
         if (vastineet.isEmpty) List(puuttuu(a, p))
         else pakollisuus(a, p, vastineet.map(_._2)) ++
           vertaaUseaan(p.schema, vastineet.map(_._2.schema)).map(v => if (v.startsWith(":")) s"${lyhyt(a)}.${p.key}$v" else v)
@@ -389,10 +450,11 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
         case Some(tulos) => tulos
         case None =>
           muisti(avain) = Nil
+          tarkistaLuokka(a, b)
           val tulos = a.properties.flatMap { p =>
             b.properties.find(_.key == p.key) match {
               case None => List(puuttuu(a, p))
-              case Some(q) => pakollisuus(a, p, List(q)) ++ vertaaKenttää(a, p, q)
+              case Some(q) => tarkistaKenttä(a, p, List(q)); pakollisuus(a, p, List(q)) ++ vertaaKenttää(a, p, q)
             }
           }.distinct
           muisti(avain) = tulos
