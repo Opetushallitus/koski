@@ -9,7 +9,7 @@ import java.time.LocalDate
 object KelaYlioppilastutkinnonOpiskeluoikeus {
   def fromKoskiSchema(yo: schema.YlioppilastutkinnonOpiskeluoikeus) = KelaYlioppilastutkinnonOpiskeluoikeus(
     oppilaitos = yo.oppilaitos.map(ol =>
-      Oppilaitos(
+      KelaOppilaitos(
         ol.oid,
         ol.oppilaitosnumero.map(KelaKoodistokoodiviite.fromKoskiSchema),
         ol.nimi,
@@ -17,7 +17,7 @@ object KelaYlioppilastutkinnonOpiskeluoikeus {
       )
     ),
     koulutustoimija = yo.koulutustoimija.map(kt =>
-      Koulutustoimija(
+      KelaKoulutustoimija(
         kt.oid,
         kt.nimi,
         kt.yTunnus,
@@ -34,12 +34,12 @@ object KelaYlioppilastutkinnonOpiskeluoikeus {
         KelaKoodistokoodiviite.fromKoskiSchema(s.koulutusmoduuli.tunniste),
         s.koulutusmoduuli.koulutustyyppi.map(KelaKoodistokoodiviite.fromKoskiSchema)
       ),
-      Some(Toimipiste(
+      Some(KelaToimipiste(
         s.toimipiste.oid,
         s.toimipiste.nimi,
         s.toimipiste.kotipaikka.map(KelaKoodistokoodiviite.fromKoskiSchema)
       )),
-      vahvistus = s.vahvistus.map(v => Vahvistus(v.päivä)),
+      vahvistus = s.vahvistus.map(v => KelaVahvistus(v.päivä)),
       osasuoritukset = s.osasuoritukset.map(opt => opt.map(os => KelaYlioppilastutkinnonOsasuoritus(
         KelaYlioppilastutkinnonOsasuorituksenKoulutusmoduuli(
           KelaKoodistokoodiviite.fromKoskiSchema(os.koulutusmoduuli.tunniste)
@@ -63,8 +63,8 @@ object KelaYlioppilastutkinnonOpiskeluoikeus {
 @Title("Ylioppilastutkinnon opiskeluoikeus")
 @Description("Ylioppilastutkinnon opiskeluoikeus")
 case class KelaYlioppilastutkinnonOpiskeluoikeus(
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
   tila: KelaOpiskeluoikeudenTila,
   suoritukset: List[KelaYlioppilastutkinnonPäätasonSuoritus],
   @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.ylioppilastutkinto.koodiarvo)
@@ -88,8 +88,8 @@ case class KelaYlioppilastutkinnonOpiskeluoikeus(
 @Title("Ylioppilastutkinnon suoritus")
 case class KelaYlioppilastutkinnonPäätasonSuoritus(
   koulutusmoduuli: KelaYlioppilastutkinnonSuorituksenKoulutusmoduuli,
-  toimipiste: Option[Toimipiste],
-  vahvistus: Option[Vahvistus],
+  toimipiste: Option[KelaToimipiste],
+  vahvistus: Option[KelaVahvistus],
   osasuoritukset: Option[List[KelaYlioppilastutkinnonOsasuoritus]],
   tyyppi: schema.Koodistokoodiviite,
   alkamispäivä: Option[LocalDate],
@@ -104,18 +104,18 @@ case class KelaYlioppilastutkinnonOsasuoritus(
   arviointi: Option[List[KelaYlioppilastutkinnonOsasuorituksenArvionti]],
   tyyppi: schema.Koodistokoodiviite,
   tutkintokerta: Option[KelaYlioppilastutkinnonTutkintokerta],
-) extends Osasuoritus {
-  override def withHyväksyntämerkinnälläKorvattuArvosana: Osasuoritus = this
+) extends KelaOsasuoritus {
+  override def withHyväksyntämerkinnälläKorvattuArvosana: KelaOsasuoritus = this
 }
 
 case class KelaYlioppilastutkinnonSuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   koulutustyyppi: Option[KelaKoodistokoodiviite],
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 case class KelaYlioppilastutkinnonOsasuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
-) extends OsasuorituksenKoulutusmoduuli
+) extends KelaOsasuorituksenKoulutusmoduuli
 
 case class KelaYlioppilastutkinnonTutkintokerta(
   koodiarvo: String,
@@ -127,6 +127,6 @@ case class KelaYlioppilastutkinnonOsasuorituksenArvionti(
   arvosana: Option[schema.Koodistokoodiviite],
   hyväksytty: Option[Boolean],
   päivä: Option[LocalDate]
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   override def withHyväksyntämerkinnälläKorvattuArvosana: KelaYlioppilastutkinnonOsasuorituksenArvionti = copy(arvosana = None)
 }

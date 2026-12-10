@@ -37,7 +37,7 @@ case class MigriIBSuoritus(
 
 case class MigriIBSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriSuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriIBOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
@@ -46,13 +46,13 @@ case class MigriIBOsasuorituksenKoulutusmoduuli(
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
   aine: Option[IBDPCoreAineRyhmäOppiaine],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriIBOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriIBOsasuoritus(
   koulutusmoduuli: MigriIBOsasuorituksenKoulutusmoduuli,

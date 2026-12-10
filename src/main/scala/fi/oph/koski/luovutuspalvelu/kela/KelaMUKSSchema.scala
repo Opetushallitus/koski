@@ -12,15 +12,15 @@ case class KelaMUKSOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
   arvioituPäättymispäivä: Option[LocalDate],
   tila: KelaOpiskeluoikeudenTilaRahoitustiedoilla,
   suoritukset: List[KelaMUKSPäätasonSuoritus],
   @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.muukuinsaanneltykoulutus.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]],
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]],
 ) extends KelaOpiskeluoikeus {
   override def alkamispäivä: Option[LocalDate] = super.alkamispäivä
   override def päättymispäivä: Option[LocalDate] = super.päättymispäivä
@@ -31,7 +31,7 @@ case class KelaMUKSOpiskeluoikeus(
     organisaatioHistoria = organisaatiohistoria,
     organisaatiohistoria = None
   )
-  override def sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus] = None
+  override def sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus] = None
 
   override def lisätiedot: Option[KelaOpiskeluoikeudenLisätiedot] = None
 }
@@ -40,8 +40,8 @@ case class KelaMUKSOpiskeluoikeus(
 case class KelaMUKSPäätasonSuoritus(
   koulutusmoduuli: KelaMUKSKoulutus,
   tyyppi: schema.Koodistokoodiviite,
-  vahvistus: Option[Vahvistus],
-  toimipiste: Toimipiste,
+  vahvistus: Option[KelaVahvistus],
+  toimipiste: KelaToimipiste,
   osasuoritukset: Option[List[KelaMUKSOsasuoritus]],
   arviointi: Option[List[KelaMUKSArviointi]],
 ) extends KelaSuoritus  {
@@ -57,16 +57,16 @@ case class KelaMUKSKoulutus(
   koulutustyyppi: Option[KelaKoodistokoodiviite],
   laajuus: Option[KelaLaajuus],
   opintokokonaisuus: KelaKoodistokoodiviite,
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 @Title("Muun kuin säännellyn koulutuksen osasuoritus")
 case class KelaMUKSOsasuoritus(
   koulutusmoduuli: KelaMUKSOsasuorituksenKoulutusmoduuli,
   tyyppi: schema.Koodistokoodiviite,
-  vahvistus: Option[Vahvistus],
+  vahvistus: Option[KelaVahvistus],
   arviointi: Option[List[KelaMUKSArviointi]],
   osasuoritukset: Option[List[KelaMUKSOsasuoritus]],
-) extends Osasuoritus {
+) extends KelaOsasuoritus {
   override def withHyväksyntämerkinnälläKorvattuArvosana: KelaMUKSOsasuoritus = this.copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
@@ -76,14 +76,14 @@ case class KelaMUKSOsasuoritus(
 case class KelaMUKSOsasuorituksenKoulutusmoduuli(
   tunniste: KelaPaikallinenKoodiviite,
   laajuus: KelaLaajuus,
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 @Title("Muun kuin säännellyn koulutuksen arviointi")
 case class KelaMUKSArviointi(
   arvosana: Option[schema.Koodistokoodiviite],
   päivä: Option[LocalDate],
   hyväksytty: Option[Boolean],
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   override def withHyväksyntämerkinnälläKorvattuArvosana: KelaMUKSArviointi = copy(
     arvosana = None,
     hyväksytty = arvosana.map(schema.MuunKuinSäännellynKoulutuksenArviointi.hyväksytty)

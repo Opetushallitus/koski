@@ -69,7 +69,7 @@ case class SdgYlioppilastutkinnonSuoritus(
   koulusivistyskieli: Option[List[schema.Koodistokoodiviite]],
   osasuoritukset: Option[List[SdgYlioppilastutkinnonOsasuoritus]]
 ) extends SdgSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgYlioppilastutkinnonSuoritus =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgYlioppilastutkinnonSuoritus =
     this.copy(osasuoritukset = os.map(_.collect {
       case s: SdgYlioppilastutkinnonOsasuoritus => s
     }))
@@ -83,7 +83,7 @@ case class SdgYlioppilastutkinnonOsasuoritus(
   tyyppi: schema.Koodistokoodiviite,
   tutkintokerta: schema.YlioppilastutkinnonTutkintokerta,
   suoritusMukanaTodistuksella: Option[Boolean]
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
 object SdgYlioppilastutkinnonOsasuoritus {
   def fromKoskiSchema(k: schema.YlioppilastutkinnonKokeenSuoritus): SdgYlioppilastutkinnonOsasuoritus =

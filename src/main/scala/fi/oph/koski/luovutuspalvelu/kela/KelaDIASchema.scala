@@ -14,17 +14,17 @@ case class KelaDIAOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
+  sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus],
   arvioituPäättymispäivä: Option[LocalDate],
   tila: KelaOpiskeluoikeudenTilaRahoitustiedoilla,
   suoritukset: List[KelaDIAPäätasonSuoritus],
   lisätiedot: Option[KelaDIAOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.diatutkinto.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]]
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]]
 ) extends KelaOpiskeluoikeus {
   override def alkamispäivä: Option[LocalDate] = super.alkamispäivä
   override def päättymispäivä: Option[LocalDate] = super.päättymispäivä
@@ -46,7 +46,7 @@ case class KelaDIAOpiskeluoikeus(
 }
 
 case class KelaDIAOpiskeluoikeudenLisätiedot(
-  ulkomaanjaksot: Option[List[Ulkomaanjakso]],
+  ulkomaanjaksot: Option[List[KelaUlkomaanjakso]],
   ulkomainenVaihtoopiskelija: Option[Boolean],
   maksuttomuus: Option[List[KelaMaksuttomuus]],
   oikeuttaMaksuttomuuteenPidennetty: Option[List[KelaOikeuttaMaksuttomuuteenPidennetty]]
@@ -55,8 +55,8 @@ case class KelaDIAOpiskeluoikeudenLisätiedot(
 @Title("DIA-tutkinnon suoritus")
 case class KelaDIAPäätasonSuoritus(
   koulutusmoduuli: KelaDIASuorituksenKoulutusmoduuli,
-  toimipiste: Option[Toimipiste],
-  vahvistus: Option[Vahvistus],
+  toimipiste: Option[KelaToimipiste],
+  vahvistus: Option[KelaVahvistus],
   osasuoritukset: Option[List[KelaDIAOsasuoritus]],
   tyyppi: schema.Koodistokoodiviite,
 ) extends KelaSuoritus {
@@ -74,10 +74,10 @@ case class KelaDIAOsasuoritus(
   arviointi: Option[List[KelaDIAOsasuorituksenArvionti]],
   osasuoritukset: Option[List[KelaDIAOsasuoritus]],
   tyyppi: schema.Koodistokoodiviite,
-  vastaavuusTodistuksenTiedot: Option[VastaavuusTodistuksenTiedot],
+  vastaavuusTodistuksenTiedot: Option[KelaVastaavuusTodistuksenTiedot],
   @Deprecated("Ei palauteta Kela-API:ssa. Kenttä on näkyvissä skeemassa vain teknisistä syistä.")
-  vastaavuustodistuksenTiedot: Option[VastaavuusTodistuksenTiedot]
-) extends Osasuoritus {
+  vastaavuustodistuksenTiedot: Option[KelaVastaavuusTodistuksenTiedot]
+) extends KelaOsasuoritus {
   def withVastaavuusKopioitu: KelaDIAOsasuoritus = copy(
     vastaavuusTodistuksenTiedot = vastaavuustodistuksenTiedot,
     vastaavuustodistuksenTiedot = None
@@ -92,7 +92,7 @@ case class KelaDIAOsasuorituksenArvionti(
   arvosana: Option[schema.Koodistokoodiviite],
   hyväksytty: Option[Boolean],
   päivä: Option[LocalDate]
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaDIAOsasuorituksenArvionti = copy(
     arvosana = None,
     hyväksytty = Some(true)
@@ -102,7 +102,7 @@ case class KelaDIAOsasuorituksenArvionti(
 case class KelaDIASuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   koulutustyyppi: Option[KelaKoodistokoodiviite],
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 case class KelaDIAOsasuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
@@ -111,8 +111,8 @@ case class KelaDIAOsasuorituksenKoulutusmoduuli(
   osaAlue: Option[KelaKoodistokoodiviite],
   kurssinTyyppi: Option[KelaKoodistokoodiviite],
   oppimäärä: Option[KelaKoodistokoodiviite]
-) extends OsasuorituksenKoulutusmoduuli
+) extends KelaOsasuorituksenKoulutusmoduuli
 
-case class VastaavuusTodistuksenTiedot(
+case class KelaVastaavuusTodistuksenTiedot(
   lukioOpintojenLaajuus: KelaLaajuus
 )

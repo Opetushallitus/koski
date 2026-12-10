@@ -12,16 +12,16 @@ case class KelaESHOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
   arvioituPäättymispäivä: Option[LocalDate],
   tila: KelaOpiskeluoikeudenTilaRahoitustiedoilla,
   suoritukset: List[KelaESHPäätasonSuoritus],
   @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.europeanschoolofhelsinki.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
   lisätiedot: Option[KelaESHOpiskeluoikeudenLisätiedot],
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]],
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]],
 ) extends KelaOpiskeluoikeus {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaESHOpiskeluoikeus = copy(
     suoritukset = suoritukset.map(_.withHyväksyntämerkinnälläKorvattuArvosana)
@@ -30,7 +30,7 @@ case class KelaESHOpiskeluoikeus(
     organisaatioHistoria = organisaatiohistoria,
     organisaatiohistoria = None
   )
-  override def sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus] = None
+  override def sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus] = None
 }
 
 @Title("European School of Helsingin päätason suoritus")
@@ -42,8 +42,8 @@ trait KelaESHPäätasonSuoritus extends KelaSuoritus {
 case class KelaESHSecondaryLowerVuosiluokanSuoritus(
   alkamispäivä: Option[LocalDate] = None,
   koulutusmoduuli: KelaESHSecondaryLuokkaAste,
-  toimipiste: Toimipiste,
-  vahvistus: Option[Vahvistus],
+  toimipiste: KelaToimipiste,
+  vahvistus: Option[KelaVahvistus],
   @KoodistoKoodiarvo("europeanschoolofhelsinkivuosiluokkasecondarylower")
   tyyppi: schema.Koodistokoodiviite,
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
@@ -63,7 +63,7 @@ case class KelaESHSecondaryLowerOppiaineenSuoritus(
   arviointi: Option[List[KelaESHArviointi]],
   @KoodistoKoodiarvo("europeanschoolofhelsinkiosasuoritussecondarylower")
   tyyppi: schema.Koodistokoodiviite,
-) extends Osasuoritus {
+) extends KelaOsasuoritus {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaESHSecondaryLowerOppiaineenSuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
@@ -73,8 +73,8 @@ case class KelaESHSecondaryLowerOppiaineenSuoritus(
 case class KelaESHSecondaryUpperVuosiluokanSuoritus(
   alkamispäivä: Option[LocalDate] = None,
   koulutusmoduuli: KelaESHSecondaryLuokkaAste,
-  toimipiste: Toimipiste,
-  vahvistus: Option[Vahvistus],
+  toimipiste: KelaToimipiste,
+  vahvistus: Option[KelaVahvistus],
   @KoodistoKoodiarvo("europeanschoolofhelsinkivuosiluokkasecondaryupper")
   tyyppi: schema.Koodistokoodiviite,
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
@@ -91,10 +91,10 @@ case class KelaESHSecondaryLuokkaAste(
   tunniste: KelaKoodistokoodiviite,
   curriculum: KelaKoodistokoodiviite,
   koulutustyyppi: Option[KelaKoodistokoodiviite],
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 @Title("Secondary upper oppiaineen suoritus")
-trait KelaESHSecondaryUpperOppiaineenSuoritus extends Osasuoritus {
+trait KelaESHSecondaryUpperOppiaineenSuoritus extends KelaOsasuoritus {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaESHSecondaryUpperOppiaineenSuoritus
 }
 
@@ -129,7 +129,7 @@ case class KelaESHSecondaryUpperOppiaineenSuoritusS7(
 }
 
 @Title("Secondary grade oppiaine")
-trait KelaESHSecondaryGradeOppiaine extends SuorituksenKoulutusmoduuli
+trait KelaESHSecondaryGradeOppiaine extends KelaSuorituksenKoulutusmoduuli
 
 @Title("European School of Helsingin kielioppiaine")
 case class KelaESHKielioppiaine(
@@ -151,7 +151,7 @@ case class KelaESHS7OppiaineenAlaosasuoritus(
   @KoodistoKoodiarvo("europeanschoolofhelsinkialaosasuorituss7")
   tyyppi: schema.Koodistokoodiviite,
 ) extends KelaSuoritus {
-  def osasuoritukset: Option[List[Osasuoritus]] = None
+  def osasuoritukset: Option[List[KelaOsasuoritus]] = None
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaESHS7OppiaineenAlaosasuoritus = this.copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
@@ -160,13 +160,13 @@ case class KelaESHS7OppiaineenAlaosasuoritus(
 @Title("European School of Helsingin S7-luokan oppiainekomponentti")
 case class KelaESHS7Oppiainekomponentti(
   tunniste: KelaKoodistokoodiviite,
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 case class KelaESHArviointi(
   arvosana: Option[schema.Koodistokoodiviite],
   päivä: Option[LocalDate],
   hyväksytty: Option[Boolean],
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   override def withHyväksyntämerkinnälläKorvattuArvosana: KelaESHArviointi = this.copy(
     arvosana = None,
     hyväksytty = arvosana.map(schema.EuropeanSchoolOfHelsinkiArviointi.hyväksytty)
@@ -175,7 +175,7 @@ case class KelaESHArviointi(
 
 @Title("European School of Helsingin lisätiedot")
 case class KelaESHOpiskeluoikeudenLisätiedot(
-  ulkomaanjaksot: Option[List[Ulkomaanjakso]],
+  ulkomaanjaksot: Option[List[KelaUlkomaanjakso]],
   maksuttomuus: Option[List[KelaMaksuttomuus]],
   oikeuttaMaksuttomuuteenPidennetty: Option[List[KelaOikeuttaMaksuttomuuteenPidennetty]],
 ) extends KelaOpiskeluoikeudenLisätiedot
