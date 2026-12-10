@@ -114,8 +114,7 @@ class OpiskeluoikeusFacade[OPISKELUOIKEUS: TypeTag](
   }
 
   // Kumppanin skeemaan sopimattomat suoritukset ja osasuoritukset jätetään pois huomaamatta, myös Koskeen myöhemmin
-  // lisättävät tyypit. TODO: Kelalle, SDG:lle, Migrille ja YTL:lle spec, jossa jokainen Kosken sallima tyyppi on joko
-  // kumppanin skeemassa tai erikseen poissuljettujen listassa.
+  // lisättävät tyypit. LuovutuspalveluSuoritustyypitSpec luettelee, mitkä putoavat.
   private def deserialize(raw: RawOpiskeluoikeusData): OPISKELUOIKEUS =
     application.validatingAndResolvingExtractor.extract[OPISKELUOIKEUS](
       schema.KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItemsWithoutValidation
