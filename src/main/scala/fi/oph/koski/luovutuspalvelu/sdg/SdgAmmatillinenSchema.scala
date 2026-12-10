@@ -188,6 +188,7 @@ case class SdgLukioOpintojenSuoritus(
   arviointi: Option[List[SdgAmmatillinenArviointi]],
   tunnustettu: Option[schema.OsaamisenTunnustaminen],
   suorituskieli: Option[schema.Koodistokoodiviite] = None,
+  @KoodistoKoodiarvo("ammatillinenlukionopintoja")
   tyyppi: schema.Koodistokoodiviite
 ) extends SdgYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
 
@@ -197,6 +198,7 @@ case class SdgMuidenOpintovalmiuksiaTukevienOpintojenSuoritus(
   arviointi: Option[List[SdgAmmatillinenArviointi]],
   tunnustettu: Option[schema.OsaamisenTunnustaminen],
   suorituskieli: Option[schema.Koodistokoodiviite] = None,
+  @KoodistoKoodiarvo("ammatillinenmuitaopintovalmiuksiatukeviaopintoja")
   tyyppi: schema.Koodistokoodiviite
 ) extends SdgYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus
 
