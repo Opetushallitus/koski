@@ -14,17 +14,17 @@ case class KelaEsiopetuksenOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
+  sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus],
   arvioituPäättymispäivä: Option[LocalDate],
   tila: KelaOpiskeluoikeudenTila,
   suoritukset: List[KelaEsiopetuksenSuoritus],
   lisätiedot: Option[KelaEsiopetuksenOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.esiopetus.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]]
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]]
 ) extends KelaOpiskeluoikeus {
   override def alkamispäivä: Option[LocalDate] = super.alkamispäivä
   override def päättymispäivä: Option[LocalDate] = super.päättymispäivä
@@ -43,11 +43,11 @@ case class KelaEsiopetuksenOpiskeluoikeudenLisätiedot(
 @Title("Esiopetuksen suoritus")
 case class KelaEsiopetuksenSuoritus(
   koulutusmoduuli: KelaEsiopetus,
-  toimipiste: Option[Toimipiste],
-  vahvistus: Option[Vahvistus],
+  toimipiste: Option[KelaToimipiste],
+  vahvistus: Option[KelaVahvistus],
   tyyppi: schema.Koodistokoodiviite
 ) extends KelaSuoritus {
-  override def osasuoritukset: Option[List[Osasuoritus]] = None
+  override def osasuoritukset: Option[List[KelaOsasuoritus]] = None
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaEsiopetuksenSuoritus = this
 }
 
@@ -55,4 +55,4 @@ case class KelaEsiopetus(
   tunniste: KelaKoodistokoodiviite,
   perusteenDiaarinumero: Option[String],
   koulutustyyppi: Option[KelaKoodistokoodiviite]
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli

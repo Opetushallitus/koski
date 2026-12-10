@@ -14,16 +14,16 @@ case class KelaPerusopetuksenLisäopetuksenOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
+  sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus],
   tila: KelaOpiskeluoikeudenTila,
   suoritukset: List[KelaPerusopetuksenLisäopetuksenPäätasonSuoritus],
   lisätiedot: Option[KelaPerusopetuksenLisäopetuksenOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.perusopetuksenlisaopetus.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]]
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]]
 ) extends KelaOpiskeluoikeus {
   override def alkamispäivä: Option[LocalDate] = super.alkamispäivä
   override def päättymispäivä: Option[LocalDate] = super.päättymispäivä
@@ -58,8 +58,8 @@ case class KelaPerusopetuksenLisäopetuksenOpiskeluoikeudenLisätiedot(
 @Title("Perusopetuksen lisäopetuksen suoritus")
 case class KelaPerusopetuksenLisäopetuksenPäätasonSuoritus(
   koulutusmoduuli: KelaPerusopetuksenLisäopetuksenSuorituksenKoulutusmoduuli,
-  toimipiste: Option[Toimipiste],
-  vahvistus: Option[Vahvistus],
+  toimipiste: Option[KelaToimipiste],
+  vahvistus: Option[KelaVahvistus],
   osasuoritukset: Option[List[KelaPerusopetuksenLisäopetuksenOsasuoritus]],
   tyyppi: schema.Koodistokoodiviite,
 ) extends KelaSuoritus {
@@ -75,7 +75,7 @@ case class KelaPerusopetuksenLisäopetuksenOsasuoritus(
   tyyppi: schema.Koodistokoodiviite,
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   yksilöllistettyOppimäärä: Option[Boolean]
-) extends Osasuoritus with YksilöllistettyOppimäärä {
+) extends KelaOsasuoritus with KelaYksilöllistettyOppimäärä {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaPerusopetuksenLisäopetuksenOsasuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
@@ -85,11 +85,11 @@ case class KelaPerusopetuksenLisäopetuksenSuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   perusteenDiaarinumero: Option[String],
   koulutustyyppi: Option[KelaKoodistokoodiviite],
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 case class KelaPerusopetuksenLisäopetuksenOsasuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   laajuus: Option[KelaLaajuus],
   pakollinen: Option[Boolean],
   kieli: Option[KelaKoodistokoodiviite],
-) extends OsasuorituksenKoulutusmoduuli
+) extends KelaOsasuorituksenKoulutusmoduuli

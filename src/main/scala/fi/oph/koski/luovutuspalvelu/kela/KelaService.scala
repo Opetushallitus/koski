@@ -204,7 +204,7 @@ class KelaService(application: KoskiApplication) extends GlobalExecutionContext 
     if (opiskeluoikeudet.nonEmpty || ytrOpiskeluoikeudet.nonEmpty || virtaOpiskeluoikeudet.nonEmpty) {
       Right(
         KelaOppija(
-          henkilö = Henkilo.fromOppijaHenkilö(oppijaHenkilö),
+          henkilö = KelaHenkilo.fromOppijaHenkilö(oppijaHenkilö),
           opiskeluoikeudet = opiskeluoikeudet.toList ++ ytrOpiskeluoikeudet ++ virtaOpiskeluoikeudet
         )
       )

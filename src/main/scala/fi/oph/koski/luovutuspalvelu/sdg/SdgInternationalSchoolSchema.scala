@@ -35,7 +35,7 @@ case class SdgMYPVuosiluokanSuoritus(
   tyyppi: schema.Koodistokoodiviite,
   osasuoritukset: Option[List[SdgMYPOppiaineenSuoritus]] = None // vain 10 koodiarvolla mukaan
 ) extends SdgInternationalSchoolVuosiluokanSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgMYPVuosiluokanSuoritus =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgMYPVuosiluokanSuoritus =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgMYPOppiaineenSuoritus => s
@@ -50,7 +50,7 @@ case class SdgMYPOppiaineenSuoritus(
   suorituskieli: Option[schema.Koodistokoodiviite] = None,
   @KoodistoKoodiarvo("internationalschoolmypoppiaine")
   tyyppi: schema.Koodistokoodiviite
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
 @Title("Diploma vuosiluokan suoritus")
 case class SdgDiplomaVuosiluokanSuoritus(
@@ -64,7 +64,7 @@ case class SdgDiplomaVuosiluokanSuoritus(
   tyyppi: schema.Koodistokoodiviite,
   osasuoritukset: Option[List[SdgDiplomaIBOppiaineenSuoritus]] = None
 ) extends SdgInternationalSchoolVuosiluokanSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgDiplomaVuosiluokanSuoritus =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgDiplomaVuosiluokanSuoritus =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgDiplomaIBOppiaineenSuoritus => s
@@ -72,7 +72,7 @@ case class SdgDiplomaVuosiluokanSuoritus(
     )
 }
 
-trait SdgDiplomaIBOppiaineenSuoritus extends Osasuoritus
+trait SdgDiplomaIBOppiaineenSuoritus extends SdgOsasuoritus
 
 @Title("Diploma oppiaineen suoritus")
 case class SdgDiplomaOppiaineenSuoritus(

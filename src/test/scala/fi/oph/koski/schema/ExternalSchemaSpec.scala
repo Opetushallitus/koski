@@ -60,7 +60,6 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
   // ilman tyyppi-koodiarvon rajausta.
   private val tunnetutPoikkeamat: Map[String, Set[String]] = Map(
     "Kela" -> Set(
-      "Henkilo.kutsumanimi: pakollinen, Koskessa valinnainen",
       "KelaAikuistenPerusopetuksenOpiskeluoikeus.organisaatioHistoria: ei Koskessa",
       "KelaAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli.kieli: ei Koskessa",
       "KelaAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli.pakollinen: ei Koskessa",
@@ -102,6 +101,7 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
       "KelaESHOpiskeluoikeus.organisaatioHistoria: ei Koskessa",
       "KelaESHSecondaryUpperOppiaineenSuoritusS7.arviointi: ei Koskessa",
       "KelaEsiopetuksenOpiskeluoikeus.organisaatioHistoria: ei Koskessa",
+      "KelaHenkilo.kutsumanimi: pakollinen, Koskessa valinnainen",
       "KelaIBAineRyhmäOppiaine.pakollinen: ei Koskessa",
       "KelaIBKurssinSuoritus.suoritettuLukiodiplomina: ei Koskessa",
       "KelaIBKurssinSuoritus.suoritettuSuullisenaKielikokeena: ei Koskessa",
@@ -182,10 +182,10 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
       "ValtakunnallinenLukionKurssi2015.kurssinTyyppi: ei Koskessa",
     ),
     "YTL" -> Set(
-      "Tutkintotoimikunta.nimi: pakollinen, Koskessa valinnainen",
-      "Yritys.nimi: pakollinen, Koskessa valinnainen",
-      "Yritys.yTunnus: pakollinen, Koskessa valinnainen",
       "YtlHenkilö.kutsumanimi: pakollinen, Koskessa valinnainen",
+      "YtlTutkintotoimikunta.nimi: pakollinen, Koskessa valinnainen",
+      "YtlYritys.nimi: pakollinen, Koskessa valinnainen",
+      "YtlYritys.yTunnus: pakollinen, Koskessa valinnainen",
     ),
     "Migri" -> Set(
       "MigriAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
@@ -216,9 +216,9 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
       "MigriYlioppilastutkinnonSuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
     ),
     "Valvira" -> Set(
-      "Henkilo.hetu: pakollinen, Koskessa valinnainen",
-      "Koulutusmoduuli.koulutustyyppi: pakollinen, Koskessa valinnainen",
-      "Koulutusmoduuli.perusteenDiaarinumero: pakollinen, Koskessa valinnainen",
+      "ValviraHenkilo.hetu: pakollinen, Koskessa valinnainen",
+      "ValviraKoulutusmoduuli.koulutustyyppi: pakollinen, Koskessa valinnainen",
+      "ValviraKoulutusmoduuli.perusteenDiaarinumero: pakollinen, Koskessa valinnainen",
       "ValviraOpiskeluoikeus.oppilaitos: pakollinen, Koskessa valinnainen",
     ),
     "HSL" -> Set(

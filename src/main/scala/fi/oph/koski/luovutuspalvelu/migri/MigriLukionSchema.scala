@@ -42,7 +42,7 @@ case class MigriLukionSuoritus(
 
 case class MigriLukionSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriSuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriLukionOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
@@ -50,13 +50,13 @@ case class MigriLukionOsasuorituksenKoulutusmoduuli(
   kieli: Option[Koodistokoodiviite],
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriLukionOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriLukionOsasuoritus(
   koulutusmoduuli: MigriLukionOsasuorituksenKoulutusmoduuli,

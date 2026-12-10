@@ -11,17 +11,17 @@ case class SdgDIAOpiskeluoikeus(
   oppilaitos: Option[schema.Oppilaitos],
   koulutustoimija: Option[schema.Koulutustoimija],
   tila: SdgOpiskeluoikeudenTila,
-  suoritukset: List[DiaPäätasonSuoritus],
+  suoritukset: List[SdgDiaPäätasonSuoritus],
   @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.diatutkinto.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
 ) extends SdgOpiskeluoikeus {
   override def withSuoritukset(suoritukset: List[SdgSuoritus]): SdgDIAOpiskeluoikeus =
     this.copy(
-      suoritukset = suoritukset.collect { case s: DiaPäätasonSuoritus => s }
+      suoritukset = suoritukset.collect { case s: SdgDiaPäätasonSuoritus => s }
     )
 }
 
-trait DiaPäätasonSuoritus extends SdgSuoritus
+trait SdgDiaPäätasonSuoritus extends SdgSuoritus
 
 @Title("DIA-tutkinnon suoritus")
 case class SdgDIATutkinnonSuoritus(
@@ -36,8 +36,8 @@ case class SdgDIATutkinnonSuoritus(
   lukukausisuoritustenKokonaispistemäärä: Option[Int],
   tutkintoaineidenKokonaispistemäärä: Option[Int],
   kokonaispistemäärästäJohdettuKeskiarvo: Option[Double],
-) extends DiaPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgDIATutkinnonSuoritus =
+) extends SdgDiaPäätasonSuoritus {
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgDIATutkinnonSuoritus =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgDIAOppiaineenTutkintovaiheenSuoritus => s
@@ -55,8 +55,8 @@ case class SdgDIAValmistavanVaiheenSuoritus(
   osasuoritukset: Option[List[SdgDIAOppiaineenValmistavanVaiheenSuoritus]],
   @KoodistoKoodiarvo("diavalmistavavaihe")
   tyyppi: schema.Koodistokoodiviite
-) extends DiaPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgDIAValmistavanVaiheenSuoritus =
+) extends SdgDiaPäätasonSuoritus {
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgDIAValmistavanVaiheenSuoritus =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgDIAOppiaineenValmistavanVaiheenSuoritus => s
@@ -72,7 +72,7 @@ case class SdgDIAOppiaineenValmistavanVaiheenSuoritus(
   osasuoritukset: Option[List[SdgDIAOppiaineenValmistavanVaiheenLukukaudenSuoritus]],
   @KoodistoKoodiarvo("diaoppiaine")
   tyyppi: schema.Koodistokoodiviite
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
 @Title("DIA-oppiaineen valmistavan vaiheen lukukauden suoritus")
 case class SdgDIAOppiaineenValmistavanVaiheenLukukaudenSuoritus(
@@ -91,7 +91,7 @@ case class SdgDIAOppiaineenTutkintovaiheenSuoritus(
   @KoodistoKoodiarvo("diaoppiaine")
   tyyppi: schema.Koodistokoodiviite,
   osasuoritukset: Option[List[SdgDIAOppiaineenTutkintovaiheenOsasuorituksenSuoritus]],
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
 
 @Title("DIA-oppiaineen tutkintovaiheen osasuorituksen suoritus")
@@ -100,4 +100,4 @@ case class SdgDIAOppiaineenTutkintovaiheenOsasuorituksenSuoritus(
   arviointi: Option[List[schema.DIATutkintovaiheenArviointi]],
   @KoodistoKoodiarvo("diaoppiaineentutkintovaiheenosasuorituksensuoritus")
   tyyppi: schema.Koodistokoodiviite
-) extends Osasuoritus
+) extends SdgOsasuoritus

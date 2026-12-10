@@ -33,7 +33,7 @@ case class SdgEBTutkinnonPäätasonSuoritus(
   osasuoritukset: Option[List[SdgEBTutkinnonOsasuoritus]],
   yleisarvosana: Option[Double]
 ) extends SdgSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgEBTutkinnonPäätasonSuoritus =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgEBTutkinnonPäätasonSuoritus =
     this.copy(osasuoritukset = os.map(_.collect { case s: SdgEBTutkinnonOsasuoritus => s }))
 }
 
@@ -45,7 +45,7 @@ case class SdgEBTutkinnonOsasuoritus(
   tyyppi: schema.Koodistokoodiviite,
   suorituskieli: schema.Koodistokoodiviite,
   osasuoritukset: Option[List[SdgEBOppiaineenAlaosasuoritus]] = None
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
 @Title("EB-oppiaineen alaosasuoritus")
 case class SdgEBOppiaineenAlaosasuoritus(
@@ -54,7 +54,7 @@ case class SdgEBOppiaineenAlaosasuoritus(
   arviointi: Option[List[SdgEBTutkintoFinalMarkArviointi]] = None,
   @KoodistoKoodiarvo("ebtutkinnonalaosasuoritus")
   tyyppi: schema.Koodistokoodiviite
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
 @Title("EB-tutkinnon Final Mark -arviointi")
 case class SdgEBTutkintoFinalMarkArviointi(

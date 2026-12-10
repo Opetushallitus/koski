@@ -41,7 +41,7 @@ case class SdgLukionOppimääränSuoritus2015(
   @KoodistoKoodiarvo("lukionoppimaara")
   tyyppi: schema.Koodistokoodiviite
 ) extends SdgLukionPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgLukionOppimääränSuoritus2015 =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgLukionOppimääränSuoritus2015 =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgLukionOppimääränOsasuoritus2015 => s
@@ -49,7 +49,7 @@ case class SdgLukionOppimääränSuoritus2015(
     )
 }
 
-trait SdgLukionOppimääränOsasuoritus2015 extends Osasuoritus
+trait SdgLukionOppimääränOsasuoritus2015 extends SdgOsasuoritus
 
 @Title("Lukion oppiaineen suoritus 2015")
 case class SdgLukionOppiaineenSuoritus2015(
@@ -57,7 +57,7 @@ case class SdgLukionOppiaineenSuoritus2015(
   arviointi: Option[List[SdgLukionArviointi]] = None,
   suorituskieli: Option[schema.Koodistokoodiviite],
   @Title("Kurssit")
-  osasuoritukset: Option[List[LukionOsasuoritus2015]],
+  osasuoritukset: Option[List[SdgLukionOsasuoritus2015]],
   @KoodistoKoodiarvo("lukionoppiaine")
   tyyppi: schema.Koodistokoodiviite
 ) extends SdgLukionOppimääränOsasuoritus2015
@@ -69,10 +69,10 @@ case class SdgMuidenLukioOpintojenSuoritus2015(
   arviointi: Option[List[SdgLukionArviointi]] = None,
   koulutusmoduuli: schema.MuuLukioOpinto2015,
   @Title("Kurssit")
-  osasuoritukset: Option[List[LukionOsasuoritus2015]]
+  osasuoritukset: Option[List[SdgLukionOsasuoritus2015]]
 ) extends SdgLukionOppimääränOsasuoritus2015
 
-trait LukionOsasuoritus2015 extends WithTunnustettuBoolean
+trait SdgLukionOsasuoritus2015 extends SdgWithTunnustettuBoolean
 
 @Title("Lukion kurssin suoritus 2015")
 case class SdgLukionKurssinSuoritus2015(
@@ -84,7 +84,7 @@ case class SdgLukionKurssinSuoritus2015(
   suoritettuLukiodiplomina: Option[Boolean] = None,
   suoritettuSuullisenaKielikokeena: Option[Boolean] = None,
   tunnustettu: Option[schema.OsaamisenTunnustaminen]
-) extends LukionOsasuoritus2015
+) extends SdgLukionOsasuoritus2015
 
 @Title("Lukion oppimäärän suoritus 2019")
 @OnlyWhen("koulutusmoduuli/perusteenDiaarinumero", "OPH-2263-2019")
@@ -106,7 +106,7 @@ case class SdgLukionOppimääränSuoritus2019(
   @KoodistoKoodiarvo("lukionoppimaara")
   tyyppi: schema.Koodistokoodiviite,
 ) extends SdgLukionPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgLukionOppimääränSuoritus2019 =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgLukionOppimääränSuoritus2019 =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgLukionOppimääränOsasuoritus2019 => s
@@ -114,7 +114,7 @@ case class SdgLukionOppimääränSuoritus2019(
     )
 }
 
-trait SdgLukionOppimääränOsasuoritus2019 extends Osasuoritus
+trait SdgLukionOppimääränOsasuoritus2019 extends SdgOsasuoritus
 
 @Title("Lukion oppiaineen suoritus 2019")
 case class SdgLukionOppiaineenSuoritus2019(
@@ -123,22 +123,22 @@ case class SdgLukionOppiaineenSuoritus2019(
   @SkipSerialization
   suoritettuErityisenäTutkintona: Option[Boolean] = None,
   suorituskieli: Option[schema.Koodistokoodiviite],
-  osasuoritukset: Option[List[LukionOppiaineenOsasuoritus2019]],
+  osasuoritukset: Option[List[SdgLukionOppiaineenOsasuoritus2019]],
   @KoodistoKoodiarvo("lukionoppiaine")
   tyyppi: schema.Koodistokoodiviite
 ) extends SdgLukionOppimääränOsasuoritus2019
 
-trait LukionOppiaineenOsasuoritus2019 extends WithTunnustettuBoolean
+trait SdgLukionOppiaineenOsasuoritus2019 extends SdgWithTunnustettuBoolean
 
 @Title("Muiden lukion opintojen suoritus 2019")
 case class SdgMuidenLukioOpintojenSuoritus2019(
   @KoodistoKoodiarvo("lukionmuuopinto")
   tyyppi: schema.Koodistokoodiviite,
   koulutusmoduuli: schema.MuutSuorituksetTaiVastaavat2019,
-  osasuoritukset: Option[List[MuidenLukioOpintojenOsasuoritus2019]]
+  osasuoritukset: Option[List[SdgMuidenLukioOpintojenOsasuoritus2019]]
 ) extends SdgLukionOppimääränOsasuoritus2019
 
-trait MuidenLukioOpintojenOsasuoritus2019 extends WithTunnustettuBoolean
+trait SdgMuidenLukioOpintojenOsasuoritus2019 extends SdgWithTunnustettuBoolean
 
 @Title("Lukion moduulin suoritus oppiaineissa 2019")
 @OnlyWhen("../../tyyppi/koodiarvo", "lukionoppiaine")
@@ -150,7 +150,7 @@ case class SdgLukionModuulinSuoritusOppiaineissa2019(
   @KoodistoKoodiarvo("lukionvaltakunnallinenmoduuli")
   tyyppi: schema.Koodistokoodiviite,
   tunnustettu: Option[schema.OsaamisenTunnustaminen]
-) extends LukionOppiaineenOsasuoritus2019
+) extends SdgLukionOppiaineenOsasuoritus2019
 
 @Title("Lukion moduulin suoritus muissa opinnoissa 2019")
 case class SdgLukionModuulinSuoritusMuissaOpinnoissa2019(
@@ -159,7 +159,7 @@ case class SdgLukionModuulinSuoritusMuissaOpinnoissa2019(
   suorituskieli: Option[schema.Koodistokoodiviite],
   tyyppi: schema.Koodistokoodiviite,
   tunnustettu: Option[schema.OsaamisenTunnustaminen]
-) extends MuidenLukioOpintojenOsasuoritus2019
+) extends SdgMuidenLukioOpintojenOsasuoritus2019
 
 @Title("Lukion paikallisen opintojakson suoritus 2019")
 case class SdgLukionPaikallisenOpintojaksonSuoritus2019(
@@ -170,8 +170,8 @@ case class SdgLukionPaikallisenOpintojaksonSuoritus2019(
   @KoodistoKoodiarvo("lukionpaikallinenopintojakso")
   tyyppi: schema.Koodistokoodiviite,
   tunnustettu: Option[schema.OsaamisenTunnustaminen]
-) extends LukionOppiaineenOsasuoritus2019
-  with MuidenLukioOpintojenOsasuoritus2019
+) extends SdgLukionOppiaineenOsasuoritus2019
+  with SdgMuidenLukioOpintojenOsasuoritus2019
 
 @Title("Lukion arviointi")
 case class SdgLukionArviointi (

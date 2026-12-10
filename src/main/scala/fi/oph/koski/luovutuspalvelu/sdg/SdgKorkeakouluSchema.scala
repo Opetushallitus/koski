@@ -78,14 +78,14 @@ case class SdgKorkeakoulunOpiskeluoikeus(
 @Title("Korkeakoulun opiskeluoikeuden tila")
 case class SdgKorkeakoulunOpiskeluoikeudenTila(
   opiskeluoikeusjaksot: List[SdgKorkeakoulunOpiskeluoikeusjakso]
-) extends GenericOpiskeluoikeudenTila
+) extends SdgGenericOpiskeluoikeudenTila
 
 @Title("Korkeakoulun opiskeluoikeusjakso")
 case class SdgKorkeakoulunOpiskeluoikeusjakso(
   alku: LocalDate,
   @KoodistoUri("virtaopiskeluoikeudentila")
   tila: schema.Koodistokoodiviite
-) extends GenericOpiskeluoikeusjakso {
+) extends SdgGenericOpiskeluoikeusjakso {
   def opiskeluoikeusPäättynyt: Boolean =
     schema.Opiskeluoikeus.OpiskeluoikeudenPäättymistila.korkeakoulu(tila.koodiarvo)
 }
@@ -99,7 +99,7 @@ case class SdgKorkeakoulututkinnonSuoritus(
   toimipiste: Option[SdgToimipiste],
   osasuoritukset: Option[List[SdgKorkeakoulunOpintojaksonSuoritus]]
 ) extends SdgSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgKorkeakoulututkinnonSuoritus =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgKorkeakoulututkinnonSuoritus =
     this.copy(osasuoritukset = os.map(_.collect {
       case s: SdgKorkeakoulunOpintojaksonSuoritus => s
     }))
@@ -137,7 +137,7 @@ case class SdgKorkeakoulututkinto(
   tunniste: schema.Koodistokoodiviite,
   koulutustyyppi: Option[schema.Koodistokoodiviite],
   virtaNimi: Option[schema.LocalizedString]
-) extends SuorituksenKoulutusmoduuli
+) extends SdgSuorituksenKoulutusmoduuli
 
 @Title("Korkeakoulun opintojakson suoritus")
 case class SdgKorkeakoulunOpintojaksonSuoritus(
@@ -150,7 +150,7 @@ case class SdgKorkeakoulunOpintojaksonSuoritus(
   osasuoritukset: Option[List[SdgKorkeakoulunOpintojaksonSuoritus]] = None,
   @KoodistoKoodiarvo("korkeakoulunopintojakso")
   tyyppi: schema.Koodistokoodiviite
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
 object SdgKorkeakoulunOpintojaksonSuoritus {
   def fromKoskiSchema(k: schema.KorkeakoulunOpintojaksonSuoritus): SdgKorkeakoulunOpintojaksonSuoritus =

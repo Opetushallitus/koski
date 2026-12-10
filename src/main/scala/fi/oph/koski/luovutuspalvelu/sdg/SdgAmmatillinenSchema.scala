@@ -37,11 +37,11 @@ case class SdgAmmatillisenTutkinnonSuoritus(
   suoritustapa: schema.Koodistokoodiviite,
   osaamisala: Option[List[schema.Osaamisalajakso]],
   tutkintonimike: Option[List[schema.Koodistokoodiviite]],
-  osasuoritukset: Option[List[AmmatillisenTutkinnonOsasuoritus]],
+  osasuoritukset: Option[List[SdgAmmatillisenTutkinnonOsasuoritus]],
   keskiarvo: Option[Double]
 ) extends SdgAmmatillinenPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgAmmatillisenTutkinnonSuoritus = this.copy(osasuoritukset = os.map(_.collect {
-    case s: AmmatillisenTutkinnonOsasuoritus => s
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgAmmatillisenTutkinnonSuoritus = this.copy(osasuoritukset = os.map(_.collect {
+    case s: SdgAmmatillisenTutkinnonOsasuoritus => s
   }))
 }
 
@@ -58,15 +58,15 @@ case class SdgAmmatillisenTutkinnonOsaTaiOsia(
   vahvistus: Option[SdgVahvistus],
   suorituskieli: schema.Koodistokoodiviite,
   @Title("Tutkinnon osat")
-  osasuoritukset: Option[List[AmmatillisenTutkinnonOsasuoritus]] = None,
+  osasuoritukset: Option[List[SdgAmmatillisenTutkinnonOsasuoritus]] = None,
   @KoodistoKoodiarvo("ammatillinentutkintoosittainen")
   tyyppi: schema.Koodistokoodiviite,
   keskiarvo: Option[Double] = None,
   korotettuOpiskeluoikeusOid: Option[String] = None,
   korotettuKeskiarvo: Option[Double] = None,
 ) extends SdgAmmatillinenPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgAmmatillisenTutkinnonOsaTaiOsia = this.copy(osasuoritukset = os.map(_.collect {
-    case s: AmmatillisenTutkinnonOsasuoritus => s
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgAmmatillisenTutkinnonOsaTaiOsia = this.copy(osasuoritukset = os.map(_.collect {
+    case s: SdgAmmatillisenTutkinnonOsasuoritus => s
   }))
 }
 
@@ -89,14 +89,14 @@ case class SdgAmmatillisenTutkinnonOsittainenUseastaTutkinnostaSuoritus(
   tyyppi: schema.Koodistokoodiviite,
   keskiarvo: Option[Double] = None,
 ) extends SdgAmmatillinenPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgAmmatillisenTutkinnonOsittainenUseastaTutkinnostaSuoritus = this.copy(osasuoritukset = os.map(_.collect {
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgAmmatillisenTutkinnonOsittainenUseastaTutkinnostaSuoritus = this.copy(osasuoritukset = os.map(_.collect {
     case s: SdgOsittaisenAmmatillisenTutkinnonOsanUseastaTutkinnostaSuoritus => s
   }))
 }
 
-trait AmmatillisenTutkinnonOsasuoritus extends Osasuoritus
+trait SdgAmmatillisenTutkinnonOsasuoritus extends SdgOsasuoritus
 
-trait SdgOsittaisenAmmatillisenTutkinnonOsanUseastaTutkinnostaSuoritus extends Osasuoritus with WithTunnustettuBoolean
+trait SdgOsittaisenAmmatillisenTutkinnonOsanUseastaTutkinnostaSuoritus extends SdgOsasuoritus with SdgWithTunnustettuBoolean
 
 @Title("Yhteisen tutkinnon osan suoritus")
 case class SdgYhteisenTutkinnonOsanSuoritus(
@@ -111,7 +111,7 @@ case class SdgYhteisenTutkinnonOsanSuoritus(
   suorituskieli: Option[schema.Koodistokoodiviite],
   @KoodistoKoodiarvo("ammatillisentutkinnonosa")
   tyyppi: schema.Koodistokoodiviite
-) extends AmmatillisenTutkinnonOsasuoritus
+) extends SdgAmmatillisenTutkinnonOsasuoritus
   with SdgOsittaisenAmmatillisenTutkinnonOsanUseastaTutkinnostaSuoritus
 
 @Title("Muun tutkinnon osan suoritus")
@@ -126,7 +126,7 @@ case class SdgMuunTutkinnonOsanSuoritus(
   tunnustettu: Option[schema.OsaamisenTunnustaminen],
   suorituskieli: Option[schema.Koodistokoodiviite],
   tyyppi: schema.Koodistokoodiviite
-) extends AmmatillisenTutkinnonOsasuoritus
+) extends SdgAmmatillisenTutkinnonOsasuoritus
   with SdgOsittaisenAmmatillisenTutkinnonOsanUseastaTutkinnostaSuoritus
 
 @Title("Korkeakouluopintoja")
@@ -137,7 +137,7 @@ case class SdgAmmatillinenKorkeakouluopintoja(
   tutkinnonOsanRyhmä: Option[schema.Koodistokoodiviite],
   osasuoritukset: Option[List[SdgAmmatillinenKorkeakouluopintojenSuoritus]],
   tyyppi: schema.Koodistokoodiviite
-) extends AmmatillisenTutkinnonOsasuoritus
+) extends SdgAmmatillisenTutkinnonOsasuoritus
 
 @Title("Yhteisten tutkinnon osien osa-alueita, lukio-opintoja tai muita jatko-opintovalmiuksia tukevia opintoja")
 case class SdgAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus(
@@ -145,7 +145,7 @@ case class SdgAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuo
   tutkinnonOsanRyhmä: Option[schema.Koodistokoodiviite],
   osasuoritukset: Option[List[SdgYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus]] = None,
   tyyppi: schema.Koodistokoodiviite
-) extends AmmatillisenTutkinnonOsasuoritus
+) extends SdgAmmatillisenTutkinnonOsasuoritus
 
 @Title("AmmatillinenArviointi")
 case class SdgAmmatillinenArviointi (
@@ -162,9 +162,9 @@ case class SdgAmmatillinenKorkeakouluopintojenSuoritus(
   tunnustettu: Option[schema.OsaamisenTunnustaminen],
   suorituskieli: Option[schema.Koodistokoodiviite] = None,
   tyyppi: schema.Koodistokoodiviite
-) extends WithTunnustettuBoolean
+) extends SdgWithTunnustettuBoolean
 
-trait SdgYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus extends WithTunnustettuBoolean {
+trait SdgYhteistenTutkinnonOsienOsaAlueidenTaiLukioOpintojenTaiMuidenOpintovalmiuksiaTukevienOpintojenOsasuoritus extends SdgWithTunnustettuBoolean {
   def koulutusmoduuli: schema.Koulutusmoduuli
   def arviointi: Option[List[SdgAmmatillinenArviointi]]
   def tunnustettu: Option[schema.OsaamisenTunnustaminen]

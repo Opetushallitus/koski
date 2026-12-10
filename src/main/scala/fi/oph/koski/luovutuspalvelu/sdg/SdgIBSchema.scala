@@ -37,7 +37,7 @@ case class SdgIBTutkinnonSuoritus(
   @KoodistoKoodiarvo("ibtutkinto")
   tyyppi: schema.Koodistokoodiviite,
 ) extends SdgIBPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgIBTutkinnonSuoritus =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgIBTutkinnonSuoritus =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgIBTutkinnonOppiaineenSuoritus => s
@@ -45,7 +45,7 @@ case class SdgIBTutkinnonSuoritus(
     )
 }
 
-trait SdgIBTutkinnonOppiaineenSuoritus extends Osasuoritus
+trait SdgIBTutkinnonOppiaineenSuoritus extends SdgOsasuoritus
 
 @Title("IB-oppiaineen suoritus")
 case class SdgIBOppiaineenSuoritus(
@@ -98,7 +98,7 @@ case class SdgPreIBSuoritus2015(
   @KoodistoKoodiarvo("preiboppimaara")
   tyyppi: schema.Koodistokoodiviite
 ) extends SdgIBPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgPreIBSuoritus2015 =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgPreIBSuoritus2015 =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgPreIBSuorituksenOsasuoritus2015 => s
@@ -106,7 +106,7 @@ case class SdgPreIBSuoritus2015(
     )
 }
 
-trait SdgPreIBSuorituksenOsasuoritus2015 extends Osasuoritus
+trait SdgPreIBSuorituksenOsasuoritus2015 extends SdgOsasuoritus
 
 @Title("Pre IB oppiaineen suoritus 2015")
 case class SdgPreIBOppiaineenSuoritus2015(
@@ -144,7 +144,7 @@ case class SdgPreIBSuoritus2019(
   @KoodistoKoodiarvo("preiboppimaara")
   tyyppi: schema.Koodistokoodiviite,
 )  extends SdgIBPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgPreIBSuoritus2019 =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgPreIBSuoritus2019 =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgPreIBSuorituksenOsasuoritus2019 => s
@@ -170,7 +170,7 @@ case class SdgLukionOmanÄidinkielenOpintojenOsasuoritus (
   suorituskieli: Option[schema.Koodistokoodiviite],
   arviointi: Option[List[SdgLukionArviointi]],
   tunnustettu: Option[schema.OsaamisenTunnustaminen]
-) extends WithTunnustettuBoolean
+) extends SdgWithTunnustettuBoolean
 
 @Title("Suullisen kielitaidon koe 2019")
 case class SdgSuullisenKielitaidonKoe2019(
@@ -182,7 +182,7 @@ case class SdgSuullisenKielitaidonKoe2019(
   päivä: LocalDate
 )
 
-trait SdgPreIBSuorituksenOsasuoritus2019 extends Osasuoritus
+trait SdgPreIBSuorituksenOsasuoritus2019 extends SdgOsasuoritus
 
 @Title("Lukion oppiaineen Pre IB suoritus 2019")
 case class SdgLukionOppiaineenPreIBSuoritus2019(
@@ -191,7 +191,7 @@ case class SdgLukionOppiaineenPreIBSuoritus2019(
   arviointi: Option[List[SdgLukionArviointi]] = None,
   suoritettuErityisenäTutkintona: Boolean = false,
   suorituskieli: Option[schema.Koodistokoodiviite] = None,
-  osasuoritukset: Option[List[PreIBLukioOpintojenOsasuoritus]],
+  osasuoritukset: Option[List[SdgPreIBLukioOpintojenOsasuoritus]],
   @KoodistoKoodiarvo("lukionoppiaine")
   tyyppi: schema.Koodistokoodiviite
 ) extends SdgPreIBSuorituksenOsasuoritus2019
@@ -200,24 +200,24 @@ case class SdgLukionOppiaineenPreIBSuoritus2019(
 case class SdgMuidenLukioOpintojenPreIBSuoritus2019(
   @Title("Oppiaine")
   koulutusmoduuli: schema.PreIBMuutSuorituksetTaiVastaavat2019,
-  osasuoritukset: Option[List[MuidenLukioOpintojenOsasuoritus2019]],
+  osasuoritukset: Option[List[SdgMuidenLukioOpintojenOsasuoritus2019]],
   @KoodistoKoodiarvo("lukionmuuopinto")
   tyyppi: schema.Koodistokoodiviite
 ) extends SdgPreIBSuorituksenOsasuoritus2019
 
-trait PreIBLukioOpintojenOsasuoritus extends WithTunnustettuBoolean
-trait PreIBMuidenLukioOpintojenOsasuoritus2019 extends WithTunnustettuBoolean
+trait SdgPreIBLukioOpintojenOsasuoritus extends SdgWithTunnustettuBoolean
+trait SdgPreIBMuidenLukioOpintojenOsasuoritus2019 extends SdgWithTunnustettuBoolean
 
 @Title("Pre IB lukion moduulin suoritus oppiaineissa 2019")
 @OnlyWhen("../../tyyppi/koodiarvo", "lukionoppiaine")
 case class SdgPreIBLukionModuulinSuoritusOppiaineissa2019(
-  @Title("Osasuoritus")
+  @Title("SdgOsasuoritus")
   koulutusmoduuli: schema.PreIBLukionModuuliOppiaineissa2019,
   arviointi: Option[List[SdgLukionArviointi]],
   suorituskieli: Option[schema.Koodistokoodiviite],
   tyyppi: schema.Koodistokoodiviite,
   tunnustettu: Option[schema.OsaamisenTunnustaminen]
-) extends PreIBLukioOpintojenOsasuoritus
+) extends SdgPreIBLukioOpintojenOsasuoritus
 
 @Title("Pre IB lukion paikallisen opintojakson suoritus 2019")
 case class SdgPreIBLukionPaikallisenOpintojaksonSuoritus2019(
@@ -227,8 +227,8 @@ case class SdgPreIBLukionPaikallisenOpintojaksonSuoritus2019(
   @KoodistoKoodiarvo("lukionpaikallinenopintojakso")
   tyyppi: schema.Koodistokoodiviite,
   tunnustettu: Option[schema.OsaamisenTunnustaminen]
-) extends PreIBLukioOpintojenOsasuoritus
-  with PreIBMuidenLukioOpintojenOsasuoritus2019
+) extends SdgPreIBLukioOpintojenOsasuoritus
+  with SdgPreIBMuidenLukioOpintojenOsasuoritus2019
 
 @Title("Pre IB lukion moduulin suoritus muissa opinnoissa 2019")
 @OnlyWhen("../../tyyppi/koodiarvo", "lukionmuuopinto")
@@ -238,4 +238,4 @@ case class SdgPreIBLukionModuulinSuoritusMuissaOpinnoissa2019(
   suorituskieli: Option[schema.Koodistokoodiviite] = None,
   tyyppi: schema.Koodistokoodiviite,
   tunnustettu: Option[schema.OsaamisenTunnustaminen]
-) extends PreIBMuidenLukioOpintojenOsasuoritus2019
+) extends SdgPreIBMuidenLukioOpintojenOsasuoritus2019

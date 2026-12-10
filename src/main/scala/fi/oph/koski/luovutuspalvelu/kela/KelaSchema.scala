@@ -16,11 +16,11 @@ object KelaSchema {
 }
 
 case class KelaOppija(
-  henkilö: Henkilo,
+  henkilö: KelaHenkilo,
   opiskeluoikeudet: List[KelaOpiskeluoikeus]
 )
 
-case class Henkilo(
+case class KelaHenkilo(
   oid: String,
   hetu: Option[String],
   syntymäaika: Option[LocalDate],
@@ -28,8 +28,8 @@ case class Henkilo(
   sukunimi: String,
   kutsumanimi: String
 )
-object Henkilo {
-  def fromOppijaHenkilö(oppijaHenkilö: OppijaHenkilö) = Henkilo(
+object KelaHenkilo {
+  def fromOppijaHenkilö(oppijaHenkilö: OppijaHenkilö) = KelaHenkilo(
     oid = oppijaHenkilö.oid,
     hetu = oppijaHenkilö.hetu,
     syntymäaika = oppijaHenkilö.syntymäaika,
@@ -43,9 +43,9 @@ trait KelaOpiskeluoikeus {
   def oid: Option[String]
   def versionumero: Option[Int]
   def aikaleima: Option[LocalDateTime]
-  def oppilaitos: Option[Oppilaitos]
-  def koulutustoimija: Option[Koulutustoimija]
-  def sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus]
+  def oppilaitos: Option[KelaOppilaitos]
+  def koulutustoimija: Option[KelaKoulutustoimija]
+  def sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus]
   def arvioituPäättymispäivä: Option[LocalDate]
   def tila: KelaOpiskeluoikeudenTilaTrait
   def suoritukset: List[KelaSuoritus]
@@ -57,9 +57,9 @@ trait KelaOpiskeluoikeus {
   def alkamispäivä: Option[LocalDate] = this.tila.opiskeluoikeusjaksot.headOption.map(_.alku)
   @SyntheticProperty
   def päättymispäivä: Option[LocalDate] = this.tila.opiskeluoikeusjaksot.lastOption.filter(_.opiskeluoikeusPäättynyt).map(_.alku)
-  def organisaatioHistoria: Option[List[OrganisaatioHistoria]]
+  def organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]]
   @Deprecated("Ei palauteta Kela-API:ssa. Kenttä on näkyvissä skeemassa vain teknisistä syistä.")
-  def organisaatiohistoria: Option[List[OrganisaatioHistoria]]
+  def organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]]
 
   def withCleanedData: KelaOpiskeluoikeus = this.withOrganisaatiohistoria.withHyväksyntämerkinnälläKorvattuArvosana
 
@@ -67,9 +67,9 @@ trait KelaOpiskeluoikeus {
   protected def withHyväksyntämerkinnälläKorvattuArvosana: KelaOpiskeluoikeus
 }
 
-case class SisältäväOpiskeluoikeus(
+case class KelaSisältäväOpiskeluoikeus(
   oid: String,
-  oppilaitos: Oppilaitos
+  oppilaitos: KelaOppilaitos
 )
 
 case class KelaOpiskeluoikeudenTila(
@@ -101,35 +101,35 @@ trait KelaOpiskeluoikeusjaksoTrait {
   def opiskeluoikeusPäättynyt = schema.Opiskeluoikeus.OpiskeluoikeudenPäättymistila.koski(tila.koodiarvo)
 }
 
-case class OrganisaatioHistoria(
+case class KelaOrganisaatioHistoria(
   muutospäivä: LocalDate,
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija]
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija]
 )
 
 trait KelaOpiskeluoikeudenLisätiedot
 
 trait KelaSuoritus{
-  def osasuoritukset: Option[List[Osasuoritus]]
-  def koulutusmoduuli: SuorituksenKoulutusmoduuli
+  def osasuoritukset: Option[List[KelaOsasuoritus]]
+  def koulutusmoduuli: KelaSuorituksenKoulutusmoduuli
   @Discriminator
   def tyyppi: schema.Koodistokoodiviite
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaSuoritus
 }
 
-trait Osasuoritus{
+trait KelaOsasuoritus{
   @Discriminator
   def tyyppi: schema.Koodistokoodiviite
-  def withHyväksyntämerkinnälläKorvattuArvosana: Osasuoritus
+  def withHyväksyntämerkinnälläKorvattuArvosana: KelaOsasuoritus
 }
 
-trait YksilöllistettyOppimäärä {
+trait KelaYksilöllistettyOppimäärä {
   def yksilöllistettyOppimäärä: Option[Boolean]
 }
 
-trait SuorituksenKoulutusmoduuli
+trait KelaSuorituksenKoulutusmoduuli
 
-trait OsasuorituksenKoulutusmoduuli
+trait KelaOsasuorituksenKoulutusmoduuli
 
 case class KelaKoodistokoodiviite(
   koodiarvo: String,
@@ -155,34 +155,34 @@ case class KelaPaikallinenKoodiviite(
   koodistoUri: Option[String],
 )
 
-case class Ulkomaanjakso(
+case class KelaUlkomaanjakso(
   alku: LocalDate,
   loppu: Option[LocalDate],
   maa: Option[KelaKoodistokoodiviite],
   kuvaus: Option[schema.LocalizedString]
 )
 
-case class OsaamisenTunnustaminen(selite: schema.LocalizedString, rahoituksenPiirissä: Boolean)
+case class KelaOsaamisenTunnustaminen(selite: schema.LocalizedString, rahoituksenPiirissä: Boolean)
 
-case class Vahvistus(päivä: LocalDate)
+case class KelaVahvistus(päivä: LocalDate)
 
-trait SisältääHyväksyntämerkinnälläKorvatunArvosanan {
+trait KelaSisältääHyväksyntämerkinnälläKorvatunArvosanan {
   @Deprecated("Ei palauteta Kela-API:ssa. Kenttä on näkyvissä skeemassa vain teknisistä syistä.")
   def arvosana: Option[schema.Koodistokoodiviite]
   def hyväksytty: Option[Boolean]
-  def withHyväksyntämerkinnälläKorvattuArvosana: SisältääHyväksyntämerkinnälläKorvatunArvosanan
+  def withHyväksyntämerkinnälläKorvattuArvosana: KelaSisältääHyväksyntämerkinnälläKorvatunArvosanan
 }
 
 @Title("Osasuorituksen arviointi")
-trait OsasuorituksenArviointi extends SisältääHyväksyntämerkinnälläKorvatunArvosanan {
-  def withHyväksyntämerkinnälläKorvattuArvosana: OsasuorituksenArviointi
+trait KelaOsasuorituksenArviointi extends KelaSisältääHyväksyntämerkinnälläKorvatunArvosanan {
+  def withHyväksyntämerkinnälläKorvattuArvosana: KelaOsasuorituksenArviointi
 }
 
 case class KelaYleissivistävänKoulutuksenArviointi(
   arvosana: Option[schema.Koodistokoodiviite],
   hyväksytty: Option[Boolean],
   päivä: Option[LocalDate]
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaYleissivistävänKoulutuksenArviointi = copy(
     arvosana = None,
     hyväksytty = arvosana.map(schema.YleissivistävänKoulutuksenArviointi.hyväksytty)
@@ -194,28 +194,28 @@ case class KelaOmanÄidinkielenOpinnot(
   arviointipäivä: Option[LocalDate],
   laajuus: Option[KelaLaajuus],
   hyväksytty: Option[Boolean],
-) extends SisältääHyväksyntämerkinnälläKorvatunArvosanan {
+) extends KelaSisältääHyväksyntämerkinnälläKorvatunArvosanan {
   override def withHyväksyntämerkinnälläKorvattuArvosana: KelaOmanÄidinkielenOpinnot = copy(
     arvosana = None,
     hyväksytty = arvosana.map(schema.YleissivistävänKoulutuksenArviointi.hyväksytty)
   )
 }
 
-case class Oppilaitos(
+case class KelaOppilaitos(
   oid: String,
   oppilaitosnumero: Option[KelaKoodistokoodiviite],
   nimi: Option[schema.LocalizedString],
   kotipaikka: Option[KelaKoodistokoodiviite]
 )
 
-case class Koulutustoimija(
+case class KelaKoulutustoimija(
   oid: String,
   nimi: Option[schema.LocalizedString],
   yTunnus: Option[String],
   kotipaikka: Option[KelaKoodistokoodiviite]
 )
 
-case class Toimipiste(
+case class KelaToimipiste(
   oid: String,
   nimi: Option[schema.LocalizedString],
   kotipaikka: Option[KelaKoodistokoodiviite]

@@ -59,12 +59,12 @@ trait YtlOpiskeluoikeus {
   def tyyppi: schema.Koodistokoodiviite
   def oid: Option[String]
   def aikaleima: Option[LocalDateTime]
-  def oppilaitos: Option[Oppilaitos]
-  def koulutustoimija: Option[Koulutustoimija]
-  def tila: OpiskeluoikeudenTila
+  def oppilaitos: Option[YtlOppilaitos]
+  def koulutustoimija: Option[YtlKoulutustoimija]
+  def tila: YtlOpiskeluoikeudenTila
   def suoritukset: List[YtlGenericSuoritus]
-  def lisätiedot: Option[OpiskeluoikeudenLisätiedot]
-  def organisaatiohistoria: Option[List[OrganisaatioHistoria]]
+  def lisätiedot: Option[YtlOpiskeluoikeudenLisätiedot]
+  def organisaatiohistoria: Option[List[YtlOrganisaatioHistoria]]
   def alkamispäivä: Option[LocalDate]
   def päättymispäivä: Option[LocalDate]
 
@@ -80,8 +80,8 @@ trait YtlOpiskeluoikeus {
     this.organisaatiohistoria.map(_.map(_.oppilaitos.map(_.oid))).toSeq.flatten.flatten
 }
 
-trait LaajatSuoritustiedotSisältäväYtlOpiskeluoikeus extends YtlOpiskeluoikeus {
-  def suoritukset: List[SuoritusLaajatTiedot]
+trait YtlLaajatSuoritustiedotSisältäväOpiskeluoikeus extends YtlOpiskeluoikeus {
+  def suoritukset: List[YtlSuoritusLaajatTiedot]
 
   override def kaikkiMahdollisetOppilaitosOiditRakenteessa: Seq[String] =
     super.kaikkiMahdollisetOppilaitosOiditRakenteessa ++ suoritustenToimipisteet ++ suoritustenVahvistustenOrganisaatiot
@@ -102,31 +102,31 @@ trait YtlGenericSuoritus {
   def tyyppi: schema.Koodistokoodiviite
 }
 
-trait SuoritusLaajatTiedot extends YtlGenericSuoritus {
-  def koulutusmoduuli: SuorituksenKoulutusmoduuli
+trait YtlSuoritusLaajatTiedot extends YtlGenericSuoritus {
+  def koulutusmoduuli: YtlSuorituksenKoulutusmoduuli
   def toimipiste: Option[YtlOrganisaatioWithOid]
-  def vahvistus: Option[Vahvistus]
+  def vahvistus: Option[YtlVahvistus]
   @KoodistoUri("kieli")
   def suorituskieli: schema.Koodistokoodiviite
 }
 
-trait SuorituksenKoulutusmoduuli {
+trait YtlSuorituksenKoulutusmoduuli {
   @Discriminator
   def tunniste: schema.Koodistokoodiviite
 }
 
 @Title("Lukion opiskeluoikeus")
-case class YTLLukionOpiskeluoikeus(
+case class YtlLukionOpiskeluoikeus(
   oid: Option[String],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  tila: OpiskeluoikeudenTila,
-  suoritukset: List[LukionSuoritus],
-  lisätiedot: Option[OpiskeluoikeudenLisätiedot],
+  oppilaitos: Option[YtlOppilaitos],
+  koulutustoimija: Option[YtlKoulutustoimija],
+  tila: YtlOpiskeluoikeudenTila,
+  suoritukset: List[YtlLukionSuoritus],
+  lisätiedot: Option[YtlOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo("lukiokoulutus")
   tyyppi: schema.Koodistokoodiviite,
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[YtlOrganisaatioHistoria]],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
   oppimääräSuoritettu: Option[Boolean]
@@ -145,7 +145,7 @@ case class YTLLukionOpiskeluoikeus(
 }
 
 @Title("Lukion suoritus")
-case class LukionSuoritus(
+case class YtlLukionSuoritus(
   @KoodistoKoodiarvo("lukionoppiaineenoppimaara")
   @KoodistoKoodiarvo("lukionaineopinnot")
   @KoodistoKoodiarvo("lukionoppimaara")
@@ -156,17 +156,17 @@ case class LukionSuoritus(
 case class YtlAmmatillinenOpiskeluoikeus(
   oid: Option[String],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  tila: OpiskeluoikeudenTila,
-  suoritukset: List[AmmatillinenSuoritus],
-  lisätiedot: Option[OpiskeluoikeudenLisätiedot],
+  oppilaitos: Option[YtlOppilaitos],
+  koulutustoimija: Option[YtlKoulutustoimija],
+  tila: YtlOpiskeluoikeudenTila,
+  suoritukset: List[YtlAmmatillinenSuoritus],
+  lisätiedot: Option[YtlOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo("ammatillinenkoulutus")
   tyyppi: schema.Koodistokoodiviite,
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[YtlOrganisaatioHistoria]],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
-) extends LaajatSuoritustiedotSisältäväYtlOpiskeluoikeus {
+) extends YtlLaajatSuoritustiedotSisältäväOpiskeluoikeus {
   def siivoaTiedot(poistaOrganisaatiotiedot: Boolean = false): Option[YtlOpiskeluoikeus] = {
     (suoritukset.isEmpty, poistaOrganisaatiotiedot) match {
       case (true, _) => None
@@ -185,39 +185,39 @@ case class YtlAmmatillinenOpiskeluoikeus(
 }
 
 @Title("Ammatillinen suoritus")
-case class AmmatillinenSuoritus(
+case class YtlAmmatillinenSuoritus(
   @KoodistoKoodiarvo("ammatillinentutkinto")
   tyyppi: schema.Koodistokoodiviite,
-  koulutusmoduuli: AmmatillinenTutkintoKoulutus,
+  koulutusmoduuli: YtlAmmatillinenTutkintoKoulutus,
   toimipiste: Option[YtlOrganisaatioWithOid],
-  vahvistus: Option[Vahvistus],
+  vahvistus: Option[YtlVahvistus],
   suorituskieli: schema.Koodistokoodiviite
-) extends SuoritusLaajatTiedot
+) extends YtlSuoritusLaajatTiedot
 
-case class AmmatillinenTutkintoKoulutus(
+case class YtlAmmatillinenTutkintoKoulutus(
   @KoodistoUri("koulutus")
   tunniste: schema.Koodistokoodiviite,
   perusteenDiaarinumero: Option[String],
   perusteenNimi: Option[schema.LocalizedString],
   @KoodistoUri("koulutustyyppi")
   koulutustyyppi: Option[schema.Koodistokoodiviite]
-) extends SuorituksenKoulutusmoduuli
+) extends YtlSuorituksenKoulutusmoduuli
 
 @Title("IB-tutkinnon opiskeluoikeus")
 case class YtlIBOpiskeluoikeus(
   oid: Option[String],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  tila: OpiskeluoikeudenTila,
-  suoritukset: List[IBSuoritus],
-  lisätiedot: Option[OpiskeluoikeudenLisätiedot],
+  oppilaitos: Option[YtlOppilaitos],
+  koulutustoimija: Option[YtlKoulutustoimija],
+  tila: YtlOpiskeluoikeudenTila,
+  suoritukset: List[YtlIBSuoritus],
+  lisätiedot: Option[YtlOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo("ibtutkinto")
   tyyppi: schema.Koodistokoodiviite,
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[YtlOrganisaatioHistoria]],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
-) extends LaajatSuoritustiedotSisältäväYtlOpiskeluoikeus {
+) extends YtlLaajatSuoritustiedotSisältäväOpiskeluoikeus {
   def siivoaTiedot(poistaOrganisaatiotiedot: Boolean = false): Option[YtlOpiskeluoikeus] = {
     (suoritukset.isEmpty, poistaOrganisaatiotiedot) match {
       case (true, _) => None
@@ -236,38 +236,38 @@ case class YtlIBOpiskeluoikeus(
 }
 
 @Title("IB-suoritus")
-case class IBSuoritus(
+case class YtlIBSuoritus(
   @KoodistoKoodiarvo("ibtutkinto")
   tyyppi: schema.Koodistokoodiviite,
-  koulutusmoduuli: IBTutkinto,
+  koulutusmoduuli: YtlIBTutkinto,
   toimipiste: Option[YtlOrganisaatioWithOid],
-  vahvistus: Option[Vahvistus],
+  vahvistus: Option[YtlVahvistus],
   suorituskieli: schema.Koodistokoodiviite
-) extends SuoritusLaajatTiedot
+) extends YtlSuoritusLaajatTiedot
 
 @Title("IB-tutkinto")
-case class IBTutkinto(
+case class YtlIBTutkinto(
   @KoodistoUri("koulutus")
   @KoodistoKoodiarvo("301102")
   tunniste: schema.Koodistokoodiviite,
   koulutustyyppi: Option[schema.Koodistokoodiviite]
-) extends SuorituksenKoulutusmoduuli
+) extends YtlSuorituksenKoulutusmoduuli
 
 @Title("International Schoolin opiskeluoikeus")
-case class YTLInternationalSchoolOpiskeluoikeus(
+case class YtlInternationalSchoolOpiskeluoikeus(
   oid: Option[String],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  tila: OpiskeluoikeudenTila,
-  suoritukset: List[InternationalSchoolSuoritus],
-  lisätiedot: Option[OpiskeluoikeudenLisätiedot],
+  oppilaitos: Option[YtlOppilaitos],
+  koulutustoimija: Option[YtlKoulutustoimija],
+  tila: YtlOpiskeluoikeudenTila,
+  suoritukset: List[YtlInternationalSchoolSuoritus],
+  lisätiedot: Option[YtlOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo("internationalschool")
   tyyppi: schema.Koodistokoodiviite,
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[YtlOrganisaatioHistoria]],
   alkamispäivä: Option[LocalDate],
   päättymispäivä: Option[LocalDate],
-) extends LaajatSuoritustiedotSisältäväYtlOpiskeluoikeus {
+) extends YtlLaajatSuoritustiedotSisältäväOpiskeluoikeus {
   def siivoaTiedot(poistaOrganisaatiotiedot: Boolean = false): Option[YtlOpiskeluoikeus] = {
     (suoritukset.isEmpty, poistaOrganisaatiotiedot) match {
       case (true, _) => None
@@ -286,17 +286,17 @@ case class YTLInternationalSchoolOpiskeluoikeus(
 }
 
 @Title("International Schoolin suoritus")
-case class InternationalSchoolSuoritus(
+case class YtlInternationalSchoolSuoritus(
   @KoodistoKoodiarvo("internationalschooldiplomavuosiluokka")
   tyyppi: schema.Koodistokoodiviite,
-  koulutusmoduuli: InternationalSchoolLuokkaAste,
+  koulutusmoduuli: YtlInternationalSchoolLuokkaAste,
   toimipiste: Option[YtlOrganisaatioWithOid],
-  vahvistus: Option[Vahvistus],
+  vahvistus: Option[YtlVahvistus],
   suorituskieli: schema.Koodistokoodiviite
-) extends SuoritusLaajatTiedot
+) extends YtlSuoritusLaajatTiedot
 
 @Title("International Schoolin luokka-aste")
-case class InternationalSchoolLuokkaAste(
+case class YtlInternationalSchoolLuokkaAste(
   @KoodistoUri("internationalschoolluokkaaste")
   @KoodistoKoodiarvo("12")
   tunniste: schema.Koodistokoodiviite,
@@ -304,7 +304,7 @@ case class InternationalSchoolLuokkaAste(
   @KoodistoKoodiarvo("ib")
   @KoodistoKoodiarvo("ish")
   diplomaType: schema.Koodistokoodiviite
-) extends SuorituksenKoulutusmoduuli
+) extends YtlSuorituksenKoulutusmoduuli
 
 trait YtlOrganisaatio
 
@@ -317,13 +317,13 @@ trait YtlOrganisaatioWithOid extends YtlOrganisaatio {
 }
 
 @Title("Organisaatio-OID")
-case class OidOrganisaatio(
+case class YtlOidOrganisaatio(
   oid: String,
   nimi: Option[schema.LocalizedString],
   kotipaikka: Option[schema.Koodistokoodiviite]
 ) extends YtlOrganisaatioWithOid
 
-case class Koulutustoimija(
+case class YtlKoulutustoimija(
   oid: String,
   nimi: Option[schema.LocalizedString],
   @Discriminator
@@ -332,7 +332,7 @@ case class Koulutustoimija(
   kotipaikka: Option[schema.Koodistokoodiviite]
 ) extends YtlOrganisaatioWithOid
 
-case class Oppilaitos(
+case class YtlOppilaitos(
   oid: String,
   @KoodistoUri("oppilaitosnumero")
   @Discriminator
@@ -342,48 +342,48 @@ case class Oppilaitos(
 ) extends YtlOrganisaatioWithOid
 
 @IgnoreInAnyOfDeserialization
-case class Toimipiste(
+case class YtlToimipiste(
   oid: String,
   nimi: Option[schema.LocalizedString],
   kotipaikka: Option[schema.Koodistokoodiviite]
 ) extends YtlOrganisaatioWithOid
 
-case class Yritys(
+case class YtlYritys(
   nimi: schema.LocalizedString,
   @Discriminator
   @Title("Y-tunnus")
   yTunnus: String
 ) extends YtlOrganisaatio
 
-case class Tutkintotoimikunta(
+case class YtlTutkintotoimikunta(
   nimi: schema.LocalizedString,
   @Discriminator
   tutkintotoimikunnanNumero: String
 ) extends YtlOrganisaatio
 
-case class OpiskeluoikeudenTila(
-  opiskeluoikeusjaksot: List[Opiskeluoikeusjakso]
+case class YtlOpiskeluoikeudenTila(
+  opiskeluoikeusjaksot: List[YtlOpiskeluoikeusjakso]
 )
 
-case class Opiskeluoikeusjakso(
+case class YtlOpiskeluoikeusjakso(
   alku: LocalDate,
   @KoodistoUri("koskiopiskeluoikeudentila")
   tila: schema.Koodistokoodiviite
 )
 
-case class Vahvistus(
+case class YtlVahvistus(
   päivä: LocalDate,
   myöntäjäOrganisaatio: Option[YtlOrganisaatio]
 )
 
-case class OpiskeluoikeudenLisätiedot(
+case class YtlOpiskeluoikeudenLisätiedot(
   maksuttomuus: Option[List[schema.Maksuttomuus]],
   oikeuttaMaksuttomuuteenPidennetty: Option[List[schema.OikeuttaMaksuttomuuteenPidennetty]]
 )
 
 @Title("Organisaatiohistoria")
-case class OrganisaatioHistoria(
+case class YtlOrganisaatioHistoria(
   muutospäivä: LocalDate,
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija]
+  oppilaitos: Option[YtlOppilaitos],
+  koulutustoimija: Option[YtlKoulutustoimija]
 )

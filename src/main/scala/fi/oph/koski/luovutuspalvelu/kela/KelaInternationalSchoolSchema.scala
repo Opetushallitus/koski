@@ -12,20 +12,20 @@ case class KelaInternationalSchoolOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
   arvioituPäättymispäivä: Option[LocalDate],
   tila: KelaOpiskeluoikeudenTilaRahoitustiedoilla,
   suoritukset: List[KelaInternationalSchoolPäätasonSuoritus],
   lisätiedot: Option[KelaInternationalSchoolOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.internationalschool.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]]
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]]
 ) extends KelaOpiskeluoikeus {
   override def alkamispäivä: Option[LocalDate] = super.alkamispäivä
   override def päättymispäivä: Option[LocalDate] = super.päättymispäivä
-  override def sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus] = None
+  override def sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus] = None
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaInternationalSchoolOpiskeluoikeus = copy(
     suoritukset = suoritukset.map(_.withHyväksyntämerkinnälläKorvattuArvosana)
   )
@@ -36,7 +36,7 @@ case class KelaInternationalSchoolOpiskeluoikeus(
 }
 
 case class KelaInternationalSchoolOpiskeluoikeudenLisätiedot(
-  ulkomaanjaksot: Option[List[Ulkomaanjakso]],
+  ulkomaanjaksot: Option[List[KelaUlkomaanjakso]],
   maksuttomuus: Option[List[KelaMaksuttomuus]],
   oikeuttaMaksuttomuuteenPidennetty: Option[List[KelaOikeuttaMaksuttomuuteenPidennetty]]
 ) extends KelaOpiskeluoikeudenLisätiedot
@@ -44,8 +44,8 @@ case class KelaInternationalSchoolOpiskeluoikeudenLisätiedot(
 @Title("International school suoritus")
 case class KelaInternationalSchoolPäätasonSuoritus(
   koulutusmoduuli: KelaInternationalSchoolSuorituksenKoulutusmoduuli,
-  toimipiste: Option[Toimipiste],
-  vahvistus: Option[Vahvistus],
+  toimipiste: Option[KelaToimipiste],
+  vahvistus: Option[KelaVahvistus],
   osasuoritukset: Option[List[KelaInternationalSchoolOsasuoritus]],
   tyyppi: schema.Koodistokoodiviite,
   alkamispäivä: Option[LocalDate]
@@ -60,7 +60,7 @@ case class KelaInternationalSchoolOsasuoritus(
   koulutusmoduuli: KelaInternationalSchoolOsasuorituksenKoulutusmoduuli,
   arviointi: Option[List[KelaInternationalSchoolOsasuorituksenArvionti]],
   tyyppi: schema.Koodistokoodiviite,
-) extends Osasuoritus {
+) extends KelaOsasuoritus {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaInternationalSchoolOsasuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
@@ -70,7 +70,7 @@ case class KelaInternationalSchoolOsasuorituksenArvionti(
   arvosana: Option[schema.Koodistokoodiviite],
   hyväksytty: Option[Boolean],
   päivä: Option[LocalDate]
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaInternationalSchoolOsasuorituksenArvionti = copy(
     arvosana = None,
     hyväksytty = arvosana.map(schema.InternationalSchoolArviointi.hyväksytty)
@@ -80,10 +80,10 @@ case class KelaInternationalSchoolOsasuorituksenArvionti(
 case class KelaInternationalSchoolSuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   diplomaType: Option[KelaKoodistokoodiviite],
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 case class KelaInternationalSchoolOsasuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   kieli: Option[KelaKoodistokoodiviite],
   taso: Option[KelaKoodistokoodiviite],
-) extends OsasuorituksenKoulutusmoduuli
+) extends KelaOsasuorituksenKoulutusmoduuli

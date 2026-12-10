@@ -11,15 +11,15 @@ case class KelaEBOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
   arvioituPäättymispäivä: Option[LocalDate],
   tila: KelaOpiskeluoikeudenTila,
   suoritukset: List[KelaEBTutkinnonSuoritus],
   @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.ebtutkinto.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]],
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]],
 ) extends KelaOpiskeluoikeus {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaEBOpiskeluoikeus = copy(suoritukset = suoritukset.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
 
@@ -28,15 +28,15 @@ case class KelaEBOpiskeluoikeus(
     organisaatiohistoria = None
   )
 
-  override def sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus] = None
+  override def sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus] = None
   override def lisätiedot: Option[KelaOpiskeluoikeudenLisätiedot] = None
 }
 
 @Title("EB-tutkinnon suoritus")
 case class KelaEBTutkinnonSuoritus(
   koulutusmoduuli: KelaEBTutkinto,
-  toimipiste: Toimipiste,
-  vahvistus: Option[Vahvistus],
+  toimipiste: KelaToimipiste,
+  vahvistus: Option[KelaVahvistus],
   tyyppi: schema.Koodistokoodiviite,
   override val osasuoritukset: Option[List[KelaEBTutkinnonOsasuoritus]]
 ) extends KelaSuoritus {
@@ -50,7 +50,7 @@ case class KelaEBTutkinnonOsasuoritus(
   koulutusmoduuli: KelaESHSecondaryGradeOppiaine,
   tyyppi: schema.Koodistokoodiviite,
   osasuoritukset: Option[List[KelaEBOppiaineenAlaosasuoritus]]
-) extends Osasuoritus {
+) extends KelaOsasuoritus {
   override def withHyväksyntämerkinnälläKorvattuArvosana: KelaEBTutkinnonOsasuoritus = copy(osasuoritukset = osasuoritukset.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana)))
 }
 
@@ -60,7 +60,7 @@ case class KelaEBOppiaineenAlaosasuoritus(
   koulutusmoduuli: KelaEBOppiaineKomponentti,
   arviointi: Option[List[KelaEBArviointi]],
   tyyppi: schema.Koodistokoodiviite
-) extends Osasuoritus {
+) extends KelaOsasuoritus {
   override def withHyväksyntämerkinnälläKorvattuArvosana: KelaEBOppiaineenAlaosasuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
@@ -76,7 +76,7 @@ case class KelaEBArviointi(
   arvosana: Option[schema.Koodistokoodiviite],
   päivä: Option[LocalDate],
   hyväksytty: Option[Boolean]
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   override def withHyväksyntämerkinnälläKorvattuArvosana: KelaEBArviointi = copy(
     arvosana = None,
     hyväksytty = arvosana.map(schema.EuropeanSchoolOfHelsinkiArviointi.hyväksytty)
@@ -88,4 +88,4 @@ case class KelaEBTutkinto(
   tunniste: KelaKoodistokoodiviite,
   koulutustyyppi: Option[KelaKoodistokoodiviite],
   curriculum: KelaKoodistokoodiviite
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli

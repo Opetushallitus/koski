@@ -40,19 +40,19 @@ case class MigriAikuistenPerusopetuksenSuoritus(
 
 case class MigriAikuistenPerusopetuksenSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriSuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   kieli: Option[Koodistokoodiviite],
   pakollinen: Option[Boolean],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriAikuistenPerusopetuksenOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriAikuistenPerusopetuksenOsasuoritus(
   koulutusmoduuli: MigriAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli,

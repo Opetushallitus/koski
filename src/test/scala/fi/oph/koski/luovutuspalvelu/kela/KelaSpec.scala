@@ -361,8 +361,8 @@ class KelaSpec
         oppija.opiskeluoikeudet.head.suoritukset.length.shouldBe(1)
         val suoritus = oppija.opiskeluoikeudet.head.suoritukset.head.asInstanceOf[KelaAmmatillinenPäätasonSuoritus]
         suoritus.osaamisenHankkimistavat.map(oht => oht.length).shouldBe(Some(2))
-        suoritus.osaamisenHankkimistavat.map(oht => oht.last.osaamisenHankkimistapa.isInstanceOf[OppisopimuksellinenOsaamisenHankkimistapa]).shouldBe(Some(true))
-        val hankkimistapa = suoritus.osaamisenHankkimistavat.map(oht => oht.last.osaamisenHankkimistapa.asInstanceOf[OppisopimuksellinenOsaamisenHankkimistapa])
+        suoritus.osaamisenHankkimistavat.map(oht => oht.last.osaamisenHankkimistapa.isInstanceOf[KelaOppisopimuksellinenOsaamisenHankkimistapa]).shouldBe(Some(true))
+        val hankkimistapa = suoritus.osaamisenHankkimistavat.map(oht => oht.last.osaamisenHankkimistapa.asInstanceOf[KelaOppisopimuksellinenOsaamisenHankkimistapa])
         hankkimistapa.get.oppisopimus.oppisopimuksenPurkaminen.exists(_.päivä.equals(LocalDate.of(2013, 3, 20))).shouldBe(true)
 
         suoritus.koulutussopimukset.get.head.työssäoppimispaikanYTunnus shouldBe Some("1572860-0")
@@ -705,7 +705,7 @@ class KelaSpec
           verifyResponseStatusOk()
           val opiskeluoikeudet = JsonSerializer.parse[KelaOppija](body).opiskeluoikeudet
           val osasuoritukset = opiskeluoikeudet.flatMap(_.suoritukset.flatMap(_.osasuoritukset)).flatten.flatMap {
-            case os: YksilöllistettyOppimäärä => Some(os)
+            case os: KelaYksilöllistettyOppimäärä => Some(os)
             case _ => None
           }
           osasuoritukset.exists(_.yksilöllistettyOppimäärä.isDefined) shouldBe(yksilöllistettyOppimääräShouldShow)
@@ -853,7 +853,7 @@ class KelaSpec
 
         val masterOppija = KoskiSpecificMockOppijat.master
 
-        val expectedHenkilo = Henkilo(
+        val expectedHenkilo = KelaHenkilo(
           oid = masterOppija.oid,
           hetu = masterOppija.hetu,
           syntymäaika = masterOppija.syntymäaika,

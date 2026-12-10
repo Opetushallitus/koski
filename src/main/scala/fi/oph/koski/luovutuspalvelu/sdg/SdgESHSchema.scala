@@ -34,7 +34,7 @@ case class SdgSecondaryLowerVuosiluokanSuoritus(
   tyyppi: schema.Koodistokoodiviite,
   osasuoritukset: Option[List[SdgSecondaryLowerOppiaineenSuoritus]] = None
 ) extends SdgEuropeanSchoolOfHelsinkiPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgSecondaryLowerVuosiluokanSuoritus =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgSecondaryLowerVuosiluokanSuoritus =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgSecondaryLowerOppiaineenSuoritus => s
@@ -52,7 +52,7 @@ case class SdgSecondaryUpperVuosiluokanSuoritus(
   tyyppi: schema.Koodistokoodiviite,
   osasuoritukset: Option[List[SdgSecondaryUpperOppiaineenSuoritus]] = None
 ) extends SdgEuropeanSchoolOfHelsinkiPäätasonSuoritus {
-  override def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgSecondaryUpperVuosiluokanSuoritus =
+  override def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgSecondaryUpperVuosiluokanSuoritus =
     this.copy(
       osasuoritukset = os.map(_.collect{
         case s: SdgSecondaryUpperOppiaineenSuoritus => s
@@ -68,9 +68,9 @@ case class SdgSecondaryLowerOppiaineenSuoritus(
   @KoodistoKoodiarvo("europeanschoolofhelsinkiosasuoritussecondarylower")
   tyyppi: schema.Koodistokoodiviite,
   suorituskieli: schema.Koodistokoodiviite
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
-trait SdgSecondaryUpperOppiaineenSuoritus extends Osasuoritus
+trait SdgSecondaryUpperOppiaineenSuoritus extends SdgOsasuoritus
 
 @Title("Secondary upper oppiaineen suoritus S6")
 @OnlyWhen("../../koulutusmoduuli/tunniste/koodiarvo", "S6")
@@ -108,7 +108,7 @@ case class SdgS7OppiaineenAlaosasuoritus(
   arviointi: Option[List[SdgSecondaryS7PreliminaryMarkArviointi]] = None,
   @KoodistoKoodiarvo("europeanschoolofhelsinkialaosasuorituss7")
   tyyppi: schema.Koodistokoodiviite
-) extends Osasuoritus
+) extends SdgOsasuoritus
 
 @Title("Secondary S7 preliminary mark arviointi")
 case class SdgSecondaryS7PreliminaryMarkArviointi(

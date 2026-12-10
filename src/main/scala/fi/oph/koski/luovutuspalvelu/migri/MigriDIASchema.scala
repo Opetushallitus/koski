@@ -38,18 +38,18 @@ case class MigriDIASuoritus(
 
 case class MigriDIASuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriSuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriDIAOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   kieli: Option[Koodistokoodiviite],
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriDIAOsasuorituksenOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   laajuus: Option[Laajuus],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriDIAOsasuoritus(
   koulutusmoduuli: MigriDIAOsasuorituksenKoulutusmoduuli,

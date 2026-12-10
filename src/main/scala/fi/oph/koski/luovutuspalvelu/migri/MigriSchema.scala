@@ -89,7 +89,7 @@ trait MigriSuorituksenKoulutusmoduuli {
 }
 
 // Kosken koulutusmoduulin nimi lasketaan tunnisteesta eikä sitä tallenneta; Migri saa sen silti.
-trait NimiTunnisteesta {
+trait MigriNimiTunnisteesta {
   def tunniste: MigriKoodiviite
   @SyntheticProperty
   def nimi: LocalizedString = tunniste.nimiTaiKoodiarvo

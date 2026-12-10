@@ -64,7 +64,7 @@ trait SdgOpiskeluoikeus {
   @Discriminator
   def tyyppi: schema.Koodistokoodiviite
 
-  def tila: GenericOpiskeluoikeudenTila
+  def tila: SdgGenericOpiskeluoikeudenTila
 
   @SyntheticProperty
   def alkamispäivä: Option[LocalDate] = schema.Opiskeluoikeus.alkamispäivä(this.tyyppi.koodiarvo, this.tila.opiskeluoikeusjaksot.map(_.alku))
@@ -75,11 +75,11 @@ trait SdgOpiskeluoikeus {
   def withSuoritukset(suoritukset: List[SdgSuoritus]): SdgOpiskeluoikeus
 }
 
-trait GenericOpiskeluoikeudenTila {
-  def opiskeluoikeusjaksot: List[GenericOpiskeluoikeusjakso]
+trait SdgGenericOpiskeluoikeudenTila {
+  def opiskeluoikeusjaksot: List[SdgGenericOpiskeluoikeusjakso]
 }
 
-trait GenericOpiskeluoikeusjakso {
+trait SdgGenericOpiskeluoikeusjakso {
   def alku: LocalDate
   def tila: schema.Koodistokoodiviite
 }
@@ -89,12 +89,12 @@ case class SdgOpiskeluoikeusjakso(
   alku: LocalDate,
   @KoodistoUri("koskiopiskeluoikeudentila")
   tila: schema.Koodistokoodiviite
-) extends GenericOpiskeluoikeusjakso
+) extends SdgGenericOpiskeluoikeusjakso
 
 @Title("Opiskeluoikeuden tila")
 case class SdgOpiskeluoikeudenTila(
   opiskeluoikeusjaksot: List[SdgOpiskeluoikeusjakso]
-) extends GenericOpiskeluoikeudenTila
+) extends SdgGenericOpiskeluoikeudenTila
 
 trait SdgSuoritus {
   def koulutusmoduuli: schema.Koulutusmoduuli
@@ -106,17 +106,17 @@ trait SdgSuoritus {
 
   def toimipiste: Option[SdgToimipiste]
 
-  def osasuoritukset: Option[List[Osasuoritus]]
+  def osasuoritukset: Option[List[SdgOsasuoritus]]
 
-  def withOsasuoritukset(os: Option[List[Osasuoritus]]): SdgSuoritus
+  def withOsasuoritukset(os: Option[List[SdgOsasuoritus]]): SdgSuoritus
 }
 
-trait Osasuoritus
+trait SdgOsasuoritus
 
 @Title("Opiskeluoikeuden lisätiedot")
 trait SdgOpiskeluoikeudenLisätiedot
 
-trait SuorituksenKoulutusmoduuli {
+trait SdgSuorituksenKoulutusmoduuli {
   def tunniste: schema.Koodistokoodiviite
 }
 
@@ -130,7 +130,7 @@ case class SdgToimipiste(
   kotipaikka: Option[schema.Koodistokoodiviite] = None
 )
 
-trait WithTunnustettuBoolean {
+trait SdgWithTunnustettuBoolean {
   @SkipSerialization
   def tunnustettu: Option[schema.OsaamisenTunnustaminen]
 

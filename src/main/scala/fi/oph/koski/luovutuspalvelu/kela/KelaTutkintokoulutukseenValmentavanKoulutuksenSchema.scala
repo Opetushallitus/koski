@@ -14,17 +14,17 @@ case class KelaTutkintokoulutukseenValmentavanOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
+  sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus],
   arvioituPäättymispäivä: Option[LocalDate],
   tila: KelaOpiskeluoikeudenTilaRahoitustiedoilla,
   suoritukset: List[KelaTuvaPäätasonSuoritus],
   lisätiedot: Option[KelaTuvaOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.tuva.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]],
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]],
   järjestämislupa: KelaKoodistokoodiviite
 ) extends KelaOpiskeluoikeus {
   override def alkamispäivä: Option[LocalDate] = super.alkamispäivä
@@ -53,7 +53,7 @@ case class KelaTuvaOpiskeluoikeudenLisätiedot(
   erityisenTuenPäätökset: Option[List[KelaErityisenTuenPäätösTuva]],
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   vaativanErityisenTuenErityinenTehtävä: Option[List[KelaAikajakso]],
-  ulkomaanjaksot: Option[List[Ulkomaanjakso]],
+  ulkomaanjaksot: Option[List[KelaUlkomaanjakso]],
   osaAikaisuusjaksot: Option[List[KelaOsaAikaisuusJakso]],
   @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   vankilaopetuksessa: Option[List[KelaAikajakso]],
@@ -65,10 +65,10 @@ case class KelaTuvaOpiskeluoikeudenLisätiedot(
 
 @Title("Tutkintokoulutukseen valmentavan koulutuksen suoritus")
 case class KelaTuvaPäätasonSuoritus(
-  toimipiste: Toimipiste,
+  toimipiste: KelaToimipiste,
   tyyppi: schema.Koodistokoodiviite,
   koulutusmoduuli: KelaTuvaSuorituksenKoulutusmoduuli,
-  vahvistus: Option[Vahvistus],
+  vahvistus: Option[KelaVahvistus],
   override val osasuoritukset: Option[List[KelaTuvaOsasuoritus]],
 ) extends KelaSuoritus {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaTuvaPäätasonSuoritus = copy(
@@ -82,8 +82,8 @@ case class KelaTuvaOsasuoritus(
   arviointi: Option[List[KelaTuvaOsasuorituksenArvionti]],
   osasuoritukset: Option[List[KelaTuvaOsasuoritus]],
   tyyppi: schema.Koodistokoodiviite,
-  tunnustettu: Option[OsaamisenTunnustaminen],
-) extends Osasuoritus {
+  tunnustettu: Option[KelaOsaamisenTunnustaminen],
+) extends KelaOsasuoritus {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaTuvaOsasuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana)),
     osasuoritukset = osasuoritukset.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
@@ -94,7 +94,7 @@ case class KelaTuvaOsasuorituksenArvionti(
   arvosana: Option[schema.Koodistokoodiviite],
   hyväksytty: Option[Boolean],
   päivä: Option[LocalDate]
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaTuvaOsasuorituksenArvionti = copy(
     arvosana = None,
     hyväksytty = arvosana.map(
@@ -108,9 +108,9 @@ case class KelaTuvaSuorituksenKoulutusmoduuli(
   laajuus: Option[KelaLaajuus],
   perusteenDiaarinumero: Option[String],
   koulutustyyppi: Option[KelaKoodistokoodiviite],
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 case class KelaTuvaOsasuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   laajuus: Option[KelaLaajuus],
-) extends OsasuorituksenKoulutusmoduuli
+) extends KelaOsasuorituksenKoulutusmoduuli
