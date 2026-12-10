@@ -250,5 +250,33 @@
     "koodiUri": "omadataoauth2scope_opiskeluoikeudetsuoritetuttutkinnot",
     "versio": 1,
     "koodiArvo": "opiskeluoikeudet_suoritetut_tutkinnot"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "HSL:n opiskelijalippujen myöntämiseen tarvittavat opiskeluoikeustiedot",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Studierättsuppgifter som HRT behöver för att bevilja studerandebiljetter",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Study right data HSL needs to grant student tickets",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "omadataoauth2scope_opiskeluoikeudethsl",
+    "versio": 1,
+    "koodiArvo": "opiskeluoikeudet_hsl"
   }
 ]
