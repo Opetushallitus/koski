@@ -1,12 +1,12 @@
-package fi.oph.koski.luovutuspalvelu.hsl.opiskeluoikeus
+package fi.oph.koski.luovutuspalvelu.hsl
 
-import fi.oph.koski.schema.{Koodistokoodiviite, LukionOpiskeluoikeus, Oppilaitos, SisältäväOpiskeluoikeus}
+import fi.oph.koski.schema.{InternationalSchoolOpiskeluoikeus, Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus}
 import fi.oph.scalaschema.annotation.Title
 
 import java.time.{LocalDate, LocalDateTime}
 
-@Title("Lukion opiskeluoikeus")
-case class HslLukionOpiskeluoikeus(
+@Title("International School opiskeluoikeus")
+case class HslInternationalSchoolOpiskeluoikeus(
   tyyppi: Koodistokoodiviite,
   oid: String,
   oppilaitos: Option[Oppilaitos],
@@ -18,25 +18,23 @@ case class HslLukionOpiskeluoikeus(
   alkamispäivä: Option[LocalDate],
   versionumero: Option[Int],
   päättymispäivä: Option[LocalDate],
-  oppimääräSuoritettu: Option[Boolean] = None,
   organisaatiohistoria: Option[List[HslOpiskeluoikeudenOrganisaatiohistoria]],
   sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus]
 ) extends HslOpiskeluoikeus
 
-object HslLukionOpiskeluoikeus {
-  def apply(oo: LukionOpiskeluoikeus): HslLukionOpiskeluoikeus = HslLukionOpiskeluoikeus(
+object HslInternationalSchoolOpiskeluoikeus {
+  def apply(oo: InternationalSchoolOpiskeluoikeus): HslInternationalSchoolOpiskeluoikeus = HslInternationalSchoolOpiskeluoikeus(
     tyyppi = oo.tyyppi,
     oid = oo.oid.getOrElse(""),
     oppilaitos = oo.oppilaitos,
     tila = HslOpiskeluoikeudenTila.apply(oo.tila),
-    suoritukset = oo.suoritukset.map(HslDefaultPäätasonSuoritus.apply),
+    suoritukset = oo.suoritukset.filter { x => List("9", "10", "11").contains(x.koulutusmoduuli.tunniste.koodiarvo) }.map(HslDefaultPäätasonSuoritus.apply),
     lisätiedot = oo.lisätiedot.map(HslDefaultOpiskeluoikeudenLisätiedot.apply),
     arvioituPäättymispäivä = oo.arvioituPäättymispäivä,
     aikaleima = oo.aikaleima,
     alkamispäivä = oo.alkamispäivä,
     versionumero = oo.versionumero,
     päättymispäivä = oo.päättymispäivä,
-    oppimääräSuoritettu = oo.oppimääräSuoritettu,
     organisaatiohistoria = oo.organisaatiohistoria.map(x => x.map(HslOpiskeluoikeudenOrganisaatiohistoria.apply)),
     sisältyyOpiskeluoikeuteen = oo.sisältyyOpiskeluoikeuteen
   )

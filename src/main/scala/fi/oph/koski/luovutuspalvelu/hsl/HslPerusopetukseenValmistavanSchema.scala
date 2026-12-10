@@ -1,18 +1,18 @@
-package fi.oph.koski.luovutuspalvelu.hsl.opiskeluoikeus
+package fi.oph.koski.luovutuspalvelu.hsl
 
-import fi.oph.koski.schema.{EuropeanSchoolOfHelsinkiOpiskeluoikeus, Koodistokoodiviite, Oppilaitos, SisältäväOpiskeluoikeus}
+import fi.oph.koski.schema.{Koodistokoodiviite, Oppilaitos, PerusopetukseenValmistavanOpetuksenOpiskeluoikeus, SisältäväOpiskeluoikeus}
 import fi.oph.scalaschema.annotation.Title
 
 import java.time.{LocalDate, LocalDateTime}
 
-@Title("European School of Helsinki -opiskeluoikeus")
-case class HslEuropeanSchoolOfHelsinkiOpiskeluoikeus(
+@Title("Perusopetukseen valmistavan opetuksen opiskeluoikeus")
+case class HslPerusopetukseenValmistavanOpetuksenOpiskeluoikeus(
   tyyppi: Koodistokoodiviite,
   oid: String,
   oppilaitos: Option[Oppilaitos],
   tila: HslOpiskeluoikeudenTila,
   suoritukset: List[HslDefaultPäätasonSuoritus],
-  lisätiedot: Option[HslDefaultOpiskeluoikeudenLisätiedot],
+  lisätiedot: Option[HslDefaultOpiskeluoikeudenLisätiedot] = None,
   arvioituPäättymispäivä: Option[LocalDate],
   aikaleima: Option[LocalDateTime],
   alkamispäivä: Option[LocalDate],
@@ -22,14 +22,14 @@ case class HslEuropeanSchoolOfHelsinkiOpiskeluoikeus(
   sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus]
 ) extends HslOpiskeluoikeus
 
-object HslEuropeanSchoolOfHelsinkiOpiskeluoikeus {
-  def apply(oo: EuropeanSchoolOfHelsinkiOpiskeluoikeus): HslEuropeanSchoolOfHelsinkiOpiskeluoikeus = HslEuropeanSchoolOfHelsinkiOpiskeluoikeus(
+object HslPerusopetukseenValmistavanOpetuksenOpiskeluoikeus {
+  def apply(oo: PerusopetukseenValmistavanOpetuksenOpiskeluoikeus): HslPerusopetukseenValmistavanOpetuksenOpiskeluoikeus = HslPerusopetukseenValmistavanOpetuksenOpiskeluoikeus(
     tyyppi = oo.tyyppi,
     oid = oo.oid.getOrElse(""),
     oppilaitos = oo.oppilaitos,
     tila = HslOpiskeluoikeudenTila.apply(oo.tila),
-    suoritukset = oo.suoritukset.filter { x => List("S5", "S6", "S7").contains(x.koulutusmoduuli.tunniste.koodiarvo) }.map(HslDefaultPäätasonSuoritus.apply),
-    lisätiedot = oo.lisätiedot.map(HslDefaultOpiskeluoikeudenLisätiedot.apply),
+    suoritukset = oo.suoritukset.map(HslDefaultPäätasonSuoritus.apply),
+    lisätiedot = None,
     arvioituPäättymispäivä = oo.arvioituPäättymispäivä,
     aikaleima = oo.aikaleima,
     alkamispäivä = oo.alkamispäivä,
