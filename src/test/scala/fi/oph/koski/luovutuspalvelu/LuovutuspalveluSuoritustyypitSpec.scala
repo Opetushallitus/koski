@@ -19,7 +19,8 @@ import scala.reflect.runtime.universe.TypeTag
 // sovi. Näin putoavat pois huomaamatta myös Koskeen myöhemmin lisättävät suoritustyypit. Tämä spec ajaa jokaisen
 // dokumentaatioesimerkin kumppanin skeemaan ja vaatii, että pois putoavat suoritukset on lueteltu alla.
 // Polku on opiskeluoikeuden tyyppi ja suoritustyyppien ketju pudonneeseen suoritukseen asti. Kenttä, jota kumppanin
-// skeemassa ei ole lainkaan (esim. YTL:n osasuoritukset), on tietoinen rajaus eikä näy tässä.
+// skeemassa ei ole lainkaan (esim. YTL:n osasuoritukset), on tietoinen rajaus eikä näy tässä. Luettaessa ei
+// suodateta luottamuksellisia tietoja, joten kumppanin skeema yksin rajaa, mitä se saa.
 class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
   private val ammatillisetEiTutkintoonJohtavat = Set(
     "ammatillinenkoulutus:/muuammatillinenkoulutus",
@@ -69,6 +70,8 @@ class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
       "lukiokoulutus:/lukionaineopinnot",
       "lukiokoulutus:/lukionoppiaineenoppimaara",
       "perusopetus:/nuortenperusopetuksenoppiaineenoppimaara",
+      // Luottamuksellinen tieto (@SensitiveData), eikä Migrillä ole siihen oikeutta.
+      "perusopetus:/perusopetuksenoppimaara/perusopetuksentoimintaalue",
     )),
   )
 
