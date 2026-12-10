@@ -1,5 +1,9 @@
 # Koskeen tallennettavien tietojen validaatiosäännöt
 
+## 10.12.2026
+
+- Ahvenanmaan perusopetuksen muiden kuin oppivelvollisten oppimäärän suoritukselta (`ahvenanmaanperusopetuksenoppimaaraaikuiset`) ei vaadita alkamispäivää (päättövaiheen alkua), kun opiskeluoikeuden alkuvaihe (`lisätiedot.alkuvaihe`) on kesken eli sillä ei ole päättymispäivää eikä suoritusta ole vahvistettu. Muuten alkamispäivä vaaditaan kuten ennenkin (ks. 27.8.2026). Alku- ja päättövaihe saavat olla päällekkäin.
+
 ## 7.12.2026
 
 - Ahvenanmaan ammatillisessa koulutuksessa (`ahvenanmaanammatillinenkoulutus`) lukio-opinnoille ei voi merkitä perusteen diaarinumeroa (`perusteenDiaarinumero`). Aiemmin se oli pakollinen kuten manner-Suomessa.

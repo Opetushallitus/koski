@@ -1264,7 +1264,7 @@ class KoskiValidator(
         validateDateOrder(alkamispäivä, ("suoritus.arviointi.päivä", arviointipäivät), KoskiErrorCategory.badRequest.validation.date.arviointiEnnenAlkamispäivää)
           .onSuccess(validateDateOrder(("suoritus.arviointi.päivä", arviointipäivät), ("suoritus.vahvistus.päivä", vahvistuspäivät), KoskiErrorCategory.badRequest.validation.date.vahvistusEnnenArviointia)
             .onSuccess(validateDateOrder(alkamispäivä, ("suoritus.vahvistus.päivä", vahvistuspäivät), KoskiErrorCategory.badRequest.validation.date.vahvistusEnnenAlkamispäivää)))
-        :: validateAlkamispäivä(suoritus)
+        :: validateAlkamispäivä(suoritus, opiskeluoikeus)
         :: validateToimipiste(opiskeluoikeus, suoritus)
         :: validateStatus(suoritus, opiskeluoikeus)
         :: validateArvioinnit(suoritus)
@@ -1414,7 +1414,7 @@ class KoskiValidator(
       luokkaAsteKoodit.distinct.size == luokkaAsteKoodit.size
   }
 
-  private def validateAlkamispäivä(suoritus: Suoritus): HttpStatus = {
+  private def validateAlkamispäivä(suoritus: Suoritus, opiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus): HttpStatus = {
     lazy val virhe = KoskiErrorCategory.badRequest.validation.tila.alkamispäiväPuuttuu("Suoritukselle " + suorituksenTunniste(suoritus) + " ei ole merkitty alkamispäivää")
 
     suoritus match {
@@ -1423,8 +1423,15 @@ class KoskiValidator(
       case s: MYPVuosiluokanSuoritus if s.koulutusmoduuli.tunniste.koodiarvo == "10" => HttpStatus.validate(s.alkamispäivä.isDefined)(virhe)
       case s: EuropeanSchoolOfHelsinkiVuosiluokanSuoritus => HttpStatus.validate(s.alkamispäivä.isDefined)(virhe)
       // Aikuisten oppimäärän suorituksella ei ole vuosiluokkasuorituksia, joten alkamispäivä
-      // on kirjattava sille itselleen (TOR-2587).
-      case s: AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus => HttpStatus.validate(s.alkamispäivä.isDefined)(virhe)
+      // (päättövaiheen alku) kirjataan sille itselleen. Kesken olevan alkuvaiheen aikana
+      // päättövaihe ei ole välttämättä alkanut, joten alkamispäivää ei silloin vaadita ennen
+      // vahvistusta. Alku- ja päättövaihe saavat olla päällekkäin (TOR-2587).
+      case s: AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus =>
+        val alkuvaiheKesken = opiskeluoikeus match {
+          case oo: AhvenanmaanPerusopetuksenOpiskeluoikeus => oo.lisätiedot.flatMap(_.alkuvaihe).exists(_.loppu.isEmpty)
+          case _ => false
+        }
+        HttpStatus.validate(s.alkamispäivä.isDefined || (alkuvaiheKesken && !s.vahvistettu))(virhe)
       case _ => HttpStatus.ok
     }
   }
