@@ -1,7 +1,8 @@
 package fi.oph.koski.luovutuspalvelu.kela
 
+import fi.oph.koski.koskiuser.Rooli
 import fi.oph.koski.schema
-import fi.oph.koski.schema.annotation.KoodistoKoodiarvo
+import fi.oph.koski.schema.annotation.{KoodistoKoodiarvo, SensitiveData}
 import fi.oph.scalaschema.annotation.{Description, Title}
 
 import java.time.{LocalDate, LocalDateTime}
@@ -36,6 +37,7 @@ case class KelaLuvaOpiskeluoikeus(
 }
 
 case class KelaLuvaOpiskeluoikeudenLisätiedot(
+  @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   sisäoppilaitosmainenMajoitus: Option[List[KelaAikajakso]],
   ulkomaanjaksot: Option[List[Ulkomaanjakso]],
   ulkomainenVaihtoopiskelija: Option[Boolean],

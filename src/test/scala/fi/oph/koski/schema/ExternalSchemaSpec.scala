@@ -288,28 +288,8 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
   // luokan vastaava kumppanin luokka on aina puute. Lista saa vain lyhentyä.
   private val luottamuksellisuusPuuttuu: Map[String, Set[String]] = Map(
     "Kela" -> Set(
-      "KelaAikuistenPerusopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
-      "KelaAmmatillisenOpiskeluoikeudenLisätiedot.opiskeluvalmiuksiaTukevatOpinnot: luottamuksellinen Koskessa",
-      "KelaAmmatillisenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
-      "KelaAmmatillisenOpiskeluoikeudenLisätiedot.vankilaopetuksessa: luottamuksellinen Koskessa",
-      "KelaLukionOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
-      "KelaLuvaOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
-      "KelaPerusopetuksenLisäopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
       "KelaPerusopetuksenLisäopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenLisäopetuksenToiminta_AlueenSuoritus",
-      "KelaPerusopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
       "KelaPerusopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenToiminta_AlueenSuoritus",
-      "KelaPerusopetuksenSuoritus.jääLuokalle: luottamuksellinen Koskessa",
-      "KelaTehostetunTuenPäätös.tukimuodot: luottamuksellinen Koskessa",
-      "KelaTuvaOpiskeluoikeudenLisätiedot.koulukoti: luottamuksellinen Koskessa",
-      "KelaTuvaOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
-      "KelaTuvaOpiskeluoikeudenLisätiedot.vankilaopetuksessa: luottamuksellinen Koskessa",
-    ),
-    "Migri" -> Set(
-      "MigriAikuistenPerusopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
-      "MigriAmmatillisenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
-      "MigriKorkeakoulunOpiskeluoikeudenLisätiedot.rahoituslähdeJaksot: luottamuksellinen Koskessa",
-      "MigriLukionOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
-      "MigriPerusopetuksenOpiskeluoikeudenLisätiedot.sisäoppilaitosmainenMajoitus: luottamuksellinen Koskessa",
     ),
   )
 
