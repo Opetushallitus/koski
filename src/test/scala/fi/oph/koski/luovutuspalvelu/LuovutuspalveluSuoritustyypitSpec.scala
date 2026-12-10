@@ -60,16 +60,15 @@ class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
       // Selvitettävä
       "ammatillinenkoulutus:/ammatillinentutkintoosittainen",
     )),
+    // Tietosisällön kuvaus luettelee opiskeluoikeuksittain vain oppimäärän ja tutkinnon suoritukset.
     "Migri" -> (ammatillisetEiTutkintoonJohtavat ++ Set(
-      "internationalschool:/internationalschoolmypvuosiluokka",
-      "internationalschool:/internationalschoolpypvuosiluokka",
-      // Selvitettävä
       "aikuistenperusopetus:/aikuistenperusopetuksenoppimaaranalkuvaihe",
       "aikuistenperusopetus:/perusopetuksenoppiaineenoppimaara",
+      "internationalschool:/internationalschoolmypvuosiluokka",
+      "internationalschool:/internationalschoolpypvuosiluokka",
       "lukiokoulutus:/lukionaineopinnot",
       "lukiokoulutus:/lukionoppiaineenoppimaara",
       "perusopetus:/nuortenperusopetuksenoppiaineenoppimaara",
-      "perusopetus:/perusopetuksenoppimaara/perusopetuksentoimintaalue",
     )),
   )
 
