@@ -6,118 +6,25 @@ import fi.oph.koski.koskiuser.Rooli
 import fi.oph.koski.schema.annotation._
 import fi.oph.scalaschema.annotation._
 
-// Ensimmäinen luonnos Ahvenanmaan perusopetuksen Koski-skeemasta (TOR-2587).
-// Haarautettu NuortenPerusopetus.scala:sta. Kommentit viittaavat eduuni-wikin
-// väritaulukkoon: punainen tausta / yliviivaus = pudotettu manner-Suomen
-// skeemasta; "TODO TOR-2587" -kommentit merkitsevät kenttiä/luokkia, joiden
-// kuuluminen lopulliseen skeemaan on vielä Ahvenanmaan työryhmältä
-// vahvistamatta (persikanväri wiki-taulukossa).
+// Ahvenanmaan perusopetuksen skeema (TOR-2587), haarautettu NuortenPerusopetus.scala:sta
+// tietomalliluonnoksen mukaan: https://wiki.eduuni.fi/spaces/ophPPK/pages/721432495
+// Luonnoksessa poistettaviksi merkityt kentät on pudotettu. Kentät, joita Ahvenanmaan työryhmä ei ole
+// vielä vahvistanut, on merkitty TODO TOR-2587 -kommentein. Päätökset on kirjattu wikisivun alasivulle
+// Päivitykset.
 //
-// ┌─────────────────────────────────────────────────────────────────────────┐
-// │ Avoimet kysymykset asiantuntijoille — priorisoitu blast radiuksen mukaan │
-// └─────────────────────────────────────────────────────────────────────────┘
+// - Manner-Suomen perusopetuksen validoinnit eivät koske tätä skeemaa, koska ne kohdistuvat
+//   manner-Suomen luokkiin. Ahvenanmaan säännöt ovat AhvenanmaanPerusopetuksenValidationissa ja
+//   KoskiValidatorin Ahvenanmaa-haaroissa.
+// - Perusteen diaarinumero on ÅLR2020/9841, mutta opetussuunnitelma ei ole ePerusteissa, joten
+//   ePerusteet-validointia ei tehdä (ks. TutkintoRakenneValidator).
 //
-// ── Rakennekysymykset (ratkaise ensin — vaikuttavat luokkahierarkiaan) ───
+// Avoin kysymys: HenkilövahvistusPaikkakunnalla sallii myöntäjäorganisaatioksi myös
+// tutkintotoimikunnan ja yrityksen, joita wiki ei halua. Rajaus vaatisi Ahvenanmaalle oman
+// vahvistusluokan.
 //
-//  1. Aineopiskeluoikeus (NuortenPerusopetuksenOppiaineenOppimääränSuoritus)
-//     — yliviivattu wikissä; tällä hetkellä pudotettu. Tuleeko myöhemmin?
-//  2. Koodistot — omat vai jaetut?
-//     a) (ratkaistu: jaettu koskiopiskeluoikeudentila, ei peruutettu-tilaa)
-//     b) oppiainekoodisto: oma tarvitaan koska AI puuttuu (vain
-//        svenska / svenska som andraspråk) ja uskonto+livsåskådning
-//        yhdistetty yhdeksi. Koodiston sisältö?
-//     c) arviointiasteikkokoodisto: oma (ruotsinkieliset käännökset
-//        eroavat valtakunnallisista)?
-//  3. (ratkaistu: diaarinumero ÅLR2020/9841, koulutuskoodi 201101,
-//     ePerusteet-validointia ei käytetä koska ops ei ole julkisena)
-//
-// ── Peach-kenttien vahvistus (jokaiselle: kuuluuko skeemaan?) ───────────
-//
-//  4. (ratkaistu: samat 5 toiminta-aluetta kuin manner-Suomessa, mutta
-//     omassa ahvenanmaanperusopetuksentoimintaalue-koodistossa)
-//  5. (ratkaistu: omanÄidinkielenOpinnot, luokkaAste ja
-//     vuosiluokkiinSitoutumatonOpetus pudotettu)
-//  6. (ratkaistu: joustavaPerusopetus, valmistavanLisäopetus,
-//     tavoitekokonaisuuksittainOpiskelu, kielikylpykieli ja rajattuOppimäärä
-//     pudotettu; yksilöllistettyOppimäärä → mukautettuOppimäärä)
-//  7. (ratkaistu: vuosiluokkiinSitoutumatonOpetus pudotettu)
-//  8. (ratkaistu: laajuudet vvt pidetään, ei pakollinen)
-//
-// ── Vastuu ja yhteistyö ("Ansvar och samarbete") ─────────────────────────
-//
-//  9. (ratkaistu: sanallinen, vain arvo G; käyttäytymisenArvio →
-//     vastuuJaYhteistyöArvio)
-// 10. (ratkaistu: kuvaus-kenttä pudotettu)
-//
-// ── Sanallinen arviointi ─────────────────────────────────────────────────
-//
-// 11. Mitkä arvoista G/D/U ovat käytössä? Kaikki vai osa? (kuvaus-kenttä
-//     pudotettu)
-//
-// ── Jaetut tyypit (rajatumpi haarautus?) ────────────────────────────────
-//
-// 12. HenkilövahvistusPaikkakunnalla.myöntäjäOrganisaatio sisältää nyt
-//     Tutkintotoimikunnan ja Yrityksen joita wiki ei halua. Tehdäänkö
-//     Ahvenanmaalle oma vahvistustyyppi (rajattu org-union)?
-// 13. sisältyyOpiskeluoikeuteen — pidetäänkö @Hidden vai pudotetaan
-//     kokonaan (vaatii oman opiskeluoikeus-traitin)?
-//
-// ── Kosmeettinen ────────────────────────────────────────────────────────
-//
-// 14. Oppiaine-luokan nimi: jääkö MuuOppiaine vai Oppiaine /
-//     AhvenanmaanOppiaine?
-//
-// ── Käyttöliittymä ───────────────────────────────────────────────────────
-//
-// 15. Toiminta-aluetilan päättely. Manner-Suomen v2-käyttöliittymä sai
-//     TOR-2596:ssä säännön, jossa yksikin tavallinen oppiaine pakottaa
-//     taulukon normaalitilaan ja lisätietolippu ratkaisee vain tyhjällä
-//     listalla (web/app/perusopetus-v2/toimintaAlueittain.ts). Ahvenanmaa
-//     jätettiin tietoisesti ennalleen: tuotannossa ei ole yhtään
-//     ahvenanmaanperusopetuksentoimintaalue-suoritusta eikä esimerkkejä,
-//     fikstuureja tai testejä, joita vasten muutoksen voisi todentaa.
-//     Ahvenanmaalla ei myöskään ole lisätietolippua, joten sääntö vaatii
-//     toisen muotoilun. Ratkaise yhdessä sen tiketin kanssa, joka tuo
-//     ensimmäisen Ahvenanmaan toiminta-alue-esimerkin.
-//     Huomaa lisäksi, että päättely on jo nyt kahdessa paikassa eri
-//     laajuudella: AhvenanmaanPerusopetuksenOppiaineet.tsx
-//     (suorituskohtainen) ja
-//     UusiAhvenanmaanPerusopetuksenVuosiluokanSuoritusModal.tsx
-//     (opiskeluoikeustasoinen).
-//
-// Tallennettavuus ja wiring-askeleet (tarvitaan ennen kuin tyyppi voidaan
-// aidosti tallentaa Koskeen — tätä ei tehty tässä ensimmäisessä vedoksessa):
-//
-//   1. OpiskeluoikeudenTyyppi.ahvenanmaanperusopetus -rekisteröinti
-//      Opiskeluoikeus.scala:ssa. Sivuvaikutuksena rekisteröity tyyppi tulee
-//      mukaan validaattoreihin, käyttöoikeustarkistuksiin, raportointi-
-//      maskeihin, tiedonsiirron defaulteihin jne.
-//   2. Koodistofixturet: opiskeluoikeudentyyppi-koodistoon "ahvenanmaan-
-//      perusopetus" ja suorituksentyyppi-koodistoon uudet suoritustyypit
-//      (ahvenanmaanperusopetuksenoppimaara, -oppimaaraaikuiset, -vuosiluokka,
-//      -oppiaine, -toimintaalue). Lokaalisti mockdata/koodisto/ alla;
-//      tuotannossa Koodistopalvelu.
-//   3. KoskiValidator (ja muut Perusopetus*Validation-tiedostot) sisältävät
-//      case _: PerusopetuksenOpiskeluoikeus -haaroja jotka EIVÄT osu tähän
-//      luokkaan. Päätettävä onko manner-Suomen validointi tarkoitus uusio-
-//      käyttää (laajenna haarat) vai kirjoittaa erilliset säännöt. Ensimmäinen
-//      ratkaisu on erillinen sääntö: vahvistetun oppimäärän vaatima 9. vuosi-
-//      luokan suoritus on omassa AhvenanmaanPerusopetuksenValidation-
-//      objektissaan. Muut manner-Suomen säännöt ovat edelleen käymättä läpi.
-//   4. OpiskeluoikeusAccessChecker – uuden tyypin pääsyoikeudet rooleittain.
-//   5. Frontti (editor) + `make ts-types`; mahdolliset raportointikannan/
-//      luovutusskeemojen (Kela, HSL, Supa, Hakemuspalvelu, Migri,
-//      AktiivisetJaPaattyneetOpinnot) per-tyyppiset lisäykset.
-//
-// Tuotannon kirjoitussuojaus:
-// Tuotannossa tallennus estetään features.disabledPäätasonSuoritusLuokat
-// -konfiguraatiolla:
-//   features.disabledPäätasonSuoritusLuokat = [
-//     "AhvenanmaanPerusopetuksenVuosiluokanSuoritus",
-//     "AhvenanmaanPerusopetuksenOppimääränSuoritus",
-//     "AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus"
-//   ]
-// Kun Ahvenanmaa on valmis tuotantoon, poistetaan nämä tuotantokonfiguraatiosta.
+// Tuotannossa tallennus estetään features.disabledPäätasonSuoritusLuokat-asetuksella
+// (AhvenanmaanPerusopetuksenVuosiluokanSuoritus, AhvenanmaanPerusopetuksenOppimääränSuoritus,
+// AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus), kunnes tyyppi otetaan käyttöön.
 
 @Description("Ahvenanmaan perusopetuksen opiskeluoikeus")
 case class AhvenanmaanPerusopetuksenOpiskeluoikeus(
@@ -145,9 +52,8 @@ case class AhvenanmaanPerusopetuksenOpiskeluoikeus(
   override def sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus] = None
 }
 
-// Lisätiedoista on pudotettu lähes kaikki manner-Suomen kentät; kotiopetusjaksot
-// säilyy vahvistettuna. Alkuvaihe on vain muille kuin oppivelvollisille (ks.
-// AhvenanmaanPerusopetuksenValidation).
+// Manner-Suomen lisätiedoista on jäljellä vain kotiopetusjaksot. Alkuvaihe on vain muille kuin
+// oppivelvollisille (ks. AhvenanmaanPerusopetuksenValidation).
 case class AhvenanmaanPerusopetuksenOpiskeluoikeudenLisätiedot(
   @Description("Kotiopetusjaksot huoltajan päätöksestä alkamis- ja päättymispäivineen.")
   @Tooltip("Kotiopetusjaksot huoltajan päätöksestä alkamis- ja päättymispäivineen.")
@@ -211,12 +117,9 @@ case class AhvenanmaanPerusopetuksenVuosiluokanSuoritus(
 @Title("Ahvenanmaan perusopetuksen oppimäärän suoritus")
 @Description("Ahvenanmaan perusopetuksen koko oppimäärän suoritus. Nämä suoritukset näkyvät päättötodistuksella.")
 case class AhvenanmaanPerusopetuksenOppimääränSuoritus(
-  // TODO TOR-2587: peach – Ahvenanmaan koulutuskoodi / perusteenDiaarinumero varmistamatta.
   koulutusmoduuli: AhvenanmaanPerusopetus,
   toimipiste: OrganisaatioWithOid,
   vahvistus: Option[HenkilövahvistusPaikkakunnalla] = None,
-  // Suora @KoodistoUri koska ei extendaa SuoritustavallinenPerusopetuksenSuoritus-traitia.
-  // Jos skeema pysyy lähellä manner-Suomea, harkitse traitin käyttöä tämän tilalla.
   @KoodistoUri("perusopetuksensuoritustapa")
   suoritustapa: Koodistokoodiviite,
   suorituskieli: Koodistokoodiviite,
@@ -227,12 +130,11 @@ case class AhvenanmaanPerusopetuksenOppimääränSuoritus(
     Koodistokoodiviite("ahvenanmaanperusopetuksenoppimaara", koodistoUri = "suorituksentyyppi"),
 ) extends AhvenanmaanPerusopetuksenPäätasonSuoritus with Arvioinniton
 
-// TOR-2587: Aikuisopiskelijat ("muut kuin oppivelvolliset"). Erotetaan
-// oppivelvollisten oppimäärän suorituksesta tyyppi-kentän koodiarvolla.
-// Ainoa rakenteellinen ero: tällä on alkamispäivä, koska opiskeluoikeudella ei
-// ole vuosiluokkasuorituksia joilta alkamispäivä muuten löytyisi (ks.
-// KoskiValidator.validatePäätasonSuoritukset). Alkamispäivä on päättövaiheen
-// alku; alkuvaiheen jakso on opiskeluoikeuden lisätiedoissa.
+// Aikuisopiskelijat ("muut kuin oppivelvolliset") erotetaan oppivelvollisten oppimäärän
+// suorituksesta tyyppi-kentän koodiarvolla. Ainoa rakenteellinen ero on alkamispäivä, koska
+// opiskeluoikeudella ei ole vuosiluokkasuorituksia, joilta se muuten löytyisi (ks.
+// KoskiValidator.validatePäätasonSuoritukset). Alkamispäivä on päättövaiheen alku; alkuvaiheen
+// jakso on opiskeluoikeuden lisätiedoissa.
 @Title("Ahvenanmaan perusopetuksen oppimäärän suoritus (muut kuin oppivelvolliset)")
 @Description("Ahvenanmaan perusopetuksen oppimäärän suoritus muille kuin oppivelvollisille. Nämä suoritukset näkyvät päättötodistuksella.")
 case class AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus(
@@ -251,9 +153,8 @@ case class AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus(
     Koodistokoodiviite("ahvenanmaanperusopetuksenoppimaaraaikuiset", koodistoUri = "suorituksentyyppi"),
 ) extends AhvenanmaanPerusopetuksenPäätasonSuoritus with Arvioinniton
 
-// Aineopiskeluoikeuden suoritus (NuortenPerusopetuksenOppiaineenOppimääränSuoritus)
-// on wikissä yliviivattu sekä `suoritukset`-union-rivillä että omana otsikkonaan,
-// joten se on pudotettu Ahvenanmaan skeemasta kokonaan.
+// Aineopiskelijan suoritusta (vrt. NuortenPerusopetuksenOppiaineenOppimääränSuoritus) ei ole:
+// wikin mukaan aineopiskeluoikeuksia ei ainakaan vielä tehdä.
 
 // ---------- Osasuoritukset ----------
 
@@ -272,8 +173,6 @@ case class AhvenanmaanPerusopetuksenOppiaineenSuoritus(
   @KoodistoKoodiarvo("ahvenanmaanperusopetuksenoppiaine")
   tyyppi: Koodistokoodiviite =
     Koodistokoodiviite("ahvenanmaanperusopetuksenoppiaine", koodistoUri = "suorituksentyyppi"),
-  // Suora @KoodistoUri koska ei extendaa SuoritustapanaMahdollisestiErityinenTutkinto-traitia.
-  // Jos skeema pysyy lähellä manner-Suomea, harkitse traitin käyttöä tämän tilalla.
   @KoodistoUri("perusopetuksensuoritustapa")
   @KoodistoKoodiarvo("erityinentutkinto")
   suoritustapa: Option[Koodistokoodiviite] = None,
@@ -347,8 +246,6 @@ case class AhvenanmaanPerusopetuksenVastuuJaYhteistyöArviointi(
 
 // ---------- Koulutusmoduulit ----------
 
-// Diaarinumero on ÅLR2020/9841 mutta ops ei ole julkisena ePerusteissa,
-// joten ePerusteet-validointia ei voi käyttää.
 @Description("Ahvenanmaan perusopetuksen tunnistetiedot")
 case class AhvenanmaanPerusopetus(
   perusteenDiaarinumero: Option[String],
@@ -363,16 +260,14 @@ case class AhvenanmaanPerusopetuksenLuokkaAste(
   @KoodistoUri("perusopetuksenluokkaaste")
   @Title("Luokka-aste")
   tunniste: Koodistokoodiviite,
-  // Diaarinumero ÅLR2020/9841; ei ePerusteissa.
   perusteenDiaarinumero: Option[String],
-  // TODO TOR-2587: peach – koulutustyyppi vahvistamatta.
+  // TODO TOR-2587: koulutustyyppi on Ahvenanmaan työryhmältä vielä vahvistamatta.
   koulutustyyppi: Option[Koodistokoodiviite] = None,
 ) extends KoodistostaLöytyväKoulutusmoduuli with Laajuudeton with PerusopetuksenDiaarinumerollinenKoulutus {
   override def laajuus = None
   def luokkaAste = tunniste.koodiarvo
 }
 
-// TODO TOR-2587: peach – vahvistettava käyttävätkö Ahvenanmaalla laajuuksia.
 @Description("Ahvenanmaan perusopetuksen toiminta-alueen tunnistetiedot")
 case class AhvenanmaanPerusopetuksenToimintaAlue(
   @KoodistoUri("ahvenanmaanperusopetuksentoimintaalue")
@@ -386,7 +281,6 @@ trait AhvenanmaanPerusopetuksenOppiaine
   extends PerusopetuksenOppiaine
   with KoulutusmoduuliValinnainenLaajuus {
   @Tooltip("Oppiaineen laajuus vuosiviikkotunteina.")
-  // TODO TOR-2587: peach – vahvistettava käytetäänkö laajuuksia.
   def laajuus: Option[LaajuusVuosiviikkotunneissa]
 }
 
