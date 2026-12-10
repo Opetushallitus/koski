@@ -287,16 +287,59 @@ class OppijaValidationAhvenanmaanPerusopetusSpec
       }
     }
 
-    "suoritukselta vaaditaan alkamispäivä" in {
-      val opiskeluoikeus = aikuistenOpiskeluoikeus.copy(
-        suoritukset = List(
-          AhvenanmaanPerusopetusExampleData.aikuistenPäättötodistuksenSuoritus.copy(alkamispäivä = None)
-        )
+    "päättövaiheen alkamispäivä" - {
+      val alkamispäiväPuuttuu = KoskiErrorCategory.badRequest.validation.tila.alkamispäiväPuuttuu(
+        "Suoritukselle koulutus/201101 ei ole merkitty alkamispäivää"
       )
-      setupOppijaWithOpiskeluoikeus(opiskeluoikeus) {
-        verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.tila.alkamispäiväPuuttuu(
-          "Suoritukselle koulutus/201101 ei ole merkitty alkamispäivää"
-        ))
+      val alkuvaiheKesken = Some(AhvenanmaanPerusopetuksenOpiskeluoikeudenLisätiedot(
+        alkuvaihe = Some(Aikajakso(date(2024, 8, 15), None))
+      ))
+      val vahvistettuIlmanAlkamispäivää =
+        AhvenanmaanPerusopetusExampleData.aikuistenPäättötodistuksenSuoritus.copy(alkamispäivä = None)
+      val keskeneräinenIlmanAlkamispäivää = aikuistenOpiskeluoikeus.copy(
+        tila = AhvenanmaanPerusopetuksenOpiskeluoikeudenTila(
+          List(AhvenanmaanPerusopetuksenOpiskeluoikeusjakso(date(2024, 8, 15), opiskeluoikeusLäsnä))
+        ),
+        suoritukset = List(vahvistettuIlmanAlkamispäivää.copy(vahvistus = None))
+      )
+
+      "vaaditaan, jos alkuvaihetta ei ole" in {
+        setupOppijaWithOpiskeluoikeus(keskeneräinenIlmanAlkamispäivää.copy(lisätiedot = None)) {
+          verifyResponseStatus(400, alkamispäiväPuuttuu)
+        }
+      }
+
+      "vaaditaan, jos alkuvaihe on päättynyt" in {
+        setupOppijaWithOpiskeluoikeus(keskeneräinenIlmanAlkamispäivää) {
+          verifyResponseStatus(400, alkamispäiväPuuttuu)
+        }
+      }
+
+      "vaaditaan vahvistetulta suoritukselta, vaikka alkuvaihe olisi kesken" in {
+        val opiskeluoikeus = aikuistenOpiskeluoikeus.copy(
+          lisätiedot = alkuvaiheKesken,
+          suoritukset = List(vahvistettuIlmanAlkamispäivää)
+        )
+        setupOppijaWithOpiskeluoikeus(opiskeluoikeus) {
+          verifyResponseStatus(400, alkamispäiväPuuttuu)
+        }
+      }
+
+      "ei vaadita, kun alkuvaihe on kesken eikä suoritusta ole vahvistettu" in {
+        setupOppijaWithOpiskeluoikeus(keskeneräinenIlmanAlkamispäivää.copy(lisätiedot = alkuvaiheKesken)) {
+          verifyResponseStatusOk()
+        }
+      }
+
+      "voi olla ennen alkuvaiheen päättymistä" in {
+        val opiskeluoikeus = aikuistenOpiskeluoikeus.copy(
+          lisätiedot = Some(AhvenanmaanPerusopetuksenOpiskeluoikeudenLisätiedot(
+            alkuvaihe = Some(Aikajakso(date(2024, 8, 15), Some(date(2025, 12, 19))))
+          ))
+        )
+        setupOppijaWithOpiskeluoikeus(opiskeluoikeus) {
+          verifyResponseStatusOk()
+        }
       }
     }
 
