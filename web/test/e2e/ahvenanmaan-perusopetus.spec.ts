@@ -243,6 +243,36 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
     ).toContainText('4.6.2025')
   })
 
+  test('Muun kuin oppivelvollisen päättötodistuksen arvosanoja ei näytetä ennen vahvistusta', async ({
+    page,
+    oppijaPage,
+    fixtures
+  }) => {
+    await fixtures.reset()
+    await oppijaPage.goto(aikuisopiskelijaUrl)
+
+    const arvosanat = page.locator(
+      '[data-testid^="oo.0.suoritukset.0.osasuoritukset."][data-testid$=".arvosana.value"]'
+    )
+    await expect(arvosanat.first()).toBeVisible()
+
+    // Merkitään päättötodistus keskeneräiseksi: valmistunut-jakso estää
+    // vahvistuksen poiston, joten se poistetaan ensin.
+    await page.getByTestId(editButton).click()
+    await page
+      .getByTestId('oo.0.opiskeluoikeus.tila.edit.items.1.remove')
+      .click()
+    await page
+      .getByTestId(
+        'oo.0.suoritukset.0.suorituksenVahvistus.edit.merkitseKeskeneräiseksi'
+      )
+      .click()
+    await page.getByTestId(saveButton).click()
+    await expect(page.getByTestId(editButton)).toBeVisible({ timeout: 15000 })
+
+    await expect(arvosanat).toHaveCount(0)
+  })
+
   test('Arvosanavalikko tarjoaa sekä numeeriset (4-10) että sanalliset (G/D/U) arvosanat', async ({
     page,
     oppijaPage,
