@@ -119,8 +119,16 @@ export const AhvenanmaanPerusopetuksenOppiaineet: React.FC<
   >
   const osasuoritukset = suoritus.osasuoritukset || []
 
-  // Ahvenanmaalla ei ole lisätieto-lippua toiminta-alueittain opiskelusta,
-  // joten se päätellään osasuoritusten tyypistä.
+  // Ahvenanmaalla ei ole lisätietolippua toiminta-alueittain opiskelusta, joten
+  // tila päätellään osasuorituksista. Sekamuotoinen lista ei ole tuettu tapaus
+  // (ks. perusopetus-v2/toimintaAlueittain.ts). Manner-Suomen tapaa valita
+  // kirjaustapa tyhjällä listalla (TOR-2596) ei ole tuotu tänne, koska
+  // Ahvenanmaalta ei ole vielä toiminta-aluedataa. Käyttöliittymässä
+  // toiminta-alueita voi siksi lisätä vain listaan, jossa niitä jo on. Uuden
+  // vuosiluokan dialogi esitäyttää ne, jos opiskeluoikeuden jollakin
+  // suorituksella on toiminta-alueita.
+  // TODO TOR-2587: tarkenna Ahvenanmaan työryhmän kanssa, tarvitaanko
+  // toiminta-alueittain kirjausta ja miten se kirjataan.
   const isToimintaAlueittain = osasuoritukset.some(
     isAhvenanmaanPerusopetuksenToimintaAlueenSuoritus
   )
