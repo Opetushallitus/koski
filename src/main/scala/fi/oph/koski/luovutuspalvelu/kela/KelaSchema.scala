@@ -1,8 +1,9 @@
 package fi.oph.koski.luovutuspalvelu.kela
 
+import fi.oph.koski.koskiuser.Rooli
 import fi.oph.koski.henkilo.OppijaHenkilö
 import fi.oph.koski.schema
-import fi.oph.koski.schema.annotation.{Deprecated, KoodistoUri, UnitOfMeasure}
+import fi.oph.koski.schema.annotation.{Deprecated, KoodistoUri, SensitiveData, UnitOfMeasure}
 import fi.oph.scalaschema.annotation.{Discriminator, ReadFlattened, SyntheticProperty, Title}
 import fi.oph.scalaschema.{ClassSchema, SchemaToJson}
 import org.json4s.JValue
@@ -262,6 +263,7 @@ case class KelaMaksuttomuus(
 case class KelaTehostetunTuenPäätös(
   alku: LocalDate,
   loppu: Option[LocalDate],
+  @SensitiveData(Set(Rooli.LUOTTAMUKSELLINEN_KELA_LAAJA))
   tukimuodot: Option[List[KelaKoodistokoodiviite]]
 ) extends KelaJakso
 
