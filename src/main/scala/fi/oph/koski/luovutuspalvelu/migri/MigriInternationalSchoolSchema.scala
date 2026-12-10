@@ -39,12 +39,12 @@ case class MigriInternationalSchoolSuoritus(
 case class MigriInternationalSchoolSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   diplomaType: Option[Koodistokoodiviite],
-) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriSuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriInternationalSchoolOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
   kieli: Option[Koodistokoodiviite],
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriInternationalSchoolOsasuoritus(
   koulutusmoduuli: MigriInternationalSchoolOsasuorituksenKoulutusmoduuli,

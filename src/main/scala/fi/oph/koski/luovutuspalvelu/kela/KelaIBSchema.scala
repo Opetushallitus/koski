@@ -12,17 +12,17 @@ case class KelaIBOpiskeluoikeus(
   oid: Option[String],
   versionumero: Option[Int],
   aikaleima: Option[LocalDateTime],
-  oppilaitos: Option[Oppilaitos],
-  koulutustoimija: Option[Koulutustoimija],
-  sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus],
+  oppilaitos: Option[KelaOppilaitos],
+  koulutustoimija: Option[KelaKoulutustoimija],
+  sisältyyOpiskeluoikeuteen: Option[KelaSisältäväOpiskeluoikeus],
   arvioituPäättymispäivä: Option[LocalDate],
   tila: KelaOpiskeluoikeudenTilaRahoitustiedoilla,
   suoritukset: List[KelaIBPäätasonSuoritus],
   lisätiedot: Option[KelaLukionOpiskeluoikeudenLisätiedot],
   @KoodistoKoodiarvo(schema.OpiskeluoikeudenTyyppi.ibtutkinto.koodiarvo)
   tyyppi: schema.Koodistokoodiviite,
-  organisaatioHistoria: Option[List[OrganisaatioHistoria]],
-  organisaatiohistoria: Option[List[OrganisaatioHistoria]]
+  organisaatioHistoria: Option[List[KelaOrganisaatioHistoria]],
+  organisaatiohistoria: Option[List[KelaOrganisaatioHistoria]]
 ) extends KelaOpiskeluoikeus {
   override def alkamispäivä: Option[LocalDate] = super.alkamispäivä
   override def päättymispäivä: Option[LocalDate] = super.päättymispäivä
@@ -38,13 +38,13 @@ case class KelaIBOpiskeluoikeus(
 @Title("IB-lukion päätason suoritus")
 case class KelaIBPäätasonSuoritus(
   koulutusmoduuli: KelaIBSuorituksenKoulutusmoduuli,
-  toimipiste: Option[Toimipiste],
-  vahvistus: Option[Vahvistus],
+  toimipiste: Option[KelaToimipiste],
+  vahvistus: Option[KelaVahvistus],
   osasuoritukset: Option[List[KelaIBOsasuoritus]],
   tyyppi: schema.Koodistokoodiviite,
-  theoryOfKnowledge: Option[IBTheoryOfKnowledgeSuoritus],
-  extendedEssay: Option[IBExtendedEssaySuoritus],
-  creativityActionService: Option[IBCASSuoritus],
+  theoryOfKnowledge: Option[KelaIBTheoryOfKnowledgeSuoritus],
+  extendedEssay: Option[KelaIBExtendedEssaySuoritus],
+  creativityActionService: Option[KelaIBCASSuoritus],
   omanÄidinkielenOpinnot: Option[KelaLukionOmanÄidinkielenOpinnot],
   puhviKoe: Option[KelaPuhviKoe2019],
   suullisenKielitaidonKokeet: Option[List[KelaSuullisenKielitaidonKoe2019]],
@@ -60,7 +60,7 @@ case class KelaIBPäätasonSuoritus(
   )
 }
 
-trait KelaIBOsasuoritus extends Osasuoritus {
+trait KelaIBOsasuoritus extends KelaOsasuoritus {
   def koulutusmoduuli: KelaIBOsasuorituksenKoulutusmoduuli
   def arviointi: Option[List[KelaIBOsasuorituksenArviointi]]
   def osasuoritukset: Option[List[KelaIBKurssinSuoritus]]
@@ -144,10 +144,10 @@ case class KelaIBKurssinSuoritus(
   koulutusmoduuli: KelaIBOsasuorituksenKoulutusmoduuli,
   arviointi: Option[List[KelaIBOsasuorituksenArviointi]] = None,
   tyyppi: schema.Koodistokoodiviite,
-  tunnustettu: Option[OsaamisenTunnustaminen],
+  tunnustettu: Option[KelaOsaamisenTunnustaminen],
   suoritettuLukiodiplomina: Option[Boolean],
   suoritettuSuullisenaKielikokeena: Option[Boolean]
-) extends Osasuoritus {
+) extends KelaOsasuoritus {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaIBKurssinSuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
@@ -157,7 +157,7 @@ case class KelaIBOsasuorituksenArviointi(
   arvosana: Option[schema.Koodistokoodiviite],
   hyväksytty: Option[Boolean],
   päivä: Option[LocalDate]
-) extends OsasuorituksenArviointi {
+) extends KelaOsasuorituksenArviointi {
   def withHyväksyntämerkinnälläKorvattuArvosana: KelaIBOsasuorituksenArviointi = copy(
     arvosana = None,
     hyväksytty = arvosana.map(a => schema.IBArviointi.hyväksytty(a) && schema.CoreRequirementsArvionti.hyväksytty(a))
@@ -169,7 +169,7 @@ case class KelaIBSuorituksenKoulutusmoduuli(
   koulutustyyppi: Option[KelaKoodistokoodiviite],
   laajuus: Option[KelaLaajuus],
   pakollinen: Option[Boolean]
-) extends SuorituksenKoulutusmoduuli
+) extends KelaSuorituksenKoulutusmoduuli
 
 case class KelaIBOsasuorituksenKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
@@ -182,36 +182,36 @@ case class KelaIBOsasuorituksenKoulutusmoduuli(
   oppimäärä: Option[KelaKoodistokoodiviite],
   @Description("Vain extended essay")
   aine: Option[KelaIBAineRyhmäOppiaine],
-) extends OsasuorituksenKoulutusmoduuli
+) extends KelaOsasuorituksenKoulutusmoduuli
 
-case class IBTheoryOfKnowledgeSuoritus(
-  koulutusmoduuli: IBTheoryOfKnowledgeSuoritusKoulutusmoduuli,
+case class KelaIBTheoryOfKnowledgeSuoritus(
+  koulutusmoduuli: KelaIBTheoryOfKnowledgeSuoritusKoulutusmoduuli,
   arviointi: Option[List[KelaIBOsasuorituksenArviointi]] = None,
   osasuoritukset: Option[List[KelaIBOppiaineenSuoritus]],
   tyyppi: KelaKoodistokoodiviite
 ) {
-  def withHyväksyntämerkinnälläKorvattuArvosana: IBTheoryOfKnowledgeSuoritus = copy(
+  def withHyväksyntämerkinnälläKorvattuArvosana: KelaIBTheoryOfKnowledgeSuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana)),
     osasuoritukset = osasuoritukset.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
 }
 
-case class IBTheoryOfKnowledgeSuoritusKoulutusmoduuli(
+case class KelaIBTheoryOfKnowledgeSuoritusKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   pakollinen: Boolean
 )
 
-case class IBExtendedEssaySuoritus(
-  koulutusmoduuli: IBExtendedEssaySuoritusKoulutusmoduuli,
+case class KelaIBExtendedEssaySuoritus(
+  koulutusmoduuli: KelaIBExtendedEssaySuoritusKoulutusmoduuli,
   arviointi: Option[List[KelaIBOsasuorituksenArviointi]] = None,
   tyyppi: KelaKoodistokoodiviite
 ) {
-  def withHyväksyntämerkinnälläKorvattuArvosana: IBExtendedEssaySuoritus = copy(
+  def withHyväksyntämerkinnälläKorvattuArvosana: KelaIBExtendedEssaySuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
 }
 
-case class IBExtendedEssaySuoritusKoulutusmoduuli(
+case class KelaIBExtendedEssaySuoritusKoulutusmoduuli(
   tunniste: KelaKoodistokoodiviite,
   aine: KelaIBAineRyhmäOppiaine,
   pakollinen: Boolean
@@ -224,14 +224,14 @@ case class KelaIBAineRyhmäOppiaine(
   kieli: Option[KelaKoodistokoodiviite],
   taso: Option[KelaKoodistokoodiviite],
   ryhmä: KelaKoodistokoodiviite,
-) extends OsasuorituksenKoulutusmoduuli
+) extends KelaOsasuorituksenKoulutusmoduuli
 
-case class IBCASSuoritus(
+case class KelaIBCASSuoritus(
   koulutusmoduuli: KelaIBSuorituksenKoulutusmoduuli,
   arviointi: Option[List[KelaIBOsasuorituksenArviointi]] = None,
   tyyppi: KelaKoodistokoodiviite,
 ) {
-  def withHyväksyntämerkinnälläKorvattuArvosana: IBCASSuoritus = copy(
+  def withHyväksyntämerkinnälläKorvattuArvosana: KelaIBCASSuoritus = copy(
     arviointi = arviointi.map(_.map(_.withHyväksyntämerkinnälläKorvattuArvosana))
   )
 }

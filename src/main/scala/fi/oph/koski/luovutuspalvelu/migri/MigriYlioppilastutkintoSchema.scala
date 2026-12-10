@@ -31,11 +31,11 @@ case class MigriYlioppilastutkinnonSuoritus(
 
 case class MigriYlioppilastutkinnonSuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-) extends MigriSuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriSuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriYlioppilastutkinnonOsasuorituksenKoulutusmoduuli(
   tunniste: MigriKoodiviite,
-) extends MigriOsasuorituksenKoulutusmoduuli with NimiTunnisteesta
+) extends MigriOsasuorituksenKoulutusmoduuli with MigriNimiTunnisteesta
 
 case class MigriYlioppilastutkinnonOsasuoritus(
   koulutusmoduuli: MigriYlioppilastutkinnonOsasuorituksenKoulutusmoduuli,
