@@ -430,6 +430,19 @@ object MockUsers {
     Seq(vastuukäyttäjä(helsinginKaupunki), oppilaitosKatselija(MockOrganisaatiot.kulosaarenAlaAste))
   )
 
+  val helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija = KoskiMockUser(
+    "hki-esiopetus-norssi-katselija",
+    "hki-esiopetus-norssi-katselija",
+    "1.2.246.562.24.99999999893",
+    Seq(
+      OrganisaatioJaKäyttöoikeudet(helsinginKaupunki, List(
+        PalveluJaOikeus("KOSKI", Rooli.READ_UPDATE_ESIOPETUS),
+        PalveluJaOikeus("KOSKI", Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)
+      )),
+      oppilaitosKatselija(MockOrganisaatiot.jyväskylänNormaalikoulu)
+    )
+  )
+
   val helsinkiPerusopetuksenKatselija = KoskiMockUser(
     "hki-perusopetus",
     "hki-perusopetus",
@@ -449,6 +462,16 @@ object MockUsers {
     "oph-lukio-katselija",
     "1.2.246.562.24.99999999897",
     Seq(organisaatioKäyttäjä(Opetushallitus.organisaatioOid, List(Rooli.OPHKATSELIJA, Rooli.LUKIOKOULUTUS, Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)))
+  )
+
+  val ophLukioKatselijaJaNormaalikoulunKatselija = KoskiMockUser(
+    "oph-lukio-katselija-norssi",
+    "oph-lukio-katselija-norssi",
+    "1.2.246.562.24.99999999892",
+    Seq(
+      organisaatioKäyttäjä(Opetushallitus.organisaatioOid, List(Rooli.OPHKATSELIJA, Rooli.LUKIOKOULUTUS, Rooli.LUOTTAMUKSELLINEN_KAIKKI_TIEDOT)),
+      oppilaitosKatselija(MockOrganisaatiot.jyväskylänNormaalikoulu)
+    )
   )
 
   // Viranomaisen globaali lukuoikeus estää raportit, vaikka organisaation oikeudet muuten riittäisivät
@@ -898,9 +921,11 @@ object MockUsers {
     helsinkiTallentajaJaNormaalikouluIlmanLuottamuksellisiaTietoja,
     ophKatselijaKevytJaNormaalikoulunKatselija,
     helsinkiVastuukäyttäjäJaKulosaarenKatselija,
+    helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija,
     helsinkiPerusopetuksenKatselija,
     helsinkiPelkänPerusopetuksenKatselija,
     ophLukioKatselija,
+    ophLukioKatselijaJaNormaalikoulunKatselija,
     viranomainenJaJyväskylänTallentaja,
   )
 }

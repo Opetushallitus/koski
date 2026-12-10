@@ -496,6 +496,20 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         complete.files should have length 1
       }
 
+      "Esiopetuksen lukuoikeuksilla saa vain esiopetuksen opiskeluoikeudet, vaikka toisessa oppilaitoksessa on oikeus kaikkiin koulutusmuotoihin" in {
+        val user = MockUsers.helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija
+        val queryId = addQuerySuccessfully(query.withOrganisaatioOid(MockOrganisaatiot.helsinginKaupunki), user)(_.queryId)
+        val complete = waitForCompletion(queryId, user)
+        complete.files should have length 1
+      }
+
+      "Koulutusmuotoa ei voi pyytää, jos siihen on oikeus vain toisessa oppilaitoksessa" in {
+        val koulutusmuodonKysely = query.copy(organisaatioOid = Some(MockOrganisaatiot.helsinginKaupunki), koulutusmuoto = Some("perusopetus"))
+        addQuery(koulutusmuodonKysely, MockUsers.helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+      }
+
       "Päätason suoritukseen rajatulla oikeudella saa vain sen päätason suorituksen opiskeluoikeudet" - {
         val stadinQuery = MassaluovutusQueryOrganisaationOpiskeluoikeudetJson(
           organisaatioOid = Some(MockOrganisaatiot.stadinAmmattiopisto),

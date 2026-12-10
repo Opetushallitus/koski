@@ -105,6 +105,11 @@ class RaportitServletSpec extends AnyFreeSpec with RaportointikantaTestMethods w
           raportit should contain theSameElementsAs (List(EsiopetuksenRaportti.toString, EsiopetuksenOppijaMäärienRaportti.toString()))
         }
       }
+      "Esiopetus-oikeuksilla voi valita vain esiopetuksen raporteista, vaikka toisessa oppilaitoksessa on oikeus kaikkiin koulutusmuotoihin" in {
+        verifyMahdollisetRaportit(helsinginKaupunki, user = helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija) { raportit =>
+          raportit should contain theSameElementsAs (List(EsiopetuksenRaportti.toString, EsiopetuksenOppijaMäärienRaportti.toString()))
+        }
+      }
       "Kunnan kaikkien opiskeluoikeustyyppien oikeuksilla voi valita kotikuntaraportit" in {
         verifyMahdollisetRaportit(helsinginKaupunki, user = helsinkiKatselija) { raportit =>
           raportit should contain allOf (KotikuntalaskelmaRaportti.toString, KunnanOppijatRaportti.toString)

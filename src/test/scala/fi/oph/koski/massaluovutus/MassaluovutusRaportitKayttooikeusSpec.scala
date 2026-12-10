@@ -125,6 +125,12 @@ class MassaluovutusRaportitKayttooikeusSpec extends AnyFreeSpec with Massaluovut
     sallitutKyselyt(raporttikyselytOrganisaatiolle(Some(MockOrganisaatiot.helsinginKaupunki)), MockUsers.helsinkiIlmanLuottamuksellisiaTietoja) shouldBe empty
   }
 
+  "Koulutusmuotoihin rajattu oikeus ei laajene toisen organisaation oikeuksilla" in {
+    val user = MockUsers.helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija
+    sallitutKyselyt(raporttikyselytOrganisaatiolle(Some(MockOrganisaatiot.helsinginKaupunki)), user) should equal(List("Esiopetus", "Esiopetuksen oppijamäärät"))
+    estetytKyselyt(raporttikyselyt, user) shouldBe empty
+  }
+
   "Viranomaisen globaalilla lukuoikeudella kaikki raporttikyselyt estetään" - {
     "ilman organisaation oikeuksia" in {
       sallitutKyselyt(kaikkiRaporttikyselyt, MockUsers.tilastokeskusKäyttäjä) shouldBe empty
