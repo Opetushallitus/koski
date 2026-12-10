@@ -5,7 +5,7 @@ import { FormModel, FormOptic } from '../components-v2/forms/FormModel'
 import { ActivePäätasonSuoritus } from '../components-v2/containers/EditorContainer'
 import { LukionOpiskeluoikeus } from '../types/fi/oph/koski/schema/LukionOpiskeluoikeus'
 import { LocalizedString } from '../types/fi/oph/koski/schema/LocalizedString'
-import { TestIdLayer, TestIdText } from '../appstate/useTestId'
+import { TestIdLayer, TestIdText, useTestId } from '../appstate/useTestId'
 import { finnish, t } from '../i18n/i18n'
 import { FootnoteDescriptions } from '../components/footnote'
 import { formatNumber, removeFloatingPointDrift, sum } from '../util/numbers'
@@ -1196,8 +1196,10 @@ const KurssienLaajuusYhteensä: React.FC<{
   const arvioituYhteensä = removeFloatingPointDrift(arvioitu)
   const hyväksytystiYhteensä = removeFloatingPointDrift(hyväksytysti)
 
+  const testId = useTestId('laajuus.yhteensa')
+
   return (
-    <p className="kurssit-yhteensä">
+    <p className="kurssit-yhteensä" data-testid={testId}>
       <TestIdText id="laajuus.arvioitu.yhteensa">
         {t('Arvioitujen osasuoritusten laajuus yhteensä')}
         {': '}

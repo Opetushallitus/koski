@@ -457,7 +457,7 @@ export class UusiLukioKatselu implements LukioKatselu {
     this.erityinenTutkintoLegend = this.page.getByText(
       /erityisenä tutkintona suoritettu oppiaine/i
     )
-    this.kurssitYhteensä = this.page.locator('.kurssit-yhteensä')
+    this.kurssitYhteensä = this.suoritus('laajuus.yhteensa')
   }
 
   async odotaTilaHistoria(rivit: { päivä: string; tila: string }[]) {
@@ -762,22 +762,6 @@ export class UusiLukioKatselu implements LukioKatselu {
     return rivi.locator('.footnote-hint')
   }
 
-  // SuullisenKielitaidonKokeetRow/LukiodiplomitRow -komponenttien
-  // katselutilan kentät jäävät oman TestIdLayer-kääreensä ulkopuolelle,
-  // joten niiden testId ei sisällä "suullisenKielitaidonKokeet"/
-  // "lukiodiplomit2019"-segmenttiä - haetaan rivi siis nimiön tekstillä.
-  private labeledRowValue(labelText: string): Locator {
-    return this.page
-      .locator('li.KeyValueRow')
-      .filter({
-        has: this.page.locator('.KeyValueRow__name', {
-          hasText: new RegExp(`^${labelText}$`)
-        })
-      })
-      .locator('.KeyValueRow__value')
-      .first()
-  }
-
   puhviKoe() {
     return {
       arvosana: this.suoritus('puhviKoe.arvosana'),
@@ -787,8 +771,8 @@ export class UusiLukioKatselu implements LukioKatselu {
   }
 
   suullisenKielitaidonKokeet(): Locator {
-    return this.labeledRowValue('Suullisen kielitaidon kokeet').locator(
-      '> ul > li'
+    return this.page.getByTestId(
+      /^oo\.0\.suoritukset\.0\.suullisenKielitaidonKokeet\.\d+$/
     )
   }
 
@@ -803,7 +787,7 @@ export class UusiLukioKatselu implements LukioKatselu {
   }
 
   lukiodiplomit(): Locator {
-    return this.labeledRowValue('Lukiodiplomit').locator('> ul > li')
+    return this.page.getByTestId(/^oo\.0\.suoritukset\.0\.lukiodiplomit2019\.\d+$/)
   }
 
   lukiodiplomi(diplomi: Locator) {
