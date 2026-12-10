@@ -63,10 +63,6 @@ import {
   isAhvenanmaanPerusopetuksenOppiaineenSuoritus
 } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenOppiaineenSuoritus'
 import {
-  AhvenanmaanPerusopetuksenOppimääränSuoritus,
-  isAhvenanmaanPerusopetuksenOppimääränSuoritus
-} from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenOppimaaranSuoritus'
-import {
   AhvenanmaanPerusopetuksenPaikallinenOppiaine,
   isAhvenanmaanPerusopetuksenPaikallinenOppiaine
 } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenPaikallinenOppiaine'
@@ -87,10 +83,13 @@ import { PaikallinenKoodi } from '../types/fi/oph/koski/schema/PaikallinenKoodi'
 import { appendOptional } from '../util/array'
 import { deleteAt } from '../util/fp/arrays'
 import { EmptyObject } from '../util/objects'
+import {
+  AhvenanmaanOppimääränSuoritus,
+  isAhvenanmaanOppimääränSuoritus
+} from './oppimaaranSuoritus'
 
 type SuoritusWithOsasuoritukset =
-  | AhvenanmaanPerusopetuksenOppimääränSuoritus
-  | AhvenanmaanPerusopetuksenVuosiluokanSuoritus
+  AhvenanmaanOppimääränSuoritus | AhvenanmaanPerusopetuksenVuosiluokanSuoritus
 
 type AhvenanmaanPerusopetuksenOppiaineetProps = {
   form: FormModel<AhvenanmaanPerusopetuksenOpiskeluoikeus>
@@ -127,10 +126,12 @@ export const AhvenanmaanPerusopetuksenOppiaineet: React.FC<
   )
 
   // Oppimäärän arvosanoja ei näytetä ennen vahvistusta ellei olla
-  // muokkaustilassa. Vuosiluokan suoritusten arvosanat näytetään aina.
+  // muokkaustilassa. Sääntö koskee myös muita kuin oppivelvollisia, kuten
+  // manner-Suomen aikuisten perusopetuksessa. Vuosiluokan suoritusten
+  // arvosanat näytetään aina.
   const showArvosana =
     form.editMode ||
-    !isAhvenanmaanPerusopetuksenOppimääränSuoritus(suoritus) ||
+    !isAhvenanmaanOppimääränSuoritus(suoritus) ||
     !!suoritus.vahvistus
 
   // Ryhmittely yhteisiin (pakolliset) ja valinnaisiin oppiaineisiin. Näytetään
