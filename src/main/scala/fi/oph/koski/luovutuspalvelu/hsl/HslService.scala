@@ -4,7 +4,6 @@ import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.koskiuser.KoskiSpecificSession
 import fi.oph.koski.log.Logging
-import fi.oph.koski.luovutuspalvelu.hsl.opiskeluoikeus._
 import fi.oph.koski.schema._
 
 import java.time.LocalDate
