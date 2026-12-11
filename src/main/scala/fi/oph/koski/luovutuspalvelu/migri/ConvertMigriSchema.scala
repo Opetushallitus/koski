@@ -46,8 +46,8 @@ object ConvertMigriSchema {
     // Ammatillisen osasuorituksen lisätiedot palautetaan vain, jos niissä on mukautettu arviointi.
     case oo: MigriAmmatillinenOpiskeluoikeus =>
       oo.copy(suoritukset = oo.suoritukset.map(s => s.copy(osasuoritukset = s.osasuoritukset.map(_.map(o => o.copy(
-        lisätiedot = vainMukautettu(o.lisätiedot),
-        osasuoritukset = o.osasuoritukset.map(_.map(oo => oo.copy(lisätiedot = vainMukautettu(oo.lisätiedot))))
+        lisätiedot = onlyMukautettu(o.lisätiedot),
+        osasuoritukset = o.osasuoritukset.map(_.map(oo => oo.copy(lisätiedot = onlyMukautettu(oo.lisätiedot))))
       ))))))
     // Kosken Extended Essayn laajuus on sen aineen laajuus.
     case oo: MigriIBOpiskeluoikeus =>
@@ -59,7 +59,7 @@ object ConvertMigriSchema {
     case oo => oo
   }
 
-  private def vainMukautettu(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]) =
+  private def onlyMukautettu(lisätiedot: Option[List[AmmatillisenTutkinnonOsanLisätieto]]) =
     lisätiedot.filter(_.exists(_.tunniste.koodiarvo == "mukautettu"))
 
   def fromKoskiSchema(oo: YlioppilastutkinnonOpiskeluoikeus): MigriOpiskeluoikeus =

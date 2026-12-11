@@ -31,7 +31,7 @@ class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
   )
 
   // "Selvitettävä": ei vielä tarkistettu tietoluovutussopimuksesta, voi olla skeeman virhe.
-  private val poisPutoavat: Map[String, Set[String]] = Map(
+  private val droppedPaths: Map[String, Set[String]] = Map(
     "Kela" -> Set(
       "europeanschoolofhelsinki:/europeanschoolofhelsinkivuosiluokkanursery",
       "europeanschoolofhelsinki:/europeanschoolofhelsinkivuosiluokkaprimary",
@@ -77,7 +77,7 @@ class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
 
   "Kumppanin skeemasta pois putoavat suoritukset on lueteltu" - {
     "Kela" in {
-      tarkista[KelaOpiskeluoikeus]("Kela", Set(
+      verifyDroppedPaths[KelaOpiskeluoikeus]("Kela", Set(
         "aikuistenperusopetus", "ammatillinenkoulutus", "diatutkinto", "ebtutkinto", "esiopetus",
         "europeanschoolofhelsinki", "ibtutkinto", "internationalschool", "lukiokoulutus", "luva",
         "muukuinsaanneltykoulutus", "perusopetukseenvalmistavaopetus", "perusopetuksenlisaopetus", "perusopetus", "tuva",
@@ -85,60 +85,60 @@ class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
         KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItemsWithoutValidation)
     }
     "SDG" in {
-      tarkista[SdgOpiskeluoikeus]("SDG", SdgSchema.schemassaTuetutOpiskeluoikeustyypit.toSet,
+      verifyDroppedPaths[SdgOpiskeluoikeus]("SDG", SdgSchema.schemassaTuetutOpiskeluoikeustyypit.toSet,
         KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItemsWithoutValidation)
     }
     "YTL" in {
-      tarkista[YtlOpiskeluoikeus]("YTL", YtlSchema.schemassaTuetutOpiskeluoikeustyypit.toSet,
+      verifyDroppedPaths[YtlOpiskeluoikeus]("YTL", YtlSchema.schemassaTuetutOpiskeluoikeustyypit.toSet,
         KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItems)
     }
     "Migri" in {
-      tarkista[MigriOpiskeluoikeus]("Migri", MigriSchema.palautettavatOpiskeluoikeustyypit.toSet,
+      verifyDroppedPaths[MigriOpiskeluoikeus]("Migri", MigriSchema.returnedOpiskeluoikeustyypit.toSet,
         KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItemsWithoutValidation)
     }
   }
 
   // Virran ja YTR:n opiskeluoikeudet muunnetaan kumppanin skeemaan koodissa, ei lukemalla.
-  private val muuntimellaLuettavat = Set(OpiskeluoikeudenTyyppi.korkeakoulutus, OpiskeluoikeudenTyyppi.ylioppilastutkinto).map(_.koodiarvo)
+  private val convertedInCode = Set(OpiskeluoikeudenTyyppi.korkeakoulutus, OpiskeluoikeudenTyyppi.ylioppilastutkinto).map(_.koodiarvo)
 
-  private def tarkista[T: TypeTag](kumppani: String, opiskeluoikeustyypit: Set[String], context: ExtractionContext): Unit = {
+  private def verifyDroppedPaths[T: TypeTag](kumppani: String, opiskeluoikeustyypit: Set[String], context: ExtractionContext): Unit = {
     val opiskeluoikeudet = for {
       example <- Examples.oppijaExamples
       oo <- example.data.opiskeluoikeudet
-      if opiskeluoikeustyypit.contains(oo.tyyppi.koodiarvo) && !muuntimellaLuettavat.contains(oo.tyyppi.koodiarvo)
+      if opiskeluoikeustyypit.contains(oo.tyyppi.koodiarvo) && !convertedInCode.contains(oo.tyyppi.koodiarvo)
     } yield example.name -> oo
 
-    val luetut = opiskeluoikeudet.map { case (nimi, oo) => (nimi, oo, lue[T](oo, context)) }
+    val readResults = opiskeluoikeudet.map { case (exampleName, oo) => (exampleName, oo, readAs[T](oo, context)) }
     withClue("Opiskeluoikeuden luku kumppanin skeemaan epäonnistui kokonaan:") {
-      luetut.collect { case (nimi, _, Left(virhe)) => s"$nimi: $virhe" } shouldBe empty
+      readResults.collect { case (exampleName, _, Left(error)) => s"$exampleName: $error" } shouldBe empty
     }
 
-    val havaitut = luetut.collect { case (_, oo, Right(luettu)) =>
-      pudonneet(JsonSerializer.serializeWithRoot(oo), luettu, s"${oo.tyyppi.koodiarvo}:")
+    val actual = readResults.collect { case (_, oo, Right(read)) =>
+      findDropped(JsonSerializer.serializeWithRoot(oo), read, s"${oo.tyyppi.koodiarvo}:")
     }.flatten.toSet
-    val odotetut = poisPutoavat(kumppani)
+    val expected = droppedPaths(kumppani)
     withClue(
-      s"Uudet pois putoavat: ${lista(havaitut -- odotetut)}\nEivät enää putoa: ${lista(odotetut -- havaitut)}\n"
+      s"Uudet pois putoavat: ${formatPaths(actual -- expected)}\nEivät enää putoa: ${formatPaths(expected -- actual)}\n"
     ) {
-      havaitut should equal(odotetut)
+      actual should equal(expected)
     }
   }
 
-  private def lista(polut: Set[String]): String = polut.toList.sorted.map(p => s"\"$p\"").mkString(", ")
+  private def formatPaths(paths: Set[String]): String = paths.toList.sorted.map(p => s"\"$p\"").mkString(", ")
 
-  private def lue[T: TypeTag](oo: Opiskeluoikeus, context: ExtractionContext): Either[String, JValue] =
+  private def readAs[T: TypeTag](oo: Opiskeluoikeus, context: ExtractionContext): Either[String, JValue] =
     KoskiApplicationForTests.validatingAndResolvingExtractor.extract[T](context)(JsonSerializer.serializeWithRoot(oo))
       .left.map(_.toString)
-      .map(luettu => JsonSerializer.serializeWithRoot(luettu))
+      .map(read => JsonSerializer.serializeWithRoot(read))
 
-  private def pudonneet(koski: JValue, kumppani: JValue, polku: String): List[String] =
-    List("suoritukset", "osasuoritukset").flatMap { kenttä =>
-      (koski \ kenttä, kumppani \ kenttä) match {
-        case (JArray(kaikki), JArray(luetut)) =>
-          kaikki.foldLeft((luetut, List.empty[String])) { case ((jäljellä, tulos), suoritus) =>
-            jäljellä.indexWhere(vastaa(suoritus)) match {
-              case -1 => (jäljellä, tulos :+ s"$polku/${tyyppi(suoritus)}")
-              case i => (jäljellä.patch(i, Nil, 1), tulos ++ pudonneet(suoritus, jäljellä(i), s"$polku/${tyyppi(suoritus)}"))
+  private def findDropped(koski: JValue, kumppani: JValue, path: String): List[String] =
+    List("suoritukset", "osasuoritukset").flatMap { field =>
+      (koski \ field, kumppani \ field) match {
+        case (JArray(inKoski), JArray(inKumppani)) =>
+          inKoski.foldLeft((inKumppani, List.empty[String])) { case ((remaining, dropped), suoritus) =>
+            remaining.indexWhere(matches(suoritus)) match {
+              case -1 => (remaining, dropped :+ s"$path/${tyyppi(suoritus)}")
+              case i => (remaining.patch(i, Nil, 1), dropped ++ findDropped(suoritus, remaining(i), s"$path/${tyyppi(suoritus)}"))
             }
           }._2
         case _ => Nil
@@ -146,13 +146,13 @@ class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
     }
 
   // Kumppanin skeemassa koulutusmoduulia ei aina ole, joten tunnisteen täytyy täsmätä vain, jos se on.
-  private def vastaa(koski: JValue)(kumppani: JValue): Boolean =
+  private def matches(koski: JValue)(kumppani: JValue): Boolean =
     tyyppi(kumppani) == tyyppi(koski) && (tunniste(kumppani).isEmpty || tunniste(kumppani) == tunniste(koski))
 
   private def tyyppi(suoritus: JValue): String = koodiarvo(suoritus \ "tyyppi")
   private def tunniste(suoritus: JValue): String = koodiarvo(suoritus \ "koulutusmoduuli" \ "tunniste")
   private def koodiarvo(koodi: JValue): String = koodi \ "koodiarvo" match {
-    case JString(arvo) => arvo
+    case JString(value) => value
     case _ => ""
   }
 }

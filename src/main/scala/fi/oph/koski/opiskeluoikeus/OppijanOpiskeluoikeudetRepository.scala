@@ -13,7 +13,7 @@ class OppijanOpiskeluoikeudetRepository(val db: DB) extends QueryMethods {
 
   // Jos muuttuneetJälkeen on annettu, master-oppijan kaikki opiskeluoikeudet palautetaan, kun yksikin niistä on muuttunut
   // sen jälkeen tai oppijalla on linkitettyjä henkilöitä.
-  def hae(
+  def find(
     oppijaMasterOids: Seq[String],
     koulutusmuodot: Option[Seq[String]] = None,
     sisällytäMitätöidyt: Boolean = false,
@@ -93,7 +93,7 @@ order by "masterOppijaOid", opiskeluoikeus_oid
     ).as[OppijanOpiskeluoikeusRow])
   }
 
-  def onOpiskeluoikeuksia(oppijaMasterOid: String): Boolean =
+  def hasOpiskeluoikeuksia(oppijaMasterOid: String): Boolean =
     runDbSync(sql"""
 select exists(
   select 1

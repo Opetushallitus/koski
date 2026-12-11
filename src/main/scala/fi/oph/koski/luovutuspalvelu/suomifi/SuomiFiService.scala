@@ -132,7 +132,7 @@ class SuomiFiService(application: KoskiApplication) extends Logging {
 }
 
 object SuomiFiService {
-  val palautettavatOpiskeluoikeustyypit: Set[Koodistokoodiviite] = Set(
+  val returnedOpiskeluoikeustyypit: Set[Koodistokoodiviite] = Set(
     OpiskeluoikeudenTyyppi.aikuistenperusopetus,
     OpiskeluoikeudenTyyppi.ammatillinenkoulutus,
     OpiskeluoikeudenTyyppi.diatutkinto,
@@ -158,12 +158,12 @@ object SuomiFiService {
     SuorituksenTyyppi.vstosaamismerkki,
   )
 
-  private val palautettavatOpiskeluoikeusKoodiarvot = palautettavatOpiskeluoikeustyypit.map(_.koodiarvo)
+  private val returnedOpiskeluoikeusKoodiarvot = returnedOpiskeluoikeustyypit.map(_.koodiarvo)
   private val eiPalautettavatSuoritusKoodiarvot = eiPalautettavatPäätasonSuoritustyypit.map(_.koodiarvo)
 
   def palautettavatOpiskeluoikeudet(opiskeluoikeudet: Seq[Opiskeluoikeus]): Seq[Opiskeluoikeus] =
     opiskeluoikeudet
-      .filter(oo => palautettavatOpiskeluoikeusKoodiarvot.contains(oo.tyyppi.koodiarvo))
+      .filter(oo => returnedOpiskeluoikeusKoodiarvot.contains(oo.tyyppi.koodiarvo))
       .map(oo => oo.withSuoritukset(oo.suoritukset.filterNot(s => eiPalautettavatSuoritusKoodiarvot.contains(s.tyyppi.koodiarvo))))
       .filter(_.suoritukset.nonEmpty)
 }
