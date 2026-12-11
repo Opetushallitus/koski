@@ -286,7 +286,7 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
   // muuttuisi kumppanin skeemassa huomaamatta tavalliseksi. Kumppani voi käyttää omia roolejaan (esim. Kelan
   // LUOTTAMUKSELLINEN_KELA_LAAJA). Luokkatason luottamuksellisuutta sarjallistus ei suodata, joten Kosken luottamuksellisen
   // luokan vastaava kumppanin luokka on aina puute. Lista saa vain lyhentyä.
-  private val luottamuksellisuusPuuttuu: Map[String, Set[String]] = Map(
+  private val missingLuottamuksellisuus: Map[String, Set[String]] = Map(
     "Kela" -> Set(
       "KelaPerusopetuksenLisäopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenLisäopetuksenToiminta_AlueenSuoritus",
       "KelaPerusopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenToiminta_AlueenSuoritus",
@@ -295,11 +295,11 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
 
   kumppanit.foreach { case (nimi, luokka) =>
     s"$nimi merkitsee Kosken luottamukselliset tiedot luottamuksellisiksi" in {
-      val havaitut = new Vertailu(luokka).luottamuksellisuusPuuttuu
-      val tunnetut = luottamuksellisuusPuuttuu.getOrElse(nimi, Set.empty)
-      withClue(s"Uudet puutteet:\n${(havaitut -- tunnetut).toList.sorted.mkString("\n")}\n" +
-        s"Korjatut, poista listalta:\n${(tunnetut -- havaitut).toList.sorted.mkString("\n")}\n") {
-        havaitut should equal(tunnetut)
+      val actual = new Vertailu(luokka).missingLuottamuksellisuus
+      val known = missingLuottamuksellisuus.getOrElse(nimi, Set.empty)
+      withClue(s"Uudet puutteet:\n${(actual -- known).toList.sorted.mkString("\n")}\n" +
+        s"Korjatut, poista listalta:\n${(known -- actual).toList.sorted.mkString("\n")}\n") {
+        actual should equal(known)
       }
     }
   }
@@ -328,24 +328,24 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
     private val kosken = määritykset(KoskiSchema.createSchema(classOf[Oppija]))
     private val muisti = mutable.Map[(DefinitionKey, DefinitionKey), List[String]]()
 
-    private val puutteet = mutable.Set[String]()
+    private val gaps = mutable.Set[String]()
 
     lazy val poikkeamat: List[String] =
       vertaa(KoskiSchema.createSchema(kumppaninLuokka), KoskiSchema.createSchema(classOf[Oppija]))
 
-    lazy val luottamuksellisuusPuuttuu: Set[String] = {
+    lazy val missingLuottamuksellisuus: Set[String] = {
       poikkeamat
-      puutteet.toSet
+      gaps.toSet
     }
 
-    private def luottamuksellinen(metadata: List[Metadata]): Boolean = metadata.exists(_.isInstanceOf[SensitiveData])
+    private def isLuottamuksellinen(metadata: List[Metadata]): Boolean = metadata.exists(_.isInstanceOf[SensitiveData])
 
-    private def tarkistaLuokka(a: ClassSchema, koski: ClassSchema): Unit =
-      if (luottamuksellinen(koski.metadata)) puutteet += s"${lyhyt(a)}: vastaa Kosken luottamuksellista luokkaa ${lyhyt(koski)}"
+    private def checkClass(a: ClassSchema, koski: ClassSchema): Unit =
+      if (isLuottamuksellinen(koski.metadata)) gaps += s"${lyhyt(a)}: vastaa Kosken luottamuksellista luokkaa ${lyhyt(koski)}"
 
-    private def tarkistaKenttä(a: ClassSchema, p: Property, kosken: List[Property]): Unit =
-      if (kosken.exists(q => luottamuksellinen(q.metadata)) && !luottamuksellinen(p.metadata))
-        puutteet += s"${lyhyt(a)}.${p.key}: luottamuksellinen Koskessa"
+    private def checkField(a: ClassSchema, p: Property, koskiProperties: List[Property]): Unit =
+      if (koskiProperties.exists(q => isLuottamuksellinen(q.metadata)) && !isLuottamuksellinen(p.metadata))
+        gaps += s"${lyhyt(a)}.${p.key}: luottamuksellinen Koskessa"
 
     private def määritykset(schema: Schema): Map[DefinitionKey, SchemaWithClassName] = schema match {
       case s: SchemaWithDefinitions => (s :: s.definitions).map(d => d.definitionKey -> d).toMap
@@ -389,11 +389,11 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
         if (luokat.exists(tyypit(_).nonEmpty) && a.properties.exists(_.key == "tyyppi") && tyypit(a).isEmpty)
           List(s"${lyhyt(a)}.tyyppi: rajaamaton")
         else Nil
-      ehdokkaat.foreach(tarkistaLuokka(a, _))
+      ehdokkaat.foreach(checkClass(a, _))
       if (ehdokkaat.isEmpty) List(s"${lyhyt(a)}: ei vastinetta Kosken unionissa")
       else yleistetty ++ a.properties.flatMap { p =>
         val vastineet = ehdokkaat.flatMap(b => b.properties.find(_.key == p.key).map(b -> _))
-        tarkistaKenttä(a, p, vastineet.map(_._2))
+        checkField(a, p, vastineet.map(_._2))
         if (vastineet.isEmpty) List(puuttuu(a, p))
         else pakollisuus(a, p, vastineet.map(_._2)) ++
           vertaaUseaan(p.schema, vastineet.map(_._2.schema)).map(v => if (v.startsWith(":")) s"${lyhyt(a)}.${p.key}$v" else v)
@@ -430,11 +430,11 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
         case Some(tulos) => tulos
         case None =>
           muisti(avain) = Nil
-          tarkistaLuokka(a, b)
+          checkClass(a, b)
           val tulos = a.properties.flatMap { p =>
             b.properties.find(_.key == p.key) match {
               case None => List(puuttuu(a, p))
-              case Some(q) => tarkistaKenttä(a, p, List(q)); pakollisuus(a, p, List(q)) ++ vertaaKenttää(a, p, q)
+              case Some(q) => checkField(a, p, List(q)); pakollisuus(a, p, List(q)) ++ vertaaKenttää(a, p, q)
             }
           }.distinct
           muisti(avain) = tulos

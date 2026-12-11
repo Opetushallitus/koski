@@ -17,7 +17,7 @@ class YtlOpiskeluoikeusRepository(
     oppijaMasterOids: Seq[String],
     aikaleimaInstant: Option[Instant]
   ): Seq[YtlOpiskeluoikeusRow] =
-    repository.hae(
+    repository.find(
       oppijaMasterOids = oppijaMasterOids,
       koulutusmuodot = Some(palautettavatOpiskeluoikeudenTyypit),
       sisällytäMitätöidyt = true,

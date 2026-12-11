@@ -8,7 +8,7 @@ import fi.oph.scalaschema.{ClassSchema, SchemaToJson}
 import org.json4s.JValue
 
 object MigriSchema {
-  val palautettavatOpiskeluoikeustyypit: List[String] = List(
+  val returnedOpiskeluoikeustyypit: List[String] = List(
     OpiskeluoikeudenTyyppi.aikuistenperusopetus,
     OpiskeluoikeudenTyyppi.ammatillinenkoulutus,
     OpiskeluoikeudenTyyppi.diatutkinto,
@@ -92,12 +92,12 @@ trait MigriSuorituksenKoulutusmoduuli {
 trait MigriNimiTunnisteesta {
   def tunniste: MigriKoodiviite
   @SyntheticProperty
-  def nimi: LocalizedString = tunniste.nimiTaiKoodiarvo
+  def nimi: LocalizedString = tunniste.nimiOrKoodiarvo
 }
 
 trait MigriKoodiviite {
   def koodiarvo: String
-  def nimiTaiKoodiarvo: LocalizedString
+  def nimiOrKoodiarvo: LocalizedString
 }
 
 case class MigriKoodistokoodiviite(
@@ -108,7 +108,7 @@ case class MigriKoodistokoodiviite(
   koodistoUri: String,
   koodistoVersio: Option[Int]
 ) extends MigriKoodiviite {
-  def nimiTaiKoodiarvo: LocalizedString = nimi.getOrElse(LocalizedString.unlocalized(koodiarvo))
+  def nimiOrKoodiarvo: LocalizedString = nimi.getOrElse(LocalizedString.unlocalized(koodiarvo))
 }
 
 case class MigriVahvistus(

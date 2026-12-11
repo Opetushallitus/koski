@@ -41,7 +41,7 @@ class MigriOppijaService(application: KoskiApplication) {
     }
 
   private def koskiOppija(henkilö: OppijaHenkilö, tunniste: String)(koskiSession: KoskiSpecificSession): Either[HttpStatus, MigriOppija] =
-    opiskeluoikeusFacade.haeOpiskeluoikeudet(henkilö.oid, MigriSchema.palautettavatOpiskeluoikeustyypit)
+    opiskeluoikeusFacade.haeOpiskeluoikeudet(henkilö.oid, MigriSchema.returnedOpiskeluoikeustyypit)
       .left.map(status => if (status.statusCode == 404) notFound(tunniste) else status)
       .flatMap { raw =>
         val opiskeluoikeudet = raw.opiskeluoikeudet.map(ConvertMigriSchema.withMigrinPoikkeukset).filter(_.suoritukset.nonEmpty)

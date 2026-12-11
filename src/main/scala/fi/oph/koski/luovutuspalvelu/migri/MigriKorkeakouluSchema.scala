@@ -85,7 +85,7 @@ case class MigriPaikallinenKoodi(
   koodiarvo: String,
   nimi: LocalizedString
 ) extends MigriKoodiviite {
-  def nimiTaiKoodiarvo: LocalizedString = nimi
+  def nimiOrKoodiarvo: LocalizedString = nimi
 }
 
 case class MigriKorkeakoulunOsasuoritus(

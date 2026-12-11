@@ -77,13 +77,13 @@ class OpiskeluoikeusFacade[OPISKELUOIKEUS: TypeTag](
       val onOpiskeluoikeuksiaKoskessaFut: Future[Either[HttpStatus, Boolean]] =
         masterHenkilöFut
           .map(_.flatMap(masterHenkilö =>
-            Right(opiskeluoikeusRepository.onOpiskeluoikeuksia(masterHenkilö.oid))
+            Right(opiskeluoikeusRepository.hasOpiskeluoikeuksia(masterHenkilö.oid))
           ))
 
       val opiskeluoikeudetFut: Future[Either[HttpStatus, Seq[OPISKELUOIKEUS]]] =
         masterHenkilöFut
           .map(_.flatMap(masterHenkilö =>
-            Right(opiskeluoikeusRepository.hae(
+            Right(opiskeluoikeusRepository.find(
               oppijaMasterOids = List(masterHenkilö.oid),
               koulutusmuodot = Some(palautettavatOpiskeluoikeudenTyypit)
             ).map(row => deserialize(row.raw)))

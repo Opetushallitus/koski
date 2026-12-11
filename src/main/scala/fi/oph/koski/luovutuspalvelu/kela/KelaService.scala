@@ -106,7 +106,7 @@ class KelaService(application: KoskiApplication) extends GlobalExecutionContext 
       masterHenkilötFut
         .map { masterHenkilöt =>
           masterHenkilöt.values.map { henkilö =>
-            henkilö -> application.oppijanOpiskeluoikeudetRepository.hae(oppijaMasterOids = List(henkilö.oid)).map(_.raw)
+            henkilö -> application.oppijanOpiskeluoikeudetRepository.find(oppijaMasterOids = List(henkilö.oid)).map(_.raw)
           }.toMap
         }
 

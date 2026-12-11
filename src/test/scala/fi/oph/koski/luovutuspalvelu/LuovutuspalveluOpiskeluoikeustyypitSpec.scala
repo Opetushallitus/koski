@@ -22,7 +22,7 @@ import org.scalatest.matchers.should.Matchers
 // Uusi opiskeluoikeustyyppi ei saa päätyä kumppanille, tai jäädä siltä pois, huomaamatta: kun koodistoon tulee uusi
 // tyyppi, tämä spec kaatuu, kunnes jokaisen kumppanin osalta on päätetty, palautetaanko se.
 class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers {
-  private val päätetytTyypit = Set(
+  private val decidedTyypit = Set(
     "ahvenanmaanammatillinenkoulutus", "ahvenanmaanperusopetus", "aikuistenperusopetus", "ammatillinenkoulutus",
     "diatutkinto", "ebtutkinto", "esiopetus", "europeanschoolofhelsinki", "ibdiplomaibo", "ibtutkinto",
     "internationalschool", "kielitutkinto", "korkeakoulutus", "lukiokoulutus", "luva", "muukuinsaanneltykoulutus",
@@ -69,18 +69,18 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
       "ibdiplomaibo", "ibtutkinto", "internationalschool", "korkeakoulutus", "lukiokoulutus",
       "muukuinsaanneltykoulutus", "tuva", "vapaansivistystyonkoulutus", "ylioppilastutkinto",
     ),
-    "OmaData OAuth2 KAIKKI_TIEDOT" -> päätetytTyypit,
-    "OmaData OAuth2 KAIKKI_TIEDOT_JA_VALINTATIEDOT" -> päätetytTyypit,
+    "OmaData OAuth2 KAIKKI_TIEDOT" -> decidedTyypit,
+    "OmaData OAuth2 KAIKKI_TIEDOT_JA_VALINTATIEDOT" -> decidedTyypit,
   )
 
   "Kaikista koodiston opiskeluoikeustyypeistä on päätetty jokaisen kumppanin osalta" in {
     val koodisto = KoskiApplicationForTests.koodistoViitePalvelu
-    val kaikki = koodisto.getKoodistoKoodiViitteet(koodisto.getLatestVersionRequired("opiskeluoikeudentyyppi"))
+    val koodistoTyypit = koodisto.getKoodistoKoodiViitteet(koodisto.getLatestVersionRequired("opiskeluoikeudentyyppi"))
       .map(_.koodiarvo).toSet
     withClue("Uusi tai poistunut opiskeluoikeustyyppi: päätä jokaisen kumppanin osalta, palautetaanko se, ja päivitä tämä spec.") {
-      kaikki should equal(päätetytTyypit)
+      koodistoTyypit should equal(decidedTyypit)
     }
-    palautettavat.values.flatten.toSet -- päätetytTyypit shouldBe empty
+    palautettavat.values.flatten.toSet -- decidedTyypit shouldBe empty
   }
 
   "Kumppanien koodi palauttaa päätetyt opiskeluoikeustyypit" - {
@@ -94,18 +94,18 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
       YtlSchema.schemassaTuetutOpiskeluoikeustyypit.toSet should equal(palautettavat("YTL"))
     }
     "Suomi.fi" in {
-      SuomiFiService.palautettavatOpiskeluoikeustyypit.map(_.koodiarvo) should equal(palautettavat("Suomi.fi"))
+      SuomiFiService.returnedOpiskeluoikeustyypit.map(_.koodiarvo) should equal(palautettavat("Suomi.fi"))
     }
     "HSL" in {
-      esimerkkienTyypit(HslOpiskeluoikeus(_).isDefined) should equal(palautettavat("HSL"))
+      tyypitInExamples(HslOpiskeluoikeus(_).isDefined) should equal(palautettavat("HSL"))
     }
     "Valvira" in {
-      esimerkkienTyypit(_.suoritukset.exists(_.tyyppi.koodiarvo == ValviraRepository.suorituksenTyyppi)) should equal(palautettavat("Valvira"))
+      tyypitInExamples(_.suoritukset.exists(_.tyyppi.koodiarvo == ValviraRepository.suorituksenTyyppi)) should equal(palautettavat("Valvira"))
     }
     "Migri" in {
       val henkilö = KoskiApplicationForTests.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(KoskiSpecificMockOppijat.ammattilainen)
-      esimerkkienTyypit(oo =>
-        MigriSchema.palautettavatOpiskeluoikeustyypit.contains(oo.tyyppi.koodiarvo) || ConvertMigriSchema.convertYki(henkilö, List(oo)).isDefined
+      tyypitInExamples(oo =>
+        MigriSchema.returnedOpiskeluoikeustyypit.contains(oo.tyyppi.koodiarvo) || ConvertMigriSchema.convertYki(henkilö, List(oo)).isDefined
       ) should equal(palautettavat("Migri"))
     }
     "OmaData OAuth2 SUORITETUT_TUTKINNOT" in {
@@ -126,26 +126,26 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
     }
   }
 
-  private def esimerkkienTyypit(palautetaan: Opiskeluoikeus => Boolean): Set[String] =
+  private def tyypitInExamples(isReturned: Opiskeluoikeus => Boolean): Set[String] =
     Examples.oppijaExamples
       .flatMap(_.data.opiskeluoikeudet)
-      .filter(palautetaan)
+      .filter(isReturned)
       .map(_.tyyppi.koodiarvo)
       .toSet
 
   private def schemanOpiskeluoikeustyypit(oppijaClass: Class[_]): Set[String] = {
-    def luokat(schema: Schema): List[ClassSchema] = schema match {
-      case ListSchema(items) => luokat(items)
-      case OptionalSchema(x) => luokat(x)
-      case a: AnyOfSchema => a.alternatives.flatMap(luokat)
-      case r: ClassRefSchema => luokat(KoskiSchema.createSchema(Class.forName(r.fullClassName)))
+    def classSchemas(schema: Schema): List[ClassSchema] = schema match {
+      case ListSchema(items) => classSchemas(items)
+      case OptionalSchema(x) => classSchemas(x)
+      case a: AnyOfSchema => a.alternatives.flatMap(classSchemas)
+      case r: ClassRefSchema => classSchemas(KoskiSchema.createSchema(Class.forName(r.fullClassName)))
       case c: ClassSchema => List(c)
       case _ => Nil
     }
     val oppija = KoskiSchema.createSchema(oppijaClass).asInstanceOf[ClassSchema]
-    luokat(oppija.properties.find(_.key == "opiskeluoikeudet").get.schema).flatMap { luokka =>
-      val tyypit = luokka.properties.find(_.key == "tyyppi").toList.flatMap(_.metadata.collect { case KoodistoKoodiarvo(arvo) => arvo })
-      withClue(s"${luokka.fullClassName}: tyyppiä ei ole rajattu @KoodistoKoodiarvo-annotaatiolla") { tyypit should not be empty }
+    classSchemas(oppija.properties.find(_.key == "opiskeluoikeudet").get.schema).flatMap { classSchema =>
+      val tyypit = classSchema.properties.find(_.key == "tyyppi").toList.flatMap(_.metadata.collect { case KoodistoKoodiarvo(value) => value })
+      withClue(s"${classSchema.fullClassName}: tyyppiä ei ole rajattu @KoodistoKoodiarvo-annotaatiolla") { tyypit should not be empty }
       tyypit
     }.toSet
   }

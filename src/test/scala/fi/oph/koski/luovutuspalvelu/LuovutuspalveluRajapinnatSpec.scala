@@ -27,8 +27,8 @@ class LuovutuspalveluRajapinnatSpec extends AnyFreeSpec with KoskiHttpSpec {
 
   private val hetu = KoskiSpecificMockOppijat.amis.hetu.get
 
-  // kielto = None: OAuth2-rajapinnat palauttavat virheet OAuth2-muodossa, joka testataan OmaDataOAuth2BackendSpecissä
-  private case class Rajapinta(nimi: String, kumppani: Kumppani, kielto: Option[HttpStatus], kutsu: Headers => (=> Unit) => Unit)
+  // forbiddenError = None: OAuth2-rajapinnat palauttavat virheet OAuth2-muodossa, joka testataan OmaDataOAuth2BackendSpecissä
+  private case class Rajapinta(nimi: String, kumppani: Kumppani, forbiddenError: Option[HttpStatus], call: Headers => (=> Unit) => Unit)
 
   private def postJson(path: String, json: String): Headers => (=> Unit) => Unit =
     headers => f => post(path, json, headers = headers ++ jsonContent)(f)
@@ -52,19 +52,19 @@ class LuovutuspalveluRajapinnatSpec extends AnyFreeSpec with KoskiHttpSpec {
     Rajapinta("OAuth2 authorization server", oauth2, None, postJson("api/omadata-oauth2/authorization-server", "{}")),
   )
 
-  private def varmenne(subject: String): Headers = Map(
+  private def varmenneHeaders(subject: String): Headers = Map(
     "x-amzn-mtls-clientcert-subject" -> subject,
     "x-amzn-mtls-clientcert-serial-number" -> "123",
     "x-amzn-mtls-clientcert-issuer" -> "CN=mock-issuer",
     "X-Forwarded-For" -> "0.0.0.0"
   )
 
-  private def verifyKielletty(rajapinta: Rajapinta): Unit = rajapinta.kielto match {
+  private def verifyForbidden(rajapinta: Rajapinta): Unit = rajapinta.forbiddenError match {
     case Some(status) => verifyResponseStatus(403, status)
     case None => verifyResponseStatus(403)
   }
 
-  private def verifyTunnistamaton(rajapinta: Rajapinta, status: HttpStatus): Unit = rajapinta.kielto match {
+  private def verifyUnauthenticated(rajapinta: Rajapinta, status: HttpStatus): Unit = rajapinta.forbiddenError match {
     case Some(_) => verifyResponseStatus(401, status)
     case None => verifyResponseStatus(401)
   }
@@ -73,27 +73,27 @@ class LuovutuspalveluRajapinnatSpec extends AnyFreeSpec with KoskiHttpSpec {
     rajapinnat.foreach { rajapinta =>
       rajapinta.nimi - {
         "vaatii varmenteen, vaikka käyttäjä tunnistettaisiin muuten" in {
-          rajapinta.kutsu(authHeaders(MockUsers.paakayttaja)) {
-            verifyTunnistamaton(rajapinta, KoskiErrorCategory.unauthorized.notAuthenticated())
+          rajapinta.call(authHeaders(MockUsers.paakayttaja)) {
+            verifyUnauthenticated(rajapinta, KoskiErrorCategory.unauthorized.notAuthenticated())
           }
         }
 
         "hylkää tuntemattoman varmenteen" in {
-          rajapinta.kutsu(varmenne("CN=example.com")) {
-            verifyTunnistamaton(rajapinta, KoskiErrorCategory.unauthorized("Tuntematon varmenne"))
+          rajapinta.call(varmenneHeaders("CN=example.com")) {
+            verifyUnauthenticated(rajapinta, KoskiErrorCategory.unauthorized("Tuntematon varmenne"))
           }
         }
 
         "hylkää viranomaisen, jolla ei ole kumppanin roolia" in {
-          rajapinta.kutsu(varmenne(viranomainenIlmanKumppanirooliaVarmenne)) {
-            verifyKielletty(rajapinta)
+          rajapinta.call(varmenneHeaders(viranomainenIlmanKumppanirooliaVarmenne)) {
+            verifyForbidden(rajapinta)
           }
         }
 
-        kumppanit.filterNot(_ == rajapinta.kumppani).foreach { muu =>
-          s"hylkää kumppanin ${muu.nimi}" in {
-            rajapinta.kutsu(varmenne(muu.varmenne)) {
-              verifyKielletty(rajapinta)
+        kumppanit.filterNot(_ == rajapinta.kumppani).foreach { other =>
+          s"hylkää kumppanin ${other.nimi}" in {
+            rajapinta.call(varmenneHeaders(other.varmenne)) {
+              verifyForbidden(rajapinta)
             }
           }
         }
@@ -102,51 +102,51 @@ class LuovutuspalveluRajapinnatSpec extends AnyFreeSpec with KoskiHttpSpec {
   }
 
   "Auditloki kirjataan kumppanin nimissä" - {
-    def verifyAuditloki(kumppani: Kumppani, operaatio: String, oppijaOid: String): Unit =
+    def verifyAuditLog(kumppani: Kumppani, operation: String, oppijaOid: String): Unit =
       AuditLogTester.verifyLastAuditLogMessageForOperation(Map(
-        "operation" -> operaatio,
+        "operation" -> operation,
         "user" -> Map("oid" -> kumppani.käyttäjä.oid),
         "target" -> Map("oppijaHenkiloOid" -> oppijaOid)
       ))
 
     "Kela" in {
       AuditLogTester.clearMessages()
-      postJson("api/luovutuspalvelu/kela/hetu", s"""{"hetu":"$hetu"}""")(varmenne(kela.varmenne)) {
+      postJson("api/luovutuspalvelu/kela/hetu", s"""{"hetu":"$hetu"}""")(varmenneHeaders(kela.varmenne)) {
         verifyResponseStatusOk()
-        verifyAuditloki(kela, "OPISKELUOIKEUS_KATSOMINEN", KoskiSpecificMockOppijat.amis.oid)
+        verifyAuditLog(kela, "OPISKELUOIKEUS_KATSOMINEN", KoskiSpecificMockOppijat.amis.oid)
       }
     }
 
     "Valvira" in {
       val oppija = KoskiSpecificMockOppijat.valviraaKiinnostavaTutkinto
       AuditLogTester.clearMessages()
-      getPath(s"api/luovutuspalvelu/valvira/${oppija.hetu.get}")(varmenne(valvira.varmenne)) {
+      getPath(s"api/luovutuspalvelu/valvira/${oppija.hetu.get}")(varmenneHeaders(valvira.varmenne)) {
         verifyResponseStatusOk()
-        verifyAuditloki(valvira, "OPISKELUOIKEUS_KATSOMINEN", oppija.oid)
+        verifyAuditLog(valvira, "OPISKELUOIKEUS_KATSOMINEN", oppija.oid)
       }
     }
 
     "YTL" in {
       AuditLogTester.clearMessages()
-      postJson("api/luovutuspalvelu/ytl/oppijat", s"""{"hetut":["$hetu"]}""")(varmenne(ytl.varmenne)) {
+      postJson("api/luovutuspalvelu/ytl/oppijat", s"""{"hetut":["$hetu"]}""")(varmenneHeaders(ytl.varmenne)) {
         verifyResponseStatusOk()
-        verifyAuditloki(ytl, "OPISKELUOIKEUS_KATSOMINEN", KoskiSpecificMockOppijat.amis.oid)
+        verifyAuditLog(ytl, "OPISKELUOIKEUS_KATSOMINEN", KoskiSpecificMockOppijat.amis.oid)
       }
     }
 
     "SDG" in {
       AuditLogTester.clearMessages()
-      postJson("api/luovutuspalvelu/keha/sdg/hetu", s"""{"hetu":"$hetu"}""")(varmenne(sdg.varmenne)) {
+      postJson("api/luovutuspalvelu/keha/sdg/hetu", s"""{"hetu":"$hetu"}""")(varmenneHeaders(sdg.varmenne)) {
         verifyResponseStatusOk()
-        verifyAuditloki(sdg, "SDG_OPISKELUOIKEUS_HAKU", KoskiSpecificMockOppijat.amis.oid)
+        verifyAuditLog(sdg, "SDG_OPISKELUOIKEUS_HAKU", KoskiSpecificMockOppijat.amis.oid)
       }
     }
 
     "Suomi.fi" in {
       AuditLogTester.clearMessages()
-      postJson("api/luovutuspalvelu/suomifi/rekisteritiedot", s"""{"hetu":"$hetu"}""")(varmenne(suomiFi.varmenne)) {
+      postJson("api/luovutuspalvelu/suomifi/rekisteritiedot", s"""{"hetu":"$hetu"}""")(varmenneHeaders(suomiFi.varmenne)) {
         verifyResponseStatusOk()
-        verifyAuditloki(suomiFi, "KANSALAINEN_SUOMIFI_KATSOMINEN", KoskiSpecificMockOppijat.amis.oid)
+        verifyAuditLog(suomiFi, "KANSALAINEN_SUOMIFI_KATSOMINEN", KoskiSpecificMockOppijat.amis.oid)
       }
     }
   }
@@ -154,7 +154,7 @@ class LuovutuspalveluRajapinnatSpec extends AnyFreeSpec with KoskiHttpSpec {
   // Kela ja Suomi.fi tarkistavat hetun kokonaan, Migri ja SDG vain muodon. Erojen yhtenäistäminen muuttaisi
   // kumppaneille näkyvää vastausta, joten ne on lukittu tähän.
   "Hetun tarkistus" - {
-    val virheellinenMuoto = "123"
+    val malformedHetu = "123"
     val virheellinenTarkistusmerkki = "230305A015A"
 
     val hetuRajapinnat = List(
@@ -166,7 +166,7 @@ class LuovutuspalveluRajapinnatSpec extends AnyFreeSpec with KoskiHttpSpec {
 
     hetuRajapinnat.foreach { case (kumppani, path) =>
       s"${kumppani.nimi} hylkää väärämuotoisen hetun" in {
-        postJson(path, s"""{"hetu":"$virheellinenMuoto"}""")(varmenne(kumppani.varmenne)) {
+        postJson(path, s"""{"hetu":"$malformedHetu"}""")(varmenneHeaders(kumppani.varmenne)) {
           verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.henkilötiedot.hetu, ".*".r))
         }
       }
@@ -174,20 +174,20 @@ class LuovutuspalveluRajapinnatSpec extends AnyFreeSpec with KoskiHttpSpec {
 
     List(kela -> "api/luovutuspalvelu/kela/hetu", suomiFi -> "api/luovutuspalvelu/suomifi/rekisteritiedot").foreach { case (kumppani, path) =>
       s"${kumppani.nimi} hylkää hetun, jonka tarkistusmerkki on väärä" in {
-        postJson(path, s"""{"hetu":"$virheellinenTarkistusmerkki"}""")(varmenne(kumppani.varmenne)) {
+        postJson(path, s"""{"hetu":"$virheellinenTarkistusmerkki"}""")(varmenneHeaders(kumppani.varmenne)) {
           verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.henkilötiedot.hetu(s"Virheellinen tarkistusmerkki hetussa: $virheellinenTarkistusmerkki"))
         }
       }
     }
 
     "Migri palauttaa 404 hetulle, jonka tarkistusmerkki on väärä" in {
-      postJson("api/luovutuspalvelu/migri/hetu", s"""{"hetu":"$virheellinenTarkistusmerkki"}""")(varmenne(migri.varmenne)) {
+      postJson("api/luovutuspalvelu/migri/hetu", s"""{"hetu":"$virheellinenTarkistusmerkki"}""")(varmenneHeaders(migri.varmenne)) {
         verifyResponseStatus(404, ErrorMatcher.regex(KoskiErrorCategory.notFound.oppijaaEiLöydyTaiEiOikeuksia, ".*".r))
       }
     }
 
     "SDG palauttaa 404 hetulle, jonka tarkistusmerkki on väärä" in {
-      postJson("api/luovutuspalvelu/keha/sdg/hetu", s"""{"hetu":"$virheellinenTarkistusmerkki"}""")(varmenne(sdg.varmenne)) {
+      postJson("api/luovutuspalvelu/keha/sdg/hetu", s"""{"hetu":"$virheellinenTarkistusmerkki"}""")(varmenneHeaders(sdg.varmenne)) {
         verifyResponseStatus(404, KoskiErrorCategory.notFound.oppijaaEiLöydyHetulla())
       }
     }
