@@ -40,7 +40,6 @@ class KielitutkintorekisteriSpec
     implicit val session: KoskiSpecificSession = MockUsers.kielitutkintorekisteriKäyttäjä.toKoskiSpecificSession(KoskiApplicationForTests.käyttöoikeusRepository)
 
     "sessio on määritelty oikein" in {
-      session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(Set(OoPtsMask("kielitutkinto")))
       session.kaikkiallaSallitutTyypit should equal(Set(OoPtsMask("kielitutkinto")))
       session.isKielitutkintorekisteri should equal(true)
       session.isPalvelukäyttäjä should equal(true)
@@ -123,7 +122,7 @@ class KielitutkintorekisteriSpec
       session.isKielitutkintorekisteri should equal(false)
       session.isPalvelukäyttäjä should equal(false)
       session.hasGlobalKoulutusmuotoReadAccess should equal(false)
-      session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(Set.empty)
+      session.kaikkiallaSallitutTyypit should equal(Set.empty)
     }
     "ei saa kielitutkinto-oikeutta omaan eikä muihin organisaatioihin" in {
       session.hasKielitutkintoAccess(MockOrganisaatiot.jyväskylänNormaalikoulu, None, AccessType.write) should equal(false)

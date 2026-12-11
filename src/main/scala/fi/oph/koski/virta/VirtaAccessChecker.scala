@@ -15,6 +15,7 @@ class VirtaAccessChecker(käyttöoikeudet: KäyttöoikeusRepository) extends Acc
       .nonEmpty
   }
 
+  // OPH:n koulutusmuotoihin rajattua oikeutta ei tarkisteta
   override def hasGlobalAccess(user: KoskiSpecificSession): Boolean =
-    user.hasGlobalReadAccess || (user.hasGlobalKoulutusmuotoReadAccess && user.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(OoPtsMask(OpiskeluoikeudenTyyppi.korkeakoulutus.koodiarvo)))
+    user.hasGlobalReadAccess || (user.hasGlobalKoulutusmuotoReadAccess && user.kaikkiallaSallitutTyypit.intersects(OoPtsMask(OpiskeluoikeudenTyyppi.korkeakoulutus.koodiarvo)))
 }

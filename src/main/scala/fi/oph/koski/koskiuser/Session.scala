@@ -75,7 +75,7 @@ class KoskiSpecificSession(
       .filter(k => k.organisaatioAccessType.contains(accessType) && organisaatiot.contains(k.organisaatio.oid))
       .flatMap(_.allowedOpiskeluoikeusTyypit)
   // Kaikkien organisaatioiden koulutusmuoto-oikeuksien yhdiste: ei kerro, missä organisaatiossa oikeus on myönnetty
-  lazy val allowedOpiskeluoikeudetJaPäätasonSuoritukset: Set[OoPtsMask] =
+  private lazy val allowedOpiskeluoikeudetJaPäätasonSuoritukset: Set[OoPtsMask] =
     if (isRoot) OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset
     else käyttöoikeudet.flatMap(_.allowedOpiskeluoikeusTyypit)
   lazy val allowedPäätasonSuorituksenTyypit: Set[String] = allowedOpiskeluoikeudetJaPäätasonSuoritukset.flatMap(_.päätasonSuoritukset).flatten

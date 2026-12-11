@@ -133,7 +133,7 @@ class KoskiSpecificSessionSpec
       }
       "oppilaitos ei Koski-oikeuksia" in {
         val session = createAndVerifySession("Otto", MockUsers.eiOikkia.ldapUser)
-        session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should be(empty)
+        session.kaikkiallaSallitutTyypit should be(empty)
         session.hasAnyReadAccess should be(false)
       }
       "kela suppeat oikeudet" in {
@@ -162,7 +162,7 @@ class KoskiSpecificSessionSpec
           internationalschool,
           europeanschoolofhelsinki,
         ).flatMap(OoPtsMask.fromKoodistokoodiviite)
-        session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(expectedOpiskeluoikeustyypit)
+        session.kaikkiallaSallitutTyypit should equal(expectedOpiskeluoikeustyypit)
       }
       "viranomainen toinen aste" in {
         val session = createAndVerifySession("Teuvo", MockUsers.toinenAsteViranomainen.ldapUser)
@@ -181,11 +181,11 @@ class KoskiSpecificSessionSpec
           ebtutkinto,
           ibdiplomaibo
         ).flatMap(OoPtsMask.fromKoodistokoodiviite)
-        session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(expectedOpiskeluoikeustyypit)
+        session.kaikkiallaSallitutTyypit should equal(expectedOpiskeluoikeustyypit)
       }
       "viranomainen korkeakoulu" in {
         val session = createAndVerifySession("Kaisa", MockUsers.korkeakouluViranomainen.ldapUser)
-        session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(Set(
+        session.kaikkiallaSallitutTyypit should equal(Set(
           OpiskeluoikeudenTyyppi.korkeakoulutus
         ).flatMap(OoPtsMask.fromKoodistokoodiviite))
       }
@@ -249,9 +249,6 @@ class KoskiSpecificSessionSpec
     session.orgKäyttöoikeudet should be(expectedOrganisaatioKäyttöoikeudet(expected))
     session.globalKäyttöoikeudet should be(expectedKäyttöoikeudet.collect { case k : KäyttöoikeusGlobal if k.globalAccessType.contains(AccessType.read) => k })
     session.globalViranomaisKäyttöoikeudet should be(expectedKäyttöoikeudet.collect { case k : KäyttöoikeusViranomainen => k})
-
-    val expectedAllowedOpiskeluoikeudenTyypit = expectedKäyttöoikeudet.flatMap(_.allowedOpiskeluoikeusTyypit)
-    session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should be(expectedAllowedOpiskeluoikeudenTyypit)
 
     val expectedKaikkiallaSallitutTyypit = expectedKäyttöoikeudet.collect {
       case k: KäyttöoikeusGlobal => k.allowedOpiskeluoikeusTyypit
