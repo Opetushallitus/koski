@@ -84,6 +84,23 @@ export interface LukioKatselu {
   laajuusInput(rivi: Locator): Locator
   oppiaineenFootnoteHint(rivi: Locator): Locator
   readonly erityinenTutkintoLegend: Locator
+  puhviKoe(): { arvosana: Locator; kuvaus: Locator; päivä: Locator }
+  suullisenKielitaidonKokeet(): Locator
+  suullisenKielitaidonKoe(koe: Locator): {
+    kieli: Locator
+    arvosana: Locator
+    taitotaso: Locator
+    kuvaus: Locator
+    päivä: Locator
+  }
+  lukiodiplomit(): Locator
+  lukiodiplomi(diplomi: Locator): {
+    tunniste: Locator
+    arvosana: Locator
+    kuvaus: Locator
+    päivä: Locator
+  }
+  readonly kurssitYhteensä: Locator
 }
 
 export class VanhaLukioKatselu implements LukioKatselu {
@@ -111,6 +128,7 @@ export class VanhaLukioKatselu implements LukioKatselu {
   poistaSuoritusLinkki!: Locator
   editBarMessage!: Locator
   erityinenTutkintoLegend!: Locator
+  kurssitYhteensä!: Locator
 
   constructor(page: Page, otsikko: string | RegExp) {
     this.page = page
@@ -162,6 +180,9 @@ export class VanhaLukioKatselu implements LukioKatselu {
     this.editBarMessage = this.oppijaPage.editBarMessage
     this.erityinenTutkintoLegend = this.opiskeluoikeus.container.getByText(
       /erityisenä tutkintona suoritettu oppiaine/i
+    )
+    this.kurssitYhteensä = this.opiskeluoikeus.container.locator(
+      '.kurssit-yhteensä'
     )
   }
 
@@ -322,6 +343,46 @@ export class VanhaLukioKatselu implements LukioKatselu {
   oppiaineenFootnoteHint(rivi: Locator) {
     return rivi.locator('.title .footnote-hint')
   }
+
+  puhviKoe() {
+    const juuri = this.opiskeluoikeus.kenttä('puhviKoe')
+    return {
+      arvosana: this.opiskeluoikeus.kenttä('arvosana', juuri),
+      kuvaus: this.opiskeluoikeus.kenttä('kuvaus', juuri),
+      päivä: this.opiskeluoikeus.kenttä('päivä', juuri)
+    }
+  }
+
+  suullisenKielitaidonKokeet(): Locator {
+    return this.opiskeluoikeus
+      .kenttä('suullisenKielitaidonKokeet')
+      .locator('> ul.array > li')
+  }
+
+  suullisenKielitaidonKoe(koe: Locator) {
+    return {
+      kieli: this.opiskeluoikeus.kenttä('kieli', koe),
+      arvosana: this.opiskeluoikeus.kenttä('arvosana', koe),
+      taitotaso: this.opiskeluoikeus.kenttä('taitotaso', koe),
+      kuvaus: this.opiskeluoikeus.kenttä('kuvaus', koe),
+      päivä: this.opiskeluoikeus.kenttä('päivä', koe)
+    }
+  }
+
+  lukiodiplomit(): Locator {
+    return this.opiskeluoikeus
+      .kenttä('lukiodiplomit2019')
+      .locator('> ul.array > li')
+  }
+
+  lukiodiplomi(diplomi: Locator) {
+    return {
+      tunniste: this.opiskeluoikeus.kenttä('tunniste', diplomi),
+      arvosana: this.opiskeluoikeus.kenttä('arvosana', diplomi),
+      kuvaus: this.opiskeluoikeus.kenttä('kuvaus', diplomi),
+      päivä: this.opiskeluoikeus.kenttä('päivä', diplomi)
+    }
+  }
 }
 
 export class UusiLukioKatselu implements LukioKatselu {
@@ -347,6 +408,7 @@ export class UusiLukioKatselu implements LukioKatselu {
   poistaSuoritusLinkki!: Locator
   editBarMessage!: Locator
   erityinenTutkintoLegend!: Locator
+  kurssitYhteensä!: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -395,6 +457,7 @@ export class UusiLukioKatselu implements LukioKatselu {
     this.erityinenTutkintoLegend = this.page.getByText(
       /erityisenä tutkintona suoritettu oppiaine/i
     )
+    this.kurssitYhteensä = this.suoritus('laajuus.yhteensa')
   }
 
   async odotaTilaHistoria(rivit: { päivä: string; tila: string }[]) {
@@ -697,5 +760,42 @@ export class UusiLukioKatselu implements LukioKatselu {
 
   oppiaineenFootnoteHint(rivi: Locator) {
     return rivi.locator('.footnote-hint')
+  }
+
+  puhviKoe() {
+    return {
+      arvosana: this.suoritus('puhviKoe.arvosana'),
+      kuvaus: this.suoritus('puhviKoe.kuvaus.value'),
+      päivä: this.suoritus('puhviKoe.paiva.value')
+    }
+  }
+
+  suullisenKielitaidonKokeet(): Locator {
+    return this.page.getByTestId(
+      /^oo\.0\.suoritukset\.0\.suullisenKielitaidonKokeet\.\d+$/
+    )
+  }
+
+  suullisenKielitaidonKoe(koe: Locator) {
+    return {
+      kieli: koe.locator('[data-testid$=".kieli"]'),
+      arvosana: koe.locator('[data-testid$=".arvosana"]'),
+      taitotaso: koe.locator('[data-testid$=".taitotaso"]'),
+      kuvaus: koe.locator('[data-testid$=".kuvaus"]'),
+      päivä: koe.locator('[data-testid$=".paiva"]')
+    }
+  }
+
+  lukiodiplomit(): Locator {
+    return this.page.getByTestId(/^oo\.0\.suoritukset\.0\.lukiodiplomit2019\.\d+$/)
+  }
+
+  lukiodiplomi(diplomi: Locator) {
+    return {
+      tunniste: diplomi.locator('[data-testid$=".tunniste"]'),
+      arvosana: diplomi.locator('[data-testid$=".arvosana"]'),
+      kuvaus: diplomi.locator('[data-testid$=".kuvaus"]'),
+      päivä: diplomi.locator('[data-testid$=".paiva"]')
+    }
   }
 }

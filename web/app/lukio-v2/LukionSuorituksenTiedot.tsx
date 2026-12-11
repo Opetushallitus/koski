@@ -250,13 +250,15 @@ export const LukionSuorituksenTiedot: React.FC<
         )}
       </KeyValueTable>
 
-      <SuorituksenVahvistusField
-        form={form}
-        suoritusPath={päätasonSuoritus.path}
-        organisaatio={form.state.oppilaitos}
-        disableAdd={false}
-        vahvistusClass={HenkilövahvistusPaikkakunnalla.className}
-      />
+      {isLukionOppimääränSuoritus2019(suoritus) && (
+        <SuorituksenVahvistusField
+          form={form}
+          suoritusPath={päätasonSuoritus.path}
+          organisaatio={form.state.oppilaitos}
+          disableAdd={false}
+          vahvistusClass={HenkilövahvistusPaikkakunnalla.className}
+        />
+      )}
     </>
   )
 }
@@ -954,6 +956,15 @@ const SuullisenKielitaidonKokeetLabel: React.FC = () => (
   </>
 )
 
+const ArviointiLista: React.FC<{
+  id: string
+  children: React.ReactNode
+}> = ({ id, children }) => (
+  <TestIdLayer id={id}>
+    <ul className="LukioEditor__arviointiListaEdit">{children}</ul>
+  </TestIdLayer>
+)
+
 const SuullisenKielitaidonKokeetRow: React.FC<{
   form: FormModel<LukionOpiskeluoikeus>
   path: FormOptic<LukionOpiskeluoikeus, TuettuSuoritus>
@@ -968,102 +979,96 @@ const SuullisenKielitaidonKokeetRow: React.FC<{
     <KeyValueRow labelContent={<SuullisenKielitaidonKokeetLabel />}>
       <>
         {form.editMode ? (
-          <TestIdLayer id="suullisenKielitaidonKokeet">
-            <ul className="LukioEditor__arviointiListaEdit">
-              {kokeet.map((koe, i) => {
-                const koePath = kokeetPath.optional().at(i)
-                return (
-                  <TestIdLayer id={i} key={i} wrap="li">
-                    <KeyValueTable>
-                      <KeyValueRow localizableLabel="Kieli" innerKeyValueTable>
-                        <div className="LukioEditor__arviointiEnsimmäinenKenttäJaPoisto">
-                          <FormField
-                            form={form}
-                            path={koePath.prop('kieli')}
-                            view={KoodistoView}
-                            edit={KoodistoEdit}
-                            editProps={{ koodistoUri: 'kielivalikoima' }}
-                            testId="kieli"
-                          />
-                          <IconButton
-                            charCode={CHARCODE_REMOVE}
-                            label={t('Poista')}
-                            size="input"
-                            onClick={() =>
-                              form.updateAt(kokeetPath, (os) =>
-                                deleteAt(i)(os || [])
-                              )
-                            }
-                            testId="poisto"
-                          />
-                        </div>
-                      </KeyValueRow>
-                      <KeyValueRow
-                        localizableLabel="Arvosana"
-                        innerKeyValueTable
-                      >
-                        <ArvosanaKoodistoSelect<
-                          SuullisenKielitaidonKoe2019['arvosana']
-                        >
-                          onSelect={(k) =>
-                            k &&
-                            form.updateAt(koePath.prop('arvosana'), () => k)
-                          }
-                          value={koe.arvosana.koodiarvo}
-                          testId="arvosana"
-                        />
-                      </KeyValueRow>
-                      <KeyValueRow
-                        localizableLabel="Taitotaso"
-                        innerKeyValueTable
-                      >
+          <ArviointiLista id="suullisenKielitaidonKokeet">
+            {kokeet.map((koe, i) => {
+              const koePath = kokeetPath.optional().at(i)
+              return (
+                <TestIdLayer id={i} key={i} wrap="li">
+                  <KeyValueTable>
+                    <KeyValueRow localizableLabel="Kieli" innerKeyValueTable>
+                      <div className="LukioEditor__arviointiEnsimmäinenKenttäJaPoisto">
                         <FormField
                           form={form}
-                          path={koePath.prop('taitotaso')}
+                          path={koePath.prop('kieli')}
                           view={KoodistoView}
                           edit={KoodistoEdit}
-                          editProps={{
-                            koodistoUri:
-                              'arviointiasteikkokehittyvankielitaidontasot'
-                          }}
-                          testId="taitotaso"
+                          editProps={{ koodistoUri: 'kielivalikoima' }}
+                          testId="kieli"
                         />
-                      </KeyValueRow>
-                      <KeyValueRow
-                        localizableLabel="Kuvaus"
-                        innerKeyValueTable
-                        className="LukionSuorituksenTiedot__kuvausRivi"
+                        <IconButton
+                          charCode={CHARCODE_REMOVE}
+                          label={t('Poista')}
+                          size="input"
+                          onClick={() =>
+                            form.updateAt(kokeetPath, (os) =>
+                              deleteAt(i)(os || [])
+                            )
+                          }
+                          testId="poisto"
+                        />
+                      </div>
+                    </KeyValueRow>
+                    <KeyValueRow localizableLabel="Arvosana" innerKeyValueTable>
+                      <ArvosanaKoodistoSelect<
+                        SuullisenKielitaidonKoe2019['arvosana']
                       >
-                        <FormField
-                          form={form}
-                          path={koePath.prop('kuvaus')}
-                          optional
-                          view={LocalizedTextView}
-                          edit={LocalizedTextEdit}
-                          editProps={{ large: true }}
-                          testId="kuvaus"
-                        />
-                      </KeyValueRow>
-                      <KeyValueRow
-                        localizableLabel="Arviointipäivä"
-                        innerKeyValueTable
-                      >
-                        <FormField
-                          form={form}
-                          path={koePath.prop('päivä')}
-                          view={DateView}
-                          edit={DateEdit}
-                          testId="paiva"
-                        />
-                      </KeyValueRow>
-                    </KeyValueTable>
-                  </TestIdLayer>
-                )
-              })}
-            </ul>
-          </TestIdLayer>
+                        onSelect={(k) =>
+                          k && form.updateAt(koePath.prop('arvosana'), () => k)
+                        }
+                        value={koe.arvosana.koodiarvo}
+                        testId="arvosana"
+                      />
+                    </KeyValueRow>
+                    <KeyValueRow
+                      localizableLabel="Taitotaso"
+                      innerKeyValueTable
+                    >
+                      <FormField
+                        form={form}
+                        path={koePath.prop('taitotaso')}
+                        view={KoodistoView}
+                        edit={KoodistoEdit}
+                        editProps={{
+                          koodistoUri:
+                            'arviointiasteikkokehittyvankielitaidontasot'
+                        }}
+                        testId="taitotaso"
+                      />
+                    </KeyValueRow>
+                    <KeyValueRow
+                      localizableLabel="Kuvaus"
+                      innerKeyValueTable
+                      className="LukionSuorituksenTiedot__kuvausRivi"
+                    >
+                      <FormField
+                        form={form}
+                        path={koePath.prop('kuvaus')}
+                        optional
+                        view={LocalizedTextView}
+                        edit={LocalizedTextEdit}
+                        editProps={{ large: true }}
+                        testId="kuvaus"
+                      />
+                    </KeyValueRow>
+                    <KeyValueRow
+                      localizableLabel="Arviointipäivä"
+                      innerKeyValueTable
+                    >
+                      <FormField
+                        form={form}
+                        path={koePath.prop('päivä')}
+                        view={DateView}
+                        edit={DateEdit}
+                        testId="paiva"
+                      />
+                    </KeyValueRow>
+                  </KeyValueTable>
+                </TestIdLayer>
+              )
+            })}
+          </ArviointiLista>
         ) : (
-          <ul className="LukioEditor__arviointiListaEdit">
+          <ArviointiLista id="suullisenKielitaidonKokeet">
             {kokeet.map((koe, i) => (
               <TestIdLayer id={i} key={i} wrap="li">
                 <KeyValueTable>
@@ -1100,7 +1105,7 @@ const SuullisenKielitaidonKokeetRow: React.FC<{
                 </KeyValueTable>
               </TestIdLayer>
             ))}
-          </ul>
+          </ArviointiLista>
         )}
         {form.editMode && (
           <FlatButton
@@ -1233,85 +1238,77 @@ const LukiodiplomitRow: React.FC<{
     <KeyValueRow localizableLabel="Lukiodiplomit">
       <>
         {form.editMode ? (
-          <TestIdLayer id="lukiodiplomit2019">
-            <ul className="LukioEditor__arviointiListaEdit">
-              {diplomit.map((diplomi, i) => {
-                const diplomiPath = diplomitPath.optional().at(i)
-                return (
-                  <TestIdLayer id={i} key={i} wrap="li">
-                    <KeyValueTable>
-                      <KeyValueRow
-                        localizableLabel="Tunniste"
-                        innerKeyValueTable
-                      >
-                        <div className="LukioEditor__arviointiEnsimmäinenKenttäJaPoisto">
-                          <TestIdText id="tunniste">
-                            {t(diplomi.tunniste.nimi)}
-                          </TestIdText>
-                          <IconButton
-                            charCode={CHARCODE_REMOVE}
-                            label={t('Poista')}
-                            size="input"
-                            onClick={() =>
-                              form.updateAt(diplomitPath, (os) =>
-                                deleteAt(i)(os || [])
-                              )
-                            }
-                            testId="poisto"
-                          />
-                        </div>
-                      </KeyValueRow>
-                      <KeyValueRow
-                        localizableLabel="Arvosana"
-                        innerKeyValueTable
-                      >
-                        <ArvosanaKoodistoSelect<
-                          LukiodiplominSuoritusJaArviointi['arvosana']
-                        >
-                          koodiarvot={LUKIODIPLOMIN_ARVOSANA_KOODIARVOT}
-                          onSelect={(k) =>
-                            k &&
-                            form.updateAt(diplomiPath.prop('arvosana'), () => k)
+          <ArviointiLista id="lukiodiplomit2019">
+            {diplomit.map((diplomi, i) => {
+              const diplomiPath = diplomitPath.optional().at(i)
+              return (
+                <TestIdLayer id={i} key={i} wrap="li">
+                  <KeyValueTable>
+                    <KeyValueRow localizableLabel="Tunniste" innerKeyValueTable>
+                      <div className="LukioEditor__arviointiEnsimmäinenKenttäJaPoisto">
+                        <TestIdText id="tunniste">
+                          {t(diplomi.tunniste.nimi)}
+                        </TestIdText>
+                        <IconButton
+                          charCode={CHARCODE_REMOVE}
+                          label={t('Poista')}
+                          size="input"
+                          onClick={() =>
+                            form.updateAt(diplomitPath, (os) =>
+                              deleteAt(i)(os || [])
+                            )
                           }
-                          value={diplomi.arvosana.koodiarvo}
-                          testId="arvosana"
+                          testId="poisto"
                         />
-                      </KeyValueRow>
-                      <KeyValueRow
-                        localizableLabel="Kuvaus"
-                        innerKeyValueTable
-                        className="LukionSuorituksenTiedot__kuvausRivi"
+                      </div>
+                    </KeyValueRow>
+                    <KeyValueRow localizableLabel="Arvosana" innerKeyValueTable>
+                      <ArvosanaKoodistoSelect<
+                        LukiodiplominSuoritusJaArviointi['arvosana']
                       >
-                        <FormField
-                          form={form}
-                          path={diplomiPath.prop('kuvaus')}
-                          optional
-                          view={LocalizedTextView}
-                          edit={LocalizedTextEdit}
-                          editProps={{ large: true }}
-                          testId="kuvaus"
-                        />
-                      </KeyValueRow>
-                      <KeyValueRow
-                        localizableLabel="Arviointipäivä"
-                        innerKeyValueTable
-                      >
-                        <FormField
-                          form={form}
-                          path={diplomiPath.prop('päivä')}
-                          view={DateView}
-                          edit={DateEdit}
-                          testId="paiva"
-                        />
-                      </KeyValueRow>
-                    </KeyValueTable>
-                  </TestIdLayer>
-                )
-              })}
-            </ul>
-          </TestIdLayer>
+                        koodiarvot={LUKIODIPLOMIN_ARVOSANA_KOODIARVOT}
+                        onSelect={(k) =>
+                          k &&
+                          form.updateAt(diplomiPath.prop('arvosana'), () => k)
+                        }
+                        value={diplomi.arvosana.koodiarvo}
+                        testId="arvosana"
+                      />
+                    </KeyValueRow>
+                    <KeyValueRow
+                      localizableLabel="Kuvaus"
+                      innerKeyValueTable
+                      className="LukionSuorituksenTiedot__kuvausRivi"
+                    >
+                      <FormField
+                        form={form}
+                        path={diplomiPath.prop('kuvaus')}
+                        optional
+                        view={LocalizedTextView}
+                        edit={LocalizedTextEdit}
+                        editProps={{ large: true }}
+                        testId="kuvaus"
+                      />
+                    </KeyValueRow>
+                    <KeyValueRow
+                      localizableLabel="Arviointipäivä"
+                      innerKeyValueTable
+                    >
+                      <FormField
+                        form={form}
+                        path={diplomiPath.prop('päivä')}
+                        view={DateView}
+                        edit={DateEdit}
+                        testId="paiva"
+                      />
+                    </KeyValueRow>
+                  </KeyValueTable>
+                </TestIdLayer>
+              )
+            })}
+          </ArviointiLista>
         ) : (
-          <ul className="LukioEditor__arviointiListaEdit">
+          <ArviointiLista id="lukiodiplomit2019">
             {diplomit.map((diplomi, i) => (
               <TestIdLayer id={i} key={i} wrap="li">
                 <KeyValueTable>
@@ -1345,7 +1342,7 @@ const LukiodiplomitRow: React.FC<{
                 </KeyValueTable>
               </TestIdLayer>
             ))}
-          </ul>
+          </ArviointiLista>
         )}
         {form.editMode && (
           <FlatButton
