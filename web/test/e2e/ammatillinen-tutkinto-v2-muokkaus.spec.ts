@@ -345,7 +345,9 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: tietojen muokkaus'
       await rivi(page, 'Osaamisala')
         .getByRole('button', { name: 'Lisää' })
         .click()
-      const perusteenOsaamisalat = await (await osaamisalaHaku).json()
+      const perusteenOsaamisalat = (await (
+        await osaamisalaHaku
+      ).json()) as unknown[]
       expect(perusteenOsaamisalat.length).toBeGreaterThan(800)
       await suoritus(page, '0.osaamisala.input').click()
 

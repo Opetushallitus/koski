@@ -114,7 +114,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä', () => {
           Math.round(e!.getBoundingClientRect().left)
         const rivit = [...document.querySelectorAll('.OsasuoritusRow')]
         const rivi = (nimi: string) =>
-          rivit.find((r) => r.textContent!.includes(nimi))!
+          rivit.find((r) => r.textContent.includes(nimi))!
         // Korkeakouluopinnot-rivin laajennuksessa on vain sisäkkäinen taulukko
         const ylätaso = rivi('Korkeakouluopinnot')
         const sisäkkäinen = rivi('Saksa')
@@ -140,7 +140,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä', () => {
             (kenttä) =>
               kenttä
                 .querySelector('.OsasuoritusPropertyLabel')
-                ?.textContent?.trim() === 'Arviointi' &&
+                ?.textContent.trim() === 'Arviointi' &&
               !kenttä.querySelector('.KeyValueTable')
           ).length
         }
@@ -254,9 +254,11 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä', () => {
       ).toHaveText('1.1.2014')
 
       await fixtures.muokkaaOpiskeluoikeutta(erikoinen, (oo) => {
-        const osa = oo.suoritukset[0].osasuoritukset[1]
-        osa.suorituskieli = { koodiarvo: 'SV', koodistoUri: 'kieli' }
-        osa.alkamispäivä = '2014-09-01'
+        oo.suoritukset[0].osasuoritukset[1].suorituskieli = {
+          koodiarvo: 'SV',
+          koodistoUri: 'kieli'
+        }
+        oo.suoritukset[0].osasuoritukset[1].alkamispäivä = '2014-09-01'
       })
       await oppijaPage.goto(erikoinen)
       await oppijaPageV2.openAllOsasuoritukset()
