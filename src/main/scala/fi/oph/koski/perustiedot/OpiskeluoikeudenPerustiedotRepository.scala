@@ -6,7 +6,7 @@ import fi.oph.koski.henkilo.TestingException
 import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.json.JsonSerializer.extract
 import fi.oph.koski.json.LegacyJsonSerialization.toJValue
-import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession}
+import fi.oph.koski.koskiuser.{KoskiSpecificSession, KoulutusmuotojenLukuoikeus, OoPtsMask}
 import fi.oph.koski.log.Logging
 import fi.oph.koski.opiskeluoikeus.OpiskeluoikeusQueryFilter._
 import fi.oph.koski.opiskeluoikeus.{OpiskeluoikeusQueryFilter, OpiskeluoikeusQueryService}
@@ -195,41 +195,41 @@ class OpiskeluoikeudenPerustiedotRepository(
   }
 
   private def oppilaitosFilter(session: KoskiSpecificSession): List[Map[String, Any]] = {
-    val filters = if (session.hasGlobalReadAccess || session.hasGlobalKoulutusmuotoReadAccess) {
+    val kaikkiallaSallitut = session.kaikkiallaSallitutTyypit
+    if (OoPtsMask.koulutusmuotorajaus(kaikkiallaSallitut).isEmpty) {
       Nil
     } else {
-      val varhaiskasvatusOikeudet = session.varhaiskasvatuksenOstopalvelukäyttöoikeudet.filter(_.organisaatioAccessType.contains(AccessType.read))
-
-      List(OpenSearch.anyFilter(List(
-        Map("terms" -> Map("sisältyyOpiskeluoikeuteen.oppilaitos.oid" -> session.organisationOids(AccessType.read))),
-        Map("terms" -> Map("oppilaitos.oid" -> session.organisationOids(AccessType.read))),
-        OpenSearch.allFilter(List(
-          Map("term" -> Map("tyyppi.koodiarvo" -> "esiopetus")),
-          Map("terms" -> Map("koulutustoimija.oid" -> varhaiskasvatusOikeudet.map(_.ostavaKoulutustoimija).map(_.oid)))
-        )),
-        OpenSearch.allFilter(List(
-          Map("term" -> Map("tyyppi.koodiarvo" -> "taiteenperusopetus")),
-          Map("terms" -> Map("koulutustoimija.oid" -> session.orgKäyttöoikeudet.flatMap(_.organisaatio.toKoulutustoimija).map(_.oid)))
-        ))
-      )))
+      val kaikkialla = if (kaikkiallaSallitut.isEmpty) Nil else List(koulutusFilter(kaikkiallaSallitut))
+      val organisaatioissa = session.koulutusmuotojenLukuoikeudet.map { oikeus =>
+        val koulutusFilters = if (OoPtsMask.koulutusmuotorajaus(oikeus.tyypit).isEmpty) Nil else List(koulutusFilter(oikeus.tyypit))
+        OpenSearch.allFilter(organisaatioFilter(oikeus) :: koulutusFilters)
+      }
+      List(OpenSearch.anyFilterOrMatchNone(kaikkialla ++ organisaatioissa))
     }
-
-    val koulutusFilters: List[Map[String, Any]] = if (session.hasKoulutusmuotoRestrictions) {
-      List(OpenSearch.anyFilter(
-        session.allowedOpiskeluoikeudetJaPäätasonSuoritukset.toList.map { ooPts =>
-          val ooFilter = Map("term" -> Map("tyyppi.koodiarvo" -> ooPts.opiskeluoikeus))
-          val ptsFilter = ooPts.päätasonSuoritukset.map { ptss =>
-            OpenSearch.nestedFilter("suoritukset", Map("terms" -> Map("suoritukset.tyyppi.koodiarvo" -> ptss)))
-          }
-          OpenSearch.allFilter(List(ooFilter) ++ ptsFilter.toList)
-        }
-      ))
-    } else {
-      List.empty
-    }
-
-    koulutusFilters ++ filters
   }
+
+  private def organisaatioFilter(oikeus: KoulutusmuotojenLukuoikeus): Map[String, Any] =
+    OpenSearch.anyFilter(List(
+      Map("terms" -> Map("sisältyyOpiskeluoikeuteen.oppilaitos.oid" -> oikeus.organisaatiot)),
+      Map("terms" -> Map("oppilaitos.oid" -> oikeus.organisaatiot)),
+      OpenSearch.allFilter(List(
+        Map("term" -> Map("tyyppi.koodiarvo" -> "esiopetus")),
+        Map("terms" -> Map("koulutustoimija.oid" -> oikeus.ostavatKoulutustoimijat))
+      )),
+      OpenSearch.allFilter(List(
+        Map("term" -> Map("tyyppi.koodiarvo" -> "taiteenperusopetus")),
+        Map("terms" -> Map("koulutustoimija.oid" -> oikeus.koulutustoimijat))
+      ))
+    ))
+
+  private def koulutusFilter(tyypit: Set[OoPtsMask]): Map[String, Any] =
+    OpenSearch.anyFilterOrMatchNone(tyypit.toList.map { ooPts =>
+      val ooFilter = Map("term" -> Map("tyyppi.koodiarvo" -> ooPts.opiskeluoikeus))
+      val ptsFilter = ooPts.päätasonSuoritukset.map { ptss =>
+        OpenSearch.nestedFilter("suoritukset", Map("terms" -> Map("suoritukset.tyyppi.koodiarvo" -> ptss)))
+      }
+      OpenSearch.allFilter(List(ooFilter) ++ ptsFilter.toList)
+    })
 
   private def mitätöityFilter: List[Map[String, Any]] = List(
     OpenSearch.noneFilter(List(

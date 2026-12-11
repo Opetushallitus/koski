@@ -105,6 +105,22 @@ class TiedonsiirtoSpec extends AnyFreeSpec with KoskiHttpSpec with Opiskeluoikeu
     getVirheellisetTiedonsiirrot(helsinginKaupunkiEsiopetus).flatMap(_.rivit) should have size 1
   }
 
+  "Esiopetus, kun toisessa oppilaitoksessa on oikeus kaikkiin koulutusmuotoihin" in {
+    resetFixtures()
+    val stadinOpiskeluoikeus = defaultOpiskeluoikeus.copy(lähdejärjestelmänId = Some(LähdejärjestelmäId(Some("848223"), lähdeWinnova)))
+    val esiopetusOpiskeluoikeus = ExamplesEsiopetus.opiskeluoikeusHelsingissä.copy(lähdejärjestelmänId = Some(LähdejärjestelmäId(Some("43349052"), lähdeWinnova)))
+
+    clearOppijanOpiskeluoikeudet(eerola.oid)
+    putOpiskeluoikeus(stadinOpiskeluoikeus, henkilö = eerola, headers = authHeaders(helsinginKaupunkiPalvelukäyttäjä) ++ jsonContent) {
+      verifyResponseStatusOk()
+    }
+    putOpiskeluoikeus(esiopetusOpiskeluoikeus, henkilö = asUusiOppija(KoskiSpecificMockOppijat.markkanen), headers = authHeaders(helsinginKaupunkiPalvelukäyttäjä) ++ jsonContent) {
+      verifyResponseStatusOk()
+    }
+
+    getTiedonsiirrot(MockUsers.helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija).length should equal(1)
+  }
+
   "Tiedonsiirtolokin katsominen" - {
     resetFixtures()
     val stadinOpiskeluoikeus = defaultOpiskeluoikeus.copy(lähdejärjestelmänId = Some(winnovaLähdejärjestelmäId("win-304ir3")))

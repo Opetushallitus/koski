@@ -61,7 +61,7 @@ trait MassaluovutusRaporttiBase[Self <: MassaluovutusRaporttiBase[Self]]
     withKoskiSpecificSession { u =>
       u.hasRaportitAccess &&
         organisaatioSallittu(application, u) &&
-        u.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(OoPtsMask(opiskeluoikeudenTyyppi.koodiarvo))
+        sallitutTyypit(application, u).intersects(OoPtsMask(opiskeluoikeudenTyyppi.koodiarvo))
     }
 
   private def organisaatioSallittu(application: KoskiApplication, u: KoskiSpecificSession): Boolean =
@@ -69,6 +69,13 @@ trait MassaluovutusRaporttiBase[Self <: MassaluovutusRaporttiBase[Self]]
       ostopalveluSallittu && u.hasOstopalvelunLuottamuksellisetTiedot
     } else {
       organisaatioOid.exists(oid => u.hasReadAccess(oid, None) && u.hasLuottamuksellisetTiedot(oid))
+    }
+
+  private def sallitutTyypit(application: KoskiApplication, u: KoskiSpecificSession): Set[OoPtsMask] =
+    if (ostopalveluvalinta(application)) {
+      u.varhaiskasvatuksenOstopalvelukäyttöoikeudet.flatMap(_.allowedOpiskeluoikeusTyypit)
+    } else {
+      u.sallitutTyypit(organisaatioOid.toList)
     }
 
   private def ostopalveluvalinta(application: KoskiApplication): Boolean =

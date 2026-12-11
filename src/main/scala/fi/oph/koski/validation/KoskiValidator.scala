@@ -619,51 +619,50 @@ class KoskiValidator(
   }
 
   private def validateAccess(oo: Opiskeluoikeus)(implicit user: KoskiSpecificSession, accessType: AccessType.Value): HttpStatus = {
-    HttpStatus.fold(
-      validateOpiskeluoikeudenTyypinAccess(OoPtsMask.fromOpiskeluoikeus(oo)),
-      validateOrganisaatioAccess(oo)
-    )
+    val organisaatio = oo match {
+      case _: YlioppilastutkinnonOpiskeluoikeus => oo.getOppilaitosOrKoulutusToimija
+      case kituOo: KielitutkinnonOpiskeluoikeus if kituOo.isValtionhallinnonKielitutkinto => oo.getOppilaitosOrKoulutusToimija
+      case _ => oo.getOppilaitos
+    }
+    val koulutustoimija = tarkistettavaKoulutustoimija(oo, organisaatio)
+    validateOrganisaatioAccess(oo, organisaatio, koulutustoimija)
+      .onSuccess(validateOpiskeluoikeudenTyypinAccess(oo, organisaatio.oid :: koulutustoimija.toList))
   }
 
-  private def validateOpiskeluoikeudenTyypinAccess(tyyppi: OoPtsMask)(implicit user: KoskiSpecificSession, accessType: AccessType.Value) =
-    HttpStatus.validate(user.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(tyyppi)) {
-      KoskiErrorCategory.forbidden.opiskeluoikeudenTyyppi("Ei oikeuksia opiskeluoikeuden tyyppiin " + tyyppi)
-    }
-
-  private def validateOrganisaatioAccess(oo: Opiskeluoikeus)(implicit user: KoskiSpecificSession, accessType: AccessType.Value): HttpStatus = {
-    oo match {
-      case _: YlioppilastutkinnonOpiskeluoikeus =>
-        validateOrganisaatioAccess(oo, oo.getOppilaitosOrKoulutusToimija)
-      case kituOo: KielitutkinnonOpiskeluoikeus if kituOo.isValtionhallinnonKielitutkinto =>
-        validateOrganisaatioAccess(oo, oo.getOppilaitosOrKoulutusToimija)
-      case _ =>
-        validateOrganisaatioAccess(oo, oo.getOppilaitos)
-    }
-  }
-
-  private def validateOrganisaatioAccess(oo: Opiskeluoikeus, organisaatio: OrganisaatioWithOid)(implicit user: KoskiSpecificSession, accessType: AccessType.Value): HttpStatus = {
+  private def tarkistettavaKoulutustoimija(oo: Opiskeluoikeus, organisaatio: OrganisaatioWithOid): Option[Organisaatio.Oid] = {
     val organisaationKoulutustoimija = organisaatioRepository.findKoulutustoimijaForOppilaitos(organisaatio).map(_.oid)
     val opiskeluoikeudenKoulutustoimija = oo.koulutustoimija.map(_.oid)
 
+    oo match {
+      case t: TaiteenPerusopetuksenOpiskeluoikeus if t.onHankintakoulutus => opiskeluoikeudenKoulutustoimija
+      case e: EsiopetuksenOpiskeluoikeus if e.järjestämismuoto.isDefined => opiskeluoikeudenKoulutustoimija
+      case _ => organisaationKoulutustoimija
+    }
+  }
+
+  private def validateOpiskeluoikeudenTyypinAccess(oo: Opiskeluoikeus, organisaatiot: List[Organisaatio.Oid])(implicit user: KoskiSpecificSession, accessType: AccessType.Value) = {
+    val tyyppi = OoPtsMask.fromOpiskeluoikeus(oo)
+    val kielitutkintorekisterinKielitutkinto = oo.isInstanceOf[KielitutkinnonOpiskeluoikeus] && user.isKielitutkintorekisteri
+    HttpStatus.validate(kielitutkintorekisterinKielitutkinto || user.sallitutTyypit(organisaatiot, accessType).intersects(tyyppi)) {
+      KoskiErrorCategory.forbidden.opiskeluoikeudenTyyppi("Ei oikeuksia opiskeluoikeuden tyyppiin " + tyyppi)
+    }
+  }
+
+  private def validateOrganisaatioAccess(oo: Opiskeluoikeus, organisaatio: OrganisaatioWithOid, koulutustoimija: Option[Organisaatio.Oid])(implicit user: KoskiSpecificSession, accessType: AccessType.Value): HttpStatus = {
     oo match {
       case _: YlioppilastutkinnonOpiskeluoikeus =>
         HttpStatus.validate(user.hasTallennetutYlioppilastutkinnonOpiskeluoikeudetAccess) {
           KoskiErrorCategory.forbidden.organisaatio("Ei oikeuksia organisatioon " + organisaatio.oid)
         }
-      case t: TaiteenPerusopetuksenOpiskeluoikeus =>
-        val koulutustoimija = if(t.onHankintakoulutus) opiskeluoikeudenKoulutustoimija else organisaationKoulutustoimija
+      case _: TaiteenPerusopetuksenOpiskeluoikeus =>
         HttpStatus.validate(user.hasTaiteenPerusopetusAccess(organisaatio.oid, koulutustoimija, accessType)) {
           KoskiErrorCategory.forbidden.organisaatio("Ei oikeuksia organisatioon " + organisaatio.oid)
         }
       case _: KielitutkinnonOpiskeluoikeus =>
-        HttpStatus.validate(user.hasKielitutkintoAccess(organisaatio.oid, organisaationKoulutustoimija, accessType)) {
+        HttpStatus.validate(user.hasKielitutkintoAccess(organisaatio.oid, koulutustoimija, accessType)) {
           KoskiErrorCategory.forbidden.organisaatio("Ei oikeuksia organisatioon " + organisaatio.oid)
         }
       case _ =>
-        val koulutustoimija = oo match {
-          case e: EsiopetuksenOpiskeluoikeus if e.järjestämismuoto.isDefined => opiskeluoikeudenKoulutustoimija
-          case _ => organisaationKoulutustoimija
-        }
         HttpStatus.validate(user.hasAccess(organisaatio.oid, koulutustoimija, accessType)) {
           KoskiErrorCategory.forbidden.organisaatio("Ei oikeuksia organisatioon " + organisaatio.oid)
         }
@@ -1437,7 +1436,7 @@ class KoskiValidator(
   }
 
   private def validateToimipiste(opiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus, suoritus: Suoritus)(implicit user: KoskiSpecificSession, accessType: AccessType.Value): HttpStatus = suoritus match {
-    case s: Toimipisteellinen => validateOrganisaatioAccess(opiskeluoikeus, s.toimipiste)
+    case s: Toimipisteellinen => validateOrganisaatioAccess(opiskeluoikeus, s.toimipiste, tarkistettavaKoulutustoimija(opiskeluoikeus, s.toimipiste))
     case _ => HttpStatus.ok
   }
 

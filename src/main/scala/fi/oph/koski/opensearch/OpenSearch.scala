@@ -52,6 +52,11 @@ object OpenSearch {
     )
   }
 
+  def anyFilterOrMatchNone(queries: List[Map[String, Any]]): Map[String, AnyRef] = queries match {
+    case Nil => Map("match_none" -> Map.empty)
+    case _ => anyFilter(queries)
+  }
+
   def noneFilter(queries: List[Map[String, Any]]): Map[String, AnyRef] = queries match {
     case Nil => emptyFilter
     case _ => Map(

@@ -15,6 +15,7 @@ class YtrAccessChecker(käyttöoikeudet: KäyttöoikeusRepository) extends Acces
       .nonEmpty
   }
 
+  // OPH:n koulutusmuotoihin rajattua oikeutta ei tarkisteta
   def hasGlobalAccess(user: KoskiSpecificSession): Boolean =
-    user.hasGlobalReadAccess || (user.hasGlobalKoulutusmuotoReadAccess && user.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(OoPtsMask(OpiskeluoikeudenTyyppi.ylioppilastutkinto.koodiarvo)))
+    user.hasGlobalReadAccess || (user.hasGlobalKoulutusmuotoReadAccess && user.kaikkiallaSallitutTyypit.intersects(OoPtsMask(OpiskeluoikeudenTyyppi.ylioppilastutkinto.koodiarvo)))
 }

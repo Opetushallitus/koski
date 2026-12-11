@@ -18,3 +18,4 @@ TOR-2265 - isServerEnvironment nimetty isCloudEnvironmentiksi ja kommentti päiv
 TOR-2837 - Ahvenanmaan ammatillinen: ePerusteet-validoinnin ohitus uudelle tyypille, ei vaikuta olemassaoleviin
 TOR-2837 - Ahvenanmaan ammatillinen: perusteen nimi täydennetään ePerusteista kuten manner-Suomessa, ei validaatiomuutos
 TOR-747 - IB Diploman (IBO) validaatiovirheiden avaimet nimetty uudelleen tyypin mukaan (ibdiplomaibo), validaatiosäännöt ennallaan
+TOR-2835 - koulutusmuotorajaus tarkistetaan tallennettaessa organisaatiokohtaisesti, validaatiomuutokset ennallaan

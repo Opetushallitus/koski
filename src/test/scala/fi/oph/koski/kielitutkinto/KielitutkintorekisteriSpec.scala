@@ -40,8 +40,7 @@ class KielitutkintorekisteriSpec
     implicit val session: KoskiSpecificSession = MockUsers.kielitutkintorekisteriKäyttäjä.toKoskiSpecificSession(KoskiApplicationForTests.käyttöoikeusRepository)
 
     "sessio on määritelty oikein" in {
-      session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(Set(OoPtsMask("kielitutkinto")))
-      session.hasKoulutusmuotoRestrictions should equal(true)
+      session.kaikkiallaSallitutTyypit should equal(Set(OoPtsMask("kielitutkinto")))
       session.isKielitutkintorekisteri should equal(true)
       session.isPalvelukäyttäjä should equal(true)
     }
@@ -79,7 +78,7 @@ class KielitutkintorekisteriSpec
     }
     "pystyy kirjoittamaan kielitutkinnon opiskeluoikeuden" in { canWrite(kielitutkinnonOpiskeluoikeus) }
     "pystyy lukemaan kielitutkinnon opiskeluoikeuden" in { canRead(ExamplesKielitutkinto.exampleMockOppija) }
-    "ei pysty kirjoittamaan muita opiskeluoikeuksia" in { cannotWrite(lukionOpiskeluoikeus, "Ei oikeuksia opiskeluoikeuden tyyppiin lukiokoulutus (lukionoppimaara)") }
+    "ei pysty kirjoittamaan muita opiskeluoikeuksia" in { cannotWrite(lukionOpiskeluoikeus, s"Ei oikeuksia organisatioon ${MockOrganisaatiot.jyväskylänNormaalikoulu}") }
     "ei pysty lukemaan muita opiskeluoikeuksia" in { cannotRead(lukiolainen, s"Oppijaa ${lukiolainen.oid} ei löydy tai käyttäjällä ei ole oikeuksia tietojen katseluun.") }
   }
 
@@ -123,14 +122,14 @@ class KielitutkintorekisteriSpec
       session.isKielitutkintorekisteri should equal(false)
       session.isPalvelukäyttäjä should equal(false)
       session.hasGlobalKoulutusmuotoReadAccess should equal(false)
-      session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should equal(Set.empty)
+      session.kaikkiallaSallitutTyypit should equal(Set.empty)
     }
     "ei saa kielitutkinto-oikeutta omaan eikä muihin organisaatioihin" in {
       session.hasKielitutkintoAccess(MockOrganisaatiot.jyväskylänNormaalikoulu, None, AccessType.write) should equal(false)
       session.hasKielitutkintoAccess(Opetushallitus.organisaatioOid, None, AccessType.write) should equal(false)
       session.hasKielitutkintoAccess(Opetushallitus.organisaatioOid, None, AccessType.read) should equal(false)
     }
-    "ei pysty kirjoittamaan kielitutkinnon opiskeluoikeutta" in { cannotWrite(kielitutkinnonOpiskeluoikeus, "Ei oikeuksia opiskeluoikeuden tyyppiin kielitutkinto (yleinenkielitutkinto)") }
+    "ei pysty kirjoittamaan kielitutkinnon opiskeluoikeutta" in { cannotWrite(kielitutkinnonOpiskeluoikeus, s"Ei oikeuksia organisatioon ${Opetushallitus.organisaatioOid}") }
     "ei pysty lukemaan kielitutkinnon opiskeluoikeutta" in { cannotRead(ExamplesKielitutkinto.exampleMockOppija, s"Oppijaa ${ExamplesKielitutkinto.exampleMockOppija.oid} ei löydy tai käyttäjällä ei ole oikeuksia tietojen katseluun.") }
   }
 

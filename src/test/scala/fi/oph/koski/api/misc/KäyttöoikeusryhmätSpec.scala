@@ -7,13 +7,14 @@ import fi.oph.koski.documentation.ExampleData.suomenKieli
 import fi.oph.koski.documentation.{AmmatillinenExampleData, ExamplesEsiopetus, ExamplesKielitutkinto, ExamplesPerusopetus}
 import fi.oph.koski.fixture.AmmatillinenOpiskeluoikeusTestData
 import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, LaajatOppijaHenkilöTiedot}
-import fi.oph.koski.http.KoskiErrorCategory
+import fi.oph.koski.http.{ErrorMatcher, KoskiErrorCategory}
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.MockUsers.{korkeakouluViranomainen, perusopetusViranomainen, toinenAsteViranomainen, viranomainenGlobaaliKatselija}
 import fi.oph.koski.koskiuser._
 import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.perustiedot.OpiskeluoikeudenPerustiedotResponse
 import fi.oph.koski.schema._
+import fi.oph.koski.util.Wait
 import fi.oph.koski.{DatabaseTestMethods, DirtiesFixtures, KoskiApplicationForTests, KoskiHttpSpec}
 import org.json4s.JsonAST.JNothing
 import org.json4s.jackson.JsonMethods.parse
@@ -754,7 +755,7 @@ class KäyttöoikeusryhmätSpec
       val user = MockUsers.paakayttaja
       "Sessiomäärittely on oikein" in {
         val session = user.toKoskiSpecificSession(KoskiApplicationForTests.käyttöoikeusRepository)
-        session.hasKoulutusmuotoRestrictions should equal(false)
+        OoPtsMask.koulutusmuotorajaus(session.kaikkiallaSallitutTyypit) should equal(None)
         session.hasPäätasonsuoritusRestrictions should equal(false)
       }
       "Saa haettua ja luettua: kielitutkinto" in { onSallittu(KoskiSpecificMockOppijat.kielitutkinnonSuorittaja, user) }
@@ -771,7 +772,7 @@ class KäyttöoikeusryhmätSpec
       val user = MockUsers.paakayttajaPlusYki
       "Sessiomäärittely on oikein" in {
         val session = user.toKoskiSpecificSession(KoskiApplicationForTests.käyttöoikeusRepository)
-        session.hasKoulutusmuotoRestrictions should equal(false)
+        OoPtsMask.koulutusmuotorajaus(session.kaikkiallaSallitutTyypit) should equal(None)
         session.hasPäätasonsuoritusRestrictions should equal(false)
       }
       "Saa haettua ja luettua: kielitutkinto" in { onSallittu(KoskiSpecificMockOppijat.kielitutkinnonSuorittaja, user) }
@@ -788,11 +789,132 @@ class KäyttöoikeusryhmätSpec
       val user = MockUsers.yleisenKielitutkinnonKäyttäjä
       "Sessiomäärittely on oikein" in {
         val session = user.toKoskiSpecificSession(KoskiApplicationForTests.käyttöoikeusRepository)
-        session.hasKoulutusmuotoRestrictions should equal(true)
+        OoPtsMask.koulutusmuotorajaus(session.kaikkiallaSallitutTyypit) should equal(Some(Set("kielitutkinto")))
         session.hasPäätasonsuoritusRestrictions should equal(true)
       }
       "Saa haettua ja luettua: kielitutkinto" in { onSallittu(KoskiSpecificMockOppijat.kielitutkinnonSuorittaja, user) }
       "Ei saa haettua ja luettua: ei-kielitutkinto" in { onKielletty(KoskiSpecificMockOppijat.eero, user) }
+    }
+  }
+
+  "Koulutusmuotoihin rajattu oikeus ei vuoda organisaatioiden välillä" - {
+    "esiopetuksen tallentaja koulutustoimijassa ja katselija toisessa oppilaitoksessa" - {
+      val user = MockUsers.helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija
+      val kulosaarenPeruskoululainen = KoskiSpecificMockOppijat.organisaatioHistoriallinen
+
+      "ei näe koulutustoimijan oppilaitosten muita opiskeluoikeuksia" in {
+        authGet("api/oppija/" + kulosaarenPeruskoululainen.oid, user) {
+          verifyResponseStatus(404, KoskiErrorCategory.notFound.oppijaaEiLöydyTaiEiOikeuksia(s"Oppijaa ${kulosaarenPeruskoululainen.oid} ei löydy tai käyttäjällä ei ole oikeuksia tietojen katseluun."))
+        }
+      }
+
+      "ei löydä hausta oppijaa, jolla on koulutustoimijan oppilaitoksissa vain muita opiskeluoikeuksia" in {
+        searchForHenkilötiedot(kulosaarenPeruskoululainen.hetu.get, user) should be(empty)
+      }
+
+      "ei saa koulutustoimijan oppilaitosten muita opiskeluoikeuksia kyselyrajapinnasta" in {
+        queryOppijat("?opiskeluoikeudenTyyppi=perusopetus", user)
+          .map(_.henkilö.asInstanceOf[TäydellisetHenkilötiedot].oid) should not contain kulosaarenPeruskoululainen.oid
+      }
+
+      "ei näe koulutustoimijan oppilaitosten muita opiskeluoikeuksia oppijalistassa" in {
+        val helsinginOrganisaatiot = KoskiApplicationForTests.organisaatioRepository.getChildOids(MockOrganisaatiot.helsinginKaupunki).get
+        searchForPerustiedot(Map("opiskeluoikeudenTyyppi" -> "ammatillinenkoulutus"), user)
+          .filter(perustiedot => helsinginOrganisaatiot.contains(perustiedot.oppilaitos.oid)) should be(empty)
+      }
+
+      "ei näe koulutustoimijan oppilaitoksen opiskeluoikeuteen sisältyviä muita opiskeluoikeuksia" in {
+        val eero = KoskiSpecificMockOppijat.eero
+        val sisältävä = setupOppijaWithAndGetOpiskeluoikeus(defaultOpiskeluoikeus, eero, MockUsers.paakayttaja)
+        val sisältyvä = createOpiskeluoikeus(
+          eero,
+          opiskeluoikeusOmnia.copy(sisältyyOpiskeluoikeuteen = Some(SisältäväOpiskeluoikeus(sisältävä.oppilaitos.get, sisältävä.oid.get))),
+          user = MockUsers.omniaTallentaja
+        )
+        def sisältyväOppijalistassa(käyttäjä: KoskiMockUser): Boolean =
+          searchForPerustiedot(Map("toimipiste" -> MockOrganisaatiot.omnia), käyttäjä)
+            .exists(_.sisältyyOpiskeluoikeuteen.exists(_.oid == sisältävä.oid.get))
+
+        getOpiskeluoikeudet(eero.oid, MockUsers.helsinkiTallentaja).flatMap(_.oid) should contain(sisältyvä.oid.get)
+        getOpiskeluoikeudet(eero.oid, user).flatMap(_.oid) should not contain sisältyvä.oid.get
+
+        Wait.until(sisältyväOppijalistassa(MockUsers.helsinkiTallentaja), timeoutMs = 120000)
+        sisältyväOppijalistassa(user) should equal(false)
+      }
+
+      "ei voi tallentaa koulutustoimijan oppilaitokseen muita opiskeluoikeuksia" in {
+        resetTestioppijat()
+        putOpiskeluoikeus(ExamplesPerusopetus.seiskaTuplattuOpiskeluoikeus, henkilö = KoskiSpecificMockOppijat.tyhjä, headers = authHeaders(user) ++ jsonContent) {
+          verifyResponseStatus(403, ErrorMatcher.regex(KoskiErrorCategory.forbidden.opiskeluoikeudenTyyppi, ".*".r))
+        }
+      }
+
+      "voi tallentaa ja katsella koulutustoimijan oppilaitosten esiopetusta" in {
+        setupOppijaWithOpiskeluoikeus(ExamplesEsiopetus.opiskeluoikeusHelsingissä, KoskiSpecificMockOppijat.markkanen, user) {
+          verifyResponseStatusOk()
+        }
+        authGet("api/oppija/" + KoskiSpecificMockOppijat.markkanen.oid, user) {
+          verifyResponseStatusOk()
+          readOppija.opiskeluoikeudet.map(_.tyyppi.koodiarvo) should equal(List("esiopetus"))
+        }
+      }
+
+      "näkee toisen oppilaitoksen kaikki opiskeluoikeudet" in {
+        authGet("api/oppija/" + KoskiSpecificMockOppijat.koululainen.oid, user) {
+          verifyResponseStatusOk()
+        }
+      }
+    }
+
+    "OPH:n lukion katselija, jolla on myös oppilaitoksen katselijan oikeudet" - {
+      val user = MockUsers.ophLukioKatselijaJaNormaalikoulunKatselija
+
+      "ei näe muiden organisaatioiden opiskeluoikeuksia lukion ulkopuolelta" in {
+        resetTestioppijat()
+        authGet("api/oppija/" + KoskiSpecificMockOppijat.eero.oid, user) {
+          verifyResponseStatus(404, KoskiErrorCategory.notFound.oppijaaEiLöydyTaiEiOikeuksia(s"Oppijaa ${KoskiSpecificMockOppijat.eero.oid} ei löydy tai käyttäjällä ei ole oikeuksia tietojen katseluun."))
+        }
+      }
+
+      "näkee lukion opiskeluoikeudet muissa organisaatioissa" in {
+        authGet("api/oppija/" + KoskiSpecificMockOppijat.lukioKurssikertymaRaportti_aineopiskelija_valmistunut.oid, user) {
+          verifyResponseStatusOk()
+        }
+      }
+
+      "näkee oppilaitoksensa kaikki opiskeluoikeudet" in {
+        authGet("api/oppija/" + KoskiSpecificMockOppijat.koululainen.oid, user) {
+          verifyResponseStatusOk()
+        }
+      }
+    }
+
+    "viranomainen, jolla on myös oppilaitoksen tallentajan oikeudet" - {
+      val user = MockUsers.viranomainenJaJyväskylänTallentaja
+
+      "ei näe muiden organisaatioiden opiskeluoikeuksia viranomaisoikeuden koulutusmuotojen ulkopuolelta" in {
+        resetTestioppijat()
+        authGet("api/oppija/" + KoskiSpecificMockOppijat.eero.oid, user) {
+          verifyResponseStatus(404, KoskiErrorCategory.notFound.oppijaaEiLöydyTaiEiOikeuksia(s"Oppijaa ${KoskiSpecificMockOppijat.eero.oid} ei löydy tai käyttäjällä ei ole oikeuksia tietojen katseluun."))
+        }
+      }
+
+      "ei saa Virrasta muiden organisaatioiden korkeakoulutietoja" in {
+        haeOpiskeluoikeudetHetulla("250668-293Y", user).count(_.tyyppi.koodiarvo == "korkeakoulutus") should equal(0)
+      }
+
+      "näkee viranomaisoikeuden koulutusmuodot muissa organisaatioissa" in {
+        authGet("api/oppija/" + KoskiSpecificMockOppijat.organisaatioHistoriallinen.oid, user) {
+          verifyResponseStatusOk()
+        }
+      }
+
+      "näkee oppilaitoksensa kaikki opiskeluoikeudet" in {
+        authGet("api/oppija/" + KoskiSpecificMockOppijat.lukiolainen.oid, user) {
+          verifyResponseStatusOk()
+          readOppija.opiskeluoikeudet.map(_.tyyppi.koodiarvo) should contain("lukiokoulutus")
+        }
+      }
     }
   }
 

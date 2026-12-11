@@ -27,6 +27,7 @@ class SupaServlet(implicit val application: KoskiApplication)
 
   before() {
     koskiSessionOption match {
+      // Koulutusmuotoihin rajattua oikeutta ei tarkisteta
       case Some(user) if user.hasGlobalLuottamuksellisetTiedot =>
       case _ => haltWithStatus(KoskiErrorCategory.forbidden())
     }

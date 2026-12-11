@@ -16,6 +16,22 @@ class OppilaitosServletSpec extends AnyFreeSpec with Matchers with KoskiHttpSpec
         JsonSerializer.parse[List[Koodistokoodiviite]](body).map(_.koodiarvo) should equal(List(OpiskeluoikeudenTyyppi.esiopetus.koodiarvo))
       }
     }
+    "Toisen organisaation katseluoikeus ei lisää tarjottavia tyyppejä" in {
+      authGet(s"api/oppilaitos/opiskeluoikeustyypit/${MockOrganisaatiot.kulosaarenAlaAste}", headers = authHeaders(MockUsers.helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija)) {
+        verifyResponseStatusOk()
+        JsonSerializer.parse[List[Koodistokoodiviite]](body).map(_.koodiarvo) should equal(List(OpiskeluoikeudenTyyppi.esiopetus.koodiarvo))
+      }
+    }
+    "Hankintakoulutuksessa koulutustoimijan oikeudet riittävät oman organisaation ulkopuoliselle oppilaitokselle" in {
+      authGet(s"api/oppilaitos/opiskeluoikeustyypit/${MockOrganisaatiot.varsinaisSuomenKansanopisto}", headers = authHeaders(MockUsers.helsinkiTallentaja)) {
+        verifyResponseStatusOk()
+        JsonSerializer.parse[List[Koodistokoodiviite]](body).map(_.koodiarvo) should contain(OpiskeluoikeudenTyyppi.taiteenperusopetus.koodiarvo)
+      }
+      authGet(s"api/oppilaitos/opiskeluoikeustyypit/${MockOrganisaatiot.päiväkotiTouhula}", headers = authHeaders(MockUsers.esiopetusTallentaja)) {
+        verifyResponseStatusOk()
+        JsonSerializer.parse[List[Koodistokoodiviite]](body).map(_.koodiarvo) should equal(List(OpiskeluoikeudenTyyppi.esiopetus.koodiarvo))
+      }
+    }
     "Pohjoiskalotin koulutussäätiölle palautetaan vain muks ja ammatillinen" in {
       authGet(
         s"api/oppilaitos/opiskeluoikeustyypit/${MockOrganisaatiot.PohjoiskalotinKoulutussäätiö.oppilaitos}",

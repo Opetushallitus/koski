@@ -121,24 +121,22 @@ class TiedonsiirtoService(
     if (session.hasGlobalReadAccess) {
       None
     } else {
-      val orgFilter = OpenSearch.anyFilter(List(
-        Map("terms" -> Map("tallentajaOrganisaatioOid" -> session.organisationOids(accessType))),
-        Map("terms" -> Map("oppilaitokset.oid" -> session.organisationOids(accessType)))
-      ))
-      val filter = if (session.hasKoulutusmuotoRestrictions) {
-        OpenSearch.allFilter(List(
-          orgFilter,
-          OpenSearch.noneFilter(List(
-            Map(
-              "terms" -> Map("koulutusmuoto" -> session.deniedOpiskeluoikeudetJaPäätasonSuoritukset)
-            )
-          ))
+      val oikeudenOrganisaatiot = session.organisationOids(accessType)
+      Some(OpenSearch.anyFilterOrMatchNone(session.koulutusmuotojenLukuoikeudet.map { oikeus =>
+        val organisaatiot = oikeus.organisaatiot.intersect(oikeudenOrganisaatiot)
+        val orgFilter = OpenSearch.anyFilter(List(
+          Map("terms" -> Map("tallentajaOrganisaatioOid" -> organisaatiot)),
+          Map("terms" -> Map("oppilaitokset.oid" -> organisaatiot))
         ))
-      } else {
-        orgFilter
-      }
-      Some(filter)
+        OpenSearch.allFilter(orgFilter :: kiellettyjenKoulutusmuotojenFilter(oikeus.tyypit))
+      }))
     }
+  }
+
+  private def kiellettyjenKoulutusmuotojenFilter(tyypit: Set[OoPtsMask]): List[Map[String, Any]] = {
+    val kokonaanSallitut = tyypit.filter(_.päätasonSuoritukset.isEmpty).map(_.opiskeluoikeus)
+    val kielletyt = OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset.map(_.opiskeluoikeus) -- kokonaanSallitut
+    if (kielletyt.isEmpty) Nil else List(OpenSearch.noneFilter(List(Map("terms" -> Map("koulutusmuoto" -> kielletyt)))))
   }
 
   private def haeTiedonsiirrot(filters: List[Map[String, Any]],
