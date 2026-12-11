@@ -77,23 +77,23 @@ class OmaDataOAuth2Service(oauth2Repository: OmaDataOAuth2Repository, val applic
     oauth2Repository.getByAccessToken(accessToken, expectedClientId, allowedScopes)
   }
 
-  private def auditoituKatsominen[T](
+  private def withAuditLog[T](
     operation: KoskiOperation,
     kumppaniSession: KoskiSpecificSession,
     oppijaOid: String,
     scope: String
-  )(haku: => Either[HttpStatus, T]): Either[HttpStatus, T] = {
-    val tulos = haku
+  )(fetch: => Either[HttpStatus, T]): Either[HttpStatus, T] = {
+    val result = fetch
     AuditLog.log(KoskiAuditLogMessage(operation, kumppaniSession, Map(
       oppijaHenkiloOid -> oppijaOid,
       omaDataKumppani -> kumppaniSession.user.username,
       omaDataOAuth2Scope -> scope
     )))
-    tulos
+    result
   }
 
   def findSuoritetutTutkinnot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String)(kumppaniSession: KoskiSpecificSession): Either[HttpStatus, OmaDataOAuth2SuoritetutTutkinnot] =
-    auditoituKatsominen(OAUTH2_KATSOMINEN_SUORITETUT_TUTKINNOT, kumppaniSession, oppijaOid, scope) {
+    withAuditLog(OAUTH2_KATSOMINEN_SUORITETUT_TUTKINNOT, kumppaniSession, oppijaOid, scope) {
       application.suoritetutTutkinnotService.findSuoritetutTutkinnotOppija(
         oppijaOid,
         merkitseSuoritusjakoTehdyksi = false
@@ -145,7 +145,7 @@ class OmaDataOAuth2Service(oauth2Repository: OmaDataOAuth2Repository, val applic
   }
 
   def findAktiivisetJaPäättyneetOpinnot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String)(kumppaniSession: KoskiSpecificSession): Either[HttpStatus, OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet] =
-    auditoituKatsominen(OAUTH2_KATSOMINEN_AKTIIVISET_JA_PAATTYNEET_OPINNOT, kumppaniSession, oppijaOid, scope) {
+    withAuditLog(OAUTH2_KATSOMINEN_AKTIIVISET_JA_PAATTYNEET_OPINNOT, kumppaniSession, oppijaOid, scope) {
       application.aktiivisetJaPäättyneetOpinnotService.findAktiivisetJaPäättyneetOpinnotOppija(
         oppijaOid,
         merkitseSuoritusjakoTehdyksi = false
@@ -159,7 +159,7 @@ class OmaDataOAuth2Service(oauth2Repository: OmaDataOAuth2Repository, val applic
     }
 
   def findKaikkiTiedot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String)(kumppaniSession: KoskiSpecificSession): Either[HttpStatus, OmaDataOAuth2KaikkiOpiskeluoikeudet] =
-    auditoituKatsominen(OAUTH2_KATSOMINEN_KAIKKI_TIEDOT, kumppaniSession, oppijaOid, scope) {
+    withAuditLog(OAUTH2_KATSOMINEN_KAIKKI_TIEDOT, kumppaniSession, oppijaOid, scope) {
       application.oppijaFacade.findOppija(oppijaOid)(overrideSession).flatMap(_.warningsToLeft) match {
         case Right(Oppija(henkilö: TäydellisetHenkilötiedot, opiskeluoikeudet: Seq[Opiskeluoikeus])) =>
           Right(OmaDataOAuth2KaikkiOpiskeluoikeudet(
@@ -175,7 +175,7 @@ class OmaDataOAuth2Service(oauth2Repository: OmaDataOAuth2Repository, val applic
     }
 
   def findKaikkiTiedotJaValintatiedot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String)(kumppaniSession: KoskiSpecificSession): Either[HttpStatus, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot] =
-    auditoituKatsominen(OAUTH2_KATSOMINEN_KAIKKI_TIEDOT_JA_VALINTATIEDOT, kumppaniSession, oppijaOid, scope) {
+    withAuditLog(OAUTH2_KATSOMINEN_KAIKKI_TIEDOT_JA_VALINTATIEDOT, kumppaniSession, oppijaOid, scope) {
       application.oppijaFacade.findOppija(oppijaOid, findMasterIfSlaveOid = true)(overrideSession).flatMap(_.warningsToLeft) match {
         case Right(Oppija(henkilö: TäydellisetHenkilötiedot, opiskeluoikeudet: Seq[Opiskeluoikeus])) =>
           try {

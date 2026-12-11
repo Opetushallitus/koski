@@ -24,7 +24,7 @@ object Luovutuspalvelukumppani {
   // muiden rajapintojen estoa.
   case object OmaDataOAuth2 extends Luovutuspalvelukumppani(_.hasSomeOmaDataOAuth2Access, () => KoskiErrorCategory.forbidden.vainOmaDataOAuth2())
 
-  val kaikki: List[Luovutuspalvelukumppani] = List(Kela, Migri, Valvira, SuomiFi, Sdg, Ytl, Hsl, OmaDataOAuth2)
+  val all: List[Luovutuspalvelukumppani] = List(Kela, Migri, Valvira, SuomiFi, Sdg, Ytl, Hsl, OmaDataOAuth2)
 
-  def hasAnyAccess(session: KoskiSpecificSession): Boolean = kaikki.exists(_.hasAccess(session))
+  def hasAnyAccess(session: KoskiSpecificSession): Boolean = all.exists(_.hasAccess(session))
 }
