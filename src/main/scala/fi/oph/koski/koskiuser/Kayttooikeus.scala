@@ -332,6 +332,10 @@ object OoPtsMask {
   def satisfiesAll(expectedRights: Iterable[OoPtsMask], actualRights: Iterable[OoPtsMask]): Boolean =
     expectedRights.forall { expected => actualRights.exists(_.satisfies(expected)) }
 
+  def koulutusmuotorajaus(tyypit: Set[OoPtsMask]): Option[Set[String]] =
+    if (satisfiesAll(OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset, tyypit)) None
+    else Some(tyypit.map(_.opiskeluoikeus))
+
   private def isOpiskeluoikeusrooli(rooli: String) = OpiskeluoikeudenTyyppi.kaikkiTyypit.exists(_.koodiarvo == rooli)
 
   implicit final def ooPtsMaskIterableOps[F[X] <: Iterable[X]](i: F[OoPtsMask]): OoPtsMaskIterableChainingOps[F] = new OoPtsMaskIterableChainingOps(i)

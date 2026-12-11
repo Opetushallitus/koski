@@ -79,7 +79,7 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
       u.hasLuottamuksellisetTiedot(oid) && (
         u.hasGlobalReadAccess || (
           u.organisationOids(AccessType.read).contains(oid)
-            && koulutusmuoto.forall(k => u.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(OoPtsMask(k)))
+            && koulutusmuoto.forall(k => u.sallitutTyypit(List(oid)).intersects(OoPtsMask(k)))
         )
       )
     )
@@ -146,7 +146,7 @@ trait MassaluovutusQueryOrganisaationOpiskeluoikeudetBase extends Koulutuksenjä
   // Päätason suoritukseen rajattu oikeus (esim. AMMATILLINENKOULUTUS__TELMA) rajaa vain oman koulutusmuotonsa
   // opiskeluoikeuksia. KoskiOpiskeluOikeudetWithAccessCheck rajaa suoritustyypit kaikista koulutusmuodoista kerralla.
   private def koulutusmuotoFilter(session: KoskiSpecificSession): SQLActionBuilder = {
-    val maskit = session.allowedOpiskeluoikeudetJaPäätasonSuoritukset
+    val maskit = session.sallitutTyypit(organisaatioOid.toList)
       .filter(m => MassaluovutusQueryOrganisaationOpiskeluoikeudet.allowedKoulutusmuodot.contains(m.opiskeluoikeus))
       .filter(m => koulutusmuoto.forall(_ == m.opiskeluoikeus))
     val kokonaanSallitut = maskit.filter(_.päätasonSuoritukset.isEmpty).map(_.opiskeluoikeus)

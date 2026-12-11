@@ -49,6 +49,7 @@ case class RaportitAccessResolver(
     // Kunnan oppijat ei riipu kunnan omista oppilaitoksista, koska kuntalaiset voivat opiskella kaikki muualla
     val kunnanRaportit: Set[RaportinTyyppi] =
       if (kuntakoodi(organisaatioHierarkia).isDefined) Set(KunnanOppijatRaportti) else Set.empty
+    val sallitutTyypit = session.sallitutTyypit(List(organisaatioHierarkia.oid))
 
     (OrganisaatioHierarkia.flatten(List(organisaatioHierarkia))
       .map(_.oid)
@@ -57,16 +58,13 @@ case class RaportitAccessResolver(
       .toSet
       .flatMap(raportinTyypitKoulutusmuodolle(_, isKoulutustoimija)) ++ kunnanRaportit)
       .filter(checkRaporttiAccessIfAccessIsLimited(_))
-      .filter(raportti => session.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects(OoPtsMask(raportti.opiskeluoikeudenTyyppi)))
+      .filter(raportti => sallitutTyypit.intersects(OoPtsMask(raportti.opiskeluoikeudenTyyppi)))
       .filter(raportti => !kotikuntalaskelmanRaportit.contains(raportti) || hasKaikkiOpiskeluoikeudenTyypit(organisaatioHierarkia.oid, kotikuntalaskelmanOpiskeluoikeudenTyypit))
       .filter(_ => session.hasLuottamuksellisetTiedot(organisaatioHierarkia.oid))
   }
 
-  def hasKaikkiOpiskeluoikeudenTyypit(organisaatioOid: Organisaatio.Oid, tyypit: Seq[Koodistokoodiviite])(implicit session: KoskiSpecificSession): Boolean = {
-    val sallitutTyypit = session.globalKäyttöoikeudet.flatMap(_.allowedOpiskeluoikeusTyypit) ++
-      session.orgKäyttöoikeudet.filter(_.organisaatio.oid == organisaatioOid).flatMap(_.allowedOpiskeluoikeusTyypit)
-    sallitutTyypit.satisfiesAll(tyypit.flatMap(OoPtsMask.fromKoodistokoodiviite))
-  }
+  def hasKaikkiOpiskeluoikeudenTyypit(organisaatioOid: Organisaatio.Oid, tyypit: Seq[Koodistokoodiviite])(implicit session: KoskiSpecificSession): Boolean =
+    session.sallitutTyypit(List(organisaatioOid)).satisfiesAll(tyypit.flatMap(OoPtsMask.fromKoodistokoodiviite))
 
   def kuntakoodi(organisaatioOid: Organisaatio.Oid): Option[String] =
     organisaatioRepository.getOrganisaatioHierarkia(organisaatioOid).flatMap(kuntakoodi)

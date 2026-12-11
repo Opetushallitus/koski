@@ -67,6 +67,7 @@ trait MassaluovutusQueryLuokalleJaaneet extends KoulutuksenjärjestäjienMassalu
     Right(())
   }
 
+  // Koulutusmuotoihin rajattua oikeutta ei tarkisteta
   override def queryAllowed(application: KoskiApplication)(implicit user: Session): Boolean = withKoskiSpecificSession { u =>
     organisaatioOid.exists(oid =>
       u.hasLuottamuksellisetTiedot(oid) && (u.hasGlobalReadAccess || u.organisationOids(AccessType.read).contains(oid))

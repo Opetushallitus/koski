@@ -14,6 +14,7 @@ import fi.oph.koski.koskiuser._
 import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.perustiedot.OpiskeluoikeudenPerustiedotResponse
 import fi.oph.koski.schema._
+import fi.oph.koski.util.Wait
 import fi.oph.koski.{DatabaseTestMethods, DirtiesFixtures, KoskiApplicationForTests, KoskiHttpSpec}
 import org.json4s.JsonAST.JNothing
 import org.json4s.jackson.JsonMethods.parse
@@ -754,7 +755,7 @@ class KäyttöoikeusryhmätSpec
       val user = MockUsers.paakayttaja
       "Sessiomäärittely on oikein" in {
         val session = user.toKoskiSpecificSession(KoskiApplicationForTests.käyttöoikeusRepository)
-        session.hasKoulutusmuotoRestrictions should equal(false)
+        OoPtsMask.koulutusmuotorajaus(session.kaikkiallaSallitutTyypit) should equal(None)
         session.hasPäätasonsuoritusRestrictions should equal(false)
       }
       "Saa haettua ja luettua: kielitutkinto" in { onSallittu(KoskiSpecificMockOppijat.kielitutkinnonSuorittaja, user) }
@@ -771,7 +772,7 @@ class KäyttöoikeusryhmätSpec
       val user = MockUsers.paakayttajaPlusYki
       "Sessiomäärittely on oikein" in {
         val session = user.toKoskiSpecificSession(KoskiApplicationForTests.käyttöoikeusRepository)
-        session.hasKoulutusmuotoRestrictions should equal(false)
+        OoPtsMask.koulutusmuotorajaus(session.kaikkiallaSallitutTyypit) should equal(None)
         session.hasPäätasonsuoritusRestrictions should equal(false)
       }
       "Saa haettua ja luettua: kielitutkinto" in { onSallittu(KoskiSpecificMockOppijat.kielitutkinnonSuorittaja, user) }
@@ -788,7 +789,7 @@ class KäyttöoikeusryhmätSpec
       val user = MockUsers.yleisenKielitutkinnonKäyttäjä
       "Sessiomäärittely on oikein" in {
         val session = user.toKoskiSpecificSession(KoskiApplicationForTests.käyttöoikeusRepository)
-        session.hasKoulutusmuotoRestrictions should equal(true)
+        OoPtsMask.koulutusmuotorajaus(session.kaikkiallaSallitutTyypit) should equal(Some(Set("kielitutkinto")))
         session.hasPäätasonsuoritusRestrictions should equal(true)
       }
       "Saa haettua ja luettua: kielitutkinto" in { onSallittu(KoskiSpecificMockOppijat.kielitutkinnonSuorittaja, user) }
@@ -820,6 +821,25 @@ class KäyttöoikeusryhmätSpec
         val helsinginOrganisaatiot = KoskiApplicationForTests.organisaatioRepository.getChildOids(MockOrganisaatiot.helsinginKaupunki).get
         searchForPerustiedot(Map("opiskeluoikeudenTyyppi" -> "ammatillinenkoulutus"), user)
           .filter(perustiedot => helsinginOrganisaatiot.contains(perustiedot.oppilaitos.oid)) should be(empty)
+      }
+
+      "ei näe koulutustoimijan oppilaitoksen opiskeluoikeuteen sisältyviä muita opiskeluoikeuksia" in {
+        val eero = KoskiSpecificMockOppijat.eero
+        val sisältävä = setupOppijaWithAndGetOpiskeluoikeus(defaultOpiskeluoikeus, eero, MockUsers.paakayttaja)
+        val sisältyvä = createOpiskeluoikeus(
+          eero,
+          opiskeluoikeusOmnia.copy(sisältyyOpiskeluoikeuteen = Some(SisältäväOpiskeluoikeus(sisältävä.oppilaitos.get, sisältävä.oid.get))),
+          user = MockUsers.omniaTallentaja
+        )
+        def sisältyväOppijalistassa(käyttäjä: KoskiMockUser): Boolean =
+          searchForPerustiedot(Map("toimipiste" -> MockOrganisaatiot.omnia), käyttäjä)
+            .exists(_.sisältyyOpiskeluoikeuteen.exists(_.oid == sisältävä.oid.get))
+
+        getOpiskeluoikeudet(eero.oid, MockUsers.helsinkiTallentaja).flatMap(_.oid) should contain(sisältyvä.oid.get)
+        getOpiskeluoikeudet(eero.oid, user).flatMap(_.oid) should not contain sisältyvä.oid.get
+
+        Wait.until(sisältyväOppijalistassa(MockUsers.helsinkiTallentaja), timeoutMs = 120000)
+        sisältyväOppijalistassa(user) should equal(false)
       }
 
       "ei voi tallentaa koulutustoimijan oppilaitokseen muita opiskeluoikeuksia" in {

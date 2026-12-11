@@ -253,7 +253,11 @@ class KoskiSpecificSessionSpec
     val expectedAllowedOpiskeluoikeudenTyypit = expectedKäyttöoikeudet.flatMap(_.allowedOpiskeluoikeusTyypit)
     session.allowedOpiskeluoikeudetJaPäätasonSuoritukset should be(expectedAllowedOpiskeluoikeudenTyypit)
 
-    session.hasKoulutusmuotoRestrictions should be(expectedAllowedOpiskeluoikeudenTyypit != OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset)
+    val expectedKaikkiallaSallitutTyypit = expectedKäyttöoikeudet.collect {
+      case k: KäyttöoikeusGlobal => k.allowedOpiskeluoikeusTyypit
+      case k: KäyttöoikeusViranomainen => k.allowedOpiskeluoikeusTyypit
+    }.flatten
+    session.kaikkiallaSallitutTyypit should be(expectedKaikkiallaSallitutTyypit)
     session
   }
 

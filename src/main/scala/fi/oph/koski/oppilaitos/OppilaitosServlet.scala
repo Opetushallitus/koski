@@ -1,7 +1,7 @@
 package fi.oph.koski.oppilaitos
 
 import fi.oph.koski.config.KoskiApplication
-import fi.oph.koski.koskiuser.{OoPtsMask, RequiresVirkailijaOrPalvelukäyttäjä}
+import fi.oph.koski.koskiuser.{AccessType, OoPtsMask, RequiresVirkailijaOrPalvelukäyttäjä}
 import fi.oph.koski.organisaatio.Oppilaitostyyppi._
 import fi.oph.koski.organisaatio.{OrganisaatioHierarkia, Organisaatiotyyppi}
 import fi.oph.koski.raportit.AhvenanmaanKunnat
@@ -41,12 +41,13 @@ class OppilaitosServlet(implicit val application: KoskiApplication) extends Kosk
 
   get("/opiskeluoikeustyypit/:oid") {
     val organisaatiot = application.organisaatioRepository.getOrganisaatioHierarkia(params("oid")).toList
+    val sallitutTyypit = session.sallitutTyypit(params("oid") :: session.getKoulutustoimijatWithWriteAccess, AccessType.write)
     (byOrganisaatioPoikkeus(organisaatiot) match {
       case Nil => (byOppilaitosTyyppi(organisaatiot) ++ byOrganisaatioTyyppi(organisaatiot))
       case loytyneetPoikkeustyypit => loytyneetPoikkeustyypit
     }).distinct
       .flatMap(t => application.koodistoViitePalvelu.validate("opiskeluoikeudentyyppi", t.koodiarvo))
-      .filter(t => OoPtsMask.fromKoodistokoodiviite(t).exists(session.allowedOpiskeluoikeudetJaPäätasonSuoritukset.intersects))
+      .filter(t => OoPtsMask.fromKoodistokoodiviite(t).exists(sallitutTyypit.intersects))
   }
 
   private def byOppilaitosTyyppi(organisaatiot: List[OrganisaatioHierarkia]) = {

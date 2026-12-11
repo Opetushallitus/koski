@@ -5,7 +5,7 @@ import java.time.{LocalDate, LocalDateTime}
 import fi.oph.koski.db.PostgresDriverWithJsonSupport.api._
 import fi.oph.koski.json.JsonManipulation.removeFields
 import fi.oph.koski.json.{JsonSerializer, SensitiveDataAllowed}
-import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession}
+import fi.oph.koski.koskiuser.{KoskiSpecificSession, KoulutusmuotojenLukuoikeus, OoPtsMask}
 import fi.oph.koski.schema.Organisaatio.Oid
 import fi.oph.koski.schema.{FilterNonAnnotationableSensitiveData, _}
 import fi.oph.scalaschema.extraction.ValidationError
@@ -501,32 +501,37 @@ object KoskiTables {
   val Massaluovutukset = TableQuery[MassaluovutusTable]
 
   def KoskiOpiskeluOikeudetWithAccessCheck(implicit user: KoskiSpecificSession): Query[KoskiOpiskeluoikeusTable, KoskiOpiskeluoikeusRow, Seq] = {
-    val query = if (user.hasGlobalReadAccess || user.hasGlobalKoulutusmuotoReadAccess) {
+    val kaikkiallaSallitut = user.kaikkiallaSallitutTyypit
+    val query = if (OoPtsMask.koulutusmuotorajaus(kaikkiallaSallitut).isEmpty) {
       KoskiOpiskeluOikeudet
     } else {
-      val oppilaitosOidit = user.organisationOids(AccessType.read).toList
-      val varhaiskasvatusOstopalveluoikeudet = user.varhaiskasvatuksenOstopalvelukäyttöoikeudet.filter(_.organisaatioAccessType.contains(AccessType.read))
-
-      for {
-        oo <- KoskiOpiskeluOikeudet
-        if (oo.oppilaitosOid inSet oppilaitosOidit) ||
-           (oo.sisältäväOpiskeluoikeusOppilaitosOid inSet oppilaitosOidit) ||
-           ((oo.koulutusmuoto === OpiskeluoikeudenTyyppi.esiopetus.koodiarvo) &&
-             oo.koulutustoimijaOid.map(_ inSet varhaiskasvatusOstopalveluoikeudet.map(_.ostavaKoulutustoimija.oid)).getOrElse(false)) ||
-          (oo.koulutusmuoto === OpiskeluoikeudenTyyppi.taiteenperusopetus.koodiarvo &&
-            oo.koulutustoimijaOid.map(_ inSet user.orgKäyttöoikeudet
-              .filter(_.organisaatioAccessType.contains(AccessType.read))
-              .flatMap(_.organisaatio.toKoulutustoimija).map(_.oid))
-            )
-      } yield oo
+      KoskiOpiskeluOikeudet.filter { oo =>
+        val eiOikeutta: Rep[Option[Boolean]] = LiteralColumn(Option(false))
+        val kaikkialla = if (kaikkiallaSallitut.isEmpty) eiOikeutta else eiOikeutta || koulutusmuotoEhto(oo, kaikkiallaSallitut)
+        user.koulutusmuotojenLukuoikeudet.foldLeft(kaikkialla) { (ehto, oikeus) =>
+          ehto || (organisaatioEhto(oo, oikeus) && koulutusmuotoEhto(oo, oikeus.tyypit))
+        }
+      }
     }
 
     query
-      .filterIf(user.hasKoulutusmuotoRestrictions)(_.koulutusmuoto inSet user.allowedOpiskeluoikeudetJaPäätasonSuoritukset.map(_.opiskeluoikeus))
       .filterIf(user.hasPäätasonsuoritusRestrictions)(_.suoritustyypit @& user.allowedPäätasonSuorituksenTyypit.toList)
       .filterIf(!user.hasMitätöidytOpiskeluoikeudetAccess)(o => !o.mitätöity)
       .filterIf(!user.hasPoistetutOpiskeluoikeudetAccess)(o => !o.poistettu)
   }
+
+  private def organisaatioEhto(oo: KoskiOpiskeluoikeusTable, oikeus: KoulutusmuotojenLukuoikeus): Rep[Option[Boolean]] =
+    (oo.oppilaitosOid inSet oikeus.organisaatiot) ||
+      (oo.sisältäväOpiskeluoikeusOppilaitosOid inSet oikeus.organisaatiot) ||
+      ((oo.koulutusmuoto === OpiskeluoikeudenTyyppi.esiopetus.koodiarvo) &&
+        oo.koulutustoimijaOid.map(_ inSet oikeus.ostavatKoulutustoimijat).getOrElse(false)) ||
+      ((oo.koulutusmuoto === OpiskeluoikeudenTyyppi.taiteenperusopetus.koodiarvo) &&
+        oo.koulutustoimijaOid.map(_ inSet oikeus.koulutustoimijat).getOrElse(false))
+
+  private def koulutusmuotoEhto(oo: KoskiOpiskeluoikeusTable, tyypit: Set[OoPtsMask]): Rep[Boolean] =
+    OoPtsMask.koulutusmuotorajaus(tyypit)
+      .map(koulutusmuodot => oo.koulutusmuoto inSet koulutusmuodot)
+      .getOrElse(LiteralColumn(true))
 
   def YtrOpiskeluOikeudetWithAccessCheck(implicit user: KoskiSpecificSession): Query[YtrOpiskeluoikeusTable, YtrOpiskeluoikeusRow, Seq] = {
     val query = if (user.hasTallennetutYlioppilastutkinnonOpiskeluoikeudetAccess) {
@@ -534,9 +539,10 @@ object KoskiTables {
     } else {
       YtrOpiskeluOikeudet.take(0)
     }
+    val koulutusmuotorajaus = OoPtsMask.koulutusmuotorajaus(user.kaikkiallaSallitutTyypit)
 
     query
-      .filterIf(user.hasKoulutusmuotoRestrictions)(_.koulutusmuoto inSet user.allowedOpiskeluoikeudetJaPäätasonSuoritukset.map(_.opiskeluoikeus))
+      .filterIf(koulutusmuotorajaus.isDefined)(_.koulutusmuoto inSet koulutusmuotorajaus.toList.flatten)
       .filterIf(user.hasPäätasonsuoritusRestrictions)(_.suoritustyypit @& user.allowedPäätasonSuorituksenTyypit.toList)
       .filterIf(!user.hasMitätöidytOpiskeluoikeudetAccess)(o => !o.mitätöity)
       .filterIf(!user.hasPoistetutOpiskeluoikeudetAccess)(o => !o.poistettu)

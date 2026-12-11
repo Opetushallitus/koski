@@ -56,15 +56,39 @@ class KoskiSpecificSession(
   lazy val varhaiskasvatuksenOstopalvelukäyttöoikeudet: Set[KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista] = käyttöoikeudet.collect { case k: KäyttöoikeusVarhaiskasvatuksenOstopalveluihinMuistaOrganisaatioista => k }
   lazy val varhaiskasvatusKoulutustoimijat: Set[Oid] = varhaiskasvatuksenOstopalvelukäyttöoikeudet.map(_.ostavaKoulutustoimija.oid)
   lazy val hasKoulutustoimijaVarhaiskasvatuksenJärjestäjäAccess: Boolean = varhaiskasvatusKoulutustoimijat.nonEmpty
+  lazy val kaikkiallaSallitutTyypit: Set[OoPtsMask] = globaalienOikeuksienTyypit(AccessType.read)
+  lazy val koulutusmuotojenLukuoikeudet: List[KoulutusmuotojenLukuoikeus] = {
+    val lukuoikeudet = orgKäyttöoikeudet.filter(_.organisaatioAccessType.contains(AccessType.read))
+    val ostopalveluidenLukuoikeudet = varhaiskasvatuksenOstopalvelukäyttöoikeudet.filter(_.organisaatioAccessType.contains(AccessType.read))
+    (lukuoikeudet.map(_.allowedOpiskeluoikeusTyypit) ++ ostopalveluidenLukuoikeudet.map(_.allowedOpiskeluoikeusTyypit)).toList.map { tyypit =>
+      val samojenTyyppienOikeudet = lukuoikeudet.filter(_.allowedOpiskeluoikeusTyypit == tyypit)
+      KoulutusmuotojenLukuoikeus(
+        tyypit = tyypit,
+        organisaatiot = samojenTyyppienOikeudet.map(_.organisaatio.oid),
+        koulutustoimijat = samojenTyyppienOikeudet.flatMap(_.organisaatio.toKoulutustoimija).map(_.oid),
+        ostavatKoulutustoimijat = ostopalveluidenLukuoikeudet.filter(_.allowedOpiskeluoikeusTyypit == tyypit).map(_.ostavaKoulutustoimija.oid)
+      )
+    }
+  }
+  def sallitutTyypit(organisaatiot: List[Oid], accessType: AccessType.Value = AccessType.read): Set[OoPtsMask] =
+    globaalienOikeuksienTyypit(accessType) ++ orgKäyttöoikeudet
+      .filter(k => k.organisaatioAccessType.contains(accessType) && organisaatiot.contains(k.organisaatio.oid))
+      .flatMap(_.allowedOpiskeluoikeusTyypit)
   // Kaikkien organisaatioiden koulutusmuoto-oikeuksien yhdiste: ei kerro, missä organisaatiossa oikeus on myönnetty
   lazy val allowedOpiskeluoikeudetJaPäätasonSuoritukset: Set[OoPtsMask] =
     if (isRoot) OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset
     else käyttöoikeudet.flatMap(_.allowedOpiskeluoikeusTyypit)
-  lazy val deniedOpiskeluoikeudetJaPäätasonSuoritukset: Set[OoPtsMask] = OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset -- allowedOpiskeluoikeudetJaPäätasonSuoritukset
-  lazy val hasKoulutusmuotoRestrictions: Boolean = !allowedOpiskeluoikeudetJaPäätasonSuoritukset.satisfiesAll(OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset)
   lazy val allowedPäätasonSuorituksenTyypit: Set[String] = allowedOpiskeluoikeudetJaPäätasonSuoritukset.flatMap(_.päätasonSuoritukset).flatten
   lazy val hasPäätasonsuoritusRestrictions: Boolean = allowedPäätasonSuorituksenTyypit.nonEmpty
   lazy val kaikkiKäyttöoikeudet: Set[Käyttöoikeus] = käyttöoikeudet
+
+  private def globaalienOikeuksienTyypit(accessType: AccessType.Value): Set[OoPtsMask] =
+    if (isRoot) {
+      OpiskeluoikeudenTyyppi.kaikkiOpiskeluoikeudetJaPäätasonSuoritukset
+    } else {
+      globalKäyttöoikeudet.filter(_.globalAccessType.contains(accessType)).flatMap(_.allowedOpiskeluoikeusTyypit) ++
+        globalViranomaisKäyttöoikeudet.filter(_.globalAccessType.contains(accessType)).flatMap(_.allowedOpiskeluoikeusTyypit)
+    }
 
   def organisationOids(accessType: AccessType.Value): Set[String] = orgKäyttöoikeudet.collect { case k: KäyttöoikeusOrg if k.organisaatioAccessType.contains(accessType) => k.organisaatio.oid }
   lazy val globalAccess = globalKäyttöoikeudet.flatMap { _.globalAccessType }
@@ -329,3 +353,10 @@ object KoskiSpecificSession {
   def ophKatselijaUser(request: RichRequest) = new KoskiSpecificSession(AuthenticationUser(OPH_KATSELIJA_USER, OPH_KATSELIJA_USER, OPH_KATSELIJA_USER, None), UserLanguage.languageFromCookie(request).getOrElse(UserLanguage.DefaultLanguage), LogUserContext.clientIpFromRequest(request), LogUserContext.userAgent(request), Set(KäyttöoikeusGlobal(List(Palvelurooli(OPHKATSELIJA)))))
   def oauth2KatsominenUser(request: RichRequest) = new KoskiSpecificSession(AuthenticationUser(OAUTH2_KATSOMINEN_USER, OAUTH2_KATSOMINEN_USER, OAUTH2_KATSOMINEN_USER, None), UserLanguage.languageFromCookie(request).getOrElse(UserLanguage.DefaultLanguage), LogUserContext.clientIpFromRequest(request), LogUserContext.userAgent(request), Set(KäyttöoikeusGlobal(List(Palvelurooli(OPHKATSELIJA)))))
 }
+
+case class KoulutusmuotojenLukuoikeus(
+  tyypit: Set[OoPtsMask],
+  organisaatiot: Set[Oid],
+  koulutustoimijat: Set[Oid],
+  ostavatKoulutustoimijat: Set[Oid]
+)

@@ -60,6 +60,7 @@ trait SuorituspalveluQuery extends OpetushallituksenMassaluovutusQueryParameters
     Right(())
   }
 
+  // Koulutusmuotoihin rajattua oikeutta ei tarkisteta
   override def queryAllowed(application: KoskiApplication)(implicit user: Session): Boolean = withKoskiSpecificSession { u =>
     u.hasGlobalLuottamuksellisetTiedot
   }

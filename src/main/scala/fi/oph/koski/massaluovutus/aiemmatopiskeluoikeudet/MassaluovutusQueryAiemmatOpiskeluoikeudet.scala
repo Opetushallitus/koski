@@ -160,7 +160,7 @@ case class MassaluovutusQueryAiemmatOpiskeluoikeudet(
     !henkilö.syntymäaika.orElse(henkilö.hetu.flatMap(Hetu.toBirthday)).exists(_.getYear >= vuosi - 18)
 
   private def haeOmatOpiskeluoikeudet(db: DB, organisaatiot: OrganisaationAlaisetOrganisaatiot, oppijaOidit: List[String], tänään: LocalDate)(implicit user: KoskiSpecificSession): Seq[OmaOpiskeluoikeus] = {
-    val koulutusmuodot = sallitutKoulutusmuodot.intersect(user.allowedOpiskeluoikeudetJaPäätasonSuoritukset.toOpiskeluoikeudenTyypit.toList)
+    val koulutusmuodot = sallitutKoulutusmuodot.intersect(user.sallitutTyypit(List(organisaatioOid)).toOpiskeluoikeudenTyypit.toList)
     QueryMethods.runDbSync(db, SQLHelpers.concatMany(
       Some(sql"""
         SELECT oid, oppija_oid
