@@ -5,7 +5,7 @@ import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.koskiuser.KoskiSpecificSession
 import fi.oph.koski.ovara.{OvaraClient, OvaraOpiskelijavalintatieto}
 import fi.oph.koski.log.KoskiAuditLogMessageField.{omaDataKumppani, omaDataOAuth2Scope, oppijaHenkiloOid}
-import fi.oph.koski.log.KoskiOperation.{KANSALAINEN_MYDATA_LISAYS, KANSALAINEN_MYDATA_POISTO, OAUTH2_ACCESS_TOKEN_LUONTI}
+import fi.oph.koski.log.KoskiOperation.{KANSALAINEN_MYDATA_LISAYS, KANSALAINEN_MYDATA_POISTO, KoskiOperation, OAUTH2_ACCESS_TOKEN_LUONTI, OAUTH2_KATSOMINEN_AKTIIVISET_JA_PAATTYNEET_OPINNOT, OAUTH2_KATSOMINEN_KAIKKI_TIEDOT, OAUTH2_KATSOMINEN_KAIKKI_TIEDOT_JA_VALINTATIEDOT, OAUTH2_KATSOMINEN_SUORITETUT_TUTKINNOT}
 import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, Logging}
 import fi.oph.koski.omadataoauth2.OmaDataOAuth2ErrorType.invalid_request
 import fi.oph.koski.omadataoauth2.OmaDataOAuth2Security.generateSecret
@@ -77,18 +77,34 @@ class OmaDataOAuth2Service(oauth2Repository: OmaDataOAuth2Repository, val applic
     oauth2Repository.getByAccessToken(accessToken, expectedClientId, allowedScopes)
   }
 
-  def findSuoritetutTutkinnot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String): Either[HttpStatus, OmaDataOAuth2SuoritetutTutkinnot] = {
-    application.suoritetutTutkinnotService.findSuoritetutTutkinnotOppija(
-      oppijaOid,
-      merkitseSuoritusjakoTehdyksi = false
-    )(overrideSession).map(oppija => {
-      OmaDataOAuth2SuoritetutTutkinnot(
-        henkilö = OmaDataOAuth2Henkilötiedot(oppija.henkilö, scope),
-        opiskeluoikeudet = oppija.opiskeluoikeudet,
-        tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
-      )
-    })
+  private def withAuditLog[T](
+    operation: KoskiOperation,
+    kumppaniSession: KoskiSpecificSession,
+    oppijaOid: String,
+    scope: String
+  )(fetch: => Either[HttpStatus, T]): Either[HttpStatus, T] = {
+    val result = fetch
+    AuditLog.log(KoskiAuditLogMessage(operation, kumppaniSession, Map(
+      oppijaHenkiloOid -> oppijaOid,
+      omaDataKumppani -> kumppaniSession.user.username,
+      omaDataOAuth2Scope -> scope
+    )))
+    result
   }
+
+  def findSuoritetutTutkinnot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String)(kumppaniSession: KoskiSpecificSession): Either[HttpStatus, OmaDataOAuth2SuoritetutTutkinnot] =
+    withAuditLog(OAUTH2_KATSOMINEN_SUORITETUT_TUTKINNOT, kumppaniSession, oppijaOid, scope) {
+      application.suoritetutTutkinnotService.findSuoritetutTutkinnotOppija(
+        oppijaOid,
+        merkitseSuoritusjakoTehdyksi = false
+      )(overrideSession).map(oppija => {
+        OmaDataOAuth2SuoritetutTutkinnot(
+          henkilö = OmaDataOAuth2Henkilötiedot(oppija.henkilö, scope),
+          opiskeluoikeudet = oppija.opiskeluoikeudet,
+          tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
+        )
+      })
+    }
 
   def getActiveRows(session: KoskiSpecificSession): Seq[OmaDataOAuth2JakoItem] = {
 
@@ -128,57 +144,60 @@ class OmaDataOAuth2Service(oauth2Repository: OmaDataOAuth2Repository, val applic
       .getOrElse(LocalizedString.unlocalized(clientId))
   }
 
-  def findAktiivisetJaPäättyneetOpinnot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String): Either[HttpStatus, OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet] = {
-    application.aktiivisetJaPäättyneetOpinnotService.findAktiivisetJaPäättyneetOpinnotOppija(
-      oppijaOid,
-      merkitseSuoritusjakoTehdyksi = false
-    )(overrideSession).map(oppija => {
-      OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet(
-        henkilö = OmaDataOAuth2Henkilötiedot(oppija.henkilö, scope),
-        opiskeluoikeudet = oppija.opiskeluoikeudet,
-        tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
-      )
-    })
-  }
-
-  def findKaikkiTiedot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String): Either[HttpStatus, OmaDataOAuth2KaikkiOpiskeluoikeudet] = {
-    application.oppijaFacade.findOppija(oppijaOid)(overrideSession).flatMap(_.warningsToLeft) match {
-      case Right(Oppija(henkilö: TäydellisetHenkilötiedot, opiskeluoikeudet: Seq[Opiskeluoikeus])) =>
-        Right(OmaDataOAuth2KaikkiOpiskeluoikeudet(
-          henkilö = OmaDataOAuth2Henkilötiedot(henkilö, scope),
-          opiskeluoikeudet = opiskeluoikeudet.toList,
+  def findAktiivisetJaPäättyneetOpinnot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String)(kumppaniSession: KoskiSpecificSession): Either[HttpStatus, OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet] =
+    withAuditLog(OAUTH2_KATSOMINEN_AKTIIVISET_JA_PAATTYNEET_OPINNOT, kumppaniSession, oppijaOid, scope) {
+      application.aktiivisetJaPäättyneetOpinnotService.findAktiivisetJaPäättyneetOpinnotOppija(
+        oppijaOid,
+        merkitseSuoritusjakoTehdyksi = false
+      )(overrideSession).map(oppija => {
+        OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet(
+          henkilö = OmaDataOAuth2Henkilötiedot(oppija.henkilö, scope),
+          opiskeluoikeudet = oppija.opiskeluoikeudet,
           tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
-        ))
-      case Right(_) =>
-        Left(KoskiErrorCategory.internalError("Datatype not recognized"))
-      case Left(httpStatus) =>
-        Left(httpStatus)
+        )
+      })
     }
-  }
 
-  def findKaikkiTiedotJaValintatiedot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String): Either[HttpStatus, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot] = {
-    application.oppijaFacade.findOppija(oppijaOid, findMasterIfSlaveOid = true)(overrideSession).flatMap(_.warningsToLeft) match {
-      case Right(Oppija(henkilö: TäydellisetHenkilötiedot, opiskeluoikeudet: Seq[Opiskeluoikeus])) =>
-        try {
-          ovaraClient.fetchOpiskelijavalintatiedot(henkilö.oid).map(valintatiedot =>
-            OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot(
-              henkilö = OmaDataOAuth2Henkilötiedot(henkilö, scope),
-              opiskeluoikeudet = opiskeluoikeudet.toList,
-              valintatiedot = convertToOmaDataValintatieto(valintatiedot).filter(_.hakemukset.nonEmpty),
-              tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
-            )
-          )
-        } catch {
-          case NonFatal(e) =>
-            logger.error(e)(e.getMessage)
-            Left(KoskiErrorCategory.internalError("Valintatietojen käsittelyssä tapahtui odottamaton virhe."))
-        }
-      case Right(_) =>
-        Left(KoskiErrorCategory.internalError("Datatype not recognized"))
-      case Left(httpStatus) =>
-        Left(httpStatus)
+  def findKaikkiTiedot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String)(kumppaniSession: KoskiSpecificSession): Either[HttpStatus, OmaDataOAuth2KaikkiOpiskeluoikeudet] =
+    withAuditLog(OAUTH2_KATSOMINEN_KAIKKI_TIEDOT, kumppaniSession, oppijaOid, scope) {
+      application.oppijaFacade.findOppija(oppijaOid)(overrideSession).flatMap(_.warningsToLeft) match {
+        case Right(Oppija(henkilö: TäydellisetHenkilötiedot, opiskeluoikeudet: Seq[Opiskeluoikeus])) =>
+          Right(OmaDataOAuth2KaikkiOpiskeluoikeudet(
+            henkilö = OmaDataOAuth2Henkilötiedot(henkilö, scope),
+            opiskeluoikeudet = opiskeluoikeudet.toList,
+            tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
+          ))
+        case Right(_) =>
+          Left(KoskiErrorCategory.internalError("Datatype not recognized"))
+        case Left(httpStatus) =>
+          Left(httpStatus)
+      }
     }
-  }
+
+  def findKaikkiTiedotJaValintatiedot(oppijaOid: String, scope: String, overrideSession: KoskiSpecificSession, tokenExpirationTime: String)(kumppaniSession: KoskiSpecificSession): Either[HttpStatus, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot] =
+    withAuditLog(OAUTH2_KATSOMINEN_KAIKKI_TIEDOT_JA_VALINTATIEDOT, kumppaniSession, oppijaOid, scope) {
+      application.oppijaFacade.findOppija(oppijaOid, findMasterIfSlaveOid = true)(overrideSession).flatMap(_.warningsToLeft) match {
+        case Right(Oppija(henkilö: TäydellisetHenkilötiedot, opiskeluoikeudet: Seq[Opiskeluoikeus])) =>
+          try {
+            ovaraClient.fetchOpiskelijavalintatiedot(henkilö.oid).map(valintatiedot =>
+              OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot(
+                henkilö = OmaDataOAuth2Henkilötiedot(henkilö, scope),
+                opiskeluoikeudet = opiskeluoikeudet.toList,
+                valintatiedot = convertToOmaDataValintatieto(valintatiedot).filter(_.hakemukset.nonEmpty),
+                tokenInfo = OmaDataOAuth2TokenInfo(scope, tokenExpirationTime)
+              )
+            )
+          } catch {
+            case NonFatal(e) =>
+              logger.error(e)(e.getMessage)
+              Left(KoskiErrorCategory.internalError("Valintatietojen käsittelyssä tapahtui odottamaton virhe."))
+          }
+        case Right(_) =>
+          Left(KoskiErrorCategory.internalError("Datatype not recognized"))
+        case Left(httpStatus) =>
+          Left(httpStatus)
+      }
+    }
 
   private def convertToOmaDataValintatieto(valintatiedot: Option[OvaraOpiskelijavalintatieto]): Option[OmaDataOAuth2Valintatieto] =
     valintatiedot.map(application.opiskelijavalintatietoConverter.convert).map { valintatieto =>

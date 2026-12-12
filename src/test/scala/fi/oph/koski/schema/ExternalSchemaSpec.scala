@@ -2,15 +2,15 @@ package fi.oph.koski.schema
 
 import fi.oph.koski.ehoks.EhoksOppija
 import fi.oph.koski.hakemuspalvelu.HakemuspalveluOppija
-import fi.oph.koski.kela.KelaOppija
 import fi.oph.koski.kios.KiosOppija
-import fi.oph.koski.luovutuspalvelu.HslResponse
-import fi.oph.koski.migri.MigriOppija
-import fi.oph.koski.sdg.SdgOppija
-import fi.oph.koski.valvira.ValviraOppija
-import fi.oph.koski.ytl.YtlOppija
+import fi.oph.koski.luovutuspalvelu.hsl.HslResponse
+import fi.oph.koski.luovutuspalvelu.kela.KelaOppija
+import fi.oph.koski.luovutuspalvelu.migri.MigriOppija
+import fi.oph.koski.luovutuspalvelu.sdg.SdgOppija
+import fi.oph.koski.luovutuspalvelu.valvira.ValviraOppija
+import fi.oph.koski.luovutuspalvelu.ytl.YtlOppija
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AktiivisetJaPäättyneetOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudet, OmaDataOAuth2KaikkiOpiskeluoikeudetJaValintatiedot, OmaDataOAuth2SuoritetutTutkinnot}
-import fi.oph.koski.schema.annotation.KoodistoKoodiarvo
+import fi.oph.koski.schema.annotation.{KoodistoKoodiarvo, SensitiveData}
 import fi.oph.scalaschema._
 import fi.oph.scalaschema.annotation.DefaultValue
 import org.scalatest.freespec.AnyFreeSpec
@@ -60,7 +60,6 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
   // ilman tyyppi-koodiarvon rajausta.
   private val tunnetutPoikkeamat: Map[String, Set[String]] = Map(
     "Kela" -> Set(
-      "Henkilo.kutsumanimi: pakollinen, Koskessa valinnainen",
       "KelaAikuistenPerusopetuksenOpiskeluoikeus.organisaatioHistoria: ei Koskessa",
       "KelaAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli.kieli: ei Koskessa",
       "KelaAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli.pakollinen: ei Koskessa",
@@ -102,6 +101,7 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
       "KelaESHOpiskeluoikeus.organisaatioHistoria: ei Koskessa",
       "KelaESHSecondaryUpperOppiaineenSuoritusS7.arviointi: ei Koskessa",
       "KelaEsiopetuksenOpiskeluoikeus.organisaatioHistoria: ei Koskessa",
+      "KelaHenkilo.kutsumanimi: pakollinen, Koskessa valinnainen",
       "KelaIBAineRyhmäOppiaine.pakollinen: ei Koskessa",
       "KelaIBKurssinSuoritus.suoritettuLukiodiplomina: ei Koskessa",
       "KelaIBKurssinSuoritus.suoritettuSuullisenaKielikokeena: ei Koskessa",
@@ -182,28 +182,43 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
       "ValtakunnallinenLukionKurssi2015.kurssinTyyppi: ei Koskessa",
     ),
     "YTL" -> Set(
-      "Tutkintotoimikunta.nimi: pakollinen, Koskessa valinnainen",
-      "Yritys.nimi: pakollinen, Koskessa valinnainen",
-      "Yritys.yTunnus: pakollinen, Koskessa valinnainen",
       "YtlHenkilö.kutsumanimi: pakollinen, Koskessa valinnainen",
+      "YtlTutkintotoimikunta.nimi: pakollinen, Koskessa valinnainen",
+      "YtlYritys.nimi: pakollinen, Koskessa valinnainen",
+      "YtlYritys.yTunnus: pakollinen, Koskessa valinnainen",
     ),
     "Migri" -> Set(
-      "MigriArviointi.arviointiPäivä: ei Koskessa",
-      "MigriOpiskeluoikeus.tyyppi: rajaamaton",
-      "MigriOsasuorituksenKoulutusmoduuli.aine: ei Koskessa",
-      "MigriOsasuorituksenKoulutusmoduuli.oppimäärä: ei Koskessa",
-      "MigriOsasuorituksenOsasuoritus.tyyppi: rajaamaton",
-      "MigriOsasuoritus.tyyppi: rajaamaton",
-      "MigriSuorituksenKoulutusmoduuli.diplomaType: ei Koskessa",
-      "MigriSuorituksenKoulutusmoduuli.laajuus: ei Koskessa",
-      "MigriSuorituksenKoulutusmoduuli.nimi: ei Koskessa",
-      "MigriSuoritus.osaamisenHankkimistapa: ei Koskessa",
-      "MigriSuoritus.tyyppi: rajaamaton",
+      "MigriAikuistenPerusopetuksenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriAikuistenPerusopetuksenOsasuorituksenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriAikuistenPerusopetuksenSuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriAmmatillisenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriAmmatillisenOsasuorituksenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriAmmatillisenTutkinnonSuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriAmmatillisenTutkinnonSuoritus.osaamisenHankkimistapa: laskettu kenttä",
+      "MigriArviointi.arviointiPäivä: laskettu kenttä",
+      "MigriArviointi.päivä: ei Koskessa",
+      "MigriDIAOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriDIAOsasuorituksenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriDIASuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriIBOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriIBOsasuorituksenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriIBSuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriInternationalSchoolOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriInternationalSchoolSuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriKoodistokoodiviite.koodistoUri: pakollinen, Koskessa valinnainen",
+      "MigriLukionOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriLukionOsasuorituksenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriLukionSuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriPaikallinenKoodi.nimi: pakollinen, Koskessa valinnainen",
+      "MigriPerusopetuksenOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriPerusopetuksenSuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriYlioppilastutkinnonOsasuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
+      "MigriYlioppilastutkinnonSuorituksenKoulutusmoduuli.nimi: laskettu kenttä",
     ),
     "Valvira" -> Set(
-      "Henkilo.hetu: pakollinen, Koskessa valinnainen",
-      "Koulutusmoduuli.koulutustyyppi: pakollinen, Koskessa valinnainen",
-      "Koulutusmoduuli.perusteenDiaarinumero: pakollinen, Koskessa valinnainen",
+      "ValviraHenkilo.hetu: pakollinen, Koskessa valinnainen",
+      "ValviraKoulutusmoduuli.koulutustyyppi: pakollinen, Koskessa valinnainen",
+      "ValviraKoulutusmoduuli.perusteenDiaarinumero: pakollinen, Koskessa valinnainen",
       "ValviraOpiskeluoikeus.oppilaitos: pakollinen, Koskessa valinnainen",
     ),
     "HSL" -> Set(
@@ -266,6 +281,29 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
     }
   }
 
+  // Kosken luottamuksellinen tieto (@SensitiveData) on luottamuksellista myös kumppanin skeemassa: vastaus sarjallistetaan
+  // kutsujan sessiolla, joten annotaatio vaatii kumppanin käyttäjältä roolin käyttöoikeuspalvelussa. Ilman sitä tieto
+  // muuttuisi kumppanin skeemassa huomaamatta tavalliseksi. Kumppani voi käyttää omia roolejaan (esim. Kelan
+  // LUOTTAMUKSELLINEN_KELA_LAAJA). Luokkatason luottamuksellisuutta sarjallistus ei suodata, joten Kosken luottamuksellisen
+  // luokan vastaava kumppanin luokka on aina puute. Lista saa vain lyhentyä.
+  private val missingLuottamuksellisuus: Map[String, Set[String]] = Map(
+    "Kela" -> Set(
+      "KelaPerusopetuksenLisäopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenLisäopetuksenToiminta_AlueenSuoritus",
+      "KelaPerusopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenToiminta_AlueenSuoritus",
+    ),
+  )
+
+  kumppanit.foreach { case (nimi, luokka) =>
+    s"$nimi merkitsee Kosken luottamukselliset tiedot luottamuksellisiksi" in {
+      val actual = new Vertailu(luokka).missingLuottamuksellisuus
+      val known = missingLuottamuksellisuus.getOrElse(nimi, Set.empty)
+      withClue(s"Uudet puutteet:\n${(actual -- known).toList.sorted.mkString("\n")}\n" +
+        s"Korjatut, poista listalta:\n${(known -- actual).toList.sorted.mkString("\n")}\n") {
+        actual should equal(known)
+      }
+    }
+  }
+
   "Vertailu löytää" - {
     "uudelleen nimetyn ja väärän tyyppisen kentän, rajaamattoman tyypin ja pakollisen kentän, joka Koskessa voi puuttua" in {
       new Vertailu(classOf[VirheellinenKumppaninOppija]).poikkeamat.toSet should equal(Set(
@@ -290,8 +328,24 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
     private val kosken = määritykset(KoskiSchema.createSchema(classOf[Oppija]))
     private val muisti = mutable.Map[(DefinitionKey, DefinitionKey), List[String]]()
 
+    private val gaps = mutable.Set[String]()
+
     lazy val poikkeamat: List[String] =
       vertaa(KoskiSchema.createSchema(kumppaninLuokka), KoskiSchema.createSchema(classOf[Oppija]))
+
+    lazy val missingLuottamuksellisuus: Set[String] = {
+      poikkeamat
+      gaps.toSet
+    }
+
+    private def isLuottamuksellinen(metadata: List[Metadata]): Boolean = metadata.exists(_.isInstanceOf[SensitiveData])
+
+    private def checkClass(a: ClassSchema, koski: ClassSchema): Unit =
+      if (isLuottamuksellinen(koski.metadata)) gaps += s"${lyhyt(a)}: vastaa Kosken luottamuksellista luokkaa ${lyhyt(koski)}"
+
+    private def checkField(a: ClassSchema, p: Property, koskiProperties: List[Property]): Unit =
+      if (koskiProperties.exists(q => isLuottamuksellinen(q.metadata)) && !isLuottamuksellinen(p.metadata))
+        gaps += s"${lyhyt(a)}.${p.key}: luottamuksellinen Koskessa"
 
     private def määritykset(schema: Schema): Map[DefinitionKey, SchemaWithClassName] = schema match {
       case s: SchemaWithDefinitions => (s :: s.definitions).map(d => d.definitionKey -> d).toMap
@@ -335,9 +389,11 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
         if (luokat.exists(tyypit(_).nonEmpty) && a.properties.exists(_.key == "tyyppi") && tyypit(a).isEmpty)
           List(s"${lyhyt(a)}.tyyppi: rajaamaton")
         else Nil
+      ehdokkaat.foreach(checkClass(a, _))
       if (ehdokkaat.isEmpty) List(s"${lyhyt(a)}: ei vastinetta Kosken unionissa")
       else yleistetty ++ a.properties.flatMap { p =>
         val vastineet = ehdokkaat.flatMap(b => b.properties.find(_.key == p.key).map(b -> _))
+        checkField(a, p, vastineet.map(_._2))
         if (vastineet.isEmpty) List(puuttuu(a, p))
         else pakollisuus(a, p, vastineet.map(_._2)) ++
           vertaaUseaan(p.schema, vastineet.map(_._2.schema)).map(v => if (v.startsWith(":")) s"${lyhyt(a)}.${p.key}$v" else v)
@@ -374,10 +430,11 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
         case Some(tulos) => tulos
         case None =>
           muisti(avain) = Nil
+          checkClass(a, b)
           val tulos = a.properties.flatMap { p =>
             b.properties.find(_.key == p.key) match {
               case None => List(puuttuu(a, p))
-              case Some(q) => pakollisuus(a, p, List(q)) ++ vertaaKenttää(a, p, q)
+              case Some(q) => checkField(a, p, List(q)); pakollisuus(a, p, List(q)) ++ vertaaKenttää(a, p, q)
             }
           }.distinct
           muisti(avain) = tulos

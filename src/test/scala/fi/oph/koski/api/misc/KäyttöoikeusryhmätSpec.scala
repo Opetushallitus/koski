@@ -583,6 +583,22 @@ class KäyttöoikeusryhmätSpec
     verifyMuidenApienKutsuminenEstetty(MockUsers.migriKäyttäjä)
   }
 
+  "HSL ei voi kutsua muita apeja" in {
+    verifyMuidenApienKutsuminenEstetty(MockUsers.hslKäyttäjä)
+  }
+
+  "Suomi.fi ei voi kutsua muita apeja" in {
+    verifyMuidenApienKutsuminenEstetty(MockUsers.suomiFiKäyttäjä)
+  }
+
+  "SDG ei voi kutsua muita apeja" in {
+    verifyMuidenApienKutsuminenEstetty(MockUsers.kehaSdgKäyttäjä)
+  }
+
+  "OmaData OAuth2 -kumppani ei voi kutsua muita apeja" in {
+    verifyMuidenApienKutsuminenEstetty(MockUsers.omadataOAuth2Palvelukäyttäjä)
+  }
+
   "Globaalit lukuoikeudet, mutta rajattu tiettyyn päätason suoritukseen" - {
     "Perustiedot-api: Näkee vain sallitun päätason suorituksen mukaiset opiskeluoikeudet" - {
       def testPerustiedot(user: KoskiMockUser, opiskeluoikeustyypit: List[String], päätasonsuoritustyypit: List[String]) = {
