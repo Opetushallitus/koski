@@ -1,23 +1,6 @@
 import { modelData } from '../editor/EditorModel'
 import { parasArviointi, viimeisinArviointi } from '../util/arviointi'
 
-const perusteenDiaarinumeroToOppimäärä = (diaarinumero) => {
-  switch (diaarinumero) {
-    case '60/011/2015':
-    case '33/011/2003':
-    case 'OPH-2263-2019':
-    case '56/011/2015':
-    case 'OPH-4958-2020':
-      return 'nuortenops'
-    case '70/011/2015':
-    case '4/011/2004':
-    case 'OPH-2267-2019':
-      return 'aikuistenops'
-  }
-}
-
-const sallitutRahoituskoodiarvot = ['1', '6']
-
 const suoritetutKurssit = (kurssit) =>
   kurssit.map((k) => modelData(k)).filter((k) => k.arviointi)
 
@@ -77,8 +60,6 @@ const isErityinenTutkinto = (oppiaine) => {
 }
 
 export {
-  perusteenDiaarinumeroToOppimäärä,
-  sallitutRahoituskoodiarvot,
   suoritetutKurssit,
   hylkäämättömätOsasuoritukset,
   laajuudet,

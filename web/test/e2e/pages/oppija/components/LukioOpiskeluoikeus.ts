@@ -4,7 +4,6 @@ import { Dropdown } from './Dropdown'
 
 export class LukioOpiskeluoikeus {
   readonly container: Locator
-  readonly tutkinnonNimi: Locator
   readonly opiskeluoikeudenTiedot: Locator
   readonly omanÄidinkielenOpinnot: Locator
   readonly tilaVahvistus: Locator
@@ -13,7 +12,6 @@ export class LukioOpiskeluoikeus {
 
   constructor(container: Locator) {
     this.container = container
-    this.tutkinnonNimi = this.kenttä('koulutusmoduuli').locator('.tunniste')
     this.opiskeluoikeudenTiedot = this.container.locator(
       '.opiskeluoikeuden-tiedot'
     )
