@@ -407,6 +407,16 @@
       "groupName": "fs2"
     },
     {
+      "description": "Mend's runners get 429 from Maven Central. A failed lookup anywhere makes Renovate skip every group branch (renovatebot/renovate#47640), so look versions up from Google's Maven Central mirror first. This affects only which versions Renovate sees: the build downloads artifacts from the repositories in pom.xml. Renovate merges results from all URLs, so a 429 from Central no longer fails a lookup the mirror answers. Listing registryUrls replaces those read from pom.xml, so they are repeated here.",
+      "matchDatasources": ["maven"],
+      "registryUrls": [
+        "https://maven-central.storage-download.googleapis.com/maven2",
+        "https://repo1.maven.org/maven2",
+        "https://maven.pkg.github.com/opetushallitus/*",
+        "https://jitpack.io"
+      ]
+    },
+    {
       "description": "Propose Maven patch updates separately from minor ones, so that a minor that breaks does not hold back the patch. Minor updates are not grouped either: one that breaks would block the rest.",
       "matchManagers": ["maven"],
       "separateMinorPatch": true
