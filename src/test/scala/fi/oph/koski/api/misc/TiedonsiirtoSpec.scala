@@ -167,6 +167,26 @@ class TiedonsiirtoSpec extends AnyFreeSpec with KoskiHttpSpec with Opiskeluoikeu
       getVirheellisetTiedonsiirrot(helsinginKaupunkiPalvelukäyttäjä).flatMap(_.oppija.flatMap(_.hetu)) should equal(List(eerola.hetu.get))
     }
 
+    "viestin tiedot näytetään vain luottamuksellisten tietojen oikeudella rivin organisaatioon" in {
+      resetFixtures()
+      putOpiskeluoikeus(stadinOpiskeluoikeus, henkilö = eerola.copy(sukunimi = ""), headers = authHeaders(helsinginKaupunkiPalvelukäyttäjä) ++ jsonContent) {
+        verifyResponseStatus(400, sukunimiPuuttuu)
+      }
+      Wait.until(getVirheellisetTiedonsiirrot(helsinginKaupunkiPalvelukäyttäjä).nonEmpty)
+
+      def eerolanRivi(user: UserWithPassword): TiedonsiirtoRivi = {
+        val rivit = getVirheellisetTiedonsiirrot(user).flatMap(_.rivit).filter(_.oppija.flatMap(_.hetu).contains(eerola.hetu.get))
+        rivit should have length 1
+        rivit.head
+      }
+
+      eerolanRivi(helsinginKaupunkiPalvelukäyttäjä).inputData shouldBe defined
+      eerolanRivi(MockUsers.ophkatselija).inputData shouldBe defined
+      eerolanRivi(MockUsers.helsinkiIlmanLuottamuksellisiaTietoja).inputData shouldBe empty
+      eerolanRivi(MockUsers.viranomainen).inputData shouldBe empty
+      eerolanRivi(MockUsers.ophKatselijaKevytJaNormaalikoulunKatselija).inputData shouldBe empty
+    }
+
     "oppilaitos"  - {
       "luetaan datasta jos se löytyy" in {
         resetFixtures()

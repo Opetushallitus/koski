@@ -493,7 +493,7 @@ class TiedonsiirtoService(
     })
   }
 
-  private def toHenkilönTiedonsiirrot(tiedonsiirrot: Seq[TiedonsiirtoDocument]): List[HenkilönTiedonsiirrot] = {
+  private def toHenkilönTiedonsiirrot(tiedonsiirrot: Seq[TiedonsiirtoDocument])(implicit session: KoskiSpecificSession): List[HenkilönTiedonsiirrot] = {
     tiedonsiirrot.map { row =>
       val rivi = TiedonsiirtoRivi(
         row.id,
@@ -502,12 +502,16 @@ class TiedonsiirtoService(
         row.oppilaitokset.getOrElse(Nil),
         row.suoritustiedot.getOrElse(Nil),
         row.virheet,
-        row.data,
+        row.data.filter(_ => näkeeSiirretynViestin(row)),
         row.lähdejärjestelmä
       )
       HenkilönTiedonsiirrot(row.oppija, List(rivi))
     }.toList
   }
+
+  private def näkeeSiirretynViestin(row: TiedonsiirtoDocument)(implicit session: KoskiSpecificSession): Boolean =
+    (row.tallentajaOrganisaatioOid :: row.oppilaitokset.toList.flatten.map(_.oid))
+      .exists(oid => session.hasReadAccess(oid, None) && session.hasLuottamuksellisetTiedot(oid))
 }
 
 case class Tiedonsiirrot(henkilöt: List[HenkilönTiedonsiirrot], oppilaitos: Option[OidOrganisaatio])
