@@ -24,7 +24,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "puppeteer": "26.0.0"
+    "puppeteer": "26.1.0"
   },
   "engines": {
     "pnpm": "12.27.0",
