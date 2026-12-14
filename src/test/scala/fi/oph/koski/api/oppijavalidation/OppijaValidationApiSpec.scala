@@ -3,6 +3,7 @@ package fi.oph.koski.api.oppijavalidation
 import fi.oph.koski.KoskiHttpSpec
 import fi.oph.koski.api.misc.OpiskeluoikeusTestMethods
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
+import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.MockUsers
 import fi.oph.koski.opiskeluoikeus.ValidationResult
@@ -60,6 +61,13 @@ class OppijaValidationApiSpec extends AnyFreeSpec with KoskiHttpSpec with Opiske
       val oo = lastOpiskeluoikeus(KoskiSpecificMockOppijat.eero.oid)
       authGet("api/opiskeluoikeus/validate/" + oo.oid.get, user = MockUsers.kalle) {
         verifyResponseStatus(403, Nil)
+      }
+    }
+
+    "Forbidden for OPH katselija" in {
+      val oo = lastOpiskeluoikeus(KoskiSpecificMockOppijat.eero.oid)
+      authGet("api/opiskeluoikeus/validate/" + oo.oid.get, user = MockUsers.ophkatselija) {
+        verifyResponseStatus(403, KoskiErrorCategory.forbidden("Sallittu vain OPH-pääkäyttäjälle"))
       }
     }
   }
