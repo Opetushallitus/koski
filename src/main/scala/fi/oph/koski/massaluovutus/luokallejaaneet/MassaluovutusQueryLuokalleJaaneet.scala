@@ -8,14 +8,14 @@ import fi.oph.koski.db.PostgresDriverWithJsonSupport.plainAPI._
 import fi.oph.koski.db.{DB, DatabaseConverters, QueryMethods}
 import fi.oph.koski.history.OpiskeluoikeusHistoryPatch
 import fi.oph.koski.json.JsonSerializer
-import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession, Session}
+import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession, OoPtsMask, Session}
 import fi.oph.koski.log.KoskiAuditLogMessageField.oppijaHenkiloOid
 import fi.oph.koski.log.KoskiOperation.OPISKELUOIKEUS_KATSOMINEN
 import fi.oph.koski.log.{AuditLog, KoskiAuditLogMessage, Logging}
 import fi.oph.koski.massaluovutus.KoulutuksenjärjestäjienMassaluovutusQueryParameters
 import fi.oph.koski.massaluovutus.MassaluovutusUtils.auditlokinKentät
 import fi.oph.koski.organisaatio.OrganisaationAlaisetOrganisaatiot
-import fi.oph.koski.schema.PerusopetuksenOpiskeluoikeus
+import fi.oph.koski.schema.{OpiskeluoikeudenTyyppi, PerusopetuksenOpiskeluoikeus}
 import fi.oph.koski.schema.annotation.EnumValues
 import fi.oph.scalaschema.annotation.{Description, Title}
 import org.json4s.jackson.JsonMethods
@@ -67,10 +67,15 @@ trait MassaluovutusQueryLuokalleJaaneet extends KoulutuksenjärjestäjienMassalu
     Right(())
   }
 
-  // Koulutusmuotoihin rajattua oikeutta ei tarkisteta
+  // OPH:n koulutusmuotoihin rajattua oikeutta ei tarkisteta
   override def queryAllowed(application: KoskiApplication)(implicit user: Session): Boolean = withKoskiSpecificSession { u =>
     organisaatioOid.exists(oid =>
-      u.hasLuottamuksellisetTiedot(oid) && (u.hasGlobalReadAccess || u.organisationOids(AccessType.read).contains(oid))
+      u.hasLuottamuksellisetTiedot(oid) && (
+        u.hasGlobalReadAccess || (
+          u.organisationOids(AccessType.read).contains(oid)
+            && u.sallitutTyypit(List(oid)).intersects(OoPtsMask(OpiskeluoikeudenTyyppi.perusopetus.koodiarvo))
+        )
+      )
     )
   }
 
