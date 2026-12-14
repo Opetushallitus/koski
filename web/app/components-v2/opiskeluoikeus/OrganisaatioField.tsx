@@ -57,7 +57,7 @@ export const OrganisaatioEdit = <T extends Organisaatio>(
     () => addMissingOrganisaatiot(queriedOrganisaatiot, includedOrganisaatiot),
     [includedOrganisaatiot, queriedOrganisaatiot]
   )
-  const hasOwnOrganisaatiot = useHasOwnOrganisaatiot()
+  const hasOwnOrganisaatiot = useHasOwnOrganisaatiot() ?? false
 
   const options: OptionList<T> = useMemo(
     () => organisaatioHierarkiaToOptions(organisaatiot, hasOwnOrganisaatiot),

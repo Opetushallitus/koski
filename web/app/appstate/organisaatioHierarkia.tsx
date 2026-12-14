@@ -56,16 +56,17 @@ export const useOrganisaatioHierarkiaSearch = (
 /**
  * Palauttaa true, jos käyttäjälle palautuu yksikin organisaatio sanahaun ollessa tyhjä.
  *
- * @returns boolean
+ * @returns boolean, tai undefined niin kauan kuin organisaatioita vielä ladataan
  */
-export const useHasOwnOrganisaatiot = (): boolean => {
+export const useHasOwnOrganisaatiot = (): boolean | undefined => {
   const { load, queries } = useContext(OrganisaatioHierarkiaContext)
 
   useEffect(() => {
     load()
   }, [load])
 
-  return !!queries[ROOT_QUERY] && A.isNonEmpty(queries[ROOT_QUERY])
+  const omat = queries[ROOT_QUERY]
+  return omat === undefined ? undefined : A.isNonEmpty(omat)
 }
 
 // Context provider
