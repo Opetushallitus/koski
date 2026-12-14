@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@types/express": "5.0.6",
     "@types/node": "26.6.12",
     "concurrently": "10.1.0",
