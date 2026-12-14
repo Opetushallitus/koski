@@ -49,6 +49,7 @@
         "koodiarvo" : "D",
         "koodistoUri" : "ibdiplomaresult"
       },
+      "retake" : false,
       "tyyppi" : {
         "koodiarvo" : "ibdiplomaibo",
         "koodistoUri" : "suorituksentyyppi"

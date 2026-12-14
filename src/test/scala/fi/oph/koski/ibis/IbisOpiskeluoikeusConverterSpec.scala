@@ -249,4 +249,28 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       )
     }
   }
+
+  "Retake" - {
+    def retake(record: IbisRecord, olemassaOlevaDiploma: Option[IBDiplomaOpiskeluoikeus]): Option[Boolean] =
+      converter.convert(record, olemassaOlevaDiploma).toOption.map(_.suoritukset.head.retake)
+
+    def tallennettu(record: IbisRecord): IBDiplomaOpiskeluoikeus =
+      converter.convert(record, None).toOption.get.copy(oid = Some("1.2.246.562.15.12345678901"))
+
+    "DIPLOMA-rivistä false" in {
+      retake(rivi("abc123"), None) should be(Some(false))
+    }
+
+    "RETAKE-rivi päivittää DIPLOMA-riviltä tuodun diploman trueksi" in {
+      retake(rivi("def456"), Some(tallennettu(rivi("abc123")))) should be(Some(true))
+    }
+
+    "RETAKE-rivistä true, vaikka olemassa olevaa diplomaa ei ole" in {
+      retake(rivi("def456"), None) should be(Some(true))
+    }
+
+    "DIPLOMA-rivi päivittää RETAKE-riviltä tuodun diploman falseksi" in {
+      retake(rivi("abc123"), Some(tallennettu(rivi("def456")))) should be(Some(false))
+    }
+  }
 }

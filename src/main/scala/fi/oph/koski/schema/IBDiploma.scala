@@ -65,6 +65,8 @@ case class IBDiplomanSuoritus(
   @Description("Diploman tulos")
   @KoodistoUri("ibdiplomaresult")
   result: Koodistokoodiviite,
+  @Description("Diplomaan sisältyy korotuksia tai uusintoja")
+  retake: Boolean = false,
   @KoodistoKoodiarvo("ibdiplomaibo")
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomaibo", "suorituksentyyppi"),
   override val osasuoritukset: Option[List[IBDiplomanOsasuoritus]] = None

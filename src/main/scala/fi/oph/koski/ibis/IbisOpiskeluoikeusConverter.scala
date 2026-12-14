@@ -65,6 +65,7 @@ class IbisOpiskeluoikeusConverter(
             totalPoints = record.totalPoints,
             combinedGrade = record.combinedGrade,
             result = result,
+            retake = record.category == IbisCategory.Retake,
             osasuoritukset = Some(osasuoritukset),
           )),
           iboTunniste = record.iboTunniste,
