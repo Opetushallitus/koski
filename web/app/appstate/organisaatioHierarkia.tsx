@@ -86,20 +86,33 @@ export type OrganisaatioHierarkiaContext = {
 class OrganisaatioHierarkiaLoader {
   cache: Record<string, OrganisaatioHierarkia[]> = {}
   cacheAll: Record<string, OrganisaatioHierarkia[]> = {}
+  private pendingQueries: Record<string, Promise<void>> = {}
 
-  async query(queryText?: string): Promise<void> {
+  query(queryText?: string): Promise<void> {
     const key = asQueryKey(queryText)
-    const cached = this.cache[key]
-    if (!cached) {
-      this.cache[key] = []
-      pipe(
-        await (key
-          ? queryOrganisaatioHierarkia(key)
-          : fetchOrganisaatioHierarkia()),
-        E.map((response) => {
-          this.cache[key] = response.data
-        })
+    if (this.cache[key]) {
+      return Promise.resolve()
+    }
+    if (!this.pendingQueries[key]) {
+      this.pendingQueries[key] = this.fetch(key)
+    }
+    return this.pendingQueries[key]
+  }
+
+  private async fetch(key: string): Promise<void> {
+    try {
+      const result = await (key
+        ? queryOrganisaatioHierarkia(key)
+        : fetchOrganisaatioHierarkia())
+      this.cache[key] = pipe(
+        result,
+        E.fold(
+          () => [],
+          (response) => response.data
+        )
       )
+    } finally {
+      delete this.pendingQueries[key]
     }
   }
 
