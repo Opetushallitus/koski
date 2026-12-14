@@ -30,7 +30,6 @@ test.describe('Lukiokoulutus 2019: moduulin osaamisen tunnustaminen', () => {
     await ai1.locator('.tunniste').click()
     const modaali = page.locator('[role="dialog"]')
 
-    // Alussa ei ole osaamisen tunnustamistietoa, näytetään lisäysmahdollisuus.
     await expect(
       modaali.locator('[data-testid$=".tunnustettu.edit.add"]')
     ).toBeVisible()
@@ -95,8 +94,6 @@ test.describe('Lukiokoulutus 2019: moduulin osaamisen tunnustaminen', () => {
     ).toHaveText('Tunnustettu, poistetaan kohta')
     await page.mouse.move(0, 0)
 
-    // Tallennuksen jälkeen palataan katselutilaan - kurssin tiedot
-    // muokattavaksi avaava klikkaus toimii vain muokkaustilassa.
     await page.getByTestId('oo.0.opiskeluoikeus.edit').click()
     await ai2Again.locator('.tunniste').click()
     modaali = page.locator('[role="dialog"]')

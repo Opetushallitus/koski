@@ -199,11 +199,6 @@ for (const variantti of VARIANTIT) {
         })
 
         test('Oppimäärä-only-kentät eivät näy aineopinnoilla', async () => {
-          // "Lukion oppimäärä" -suoritustyypille ominaiset kentät/rivit eivät
-          // kuulu "Lukion aineopinnot" -suoritukseen skeemassa (koulusivistys-
-          // kieli, oman äidinkielen opinnot) tai niitä ei vaadita/tallenneta
-          // sille (vahvistus - backend tyhjentää sen jokaisella tallennuksella,
-          // ks. KoskiValidator.clearVahvistukset).
           await expect(katselu.koulusivistyskieli).toHaveCount(0)
           await expect(katselu.omanÄidinkielenOpinnot().arvosana).toHaveCount(
             0
@@ -232,8 +227,7 @@ for (const variantti of VARIANTIT) {
 const SAAVUTETTAVUUS_OIDIT: Array<{ nimi: string; oid: string }> = [
   // Uusilukio, Ulla (250605A518Y) - "Lukion oppimäärä"
   { nimi: 'oppimäärä', oid: '1.2.246.562.24.00000000015' },
-  // Uusilukionaineopiskelija, Urho (010705A6119) - "Lukion aineopinnot",
-  // rakenteellisesti erilainen (ei vahvistus-lohkoa, vähemmän rivejä).
+  // Uusilukionaineopiskelija, Urho (010705A6119) - "Lukion aineopinnot"
   { nimi: 'aineopinnot', oid: '1.2.246.562.24.00000000016' }
 ]
 

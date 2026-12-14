@@ -92,9 +92,6 @@ for (const variantti of VARIANTIT) {
       const ai = katselu.oppiaineRivi('ÄI')
       await expect(katselu.oppiaineenFootnoteHint(ai)).toHaveCount(0)
 
-      // Erityisenä tutkintona suoritetun oppiaineen laajuus lasketaan
-      // oppiaineen omasta laajuudesta (ei osasuorituksista) myös
-      // yhteensä-summassa.
       const yhteensäJälkeen = await luettuYhteensä(katselu)
       expect(yhteensäJälkeen.arvioitu).toBeCloseTo(
         yhteensäEnnen.arvioitu + 6,
@@ -144,10 +141,6 @@ for (const variantti of VARIANTIT) {
           katselu.oppiaineenLaajuusHyväksytystiArvioitu(biAgain)
         ).toHaveText('12')
 
-        // Suoritustason erityinen tutkinto -lippu vaikuttaa myös
-        // yhteensä-summaan, ei vain yksittäisen oppiaineen laajuuteen. Vasta
-        // luodulla opiskeluoikeudella ei ole muita oppiaineita, joten summa
-        // on suoraan lisätyn Biologian laajuus.
         const yhteensä = await luettuYhteensä(katselu)
         expect(yhteensä.arvioitu).toBeCloseTo(12, 5)
         expect(yhteensä.hyväksytystiArvioitu).toBeCloseTo(12, 5)

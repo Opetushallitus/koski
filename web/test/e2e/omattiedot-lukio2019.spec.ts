@@ -3,21 +3,6 @@ import { expect, test } from './base'
 import { kansalainen } from './setup/auth'
 import { KoskiKansalainenPage } from './pages/kansalainen/KoskiKansalainenPage'
 
-// Uudella käyttöliittymällä ei ole omaa mobiilimurtokohtaa - LukioEditor.less
-// ei sisällä yhtäkään media querya, eikä kurssilistalla ole avaa/sulje-tilaa -
-// sisältö ja käyttäytyminen ovat kapealla näytölläkin identtiset
-// työpöytänäkymän kanssa. Erillinen mobiilileveydellä ajettava, uutta
-// käyttöliittymää ajava testi toistaisi siis jo olemassa olevan
-// työpöytätestin ilman lisäarvoa.
-//
-// Vanhalla käyttöliittymällä mobiilinäkymän avaa/sulje-käyttäytyminen
-// (OmatTiedotKurssit.jsx, table.kurssilista-mobile) on sitä vastoin edelleen
-// aidosti olemassa ja käytössä - testi oli jo kerran porttattu Mocha-
-// testisarjasta (TOR-2777, e45d3c64b8), mutta hävisi vahingossa kun tämä
-// tiedosto rakennettiin uudelleen VANHA/UUSI-silmukkamuotoon lukio-v2-
-// editorin rakentamisen yhteydessä (7e982233c9). Palautettu alla erillisenä,
-// vain vanhaa käyttöliittymää ajavana testinä.
-
 type OmatTiedotKatselu = {
   nimi: string
   goto: (page: Page) => Promise<void>
