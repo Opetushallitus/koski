@@ -206,10 +206,10 @@ class SuostumuksenPeruutusSpec extends AnyFreeSpec with Matchers with Opiskeluoi
         verifyResponseStatus(200, Nil)
       }
 
-      val loginHeaders = authHeaders(MockUsers.kalle)
-
-      get(s"/api/opiskeluoikeus/suostumuksenperuutus", headers = loginHeaders) {
-        verifyResponseStatus(403, KoskiErrorCategory.forbidden.vainVirkailija())
+      List(MockUsers.kalle, MockUsers.ophkatselija).foreach { user =>
+        get(s"/api/opiskeluoikeus/suostumuksenperuutus", headers = authHeaders(user)) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden("Sallittu vain OPH-pääkäyttäjälle"))
+        }
       }
     }
 

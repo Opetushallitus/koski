@@ -56,8 +56,8 @@ class OpiskeluoikeusValidationServlet(implicit val application: KoskiApplication
   }
 
   get("/:oid") {
-    if (!session.hasGlobalReadAccess) {
-      haltWithStatus(KoskiErrorCategory.forbidden())
+    if (!session.hasGlobalRole(Rooli.OPHPAAKAYTTAJA)) {
+      haltWithStatus(KoskiErrorCategory.forbidden("Sallittu vain OPH-pääkäyttäjälle"))
     }
     // Ensure that nobody uses koskiSession implicitely
     implicit val systemUser = KoskiSpecificSession.systemUser
