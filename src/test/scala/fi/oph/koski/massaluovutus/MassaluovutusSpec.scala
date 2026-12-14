@@ -1758,6 +1758,16 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         }
       }
 
+      "Perusopetuksen lukuoikeus toisessa organisaatiossa ei riitä" in {
+        val user = MockUsers.helsinkiEsiopetusTallentajaJaNormaalikoulunKatselija
+        addQuery(MassaluovutusQueryLuokalleJaaneetJson(organisaatioOid = Some(MockOrganisaatiot.helsinginKaupunki)), user) {
+          verifyResponseStatus(403, KoskiErrorCategory.forbidden())
+        }
+        addQuery(MassaluovutusQueryLuokalleJaaneetJson(organisaatioOid = Some(MockOrganisaatiot.jyväskylänNormaalikoulu)), user) {
+          verifyResponseStatusOk()
+        }
+      }
+
       "Kysely onnistuu ja palauttaa oikeat tiedostot" in {
         AuditLogTester.clearMessages()
         val user = MockUsers.helsinkiKatselija
