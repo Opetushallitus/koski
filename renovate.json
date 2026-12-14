@@ -417,6 +417,18 @@
       ]
     },
     {
+      "description": "OPH's own fi.vm.sade packages are published only to GitHub Packages. Look them up only there: a package missing from the mirror falls through to Central, and a 429 from Central marks the lookup failed, which skips every group branch. A 401 from GitHub Packages is not such a failure.",
+      "matchDatasources": ["maven"],
+      "matchPackageNames": ["fi.vm.sade:**"],
+      "registryUrls": ["https://maven.pkg.github.com/opetushallitus/*"]
+    },
+    {
+      "description": "OPH's com.github.Opetushallitus packages, such as mojave, are built only by jitpack. Look them up only there, for the same reason as fi.vm.sade above: if jitpack fails, the lookup must not fall through to a 429 from Central.",
+      "matchDatasources": ["maven"],
+      "matchPackageNames": ["com.github.Opetushallitus:**"],
+      "registryUrls": ["https://jitpack.io"]
+    },
+    {
       "description": "Propose Maven patch updates separately from minor ones, so that a minor that breaks does not hold back the patch. Minor updates are not grouped either: one that breaks would block the rest.",
       "matchManagers": ["maven"],
       "separateMinorPatch": true
