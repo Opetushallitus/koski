@@ -225,9 +225,7 @@ for (const variantti of VARIANTIT) {
 }
 
 const SAAVUTETTAVUUS_OIDIT: Array<{ nimi: string; oid: string }> = [
-  // Uusilukio, Ulla (250605A518Y) - "Lukion oppimäärä"
   { nimi: 'oppimäärä', oid: '1.2.246.562.24.00000000015' },
-  // Uusilukionaineopiskelija, Urho (010705A6119) - "Lukion aineopinnot"
   { nimi: 'aineopinnot', oid: '1.2.246.562.24.00000000016' }
 ]
 
