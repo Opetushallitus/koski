@@ -2,6 +2,7 @@ package fi.oph.koski.suostumus
 
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.http.KoskiErrorCategory
+import fi.oph.koski.koskiuser.Rooli.OPHPAAKAYTTAJA
 import fi.oph.koski.koskiuser.{KoskiCookieAndBasicAuthenticationSupport, KoskiSpecificSession}
 import fi.oph.koski.log.KoskiAuditLogMessageField.{apply => _}
 import fi.oph.koski.log.Logging
@@ -40,7 +41,7 @@ class SuostumuksenPeruutusServlet(implicit val application: KoskiApplication)
   // poiston syyn selviteltäessä ongelmatilanteita. Tämä palauttaa tarkoituksella myös mitätöidyt opiskeluoikeudet.
   get("/") {
     requireVirkailijaOrPalvelukäyttäjä
-    if (session.hasGlobalReadAccess) {
+    if (session.hasGlobalRole(OPHPAAKAYTTAJA)) {
       val peruutetutSuostumukset = application.suostumuksenPeruutusService.listaaPerututSuostumukset(palautaMyösMitätöidyt = true)
       if (peruutetutSuostumukset.nonEmpty) {
         renderObject(
@@ -65,7 +66,7 @@ class SuostumuksenPeruutusServlet(implicit val application: KoskiApplication)
         renderObject(JObject())
       }
     } else {
-      KoskiErrorCategory.forbidden.vainVirkailija()
+      KoskiErrorCategory.forbidden("Sallittu vain OPH-pääkäyttäjälle")
     }
   }
 
