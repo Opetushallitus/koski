@@ -1180,6 +1180,7 @@ const KurssienLaajuusYhteensä: React.FC<{
   muutSuoritukset: MuidenLukioOpintojenSuoritus2019[]
   päätasonSuoritusErityinen: boolean
 }> = ({ osasuoritukset, muutSuoritukset, päätasonSuoritusErityinen }) => {
+  const testId = useTestId('laajuus.yhteensa')
   const kaikkiItemit: LaajuusArvioitavaItem[] = [
     ...osasuoritukset.flatMap((o): LaajuusArvioitavaItem[] =>
       isErityinenTutkinto(o, päätasonSuoritusErityinen)
@@ -1195,8 +1196,6 @@ const KurssienLaajuusYhteensä: React.FC<{
 
   const arvioituYhteensä = removeFloatingPointDrift(arvioitu)
   const hyväksytystiYhteensä = removeFloatingPointDrift(hyväksytysti)
-
-  const testId = useTestId('laajuus.yhteensa')
 
   return (
     <p className="kurssit-yhteensä" data-testid={testId}>
