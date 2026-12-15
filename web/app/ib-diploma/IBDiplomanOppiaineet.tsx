@@ -12,7 +12,11 @@ import {
 } from '../types/fi/oph/koski/schema/IBDiplomanOppiaineenSuoritus'
 import { IBDiplomanSuoritus } from '../types/fi/oph/koski/schema/IBDiplomanSuoritus'
 import { parasArviointi } from '../util/arvioinnit'
-import { formatExaminationSession, oppiaineenNimi } from './ibDiploma'
+import {
+  formatExaminationSession,
+  järjestäOppiaineet,
+  oppiaineenNimi
+} from './ibDiploma'
 
 export type IBDiplomanOppiaineetProps = {
   suoritus: IBDiplomanSuoritus
@@ -27,13 +31,15 @@ export const IBDiplomanOppiaineet: React.FC<IBDiplomanOppiaineetProps> = ({
       <OppiaineTaulukko
         testId="oppiaineet"
         otsikko={t('Oppiaineet')}
-        suoritukset={osasuoritukset.filter(isIBDiplomanOppiaineenSuoritus)}
+        suoritukset={järjestäOppiaineet(
+          osasuoritukset.filter(isIBDiplomanOppiaineenSuoritus)
+        )}
       />
       <OppiaineTaulukko
         testId="additionalSubjects"
         otsikko={t('Additional subjects')}
-        suoritukset={osasuoritukset.filter(
-          isIBDiplomanAdditionalSubjectSuoritus
+        suoritukset={järjestäOppiaineet(
+          osasuoritukset.filter(isIBDiplomanAdditionalSubjectSuoritus)
         )}
       />
     </>
