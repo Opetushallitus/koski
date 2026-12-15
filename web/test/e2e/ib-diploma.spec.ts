@@ -58,10 +58,10 @@ test.describe('IB Diploma (IBO)', () => {
       ).toHaveText('History')
       await expect(
         page.getByTestId(`${suoritus}.extendedEssay.arvosana`)
-      ).toHaveText('B Good')
+      ).toHaveText('B')
       await expect(
         page.getByTestId(`${suoritus}.theoryOfKnowledge.arvosana`)
-      ).toHaveText('A Excellent')
+      ).toHaveText('A')
       await expect(page.getByTestId(`${suoritus}.corePoints`)).toHaveText(
         '2'
       )
