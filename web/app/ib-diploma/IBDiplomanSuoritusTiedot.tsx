@@ -14,11 +14,7 @@ import { isIBDiplomanExtendedEssay } from '../types/fi/oph/koski/schema/IBDiplom
 import { IBDiplomanSuoritus } from '../types/fi/oph/koski/schema/IBDiplomanSuoritus'
 import { isIBDiplomanTheoryOfKnowledge } from '../types/fi/oph/koski/schema/IBDiplomanTheoryOfKnowledge'
 import { parasArviointi } from '../util/arvioinnit'
-import {
-  arvosanaJaNimi,
-  formatExaminationSession,
-  oppiaineenNimi
-} from './ibDiploma'
+import { formatExaminationSession, oppiaineenNimi } from './ibDiploma'
 
 export type IBDiplomanSuoritusTiedotProps = {
   suoritus: IBDiplomanSuoritus
@@ -59,17 +55,17 @@ export const IBDiplomanSuoritusTiedot: React.FC<
       {theoryOfKnowledge && (
         <TestIdLayer id="theoryOfKnowledge">
           <KeyValueRow localizableLabel="Theory of knowledge">
-            <KeyValueTable>
+            <KeyValueTable className="IBDiplomanSuoritusTiedot__core">
               <CoreArvosanaRow suoritus={theoryOfKnowledge} />
             </KeyValueTable>
           </KeyValueRow>
         </TestIdLayer>
       )}
       <KeyValueRow
-        localizableLabel="Combined grade"
-        hideIfEmpty={suoritus.combinedGrade !== undefined}
+        localizableLabel="Core points"
+        hideIfEmpty={suoritus.corePoints !== undefined}
       >
-        <TestIdText id="combinedGrade">{suoritus.combinedGrade}</TestIdText>
+        <TestIdText id="corePoints">{suoritus.corePoints}</TestIdText>
       </KeyValueRow>
       <KeyValueRow
         localizableLabel="Total points"
@@ -97,7 +93,7 @@ const ExtendedEssayRows: React.FC<CoreSuoritusProps> = ({ suoritus }) => {
   return (
     <TestIdLayer id="extendedEssay">
       <KeyValueRow localizableLabel="Extended essay">
-        <KeyValueTable>
+        <KeyValueTable className="IBDiplomanSuoritusTiedot__core">
           {aine && (
             <KeyValueRow localizableLabel="Oppiaine" innerKeyValueTable>
               <TestIdText id="oppiaine">{oppiaineenNimi(aine)}</TestIdText>
@@ -119,9 +115,7 @@ const CoreArvosanaRow: React.FC<CoreSuoritusProps> = ({ suoritus }) => {
   const arviointi = parasArviointi(suoritus.arviointi)
   return arviointi ? (
     <KeyValueRow localizableLabel="Arvosana" innerKeyValueTable>
-      <TestIdText id="arvosana">
-        {arvosanaJaNimi(arviointi.arvosana)}
-      </TestIdText>
+      <TestIdText id="arvosana">{arviointi.arvosana.koodiarvo}</TestIdText>
     </KeyValueRow>
   ) : null
 }

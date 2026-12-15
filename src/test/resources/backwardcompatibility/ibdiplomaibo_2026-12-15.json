@@ -44,11 +44,12 @@
         "month" : 5
       },
       "totalPoints" : 37,
-      "combinedGrade" : 2,
+      "corePoints" : 2,
       "result" : {
         "koodiarvo" : "D",
         "koodistoUri" : "ibdiplomaresult"
       },
+      "retake" : false,
       "tyyppi" : {
         "koodiarvo" : "ibdiplomaibo",
         "koodistoUri" : "suorituksentyyppi"
@@ -79,7 +80,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -110,7 +110,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -137,7 +136,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -164,7 +162,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -191,7 +188,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -218,7 +214,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -245,9 +240,8 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : true,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanibooppiaine",
+          "koodiarvo" : "ibdiplomaniboadditionalsubject",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -258,8 +252,12 @@
           },
           "aine" : {
             "tunniste" : {
-              "koodiarvo" : "HIS",
+              "koodiarvo" : "A2",
               "koodistoUri" : "oppiaineetib"
+            },
+            "kieli" : {
+              "koodiarvo" : "PT",
+              "koodistoUri" : "kielivalikoima"
             }
           }
         },

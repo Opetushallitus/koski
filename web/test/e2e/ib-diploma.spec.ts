@@ -5,8 +5,13 @@ import { kansalainen, virkailija } from './setup/auth'
 // IB-Diploma Dani (040701A002J): IB-koulutuksen opiskeluoikeus ja IB Diploma (IBO).
 const dani = '1.2.246.562.24.00000000234'
 
-const oppiaineidenSarake = (page: Page, prefix: string, sarake: string) =>
-  page.getByTestId(new RegExp(`^${prefix}\\.oppiaineet\\.\\d+\\.${sarake}$`))
+const oppiaineidenSarake = (
+  page: Page,
+  prefix: string,
+  sarake: string,
+  taulukko = 'oppiaineet'
+) =>
+  page.getByTestId(new RegExp(`^${prefix}\\.${taulukko}\\.\\d+\\.${sarake}$`))
 
 const oppiaineet = [
   'Language A: literature, suomi',
@@ -14,9 +19,10 @@ const oppiaineet = [
   'History',
   'Biology',
   'Mathematics: analysis and approaches',
-  'Physics',
-  'Chemistry'
+  'Physics'
 ]
+
+const additionalSubjects = ['Chemistry']
 
 test.describe('IB Diploma (IBO)', () => {
   test.describe('OPH-pääkäyttäjä', () => {
@@ -55,16 +61,14 @@ test.describe('IB Diploma (IBO)', () => {
       ).toHaveText('Toukokuu 2016')
       await expect(
         page.getByTestId(`${suoritus}.extendedEssay.oppiaine`)
-      ).toHaveText('History')
+      ).toHaveText('Language A: language and literature, portugali')
       await expect(
         page.getByTestId(`${suoritus}.extendedEssay.arvosana`)
-      ).toHaveText('B Good')
+      ).toHaveText('B')
       await expect(
         page.getByTestId(`${suoritus}.theoryOfKnowledge.arvosana`)
-      ).toHaveText('A Excellent')
-      await expect(page.getByTestId(`${suoritus}.combinedGrade`)).toHaveText(
-        '2'
-      )
+      ).toHaveText('A')
+      await expect(page.getByTestId(`${suoritus}.corePoints`)).toHaveText('2')
       await expect(page.getByTestId(`${suoritus}.totalPoints`)).toHaveText('37')
       await expect(page.getByTestId(`${suoritus}.result`)).toHaveText(
         'Diploma awarded'
@@ -87,7 +91,6 @@ test.describe('IB Diploma (IBO)', () => {
         'HL',
         'SL',
         'SL',
-        'SL',
         'SL'
       ])
       await expect(oppiaineidenSarake(page, suoritus, 'arvosana')).toHaveText([
@@ -95,7 +98,6 @@ test.describe('IB Diploma (IBO)', () => {
         '6',
         '6',
         '6',
-        '5',
         '5',
         '5'
       ])
@@ -107,9 +109,26 @@ test.describe('IB Diploma (IBO)', () => {
         'Toukokuu 2016',
         'Toukokuu 2016',
         'Toukokuu 2016',
-        'Toukokuu 2016',
-        'Marraskuu 2015'
+        'Toukokuu 2016'
       ])
+
+      await expect(
+        oppiaineidenSarake(page, suoritus, 'nimi', 'additionalSubjects')
+      ).toHaveText(additionalSubjects)
+      await expect(
+        oppiaineidenSarake(page, suoritus, 'taso', 'additionalSubjects')
+      ).toHaveText(['SL'])
+      await expect(
+        oppiaineidenSarake(page, suoritus, 'arvosana', 'additionalSubjects')
+      ).toHaveText(['5'])
+      await expect(
+        oppiaineidenSarake(
+          page,
+          suoritus,
+          'examinationSession',
+          'additionalSubjects'
+        )
+      ).toHaveText(['Marraskuu 2015'])
 
       await expect(
         page.getByTestId('oo.0.opiskeluoikeus.voimassaoloaika')
@@ -158,6 +177,9 @@ test.describe('IB Diploma (IBO)', () => {
       await expect(oppiaineidenSarake(page, suoritus, 'nimi')).toHaveText(
         oppiaineet
       )
+      await expect(
+        oppiaineidenSarake(page, suoritus, 'nimi', 'additionalSubjects')
+      ).toHaveText(additionalSubjects)
 
       // Koulutuksen koodiarvoa ei näytetä kansalaiselle.
       await expect(page.getByText('301102')).toHaveCount(0)

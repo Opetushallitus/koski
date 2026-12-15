@@ -245,7 +245,7 @@ class RaportointikantaSpec
       suoritus.vahvistusPäivä should equal(Some(vahvistuspäivä))
       suoritus.toimipisteOid should equal(IBO.oid)
       JsonSerializer.extract[Int](suoritus.data \ "totalPoints") should equal(37)
-      JsonSerializer.extract[Int](suoritus.data \ "combinedGrade") should equal(2)
+      JsonSerializer.extract[Int](suoritus.data \ "corePoints") should equal(2)
       JsonSerializer.extract[String](suoritus.data \ "result" \ "koodiarvo") should equal("D")
       JsonSerializer.extract[IBExaminationSession](suoritus.data \ "examinationSession") should equal(IBExaminationSession(2016, 5))
     }
@@ -260,7 +260,7 @@ class RaportointikantaSpec
         ("ibdiplomanibooppiaine", "BIO", Some("6")),
         ("ibdiplomanibooppiaine", "MATAA", Some("5")),
         ("ibdiplomanibooppiaine", "PHY", Some("5")),
-        ("ibdiplomanibooppiaine", "CHE", Some("5")),
+        ("ibdiplomaniboadditionalsubject", "CHE", Some("5")),
         ("ibdiplomanibocore", "EE", Some("B")),
         ("ibdiplomanibocore", "TOK", Some("A")),
       )
@@ -268,7 +268,6 @@ class RaportointikantaSpec
       val lisäaine = osasuoritukset.find(_.koulutusmoduuliKoodiarvo == "CHE").get
       JsonSerializer.extract[String](lisäaine.data \ "koulutusmoduuli" \ "taso" \ "koodiarvo") should equal("SL")
       JsonSerializer.extract[IBExaminationSession](lisäaine.data \ "examinationSession") should equal(IBExaminationSession(2015, 11))
-      JsonSerializer.extract[Boolean](lisäaine.data \ "additionalSubject") should be(true)
     }
   }
 

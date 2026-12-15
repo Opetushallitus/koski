@@ -58,13 +58,15 @@ case class IBDiplomanSuoritus(
   @MinValue(0)
   @MaxValue(45)
   totalPoints: Option[Int] = None,
-  @Description("Oppiaineiden Extended Essay ja Theory of Knowledge yhdistetty arvosana")
+  @Description("Oppiaineista Extended Essay ja Theory of Knowledge saadut pisteet")
   @MinValue(0)
   @MaxValue(3)
-  combinedGrade: Option[Int] = None,
+  corePoints: Option[Int] = None,
   @Description("Diploman tulos")
   @KoodistoUri("ibdiplomaresult")
   result: Koodistokoodiviite,
+  @Description("Diplomaan sisältyy korotuksia tai uusintoja")
+  retake: Boolean = false,
   @KoodistoKoodiarvo("ibdiplomaibo")
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomaibo", "suorituksentyyppi"),
   override val osasuoritukset: Option[List[IBDiplomanOsasuoritus]] = None
@@ -90,10 +92,19 @@ case class IBDiplomanOppiaineenSuoritus(
   koulutusmoduuli: IBDiplomanOppiaine,
   examinationSession: IBExaminationSession,
   arviointi: Option[List[IBDiplomanOppiaineenArviointi]] = None,
-  @Description("Oppiaine ei kuulu diploman vaatimuksiin eikä vaikuta kokonaispistemäärään (IBIS ADDITIONAL SUBJECT)")
-  additionalSubject: Boolean = false,
   @KoodistoKoodiarvo("ibdiplomanibooppiaine")
   tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomanibooppiaine", "suorituksentyyppi")
+) extends IBDiplomanOsasuoritus
+
+@Title("IB Diploman (IBO) additional subject -suoritus")
+@Description("Oppiaine, joka ei kuulu diploman vaatimuksiin eikä vaikuta kokonaispistemäärään")
+case class IBDiplomanAdditionalSubjectSuoritus(
+  @Title("Oppiaine")
+  koulutusmoduuli: IBDiplomanOppiaine,
+  examinationSession: IBExaminationSession,
+  arviointi: Option[List[IBDiplomanOppiaineenArviointi]] = None,
+  @KoodistoKoodiarvo("ibdiplomaniboadditionalsubject")
+  tyyppi: Koodistokoodiviite = Koodistokoodiviite("ibdiplomaniboadditionalsubject", "suorituksentyyppi")
 ) extends IBDiplomanOsasuoritus
 
 @Title("IB Diploman (IBO) core-suoritus")

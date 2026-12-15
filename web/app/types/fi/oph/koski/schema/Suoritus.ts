@@ -149,6 +149,10 @@ import {
 } from './IBCoreKurssinSuoritus'
 import { IBDPCoreSuoritus, isIBDPCoreSuoritus } from './IBDPCoreSuoritus'
 import {
+  IBDiplomanAdditionalSubjectSuoritus,
+  isIBDiplomanAdditionalSubjectSuoritus
+} from './IBDiplomanAdditionalSubjectSuoritus'
+import {
   IBDiplomanCoreSuoritus,
   isIBDiplomanCoreSuoritus
 } from './IBDiplomanCoreSuoritus'
@@ -738,6 +742,7 @@ export type Suoritus =
   | IBCASSuoritus
   | IBCoreKurssinSuoritus
   | IBDPCoreSuoritus
+  | IBDiplomanAdditionalSubjectSuoritus
   | IBDiplomanCoreSuoritus
   | IBDiplomanOppiaineenSuoritus
   | IBDiplomanSuoritus
@@ -924,6 +929,7 @@ export const isSuoritus = (a: any): a is Suoritus =>
   isIBCASSuoritus(a) ||
   isIBCoreKurssinSuoritus(a) ||
   isIBDPCoreSuoritus(a) ||
+  isIBDiplomanAdditionalSubjectSuoritus(a) ||
   isIBDiplomanCoreSuoritus(a) ||
   isIBDiplomanOppiaineenSuoritus(a) ||
   isIBDiplomanSuoritus(a) ||

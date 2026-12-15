@@ -62,7 +62,7 @@ class IbisOppiainekarttaSpec extends AnyFreeSpec with TestEnvironment with Match
     lastChangeDate = Some(LocalDate.of(2026, 7, 6)),
     totalPoints = Some(30),
     resultCode = IbisResultCode.DiplomaAwarded,
-    combinedGrade = Some(1),
+    corePoints = Some(1),
     subjects = List(IbisSubject(2026, "MAY", koodi, "HL", "5", additional = false)),
   )
 }

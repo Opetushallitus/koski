@@ -17,7 +17,39 @@
   th {
     font-weight: normal;
     background-color: @color-neutral-gray;
+
+    &.IBDiplomanOppiaineet__examinationSession {
+      width: 27%;
+    }
+
+    &.IBDiplomanOppiaineet__taso {
+      width: 8%;
+    }
+
+    &.IBDiplomanOppiaineet__arvosana {
+      width: 13%;
+    }
   }
+}
+
+.IBDiplomanSuoritusTiedot__core {
+  .KeyValueRow__name {
+    min-width: 6em;
+  }
+
+  @media screen and (max-width: @Columns-phone-breakpoint) {
+    &.KeyValueTable {
+      padding-left: (2 * @baseline);
+    }
+  }
+}
+
+.IBDiplomanOppiaineet__otsikko {
+  margin: @baseline (@baseline / 2) (@baseline / 2);
+}
+
+.IBDiplomanOppiaineet + .IBDiplomanOppiaineet__otsikko {
+  margin-top: (3 * @baseline);
 }
 
 .IBDiplomanOppiaineet__oppiaine {
@@ -28,9 +60,4 @@
 .IBDiplomanOppiaineet__icon {
   font-family: FontAwesome;
   width: 15px;
-}
-
-.IBDiplomanOppiaineet__selite {
-  margin: (@baseline / 2) (@baseline / 2) 0;
-  color: #747474;
 }

@@ -77,7 +77,7 @@ object IbisCsvParser {
       lastChangeDate = parseDate(fields(11)),
       totalPoints = parseInt(fields(12)),
       resultCode = fields(13).toUpperCase,
-      combinedGrade = parseInt(fields(14)),
+      corePoints = parseInt(fields(14)),
       subjects = subjects,
     )
   }

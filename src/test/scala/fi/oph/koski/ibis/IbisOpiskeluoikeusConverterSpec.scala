@@ -49,7 +49,7 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
 
     "saa pisteet, tuloksen, tutkintokerran, IBO:n toimipisteeksi ja vahvistuksen" in {
       suoritus.totalPoints should be(Some(37))
-      suoritus.combinedGrade should be(Some(2))
+      suoritus.corePoints should be(Some(2))
       suoritus.result.koodiarvo should be("D")
       suoritus.examinationSession should be(IBExaminationSession(year = 2016, month = 5))
       suoritus.vahvistus.map(_.päivä) should be(Some(vahvistuspäivä))
@@ -71,7 +71,6 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       kieli.taso.map(_.koodiarvo) should be(Some("HL"))
       oppiaineet.head.viimeisinArvosana should be(Some("7"))
       oppiaineet.map(_.koulutusmoduuli.tunniste.koodiarvo) should be(List("A", "B", "HIS", "BIO", "MATAA", "PHY"))
-      oppiaineet.map(_.additionalSubject) should be(List.fill(6)(false))
     }
 
     "muuntaa extended essayn aineineen ja theory of knowledgen" in {
@@ -99,11 +98,8 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       oo.suoritukset.head.result.koodiarvo should be("B")
     }
 
-    "säilyttää additional subjectin ja aiemman tutkintokerran, mutta jättää arvosanattoman oppiaineen pois" in {
-      osasuoritukset should have length 1
-      val oppiaine = osasuoritukset.head.asInstanceOf[IBDiplomanOppiaineenSuoritus]
-      oppiaine.additionalSubject should be(true)
-      oppiaine.examinationSession should be(IBExaminationSession(year = 2015, month = 11))
+    "säilyttää aiemman tutkintokerran, mutta jättää arvosanattoman oppiaineen pois" in {
+      osasuoritukset.map(_.examinationSession) should be(List(IBExaminationSession(year = 2015, month = 11)))
     }
 
     "kertoo pois jätetystä oppiaineesta varoituksella" in {
@@ -247,6 +243,46 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       converter.convert(rivi("abc123").copy(lastChangeDate = None), None) should be(
         Left(IbisKonversiovirhe("abc123", List("LAST CHANGE DATE puuttuu")))
       )
+    }
+  }
+
+  "Retake" - {
+    def retake(record: IbisRecord, olemassaOlevaDiploma: Option[IBDiplomaOpiskeluoikeus]): Option[Boolean] =
+      converter.convert(record, olemassaOlevaDiploma).toOption.map(_.suoritukset.head.retake)
+
+    def tallennettu(record: IbisRecord): IBDiplomaOpiskeluoikeus =
+      converter.convert(record, None).toOption.get.copy(oid = Some("1.2.246.562.15.12345678901"))
+
+    "DIPLOMA-rivistä false" in {
+      retake(rivi("abc123"), None) should be(Some(false))
+    }
+
+    "RETAKE-rivi päivittää DIPLOMA-riviltä tuodun diploman trueksi" in {
+      retake(rivi("def456"), Some(tallennettu(rivi("abc123")))) should be(Some(true))
+    }
+
+    "RETAKE-rivistä true, vaikka olemassa olevaa diplomaa ei ole" in {
+      retake(rivi("def456"), None) should be(Some(true))
+    }
+
+    "DIPLOMA-rivi päivittää RETAKE-riviltä tuodun diploman falseksi" in {
+      retake(rivi("abc123"), Some(tallennettu(rivi("def456")))) should be(Some(false))
+    }
+  }
+
+  "Additional subject" - {
+    def osasuoritukset(record: IbisRecord): List[IBDiplomanOsasuoritus] =
+      converter.convert(record, None).toOption.get.suoritukset.head.osasuoritukset.toList.flatten
+
+    "muunnetaan omaksi osasuoritukseksi tasoineen ja arvosanoineen" in {
+      osasuoritukset(rivi("def456")).map {
+        case s: IBDiplomanAdditionalSubjectSuoritus => (s.koulutusmoduuli.tunniste.koodiarvo, s.koulutusmoduuli.taso.map(_.koodiarvo), s.viimeisinArvosana)
+        case muu => fail(s"Odotettiin additional subjectia: $muu")
+      } should be(List(("BIO", Some("SL"), Some("5"))))
+    }
+
+    "muut oppiaineet muunnetaan oppiaineen suorituksiksi" in {
+      osasuoritukset(rivi("abc123")).collect { case s: IBDiplomanAdditionalSubjectSuoritus => s } should be(empty)
     }
   }
 }
