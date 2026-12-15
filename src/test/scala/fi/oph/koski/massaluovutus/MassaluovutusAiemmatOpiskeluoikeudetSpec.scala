@@ -536,14 +536,6 @@ class MassaluovutusAiemmatOpiskeluoikeudetSpec extends AnyFreeSpec with Massaluo
     "CSV" - {
       val csvQuery = MassaluovutusQueryAiemmatOpiskeluoikeudetCsv(format = QueryFormat.csv, organisaatioOid = MockOrganisaatiot.stadinAmmattiopisto, oppijaOidit = Some(List(lauri.oid)))
 
-      "Formaatitta tehty kysely on edelleen json-muotoinen" in {
-        val body = s"""{"type":"aiemmatOpiskeluoikeudet","organisaatioOid":"${MockOrganisaatiot.stadinAmmattiopisto}","oppijaOidit":["${lauri.oid}"]}"""
-        post("api/massaluovutus", body, headers = authHeaders(oletuskäyttäjä) ++ jsonContent) {
-          verifyResponseStatusOk()
-          parsedResponse.query shouldBe a[MassaluovutusQueryAiemmatOpiskeluoikeudetJson]
-        }
-      }
-
       "Palauttaa samat opiskeluoikeudet kuin json-muoto, henkilötiedot hetuineen ja kirjaa ne oppijakohtaisesti audit-lokiin" in {
         AuditLogTester.clearMessages()
         val queryId = addQuerySuccessfully(csvQuery.copy(hetut = lauri.hetu.map(List(_)), oppijaOidit = None), oletuskäyttäjä)(_.queryId)

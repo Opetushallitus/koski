@@ -235,7 +235,6 @@ case class MassaluovutusQueryAiemmatOpiskeluoikeudetJson(
 @Description(AiemmatOpiskeluoikeudetCsvDocumentation.fileDescriptionsAsHtml)
 case class MassaluovutusQueryAiemmatOpiskeluoikeudetCsv(
   `type`: String = "aiemmatOpiskeluoikeudet",
-  // Ei oletusarvoa, jotta formaatitta tehty kysely on edelleen json-muotoinen
   @EnumValues(Set(QueryFormat.csv))
   format: String,
   @Description("Oppilaitoksen oid, jonka nykyisten opiskelijoiden opiskeluoikeudet haetaan. Koulutustoimijan tai kunnan oidia ei hyväksytä.")
@@ -394,8 +393,8 @@ object MassaluovutusQueryAiemmatOpiskeluoikeudet {
     MassaluovutusResultSchema(MassaluovutusOppija.schema, includeProperty, Some(sallitutKoulutusmuodot))
   lazy val schemaJson: JValue = resultSchema.json
 
-  def serialize(value: AnyRef): JValue =
-    Serializer.serialize(value, sensitiveDataFilter.serializationContext.copy(propertyProcessor = (_, property) => if (includeProperty(property)) List(property) else Nil))
+  def serialize(oppija: MassaluovutusOppija): JValue =
+    Serializer.serialize(oppija, sensitiveDataFilter.serializationContext.copy(propertyProcessor = (_, property) => if (includeProperty(property)) List(property) else Nil))
 
   // Tallennusmuoto ilman laskettuja kenttiä, jotta karsitusta opiskeluoikeudesta voi muodostaa raportointikannan rivit
   def serializeForStorage(oo: KoskeenTallennettavaOpiskeluoikeus): JValue =
