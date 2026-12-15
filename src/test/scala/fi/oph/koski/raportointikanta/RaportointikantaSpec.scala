@@ -245,7 +245,7 @@ class RaportointikantaSpec
       suoritus.vahvistusPäivä should equal(Some(vahvistuspäivä))
       suoritus.toimipisteOid should equal(IBO.oid)
       JsonSerializer.extract[Int](suoritus.data \ "totalPoints") should equal(37)
-      JsonSerializer.extract[Int](suoritus.data \ "combinedGrade") should equal(2)
+      JsonSerializer.extract[Int](suoritus.data \ "corePoints") should equal(2)
       JsonSerializer.extract[String](suoritus.data \ "result" \ "koodiarvo") should equal("D")
       JsonSerializer.extract[IBExaminationSession](suoritus.data \ "examinationSession") should equal(IBExaminationSession(2016, 5))
     }

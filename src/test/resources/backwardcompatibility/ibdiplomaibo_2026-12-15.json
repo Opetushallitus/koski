@@ -44,7 +44,7 @@
         "month" : 5
       },
       "totalPoints" : 37,
-      "combinedGrade" : 2,
+      "corePoints" : 2,
       "result" : {
         "koodiarvo" : "D",
         "koodistoUri" : "ibdiplomaresult"

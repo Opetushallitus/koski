@@ -58,10 +58,10 @@ case class IBDiplomanSuoritus(
   @MinValue(0)
   @MaxValue(45)
   totalPoints: Option[Int] = None,
-  @Description("Oppiaineiden Extended Essay ja Theory of Knowledge yhdistetty arvosana")
+  @Description("Oppiaineista Extended Essay ja Theory of Knowledge saadut pisteet")
   @MinValue(0)
   @MaxValue(3)
-  combinedGrade: Option[Int] = None,
+  corePoints: Option[Int] = None,
   @Description("Diploman tulos")
   @KoodistoUri("ibdiplomaresult")
   result: Koodistokoodiviite,

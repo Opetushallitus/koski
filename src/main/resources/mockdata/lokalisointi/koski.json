@@ -808,12 +808,12 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "Combined grade",
+    "key": "Core points",
     "locale": "en",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Combined grade"
+    "value": "Core points"
   },
   {
     "accesscount": null,
@@ -12968,12 +12968,12 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "Combined grade",
+    "key": "Core points",
     "locale": "fi",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Combined grade"
+    "value": "Core points"
   },
   {
     "accesscount": null,
@@ -19704,22 +19704,6 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "description:Oppiaineiden Extended Essay ja Theory...",
-    "locale": "fi",
-    "modified": null,
-    "modifiedBy": "anonymousUser",
-    "namespace": "koski",
-    "value": "Oppiaineiden Extended Essay ja Theory of Knowledge yhdistetty arvosana"
-  },
-  {
-    "accesscount": null,
-    "accessed": null,
-    "category": "koski",
-    "created": null,
-    "createdBy": "anonymousUser",
-    "description": null,
-    "force": null,
-    "id": null,
     "key": "description:Oppiaineiden kokonaislaajuus vuosiviikkotunneissa",
     "locale": "fi",
     "modified": null,
@@ -19742,6 +19726,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Oppiaineiden suoritukset"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "description:Oppiaineista Extended Essay ja Theory...",
+    "locale": "fi",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Oppiaineista Extended Essay ja Theory of Knowledge saadut pisteet"
   },
   {
     "accesscount": null,
@@ -64568,12 +64568,12 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "Combined grade",
+    "key": "Core points",
     "locale": "sv",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Sammanräknat vitsord"
+    "value": "Core points"
   },
   {
     "accesscount": null,
@@ -71256,22 +71256,6 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "description:Oppiaineiden Extended Essay ja Theory...",
-    "locale": "sv",
-    "modified": null,
-    "modifiedBy": "anonymousUser",
-    "namespace": "koski",
-    "value": "Kombinerat vitsord för ämnenas Extended Essay och Theory of Knowledge"
-  },
-  {
-    "accesscount": null,
-    "accessed": null,
-    "category": "koski",
-    "created": null,
-    "createdBy": "anonymousUser",
-    "description": null,
-    "force": null,
-    "id": null,
     "key": "description:Oppiaineiden kokonaislaajuus vuosiviikkotunneissa",
     "locale": "sv",
     "modified": null,
@@ -71294,6 +71278,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Läroämnesprestationer"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "description:Oppiaineista Extended Essay ja Theory...",
+    "locale": "sv",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Poäng för ämnena Extended Essay och Theory of Knowledge"
   },
   {
     "accesscount": null,

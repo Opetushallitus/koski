@@ -198,7 +198,7 @@ class IbisServiceSpec extends AnyFreeSpec with KoskiHttpSpec with Matchers with 
     lastChangeDate = None,
     totalPoints = Some(37),
     resultCode = IbisResultCode.DiplomaAwarded,
-    combinedGrade = Some(2),
+    corePoints = Some(2),
     subjects = Nil,
   )
 }

@@ -1,6 +1,7 @@
-# 14.12.2026
+# 15.12.2026
 
 - IB Diploman (IBO) suoritukselle (`ibdiplomaibo`) lisätty kenttä `retake`, joka kertoo, sisältyykö diplomaan korotuksia tai uusintoja.
+- IB Diploman (IBO) suorituksen kenttä `combinedGrade` nimetty uudelleen `corePoints`.
 
 # 7.12.2026
 

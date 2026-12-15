@@ -17,11 +17,12 @@ export type IBDiplomanSuoritus = {
   tyyppi: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomaibo'>
   tila?: Koodistokoodiviite<'suorituksentila', string>
   result: Koodistokoodiviite<'ibdiplomaresult', string>
+  retake: boolean
   totalPoints?: number
-  combinedGrade?: number
   koulutusmoduuli: IBTutkinto
   toimipiste: OrganisaatioWithOid
   osasuoritukset?: Array<IBDiplomanOsasuoritus>
+  corePoints?: number
   vahvistus?: Päivämäärävahvistus
 }
 
@@ -30,11 +31,12 @@ export const IBDiplomanSuoritus = (o: {
   tyyppi?: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomaibo'>
   tila?: Koodistokoodiviite<'suorituksentila', string>
   result: Koodistokoodiviite<'ibdiplomaresult', string>
+  retake: boolean
   totalPoints?: number
-  combinedGrade?: number
   koulutusmoduuli?: IBTutkinto
   toimipiste: OrganisaatioWithOid
   osasuoritukset?: Array<IBDiplomanOsasuoritus>
+  corePoints?: number
   vahvistus?: Päivämäärävahvistus
 }): IBDiplomanSuoritus => ({
   tyyppi: Koodistokoodiviite({

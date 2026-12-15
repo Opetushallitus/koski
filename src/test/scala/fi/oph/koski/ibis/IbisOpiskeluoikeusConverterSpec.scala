@@ -49,7 +49,7 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
 
     "saa pisteet, tuloksen, tutkintokerran, IBO:n toimipisteeksi ja vahvistuksen" in {
       suoritus.totalPoints should be(Some(37))
-      suoritus.combinedGrade should be(Some(2))
+      suoritus.corePoints should be(Some(2))
       suoritus.result.koodiarvo should be("D")
       suoritus.examinationSession should be(IBExaminationSession(year = 2016, month = 5))
       suoritus.vahvistus.map(_.päivä) should be(Some(vahvistuspäivä))

@@ -59,7 +59,7 @@ object ExamplesIBDiploma {
     vahvistus = Some(Päivämäärävahvistus(vahvistuspäivä, IBO.organisaatio)),
     examinationSession = examinationSession,
     totalPoints = Some(37),
-    combinedGrade = Some(2),
+    corePoints = Some(2),
     result = Koodistokoodiviite("D", "ibdiplomaresult"),
     osasuoritukset = Some(List(
       kieliOppiaine("A", "FI", "HL", "7"),

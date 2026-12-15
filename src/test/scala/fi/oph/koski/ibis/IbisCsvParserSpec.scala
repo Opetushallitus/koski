@@ -36,7 +36,7 @@ class IbisCsvParserSpec extends AnyFreeSpec with TestEnvironment with Matchers {
       rivi.lastChangeDate should be(Some(LocalDate.of(2016, 7, 6)))
       rivi.totalPoints should be(Some(37))
       rivi.resultCode should be("D")
-      rivi.combinedGrade should be(Some(2))
+      rivi.corePoints should be(Some(2))
       rivi.session should be(IbisSession(2016, "MAY"))
     }
 
@@ -54,7 +54,7 @@ class IbisCsvParserSpec extends AnyFreeSpec with TestEnvironment with Matchers {
       courseRivi.courseRef should be("BIOLOGY 00104")
       courseRivi.totalPoints should be(None)
       courseRivi.resultCode should be("")
-      courseRivi.combinedGrade should be(None)
+      courseRivi.corePoints should be(None)
     }
 
     "lukee additional subjectin ja aiemman tutkintokerran" in {

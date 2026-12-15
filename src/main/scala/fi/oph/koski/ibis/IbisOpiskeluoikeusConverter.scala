@@ -63,7 +63,7 @@ class IbisOpiskeluoikeusConverter(
             vahvistus = Some(Päivämäärävahvistus(vahvistuspäivä, IBO.organisaatio)),
             examinationSession = session,
             totalPoints = record.totalPoints,
-            combinedGrade = record.combinedGrade,
+            corePoints = record.corePoints,
             result = result,
             retake = record.category == IbisCategory.Retake,
             osasuoritukset = Some(osasuoritukset),

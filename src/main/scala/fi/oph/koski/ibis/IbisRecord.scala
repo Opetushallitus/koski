@@ -20,7 +20,7 @@ case class IbisRecord(
   lastChangeDate: Option[LocalDate],
   totalPoints: Option[Int],
   resultCode: String,
-  combinedGrade: Option[Int],
+  corePoints: Option[Int],
   subjects: List[IbisSubject],
 ) {
   def session: IbisSession = IbisSession(year, month)

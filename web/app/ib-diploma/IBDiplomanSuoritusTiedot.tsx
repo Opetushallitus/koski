@@ -66,10 +66,10 @@ export const IBDiplomanSuoritusTiedot: React.FC<
         </TestIdLayer>
       )}
       <KeyValueRow
-        localizableLabel="Combined grade"
-        hideIfEmpty={suoritus.combinedGrade !== undefined}
+        localizableLabel="Core points"
+        hideIfEmpty={suoritus.corePoints !== undefined}
       >
-        <TestIdText id="combinedGrade">{suoritus.combinedGrade}</TestIdText>
+        <TestIdText id="corePoints">{suoritus.corePoints}</TestIdText>
       </KeyValueRow>
       <KeyValueRow
         localizableLabel="Total points"
