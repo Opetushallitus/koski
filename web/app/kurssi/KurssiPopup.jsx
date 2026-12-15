@@ -1,8 +1,6 @@
 import React from 'react'
 import { isDIAOppiaineenTutkintovaiheenOsasuoritus } from '../dia/DIA'
-import DIATutkintovaiheenLukukaudenArviointiEditor, {
-  hasLasketaanKokonaispistemäärään
-} from '../dia/DIATutkintovaiheenLukukaudenArviointiEditor'
+import DIATutkintovaiheenLukukaudenArviointiEditor from '../dia/DIATutkintovaiheenLukukaudenArviointiEditor'
 import { PropertiesEditor } from '../editor/PropertiesEditor'
 import AikuistenPerusopetuksenKurssinArviointiEditor from '../perusopetus/AikuistenPerusopetuksenKurssinArviointiEditor'
 import { hasArviointi } from '../suoritus/Suoritus'
@@ -10,12 +8,6 @@ import { isAikuistenPerusopetuksenKurssi, isIBKurssi } from './kurssi'
 
 export const isIBKurssinArviointi = (kurssi) => (property) =>
   isIBKurssi(kurssi) && property.key === 'arviointi' && hasArviointi(kurssi)
-
-export const isDIAOsasuorituksenArviointi = (osasuoritus) => (property) =>
-  isDIAOppiaineenTutkintovaiheenOsasuoritus(osasuoritus) &&
-  property.key === 'arviointi' &&
-  hasArviointi(osasuoritus) &&
-  hasLasketaanKokonaispistemäärään(osasuoritus)
 
 const resolvePropertyEditor = (model, property) => {
   if (

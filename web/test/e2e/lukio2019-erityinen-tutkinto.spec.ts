@@ -8,6 +8,17 @@ import {
   VanhaLukioKatselu
 } from './pages/oppija/components/LukioKatselu'
 
+async function luettuYhteensä(
+  katselu: LukioKatselu
+): Promise<{ arvioitu: number; hyväksytystiArvioitu: number }> {
+  await expect(katselu.kurssitYhteensä).toBeVisible()
+  const teksti = await katselu.kurssitYhteensä.innerText()
+  const [arvioitu, hyväksytystiArvioitu] = [
+    ...teksti.matchAll(/yhteensä:\s*([\d,]+)/g)
+  ].map((m) => parseFloat(m[1].replace(',', '.')))
+  return { arvioitu, hyväksytystiArvioitu }
+}
+
 const VARIANTIT: Array<{
   nimi: string
   luoKatselu: (page: Page, otsikko: string | RegExp) => LukioKatselu
@@ -58,6 +69,8 @@ for (const variantti of VARIANTIT) {
     }) => {
       const katselu = variantti.luoKatselu(page, 'lukion aineopinnot')
       await katselu.goto(oid)
+      const yhteensäEnnen = await luettuYhteensä(katselu)
+
       await katselu.aloitaMuokkaus()
 
       await katselu.lisääOppiaine('Psykologia')
@@ -78,6 +91,16 @@ for (const variantti of VARIANTIT) {
       // Lipun asettaminen yhdelle oppiaineelle ei vaikuta muihin.
       const ai = katselu.oppiaineRivi('ÄI')
       await expect(katselu.oppiaineenFootnoteHint(ai)).toHaveCount(0)
+
+      const yhteensäJälkeen = await luettuYhteensä(katselu)
+      expect(yhteensäJälkeen.arvioitu).toBeCloseTo(
+        yhteensäEnnen.arvioitu + 6,
+        5
+      )
+      expect(yhteensäJälkeen.hyväksytystiArvioitu).toBeCloseTo(
+        yhteensäEnnen.hyväksytystiArvioitu + 6,
+        5
+      )
     })
 
     test.describe('suoritustason lippu', () => {
@@ -98,6 +121,7 @@ for (const variantti of VARIANTIT) {
 
         const katselu = variantti.luoKatselu(page, 'Lukion oppimäärä')
         await katselu.goto(luotuOid)
+
         await katselu.aloitaMuokkaus()
         await katselu.erityinenTutkintoCheckbox().check()
 
@@ -116,6 +140,10 @@ for (const variantti of VARIANTIT) {
         await expect(
           katselu.oppiaineenLaajuusHyväksytystiArvioitu(biAgain)
         ).toHaveText('12')
+
+        const yhteensä = await luettuYhteensä(katselu)
+        expect(yhteensä.arvioitu).toBeCloseTo(12, 5)
+        expect(yhteensä.hyväksytystiArvioitu).toBeCloseTo(12, 5)
       })
     })
   })

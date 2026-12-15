@@ -125,3 +125,31 @@ for (const katselu of [VANHA, UUSI]) {
     })
   })
 }
+
+test.describe('Omat tiedot: lukio 2019, Vanha käyttöliittymä, mobiilinäkymä', () => {
+  test.use({ storageState: kansalainen('250605A518Y') })
+
+  test.beforeEach(async ({ fixtures }) => {
+    await fixtures.apiLoginAsUser('kalle', 'kalle')
+    await fixtures.reset()
+    await fixtures.apiLogout()
+  })
+
+  test('Oppiaineen kurssit avautuvat klikkaamalla', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await VANHA.goto(page)
+    const kansalainenPage = new KoskiKansalainenPage(page)
+    await kansalainenPage.openOpiskeluoikeus(/Lukion oppimäärä/)
+
+    const ai = VANHA.oppiaineRivi(page, 'AI', 'Äidinkieli')
+    await ai.click()
+
+    const aiKurssit = ai
+      .locator('xpath=following-sibling::tr[1]')
+      .locator('table.kurssilista-mobile')
+    const äi1 = aiKurssit.locator('tr.kurssi').filter({ hasText: /^ÄI1\s/ })
+    await expect(äi1.locator('.arvosana')).toHaveText('8')
+    const äi2 = aiKurssit.locator('tr.kurssi').filter({ hasText: /^ÄI2\s/ })
+    await expect(äi2.locator('.arvosana')).toHaveText('8')
+  })
+})
