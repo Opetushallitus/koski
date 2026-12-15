@@ -8,7 +8,7 @@ import fi.oph.scalaschema.{ClassSchema, SchemaToJson}
 import org.json4s.JValue
 
 object MigriSchema {
-  val returnedOpiskeluoikeustyypit: List[String] = List(
+  val palautettavatOpiskeluoikeustyypit: List[String] = List(
     OpiskeluoikeudenTyyppi.aikuistenperusopetus,
     OpiskeluoikeudenTyyppi.ammatillinenkoulutus,
     OpiskeluoikeudenTyyppi.diatutkinto,

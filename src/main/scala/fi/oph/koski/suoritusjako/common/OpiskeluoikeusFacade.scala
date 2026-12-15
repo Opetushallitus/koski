@@ -114,7 +114,7 @@ class OpiskeluoikeusFacade[OPISKELUOIKEUS: TypeTag](
   }
 
   // Kumppanin skeemaan sopimattomat suoritukset ja osasuoritukset jätetään pois huomaamatta, myös Koskeen myöhemmin
-  // lisättävät tyypit. LuovutuspalveluSuoritustyypitSpec luettelee, mitkä putoavat.
+  // lisättävät tyypit. LuovutuspalveluSuoritustyypitSpec luettelee, mitkä suoritustyypit jätetään pois.
   private def deserialize(raw: RawOpiskeluoikeusData): OPISKELUOIKEUS =
     application.validatingAndResolvingExtractor.extract[OPISKELUOIKEUS](
       schema.KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItemsWithoutValidation
