@@ -71,7 +71,6 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       kieli.taso.map(_.koodiarvo) should be(Some("HL"))
       oppiaineet.head.viimeisinArvosana should be(Some("7"))
       oppiaineet.map(_.koulutusmoduuli.tunniste.koodiarvo) should be(List("A", "B", "HIS", "BIO", "MATAA", "PHY"))
-      oppiaineet.map(_.additionalSubject) should be(List.fill(6)(false))
     }
 
     "muuntaa extended essayn aineineen ja theory of knowledgen" in {
@@ -99,11 +98,8 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
       oo.suoritukset.head.result.koodiarvo should be("B")
     }
 
-    "säilyttää additional subjectin ja aiemman tutkintokerran, mutta jättää arvosanattoman oppiaineen pois" in {
-      osasuoritukset should have length 1
-      val oppiaine = osasuoritukset.head.asInstanceOf[IBDiplomanOppiaineenSuoritus]
-      oppiaine.additionalSubject should be(true)
-      oppiaine.examinationSession should be(IBExaminationSession(year = 2015, month = 11))
+    "säilyttää aiemman tutkintokerran, mutta jättää arvosanattoman oppiaineen pois" in {
+      osasuoritukset.map(_.examinationSession) should be(List(IBExaminationSession(year = 2015, month = 11)))
     }
 
     "kertoo pois jätetystä oppiaineesta varoituksella" in {
@@ -271,6 +267,22 @@ class IbisOpiskeluoikeusConverterSpec extends AnyFreeSpec with TestEnvironment w
 
     "DIPLOMA-rivi päivittää RETAKE-riviltä tuodun diploman falseksi" in {
       retake(rivi("abc123"), Some(tallennettu(rivi("def456")))) should be(Some(false))
+    }
+  }
+
+  "Additional subject" - {
+    def osasuoritukset(record: IbisRecord): List[IBDiplomanOsasuoritus] =
+      converter.convert(record, None).toOption.get.suoritukset.head.osasuoritukset.toList.flatten
+
+    "muunnetaan omaksi osasuoritukseksi tasoineen ja arvosanoineen" in {
+      osasuoritukset(rivi("def456")).map {
+        case s: IBDiplomanAdditionalSubjectSuoritus => (s.koulutusmoduuli.tunniste.koodiarvo, s.koulutusmoduuli.taso.map(_.koodiarvo), s.viimeisinArvosana)
+        case muu => fail(s"Odotettiin additional subjectia: $muu")
+      } should be(List(("BIO", Some("SL"), Some("5"))))
+    }
+
+    "muut oppiaineet muunnetaan oppiaineen suorituksiksi" in {
+      osasuoritukset(rivi("abc123")).collect { case s: IBDiplomanAdditionalSubjectSuoritus => s } should be(empty)
     }
   }
 }

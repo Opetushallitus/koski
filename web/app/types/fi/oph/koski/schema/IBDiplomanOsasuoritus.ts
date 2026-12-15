@@ -1,4 +1,8 @@
 import {
+  IBDiplomanAdditionalSubjectSuoritus,
+  isIBDiplomanAdditionalSubjectSuoritus
+} from './IBDiplomanAdditionalSubjectSuoritus'
+import {
   IBDiplomanCoreSuoritus,
   isIBDiplomanCoreSuoritus
 } from './IBDiplomanCoreSuoritus'
@@ -13,7 +17,11 @@ import {
  * @see `fi.oph.koski.schema.IBDiplomanOsasuoritus`
  */
 export type IBDiplomanOsasuoritus =
-  IBDiplomanCoreSuoritus | IBDiplomanOppiaineenSuoritus
+  | IBDiplomanAdditionalSubjectSuoritus
+  | IBDiplomanCoreSuoritus
+  | IBDiplomanOppiaineenSuoritus
 
 export const isIBDiplomanOsasuoritus = (a: any): a is IBDiplomanOsasuoritus =>
-  isIBDiplomanCoreSuoritus(a) || isIBDiplomanOppiaineenSuoritus(a)
+  isIBDiplomanAdditionalSubjectSuoritus(a) ||
+  isIBDiplomanCoreSuoritus(a) ||
+  isIBDiplomanOppiaineenSuoritus(a)

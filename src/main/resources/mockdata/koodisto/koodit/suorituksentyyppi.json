@@ -4231,5 +4231,33 @@
     "koodiUri": "suorituksentyyppi_ibdiplomanibocore",
     "versio": 1,
     "koodiArvo": "ibdiplomanibocore"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "IB Diploman (IBO) additional subject",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "IB Diploma (IBO)-tilläggsämne",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "IB Diploma (IBO) additional subject",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ibdiplomaniboadditionalsubject",
+    "versio": 1,
+    "koodiArvo": "ibdiplomaniboadditionalsubject"
   }
 ]

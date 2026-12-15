@@ -80,7 +80,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -111,7 +110,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -138,7 +136,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -165,7 +162,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -192,7 +188,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -219,7 +214,6 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : false,
         "tyyppi" : {
           "koodiarvo" : "ibdiplomanibooppiaine",
           "koodistoUri" : "suorituksentyyppi"
@@ -246,9 +240,8 @@
           },
           "hyväksytty" : true
         } ],
-        "additionalSubject" : true,
         "tyyppi" : {
-          "koodiarvo" : "ibdiplomanibooppiaine",
+          "koodiarvo" : "ibdiplomaniboadditionalsubject",
           "koodistoUri" : "suorituksentyyppi"
         }
       }, {
@@ -259,8 +252,12 @@
           },
           "aine" : {
             "tunniste" : {
-              "koodiarvo" : "HIS",
+              "koodiarvo" : "A2",
               "koodistoUri" : "oppiaineetib"
+            },
+            "kieli" : {
+              "koodiarvo" : "PT",
+              "koodistoUri" : "kielivalikoima"
             }
           }
         },

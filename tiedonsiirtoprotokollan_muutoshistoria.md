@@ -2,6 +2,7 @@
 
 - IB Diploman (IBO) suoritukselle (`ibdiplomaibo`) lisätty kenttä `retake`, joka kertoo, sisältyykö diplomaan korotuksia tai uusintoja.
 - IB Diploman (IBO) suorituksen kenttä `combinedGrade` nimetty uudelleen `corePoints`.
+- IB Diploman (IBO) additional subject -oppiaineille lisätty oma osasuorituksen tyyppi `ibdiplomaniboadditionalsubject`, ja oppiaineen suorituksen kenttä `additionalSubject` poistettu.
 
 # 7.12.2026
 

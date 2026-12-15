@@ -16,7 +16,6 @@ export type IBDiplomanOppiaineenSuoritus = {
   tyyppi: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomanibooppiaine'>
   tila?: Koodistokoodiviite<'suorituksentila', string>
   koulutusmoduuli: IBDiplomanOppiaine
-  additionalSubject: boolean
 }
 
 export const IBDiplomanOppiaineenSuoritus = (o: {
@@ -25,7 +24,6 @@ export const IBDiplomanOppiaineenSuoritus = (o: {
   tyyppi?: Koodistokoodiviite<'suorituksentyyppi', 'ibdiplomanibooppiaine'>
   tila?: Koodistokoodiviite<'suorituksentila', string>
   koulutusmoduuli: IBDiplomanOppiaine
-  additionalSubject: boolean
 }): IBDiplomanOppiaineenSuoritus => ({
   $class: 'fi.oph.koski.schema.IBDiplomanOppiaineenSuoritus',
   tyyppi: Koodistokoodiviite({

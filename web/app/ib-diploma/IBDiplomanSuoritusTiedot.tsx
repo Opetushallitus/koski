@@ -55,7 +55,7 @@ export const IBDiplomanSuoritusTiedot: React.FC<
       {theoryOfKnowledge && (
         <TestIdLayer id="theoryOfKnowledge">
           <KeyValueRow localizableLabel="Theory of knowledge">
-            <KeyValueTable>
+            <KeyValueTable className="IBDiplomanSuoritusTiedot__core">
               <CoreArvosanaRow suoritus={theoryOfKnowledge} />
             </KeyValueTable>
           </KeyValueRow>
@@ -93,7 +93,7 @@ const ExtendedEssayRows: React.FC<CoreSuoritusProps> = ({ suoritus }) => {
   return (
     <TestIdLayer id="extendedEssay">
       <KeyValueRow localizableLabel="Extended essay">
-        <KeyValueTable>
+        <KeyValueTable className="IBDiplomanSuoritusTiedot__core">
           {aine && (
             <KeyValueRow localizableLabel="Oppiaine" innerKeyValueTable>
               <TestIdText id="oppiaine">{oppiaineenNimi(aine)}</TestIdText>

@@ -2,7 +2,14 @@ import React from 'react'
 import { TestIdLayer, TestIdText } from '../appstate/useTestId'
 import { SuorituksenTilaIcon } from '../components-v2/opiskeluoikeus/OppiaineTable'
 import { t } from '../i18n/i18n'
-import { isIBDiplomanOppiaineenSuoritus } from '../types/fi/oph/koski/schema/IBDiplomanOppiaineenSuoritus'
+import {
+  IBDiplomanAdditionalSubjectSuoritus,
+  isIBDiplomanAdditionalSubjectSuoritus
+} from '../types/fi/oph/koski/schema/IBDiplomanAdditionalSubjectSuoritus'
+import {
+  IBDiplomanOppiaineenSuoritus,
+  isIBDiplomanOppiaineenSuoritus
+} from '../types/fi/oph/koski/schema/IBDiplomanOppiaineenSuoritus'
 import { IBDiplomanSuoritus } from '../types/fi/oph/koski/schema/IBDiplomanSuoritus'
 import { parasArviointi } from '../util/arvioinnit'
 import { formatExaminationSession, oppiaineenNimi } from './ibDiploma'
@@ -14,26 +21,55 @@ export type IBDiplomanOppiaineetProps = {
 export const IBDiplomanOppiaineet: React.FC<IBDiplomanOppiaineetProps> = ({
   suoritus
 }) => {
-  const oppiaineet = (suoritus.osasuoritukset || []).filter(
-    isIBDiplomanOppiaineenSuoritus
-  )
-  if (oppiaineet.length === 0) {
-    return null
-  }
+  const osasuoritukset = suoritus.osasuoritukset || []
   return (
     <>
+      <OppiaineTaulukko
+        testId="oppiaineet"
+        otsikko={t('Oppiaineet')}
+        suoritukset={osasuoritukset.filter(isIBDiplomanOppiaineenSuoritus)}
+      />
+      <OppiaineTaulukko
+        testId="additionalSubjects"
+        otsikko={t('Additional subjects')}
+        suoritukset={osasuoritukset.filter(
+          isIBDiplomanAdditionalSubjectSuoritus
+        )}
+      />
+    </>
+  )
+}
+
+type OppiaineTaulukkoProps = {
+  testId: string
+  otsikko: string
+  suoritukset: Array<
+    IBDiplomanOppiaineenSuoritus | IBDiplomanAdditionalSubjectSuoritus
+  >
+}
+
+const OppiaineTaulukko: React.FC<OppiaineTaulukkoProps> = ({
+  testId,
+  otsikko,
+  suoritukset
+}) =>
+  suoritukset.length === 0 ? null : (
+    <>
+      <h4 className="IBDiplomanOppiaineet__otsikko">{otsikko}</h4>
       <table className="IBDiplomanOppiaineet">
         <thead>
           <tr>
-            <th>{t('Examination session')}</th>
+            <th className="IBDiplomanOppiaineet__examinationSession">
+              {t('Examination session')}
+            </th>
             <th>{t('Oppiaine')}</th>
             <th className="IBDiplomanOppiaineet__taso">{t('Taso')}</th>
             <th className="IBDiplomanOppiaineet__arvosana">{t('Arvosana')}</th>
           </tr>
         </thead>
-        <TestIdLayer id="oppiaineet">
+        <TestIdLayer id={testId}>
           <tbody>
-            {oppiaineet.map((oppiaine, index) => (
+            {suoritukset.map((oppiaine, index) => (
               <TestIdLayer key={index} id={index}>
                 <tr>
                   <td>
@@ -49,9 +85,6 @@ export const IBDiplomanOppiaineet: React.FC<IBDiplomanOppiaineetProps> = ({
                       <TestIdText id="nimi">
                         {oppiaineenNimi(oppiaine.koulutusmoduuli)}
                       </TestIdText>
-                      {oppiaine.additionalSubject && (
-                        <TestIdText id="additionalSubject">{'*'}</TestIdText>
-                      )}
                     </div>
                   </td>
                   <td className="IBDiplomanOppiaineet__taso">
@@ -70,11 +103,5 @@ export const IBDiplomanOppiaineet: React.FC<IBDiplomanOppiaineetProps> = ({
           </tbody>
         </TestIdLayer>
       </table>
-      {oppiaineet.some((oppiaine) => oppiaine.additionalSubject) && (
-        <p className="IBDiplomanOppiaineet__selite">
-          {`* = ${t('Additional subject')}`}
-        </p>
-      )}
     </>
   )
-}

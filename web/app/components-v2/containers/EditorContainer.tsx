@@ -186,7 +186,9 @@ export const EditorContainer = <T extends Opiskeluoikeus>(
                 props.hideOpiskeluoikeusVoimassaoloaika === 'kaikilta'
               }
             />
-            <Spacer />
+            {props.hideOpiskeluoikeusVoimassaoloaika !== 'kaikilta' && (
+              <Spacer />
+            )}
           </>
         )}
 

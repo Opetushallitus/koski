@@ -141,12 +141,12 @@ class IbisOpiskeluoikeusConverter(
           moduuli <- diplomanOppiaine(oppiaine, Some(taso))
         } yield moduuli
         yhdessä(koulutusmoduuli, examinationSession(subject.session), koodi("arviointiasteikkoib", subject.grade)) { (moduuli, session, arvosana) =>
-          IBDiplomanOppiaineenSuoritus(
-            koulutusmoduuli = moduuli,
-            examinationSession = session,
-            arviointi = Some(List(IBDiplomanOppiaineenArviointi(arvosana))),
-            additionalSubject = subject.additional,
-          )
+          val arviointi = Some(List(IBDiplomanOppiaineenArviointi(arvosana)))
+          if (subject.additional) {
+            IBDiplomanAdditionalSubjectSuoritus(koulutusmoduuli = moduuli, examinationSession = session, arviointi = arviointi)
+          } else {
+            IBDiplomanOppiaineenSuoritus(koulutusmoduuli = moduuli, examinationSession = session, arviointi = arviointi)
+          }
         }
       case muu =>
         Left(List(s"Tuntematon oppiaineen taso $muu"))

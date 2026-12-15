@@ -18,12 +18,18 @@ object ExamplesIBDiploma {
   def oppiaineenArviointi(arvosana: String): Option[List[IBDiplomanOppiaineenArviointi]] =
     Some(List(IBDiplomanOppiaineenArviointi(Koodistokoodiviite(arvosana, "arviointiasteikkoib"))))
 
-  def muuOppiaine(tunniste: String, taso: String, arvosana: String, additionalSubject: Boolean = false): IBDiplomanOppiaineenSuoritus =
+  def muuOppiaine(tunniste: String, taso: String, arvosana: String): IBDiplomanOppiaineenSuoritus =
     IBDiplomanOppiaineenSuoritus(
       koulutusmoduuli = IBDiplomanMuuOppiaine(Koodistokoodiviite(tunniste, "oppiaineetib"), Some(Koodistokoodiviite(taso, "oppiaineentasoib"))),
       examinationSession = examinationSession,
       arviointi = oppiaineenArviointi(arvosana),
-      additionalSubject = additionalSubject,
+    )
+
+  def additionalSubject(tunniste: String, taso: String, arvosana: String, examinationSession: IBExaminationSession): IBDiplomanAdditionalSubjectSuoritus =
+    IBDiplomanAdditionalSubjectSuoritus(
+      koulutusmoduuli = IBDiplomanMuuOppiaine(Koodistokoodiviite(tunniste, "oppiaineetib"), Some(Koodistokoodiviite(taso, "oppiaineentasoib"))),
+      examinationSession = examinationSession,
+      arviointi = oppiaineenArviointi(arvosana),
     )
 
   def kieliOppiaine(tunniste: String, kieli: String, taso: String, arvosana: String): IBDiplomanOppiaineenSuoritus =
@@ -40,9 +46,9 @@ object ExamplesIBDiploma {
   def coreArviointi(arvosana: String): Option[List[IBDiplomanCoreArviointi]] =
     Some(List(IBDiplomanCoreArviointi(Koodistokoodiviite(arvosana, "arviointiasteikkocorerequirementsib"))))
 
-  def extendedEssay(aine: String, arvosana: String): IBDiplomanCoreSuoritus =
+  def extendedEssay(aine: IBDiplomanOppiaine, arvosana: String): IBDiplomanCoreSuoritus =
     IBDiplomanCoreSuoritus(
-      koulutusmoduuli = IBDiplomanExtendedEssay(aine = Some(IBDiplomanMuuOppiaine(Koodistokoodiviite(aine, "oppiaineetib"), None))),
+      koulutusmoduuli = IBDiplomanExtendedEssay(aine = Some(aine)),
       examinationSession = examinationSession,
       arviointi = coreArviointi(arvosana),
     )
@@ -68,8 +74,8 @@ object ExamplesIBDiploma {
       muuOppiaine("BIO", "SL", "6"),
       muuOppiaine("MATAA", "SL", "5"),
       muuOppiaine("PHY", "SL", "5"),
-      muuOppiaine("CHE", "SL", "5").copy(examinationSession = IBExaminationSession(2015, 11), additionalSubject = true),
-      extendedEssay("HIS", "B"),
+      additionalSubject("CHE", "SL", "5", IBExaminationSession(2015, 11)),
+      extendedEssay(IBDiplomanKieliOppiaine(Koodistokoodiviite("A2", "oppiaineetib"), None, Koodistokoodiviite("PT", "kielivalikoima")), "B"),
       theoryOfKnowledge("A"),
     )),
   )
