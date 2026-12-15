@@ -9,7 +9,7 @@ const clickAndGetQueryRequestBody = async (page: Page, button: Locator) => {
     (r) => r.method() === 'POST' && r.url().endsWith(massaluovutusApi)
   )
   await button.click()
-  return (await request).postDataJSON()
+  return (await request).postDataJSON() as unknown
 }
 
 test.describe('Massaluovutus-dokumentaation Kokeile-lomake', () => {
@@ -32,7 +32,9 @@ test.describe('Massaluovutus-dokumentaation Kokeile-lomake', () => {
     const queryJson = kokeile.getByRole('textbox')
     await expect(queryJson).toBeVisible()
 
-    const example = JSON.parse(await queryJson.inputValue())
+    const example = JSON.parse(await queryJson.inputValue()) as {
+      type: unknown
+    }
     expect(example.type).toEqual('aiemmatOpiskeluoikeudet')
 
     const sendButton = kokeile.getByRole('button', { name: 'Lähetä kysely' })
@@ -63,7 +65,7 @@ test.describe('Massaluovutus-dokumentaation Kokeile-lomake', () => {
     const result = kokeile.locator('.result')
 
     const exampleJson = await queryJson.inputValue()
-    const example = JSON.parse(exampleJson)
+    const example = JSON.parse(exampleJson) as Record<string, unknown>
 
     // Rikkinäinen JSON pysäytetään selaimessa ilman pyyntöä palvelimelle
     await queryJson.fill('{ "type": ')

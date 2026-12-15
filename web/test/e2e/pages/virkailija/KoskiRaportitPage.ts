@@ -350,7 +350,7 @@ export class KoskiRaportitPage {
         new URL(r.url()).pathname === '/koski/api/massaluovutus'
     )
     await this.muodosta()
-    return (await pyyntö).postDataJSON()
+    return (await pyyntö).postDataJSON() as Record<string, unknown>
   }
 
   latauslinkki(rivi: Locator): Locator {

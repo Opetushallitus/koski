@@ -1,3 +1,4 @@
+import { Oppija } from '../../app/types/fi/oph/koski/schema/Oppija'
 import { expect, test } from './base'
 import { getVirkailijaSession, kansalainen, virkailija } from './setup/auth'
 import { KoskiFixtures } from './fixtures/KoskiFixtures'
@@ -70,10 +71,9 @@ test.describe('Osittaisen ammatillisen tutkinnon uusi käyttöliittymä', () => 
 
   test('Osasuoritusten tiedonsiirroista tulevat kentät näkyvät', async ({ page, fixtures, oppijaPage }) => {
     await fixtures.muokkaaOpiskeluoikeutta('1.2.246.562.24.00000000056', (oo) => {
-      const osat = oo.suoritukset[0].osasuoritukset
-      osat[0].vahvistus.paikkakunta = { koodiarvo: '091', koodistoUri: 'kunta' }
-      osat[3].näyttö.arviointi.hylkäyksenPeruste = { fi: 'Näyttö jäi kesken' }
-      osat[4].tutkinto = {
+      oo.suoritukset[0].osasuoritukset[0].vahvistus.paikkakunta = { koodiarvo: '091', koodistoUri: 'kunta' }
+      oo.suoritukset[0].osasuoritukset[3].näyttö.arviointi.hylkäyksenPeruste = { fi: 'Näyttö jäi kesken' }
+      oo.suoritukset[0].osasuoritukset[4].tutkinto = {
         tunniste: { koodiarvo: '351301', koodistoUri: 'koulutus' },
         perusteenDiaarinumero: 'OPH-2762-2017'
       }
@@ -107,8 +107,8 @@ test.describe('Osittaisen ammatillisen tutkinnon uusi käyttöliittymä', () => 
     await page.getByTestId('oo.0.suoritukset.0.osasuoritukset.0.properties.kuvaus.edit.input').fill('Muutettu tutkinnon osan kuvaus')
     await oppijaPageV2.tallenna()
 
-    const oppija = await (await page.request.get(`/koski/api/oppija/${oid}`)).json()
-    expect(oppija.opiskeluoikeudet[0].suoritukset[0].osasuoritukset[0].arviointi[0].kuvaus).toEqual({ fi: 'Arvioinnin kuvaus' })
+    const oppija = (await (await page.request.get(`/koski/api/oppija/${oid}`)).json()) as Oppija
+    expect(oppija).toHaveProperty('opiskeluoikeudet.0.suoritukset.0.osasuoritukset.0.arviointi.0.kuvaus', { fi: 'Arvioinnin kuvaus' })
   })
 
   test('Mukautettujen arvosanojen rivit näkyvät katselutilassa vain kun arvo on tosi', async ({ page, oppijaPage }) => {
