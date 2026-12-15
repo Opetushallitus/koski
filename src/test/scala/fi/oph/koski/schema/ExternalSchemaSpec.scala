@@ -281,12 +281,8 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
     }
   }
 
-  // Kosken luottamuksellinen tieto (@SensitiveData) on luottamuksellista myös kumppanin skeemassa: vastaus sarjallistetaan
-  // kutsujan sessiolla, joten annotaatio vaatii kumppanin käyttäjältä roolin käyttöoikeuspalvelussa. Ilman sitä tieto
-  // muuttuisi kumppanin skeemassa huomaamatta tavalliseksi. Kumppani voi käyttää omia roolejaan (esim. Kelan
-  // LUOTTAMUKSELLINEN_KELA_LAAJA). Luokkatason luottamuksellisuutta sarjallistus ei suodata, joten Kosken luottamuksellisen
-  // luokan vastaava kumppanin luokka on aina puute. Lista saa vain lyhentyä.
-  private val missingLuottamuksellisuus: Map[String, Set[String]] = Map(
+  // Tarkistetaan että Koski-skeeman @SensitiveData pysyy mukana johdetuissa skeemoissa
+  private val missingSensitiveData: Map[String, Set[String]] = Map(
     "Kela" -> Set(
       "KelaPerusopetuksenLisäopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenLisäopetuksenToiminta_AlueenSuoritus",
       "KelaPerusopetuksenOsasuoritus: vastaa Kosken luottamuksellista luokkaa PerusopetuksenToiminta_AlueenSuoritus",
@@ -295,8 +291,8 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
 
   kumppanit.foreach { case (nimi, luokka) =>
     s"$nimi merkitsee Kosken luottamukselliset tiedot luottamuksellisiksi" in {
-      val actual = new Vertailu(luokka).missingLuottamuksellisuus
-      val known = missingLuottamuksellisuus.getOrElse(nimi, Set.empty)
+      val actual = new Vertailu(luokka).missingSensitiveData
+      val known = missingSensitiveData.getOrElse(nimi, Set.empty)
       withClue(s"Uudet puutteet:\n${(actual -- known).toList.sorted.mkString("\n")}\n" +
         s"Korjatut, poista listalta:\n${(known -- actual).toList.sorted.mkString("\n")}\n") {
         actual should equal(known)
@@ -333,7 +329,7 @@ class ExternalSchemaSpec extends AnyFreeSpec with Matchers {
     lazy val poikkeamat: List[String] =
       vertaa(KoskiSchema.createSchema(kumppaninLuokka), KoskiSchema.createSchema(classOf[Oppija]))
 
-    lazy val missingLuottamuksellisuus: Set[String] = {
+    lazy val missingSensitiveData: Set[String] = {
       poikkeamat
       gaps.toSet
     }

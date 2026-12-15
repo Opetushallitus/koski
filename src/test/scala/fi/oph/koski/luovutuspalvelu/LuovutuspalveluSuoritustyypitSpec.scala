@@ -15,12 +15,7 @@ import org.scalatest.matchers.should.Matchers
 
 import scala.reflect.runtime.universe.TypeTag
 
-// Kumppanit lukevat tallennetut opiskeluoikeudet suoraan omaan skeemaansa ohittaen listan alkiot, jotka eivät siihen
-// sovi. Näin putoavat pois huomaamatta myös Koskeen myöhemmin lisättävät suoritustyypit. Tämä spec ajaa jokaisen
-// dokumentaatioesimerkin kumppanin skeemaan ja vaatii, että pois putoavat suoritukset on lueteltu alla.
-// Polku on opiskeluoikeuden tyyppi ja suoritustyyppien ketju pudonneeseen suoritukseen asti. Kenttä, jota kumppanin
-// skeemassa ei ole lainkaan (esim. YTL:n osasuoritukset), on tietoinen rajaus eikä näy tässä. Luettaessa ei
-// suodateta luottamuksellisia tietoja, joten kumppanin skeema yksin rajaa, mitä se saa.
+// Pinnataan pois pudotettavat suoritustyypit
 class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
   private val ammatillisetEiTutkintoonJohtavat = Set(
     "ammatillinenkoulutus:/muuammatillinenkoulutus",
@@ -93,12 +88,11 @@ class LuovutuspalveluSuoritustyypitSpec extends AnyFreeSpec with Matchers {
         KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItems)
     }
     "Migri" in {
-      verifyDroppedPaths[MigriOpiskeluoikeus]("Migri", MigriSchema.returnedOpiskeluoikeustyypit.toSet,
+      verifyDroppedPaths[MigriOpiskeluoikeus]("Migri", MigriSchema.palautettavatOpiskeluoikeustyypit.toSet,
         KoskiSchema.lenientDeserializationWithIgnoringNonValidatingListItemsWithoutValidation)
     }
   }
 
-  // Virran ja YTR:n opiskeluoikeudet muunnetaan kumppanin skeemaan koodissa, ei lukemalla.
   private val convertedInCode = Set(OpiskeluoikeudenTyyppi.korkeakoulutus, OpiskeluoikeudenTyyppi.ylioppilastutkinto).map(_.koodiarvo)
 
   private def verifyDroppedPaths[T: TypeTag](kumppani: String, opiskeluoikeustyypit: Set[String], context: ExtractionContext): Unit = {
