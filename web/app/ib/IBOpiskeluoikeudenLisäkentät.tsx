@@ -17,7 +17,7 @@ export const IBOpiskeluoikeudenLisäkentät: React.FC<
 > = ({ form }) => {
   return (
     <KeyValueTable>
-      <KeyValueRow localizableLabel="IBO-tunniste">
+      <KeyValueRow localizableLabel="Ibo tunniste">
         <FormField
           form={form}
           path={form.root.prop('iboTunniste')}
