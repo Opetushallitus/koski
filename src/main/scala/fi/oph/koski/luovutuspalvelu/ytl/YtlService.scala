@@ -1,6 +1,6 @@
 package fi.oph.koski.luovutuspalvelu.ytl
 
-import java.time.{Instant, LocalDateTime}
+import java.time.Instant
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.henkilo.{LaajatOppijaHenkilöTiedot, OppijaHenkilö}
 import fi.oph.koski.json.JsonSerializer
@@ -114,5 +114,3 @@ class YtlService(application: KoskiApplication) extends Logging {
   private def auditLogOpiskeluoikeusKatsominen(oppija: YtlOppija)(koskiSession: KoskiSpecificSession): Unit =
     AuditLog.log(KoskiAuditLogMessage(KoskiOperation.OPISKELUOIKEUS_KATSOMINEN, koskiSession, Map(KoskiAuditLogMessageField.oppijaHenkiloOid -> oppija.henkilö.oid)))
 }
-
-case class OidVersionTimestamp(oid: String, versionumero: Int, aikaleima: LocalDateTime)
