@@ -6,10 +6,10 @@
  * Kysely on käytettävissä palvelukäyttäjälle, jolla on kyselyn oppilaitoksessa lukuoikeus ja AIEMMAT_OPISKELUOIKEUDET-käyttöoikeus, sekä Opetushallituksen pääkäyttäjälle. Palautettavat koulutusmuodot eivät riipu käyttäjän omista koulutusmuotokohtaisista käyttöoikeuksista, vaan ainoastaan tästä roolista. Arkaluontoiset tiedot palautetaan aina. Skeemassa HiddenFromAiemmatOpiskeluoikeudet-merkinnällä varustetut kentät (esim. vankilaopetuksessa ja käyttäytymisenArvio), vanhentuneiksi (Deprecated) merkityt kentät sekä RedundantData-merkityt kentät, joita KOSKI ei tallenna, jätetään pois.
  * Tulostiedostot vastaavat organisaationOpiskeluoikeudet-kyselyn json-muotoa: yksi tiedosto oppijaa kohden. Vastauksen skeema, josta on karsittu muut koulutusmuodot sekä pois jätettävät kentät, on saatavana <a href="/koski/json-schema-viewer/?schema=aiemmat-opiskeluoikeudet-result.json">täältä.</a>
  *
- * @see `fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudet`
+ * @see `fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudetJson`
  */
-export type MassaluovutusQueryAiemmatOpiskeluoikeudet = {
-  $class: 'fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudet'
+export type MassaluovutusQueryAiemmatOpiskeluoikeudetJson = {
+  $class: 'fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudetJson'
   hetut?: Array<string>
   oppijaOidit?: Array<string>
   type: 'aiemmatOpiskeluoikeudet'
@@ -18,26 +18,26 @@ export type MassaluovutusQueryAiemmatOpiskeluoikeudet = {
   format: 'application/json'
 }
 
-export const MassaluovutusQueryAiemmatOpiskeluoikeudet = (o: {
+export const MassaluovutusQueryAiemmatOpiskeluoikeudetJson = (o: {
   hetut?: Array<string>
   oppijaOidit?: Array<string>
   type?: 'aiemmatOpiskeluoikeudet'
   organisaatioOid: string
   koulutusmuoto?: Array<string>
   format?: 'application/json'
-}): MassaluovutusQueryAiemmatOpiskeluoikeudet => ({
+}): MassaluovutusQueryAiemmatOpiskeluoikeudetJson => ({
   type: 'aiemmatOpiskeluoikeudet',
   $class:
-    'fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudet',
+    'fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudetJson',
   format: 'application/json',
   ...o
 })
 
-MassaluovutusQueryAiemmatOpiskeluoikeudet.className =
-  'fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudet' as const
+MassaluovutusQueryAiemmatOpiskeluoikeudetJson.className =
+  'fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudetJson' as const
 
-export const isMassaluovutusQueryAiemmatOpiskeluoikeudet = (
+export const isMassaluovutusQueryAiemmatOpiskeluoikeudetJson = (
   a: any
-): a is MassaluovutusQueryAiemmatOpiskeluoikeudet =>
+): a is MassaluovutusQueryAiemmatOpiskeluoikeudetJson =>
   a?.$class ===
-  'fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudet'
+  'fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudetJson'

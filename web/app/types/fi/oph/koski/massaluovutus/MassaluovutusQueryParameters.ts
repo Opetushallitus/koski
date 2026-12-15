@@ -1,7 +1,11 @@
 import {
-  MassaluovutusQueryAiemmatOpiskeluoikeudet,
-  isMassaluovutusQueryAiemmatOpiskeluoikeudet
-} from './aiemmatopiskeluoikeudet/MassaluovutusQueryAiemmatOpiskeluoikeudet'
+  MassaluovutusQueryAiemmatOpiskeluoikeudetCsv,
+  isMassaluovutusQueryAiemmatOpiskeluoikeudetCsv
+} from './aiemmatopiskeluoikeudet/MassaluovutusQueryAiemmatOpiskeluoikeudetCsv'
+import {
+  MassaluovutusQueryAiemmatOpiskeluoikeudetJson,
+  isMassaluovutusQueryAiemmatOpiskeluoikeudetJson
+} from './aiemmatopiskeluoikeudet/MassaluovutusQueryAiemmatOpiskeluoikeudetJson'
 import {
   MassaluovutusQueryLuokalleJaaneetCsv,
   isMassaluovutusQueryLuokalleJaaneetCsv
@@ -181,7 +185,8 @@ import {
  * @see `fi.oph.koski.massaluovutus.MassaluovutusQueryParameters`
  */
 export type MassaluovutusQueryParameters =
-  | MassaluovutusQueryAiemmatOpiskeluoikeudet
+  | MassaluovutusQueryAiemmatOpiskeluoikeudetCsv
+  | MassaluovutusQueryAiemmatOpiskeluoikeudetJson
   | MassaluovutusQueryLuokalleJaaneetCsv
   | MassaluovutusQueryLuokalleJaaneetJson
   | MassaluovutusQueryOrganisaationOpiskeluoikeudetCsv
@@ -229,7 +234,8 @@ export type MassaluovutusQueryParameters =
 export const isMassaluovutusQueryParameters = (
   a: any
 ): a is MassaluovutusQueryParameters =>
-  isMassaluovutusQueryAiemmatOpiskeluoikeudet(a) ||
+  isMassaluovutusQueryAiemmatOpiskeluoikeudetCsv(a) ||
+  isMassaluovutusQueryAiemmatOpiskeluoikeudetJson(a) ||
   isMassaluovutusQueryLuokalleJaaneetCsv(a) ||
   isMassaluovutusQueryLuokalleJaaneetJson(a) ||
   isMassaluovutusQueryOrganisaationOpiskeluoikeudetCsv(a) ||

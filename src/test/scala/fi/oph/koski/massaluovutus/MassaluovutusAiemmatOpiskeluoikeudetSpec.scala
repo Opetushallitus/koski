@@ -9,8 +9,10 @@ import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, OppijaHenkilö}
 import fi.oph.koski.http.KoskiErrorCategory
 import fi.oph.koski.koskiuser.{MockUsers, Rooli, UserWithPassword}
 import fi.oph.koski.log.AuditLogTester
-import fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.MassaluovutusQueryAiemmatOpiskeluoikeudet
+import fi.oph.koski.massaluovutus.aiemmatopiskeluoikeudet.{MassaluovutusQueryAiemmatOpiskeluoikeudet, MassaluovutusQueryAiemmatOpiskeluoikeudetCsv, MassaluovutusQueryAiemmatOpiskeluoikeudetJson}
+import fi.oph.koski.massaluovutus.organisaationopiskeluoikeudet.MassaluovutusOppija
 import fi.oph.koski.organisaatio.MockOrganisaatiot
+import fi.oph.koski.raportointikanta.{EsiopetusOpiskeluoikeusAikajaksoRow, ROpiskeluoikeusAikajaksoRow, ROpiskeluoikeusRow, ROsasuoritusRow, RPäätasonSuoritusRow}
 import fi.oph.koski.util.Wait
 import fi.oph.scalaschema.Serializer.format
 import com.github.fge.jackson.JsonLoader
@@ -37,8 +39,8 @@ class MassaluovutusAiemmatOpiskeluoikeudetSpec extends AnyFreeSpec with Massaluo
     KoskiSpecificMockOppijat.aiemmatMyöhemminAlkanut,
     KoskiSpecificMockOppijat.aiemmatEiAiempia,
   )
-  private val query = MassaluovutusQueryAiemmatOpiskeluoikeudet(organisaatioOid = MockOrganisaatiot.stadinAmmattiopisto, oppijaOidit = Some(stadinDemoOppijat.map(_.oid)))
-  private val kulosaarenQuery = MassaluovutusQueryAiemmatOpiskeluoikeudet(organisaatioOid = MockOrganisaatiot.kulosaarenAlaAste, oppijaOidit = Some(List(aino.oid)))
+  private val query = MassaluovutusQueryAiemmatOpiskeluoikeudetJson(organisaatioOid = MockOrganisaatiot.stadinAmmattiopisto, oppijaOidit = Some(stadinDemoOppijat.map(_.oid)))
+  private val kulosaarenQuery = MassaluovutusQueryAiemmatOpiskeluoikeudetJson(organisaatioOid = MockOrganisaatiot.kulosaarenAlaAste, oppijaOidit = Some(List(aino.oid)))
   private def oidilla(oppijat: OppijaHenkilö*) = query.copy(oppijaOidit = Some(oppijat.map(_.oid).toList))
 
   override protected def beforeAll(): Unit = {
@@ -124,8 +126,8 @@ class MassaluovutusAiemmatOpiskeluoikeudetSpec extends AnyFreeSpec with Massaluo
     tila = EuropeanSchoolOfHelsinkiOpiskeluoikeudenTila(List(EuropeanSchoolOfHelsinkiOpiskeluoikeusjakso(ExamplesEuropeanSchoolOfHelsinki.alkamispäivä, LukioExampleData.opiskeluoikeusAktiivinen))),
     suoritukset = suoritukset,
   )
-  private val ishQuery = MassaluovutusQueryAiemmatOpiskeluoikeudet(organisaatioOid = MockOrganisaatiot.internationalSchool, oppijaOidit = Some(Nil))
-  private val eshQuery = MassaluovutusQueryAiemmatOpiskeluoikeudet(organisaatioOid = MockOrganisaatiot.EuropeanSchoolOfHelsinki.oppilaitos, oppijaOidit = Some(Nil))
+  private val ishQuery = MassaluovutusQueryAiemmatOpiskeluoikeudetJson(organisaatioOid = MockOrganisaatiot.internationalSchool, oppijaOidit = Some(Nil))
+  private val eshQuery = MassaluovutusQueryAiemmatOpiskeluoikeudetJson(organisaatioOid = MockOrganisaatiot.EuropeanSchoolOfHelsinki.oppilaitos, oppijaOidit = Some(Nil))
 
   private def oppijanTiedosto(files: List[String], oid: String) = files.find(_.contains(oid))
 
@@ -160,6 +162,42 @@ class MassaluovutusAiemmatOpiskeluoikeudetSpec extends AnyFreeSpec with Massaluo
   private def haeTulostiedostot(q: MassaluovutusQueryAiemmatOpiskeluoikeudet = query, user: UserWithPassword = oletuskäyttäjä): List[String] = {
     val queryId = addQuerySuccessfully(q, user)(_.queryId)
     waitForCompletion(queryId, user).files
+  }
+
+  // Tiedostonimi ilman päätettä -> sisältö
+  private def csvTiedostotRaakana(files: List[String], user: UserWithPassword = oletuskäyttäjä): Map[String, String] =
+    files.map(url => url.split("/").last.stripSuffix(".csv") -> verifyResultAndContent(url, user)(body)).toMap
+
+  private def csvTiedostot(files: List[String], user: UserWithPassword = oletuskäyttäjä): Map[String, List[Map[String, String]]] =
+    csvTiedostotRaakana(files, user).view.mapValues { sisältö =>
+      val rivit = parseCsv(sisältö)
+      rivit.tail.map(rivi => rivit.head.zip(rivi).toMap)
+    }.toMap
+
+  private def otsikot(sisältö: String): List[String] = parseCsv(sisältö).head
+
+  private def parseCsv(sisältö: String): List[List[String]] = {
+    val rivit = List.newBuilder[List[String]]
+    val kentät = List.newBuilder[String]
+    val kenttä = new StringBuilder
+    var lainauksessa = false
+    var i = 0
+    while (i < sisältö.length) {
+      val c = sisältö.charAt(i)
+      if (lainauksessa) {
+        if (c == '"' && i + 1 < sisältö.length && sisältö.charAt(i + 1) == '"') { kenttä += '"'; i += 1 }
+        else if (c == '"') lainauksessa = false
+        else kenttä += c
+      } else c match {
+        case '"' => lainauksessa = true
+        case ',' => kentät += kenttä.result(); kenttä.clear()
+        case '\r' =>
+        case '\n' => kentät += kenttä.result(); kenttä.clear(); rivit += kentät.result(); kentät.clear()
+        case _ => kenttä += c
+      }
+      i += 1
+    }
+    rivit.result()
   }
 
   private def oppijanTulos[T](files: List[String], oppija: OppijaHenkilö, user: UserWithPassword = oletuskäyttäjä)(f: JValue => T): T =
@@ -492,6 +530,102 @@ class MassaluovutusAiemmatOpiskeluoikeudetSpec extends AnyFreeSpec with Massaluo
       val queryId = addQuerySuccessfully(query, oletuskäyttäjä)(_.queryId)
       getQuery(queryId, MockUsers.jyväskylänKatselijaEsiopetus) {
         verifyResponseStatus(404, KoskiErrorCategory.notFound())
+      }
+    }
+
+    "CSV" - {
+      val csvQuery = MassaluovutusQueryAiemmatOpiskeluoikeudetCsv(format = QueryFormat.csv, organisaatioOid = MockOrganisaatiot.stadinAmmattiopisto, oppijaOidit = Some(List(lauri.oid)))
+
+      "Formaatitta tehty kysely on edelleen json-muotoinen" in {
+        val body = s"""{"type":"aiemmatOpiskeluoikeudet","organisaatioOid":"${MockOrganisaatiot.stadinAmmattiopisto}","oppijaOidit":["${lauri.oid}"]}"""
+        post("api/massaluovutus", body, headers = authHeaders(oletuskäyttäjä) ++ jsonContent) {
+          verifyResponseStatusOk()
+          parsedResponse.query shouldBe a[MassaluovutusQueryAiemmatOpiskeluoikeudetJson]
+        }
+      }
+
+      "Palauttaa samat opiskeluoikeudet kuin json-muoto, henkilötiedot hetuineen ja kirjaa ne oppijakohtaisesti audit-lokiin" in {
+        AuditLogTester.clearMessages()
+        val queryId = addQuerySuccessfully(csvQuery.copy(hetut = lauri.hetu.map(List(_)), oppijaOidit = None), oletuskäyttäjä)(_.queryId)
+        val tiedostot = csvTiedostot(waitForCompletion(queryId, oletuskäyttäjä).files)
+        tiedostot.keySet shouldBe Set("henkilo", "opiskeluoikeus", "paatason_suoritus", "osasuoritus", "opiskeluoikeus_aikajakso")
+
+        val henkilöt = tiedostot("henkilo")
+        henkilöt.map(_("oppija_oid")) shouldBe List(lauri.oid)
+        henkilöt.map(_("hetu")) shouldBe List(lauri.hetu.get)
+
+        val opiskeluoikeudet = tiedostot("opiskeluoikeus")
+        opiskeluoikeudet.map(r => (r("oppilaitos_oid"), r("koulutusmuoto"))).toSet shouldBe Set(perusopetusRaumonKoulussa, lukioTorniossa, ammatillinenStadissa)
+        opiskeluoikeudet.map(_("oppija_master_oid")).distinct shouldBe List(lauri.oid)
+
+        val auditViesti = AuditLogTester.getLogMessages.map(JsonMethods.parse(_)).find(m =>
+          (m \ "operation").extract[String] == "AIEMMAT_OPISKELUOIKEUDET_KATSOMINEN" &&
+            (m \ "target" \ "oppijaHenkiloOid").extractOpt[String].contains(lauri.oid)
+        )
+        auditViesti shouldBe defined
+        (auditViesti.get \ "target" \ "massaluovutusId").extract[String] shouldBe queryId
+        (auditViesti.get \ "target" \ "massaluovutusTiedosto").extractOpt[String] shouldBe None
+      }
+
+      "Oppija, jolle ei palauteta opiskeluoikeuksia, ei tule henkilötiedostoon" in {
+        val q = csvQuery.copy(oppijaOidit = Some(List(lauri.oid, KoskiSpecificMockOppijat.aiemmatEiAiempia.oid)), koulutusmuoto = Some(List("lukiokoulutus")))
+        val tiedostot = csvTiedostot(haeTulostiedostot(q))
+        tiedostot("henkilo").map(_("oppija_oid")) shouldBe List(lauri.oid)
+        tiedostot("opiskeluoikeus").map(_("koulutusmuoto")) shouldBe List("lukiokoulutus")
+      }
+
+      "Piilotettujen kenttien sarakkeet jätetään pois ja data-sarakkeiden json karsitaan, arkaluontoiset tiedot palautetaan" in {
+        val kulosaari = csvQuery.copy(organisaatioOid = MockOrganisaatiot.kulosaarenAlaAste, oppijaOidit = Some(List(aino.oid)))
+        val ainonTiedostot = csvTiedostotRaakana(haeTulostiedostot(kulosaari))
+        val ammatillinen = KoskiSpecificMockOppijat.aiemmatOmaOppilaitos
+        val ammatillisenTiedostot = csvTiedostotRaakana(haeTulostiedostot(csvQuery.copy(oppijaOidit = Some(List(ammatillinen.oid)))))
+
+        otsikot(ainonTiedostot("esiopetus_opiskeluoik_aikajakso")) should contain allOf("koulukoti", "vaikeasti_vammainen")
+        otsikot(ainonTiedostot("esiopetus_opiskeluoik_aikajakso")) should contain noneOf("tukimuodot", "majoitusetu", "kuljetusetu", "sisaoppilaitosmainen_majoitus")
+        otsikot(ammatillisenTiedostot("opiskeluoikeus_aikajakso")) should contain("vaativan_erityisen_tuen_erityinen_tehtava")
+        otsikot(ammatillisenTiedostot("opiskeluoikeus_aikajakso")) should contain noneOf("majoitus", "majoitusetu", "kuljetusetu", "sisaoppilaitosmainen_majoitus", "vaativan_erityisen_tuen_yhteydessa_jarjestettava_majoitus", "vankilaopetuksessa")
+        otsikot(ammatillisenTiedostot("opiskeluoikeus")) should not contain "lisatiedot_henkilostokoulutus"
+
+        ainonTiedostot("opiskeluoikeus") should include("koulukoti")
+        ainonTiedostot("opiskeluoikeus") should not include "kuljetusetu"
+        ainonTiedostot("opiskeluoikeus") should not include "sisäoppilaitosmainenMajoitus"
+        ammatillisenTiedostot("opiskeluoikeus") should include("vaativanErityisenTuenErityinenTehtävä")
+        ammatillisenTiedostot("opiskeluoikeus") should not include "vankilaopetuksessa"
+        ainonTiedostot("paatason_suoritus") should not include "käyttäytymisenArvio"
+      }
+
+      "Esiopetustasoiset tiedot karsitaan kuten json-muodossa" in {
+        val ish = csvQuery.copy(organisaatioOid = MockOrganisaatiot.internationalSchool)
+        val grade9 = KoskiSpecificMockOppijat.aiemmatTestiIshGrade9
+        val grade10 = KoskiSpecificMockOppijat.aiemmatTestiIshGrade10
+        csvTiedostot(haeTulostiedostot(ish.copy(oppijaOidit = Some(List(grade9.oid))), MockUsers.paakayttaja), MockUsers.paakayttaja)("opiskeluoikeus")
+          .map(_("koulutusmuoto")).sorted shouldBe List("esiopetus", "internationalschool")
+        csvTiedostot(haeTulostiedostot(ish.copy(oppijaOidit = Some(List(grade10.oid))), MockUsers.paakayttaja), MockUsers.paakayttaja)("opiskeluoikeus")
+          .map(_("koulutusmuoto")) shouldBe List("internationalschool")
+
+        val kansainväliset = KoskiSpecificMockOppijat.aiemmatTestiKansainvälisetAiemmin
+        val suoritukset = csvTiedostot(haeTulostiedostot(csvQuery.copy(oppijaOidit = Some(List(kansainväliset.oid)))))("paatason_suoritus")
+        suoritukset.map(_("koulutusmoduuli_koodiarvo")) should not be empty
+        suoritukset.map(_("koulutusmoduuli_koodiarvo")) should not contain "explorer"
+        suoritukset.map(_("suorituksen_tyyppi")) should not contain "europeanschoolofhelsinkivuosiluokkanursery"
+      }
+
+      "Osasuoritus- ja aikajaksotiedostot voi jättää pois" in {
+        val tiedostot = csvTiedostot(haeTulostiedostot(csvQuery.copy(eiOsasuorituksia = Some(true), eiAikajaksoja = Some(true))))
+        tiedostot.keySet shouldBe Set("henkilo", "opiskeluoikeus", "paatason_suoritus")
+      }
+
+      "Pois jätettävät sarakkeet ovat juuri ne, joiden tieto tulee piilotetuista kentistä" in {
+        val kaikkiKentät = MassaluovutusResultSchema(MassaluovutusOppija.schema, _ => true, Some(MassaluovutusQueryAiemmatOpiskeluoikeudet.sallitutKoulutusmuodot)).json
+        val piilotetut = propertiesMarkedWith(kaikkiKentät, "hiddenFromAiemmatOpiskeluoikeudet").toSet
+        def sarakkeet(c: Class[_]) = c.getDeclaredFields.map(_.getName).toSet
+        def piilotetuistaKentistä(c: Class[_]) = sarakkeet(c).filter(s => piilotetut.exists(k => s == k || s == s"lisätiedot${k.capitalize}"))
+        val poisjätettävät = MassaluovutusQueryAiemmatOpiskeluoikeudetCsv.poisjätettävätSarakkeet
+        piilotetuistaKentistä(classOf[ROpiskeluoikeusRow]) shouldBe poisjätettävät.opiskeluoikeus
+        piilotetuistaKentistä(classOf[ROpiskeluoikeusAikajaksoRow]) shouldBe poisjätettävät.opiskeluoikeudenAikajakso
+        piilotetuistaKentistä(classOf[EsiopetusOpiskeluoikeusAikajaksoRow]) shouldBe poisjätettävät.esiopetuksenAikajakso
+        piilotetuistaKentistä(classOf[RPäätasonSuoritusRow]) shouldBe empty
+        piilotetuistaKentistä(classOf[ROsasuoritusRow]) shouldBe empty
       }
     }
 

@@ -14,4 +14,4 @@ Raporttinäkymän raportit, mukaan lukien päällekkäiset opiskeluoikeudet, on 
 
 {{query:LuokalleJaaneetJson,LuokalleJaaneetCsv}}
 
-{{query:AiemmatOpiskeluoikeudet}}
+{{query:AiemmatOpiskeluoikeudetJson,AiemmatOpiskeluoikeudetCsv}}
