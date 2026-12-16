@@ -180,6 +180,8 @@ const LisääPaikallinen = ({
                 koodiarvo: 'lukionoppiaineenoppimaara'
               })}
               perusteAtom={perusteAtom}
+              näytäLukion2019Perusteet={true}
+              ensisijaisetPerusteet={['OPH-2263-2019']}
             />
           )}
         </ModalDialog>

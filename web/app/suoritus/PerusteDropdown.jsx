@@ -14,13 +14,20 @@ const onLukionOppiaineenOppimäärä = (koodiarvo) =>
   koodiarvo === 'lukionoppiaineenoppimaara'
 const piilotaAikuistenLukionOppimääränDiaarinumerot = (
   diaarinumero,
-  suoritustyyppi
+  suoritustyyppi,
+  näytäLukion2019Perusteet
 ) =>
+  näytäLukion2019Perusteet ||
   !onLukionOppiaineenOppimäärä(suoritustyyppi.koodiarvo) ||
   (onLukionOppiaineenOppimäärä(suoritustyyppi.koodiarvo) &&
     !aikuistenLukionOppimääränDiaarinumerot.includes(diaarinumero.koodiarvo))
 
-export const PerusteDropdown = ({ suoritusTyyppiP, perusteAtom }) => {
+export const PerusteDropdown = ({
+  suoritusTyyppiP,
+  perusteAtom,
+  näytäLukion2019Perusteet = false,
+  ensisijaisetPerusteet = preferred
+}) => {
   const diaarinumerotP = suoritusTyyppiP
     .flatMapLatest((tyyppi) =>
       !tyyppi
@@ -29,7 +36,8 @@ export const PerusteDropdown = ({ suoritusTyyppiP, perusteAtom }) => {
             diaarinumeroList.filter((diaarinumero) =>
               piilotaAikuistenLukionOppimääränDiaarinumerot(
                 diaarinumero,
-                tyyppi
+                tyyppi,
+                näytäLukion2019Perusteet
               )
             )
           )
@@ -51,7 +59,8 @@ export const PerusteDropdown = ({ suoritusTyyppiP, perusteAtom }) => {
       (options.length > 0 && !options.map((k) => k.koodiarvo).includes(current))
     ) {
       selectOption(
-        options.find((k) => preferred.includes(k.koodiarvo)) || options[0]
+        options.find((k) => ensisijaisetPerusteet.includes(k.koodiarvo)) ||
+          options[0]
       )
     }
   })
