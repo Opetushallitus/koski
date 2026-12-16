@@ -515,6 +515,9 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä', () => {
       await suoritus(page, 'osasuoritukset.4.expand').click()
       await page.getByRole('button', { name: 'Lisää lukio-opinto' }).click()
       await page.locator('.Modal input').first().fill('MAA4 Vektorit')
+      await expect(
+        page.locator('.Modal [data-testid$="peruste.input"]')
+      ).toHaveValue(/^OPH-2263-2019 /)
       await page.locator('.Modal').getByRole('button', { name: 'Lisää' }).click()
 
       await oppijaPageV2.tallenna()

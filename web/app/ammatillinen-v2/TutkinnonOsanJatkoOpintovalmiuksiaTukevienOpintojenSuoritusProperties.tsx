@@ -336,12 +336,7 @@ const newAhvenanmaanLukioOpinto = (
   })
 
 const lukioOpinnonPerusteenSuoritustyyppi = 'lukionoppiaineenoppimaara'
-const aikuistenLukionPerusteet = ['OPH-2267-2019', 'OPH-2263-2019']
-const ensisijaisetLukionPerusteet = [
-  'OPH-1280-2017',
-  '104/011/2014',
-  'OPH-4958-2020'
-]
+const ensisijainenLukionPeruste = 'OPH-2263-2019'
 
 type NewLukioOpintoModalProps = {
   onClose: () => void
@@ -354,18 +349,16 @@ const NewLukioOpintoModal = ({
 }: NewLukioOpintoModalProps) => {
   const [nimi, setNimi] = useState('')
   const perusteet = usePeruste(lukioOpinnonPerusteenSuoritustyyppi)
-  const perusteOptions: OptionList<string> = (perusteet || [])
-    .filter((p) => !aikuistenLukionPerusteet.includes(p.koodiarvo))
-    .map((p) => ({
-      key: p.koodiarvo,
-      label: `${p.koodiarvo} ${t(p.nimi)}`,
-      value: p.koodiarvo
-    }))
+  const perusteOptions: OptionList<string> = (perusteet || []).map((p) => ({
+    key: p.koodiarvo,
+    label: `${p.koodiarvo} ${t(p.nimi)}`,
+    value: p.koodiarvo
+  }))
   const [valittuPeruste, setValittuPeruste] = useState<string>()
   const peruste =
     valittuPeruste ??
     (
-      perusteOptions.find((o) => ensisijaisetLukionPerusteet.includes(o.key)) ??
+      perusteOptions.find((o) => o.key === ensisijainenLukionPeruste) ??
       perusteOptions[0]
     )?.key
 
