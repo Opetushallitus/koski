@@ -171,6 +171,9 @@ case class SupaPerusopetuksenOpiskeluoikeudenLisätiedot(
   @Description("Oppilas on vuosiluokkiin sitomattomassa opetuksessa (kyllä/ei).")
   @Title("Vuosiluokkiin sitomaton opetus")
   vuosiluokkiinSitoutumatonOpetus: Option[Boolean] = Some(false),
+
+  @Title("Opiskelee tavoitekokonaisuuksittain")
+  tavoitekokonaisuuksittainOpiskelu: Option[List[Aikajakso]] = None,
 )
 
 object SupaPerusopetuksenOpiskeluoikeudenLisätiedot {
@@ -178,7 +181,8 @@ object SupaPerusopetuksenOpiskeluoikeudenLisätiedot {
     if (lt.kotiopetusjaksot.exists(_.nonEmpty) ||
       lt.erityisenTuenPäätös.isDefined ||
       lt.erityisenTuenPäätökset.exists(_.nonEmpty) ||
-      lt.vuosiluokkiinSitoutumatonOpetus.contains(true)) {
+      lt.vuosiluokkiinSitoutumatonOpetus.contains(true) ||
+      lt.tavoitekokonaisuuksittainOpiskelu.exists(_.nonEmpty)) {
       Some(SupaPerusopetuksenOpiskeluoikeudenLisätiedot(
         kotiopetusjaksot = lt.kotiopetusjaksot,
         erityisenTuenPäätökset =
@@ -189,7 +193,8 @@ object SupaPerusopetuksenOpiskeluoikeudenLisätiedot {
           } else {
             None
           },
-        vuosiluokkiinSitoutumatonOpetus = lt.vuosiluokkiinSitoutumatonOpetus
+        vuosiluokkiinSitoutumatonOpetus = lt.vuosiluokkiinSitoutumatonOpetus,
+        tavoitekokonaisuuksittainOpiskelu = lt.tavoitekokonaisuuksittainOpiskelu,
       ))
     } else {
       None
