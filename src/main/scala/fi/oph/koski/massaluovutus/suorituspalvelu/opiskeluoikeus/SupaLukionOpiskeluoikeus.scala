@@ -57,6 +57,7 @@ case class SupaLukionOppimääränSuoritus2019(
   koulusivistyskieli: Option[List[Koodistokoodiviite]],
 ) extends SupaLukionPäätasonSuoritus
   with SupaVahvistuksellinen
+  with Koulusivistyskieli
 
 object SupaLukionOppimääränSuoritus2019 {
   def apply(s: LukionOppimääränSuoritus2019): SupaLukionOppimääränSuoritus2019 =
@@ -79,6 +80,7 @@ case class SupaLukionOppimääränSuoritus2015(
   koulusivistyskieli: Option[List[Koodistokoodiviite]],
 ) extends SupaLukionPäätasonSuoritus
   with SupaVahvistuksellinen
+  with Koulusivistyskieli
 
 object SupaLukionOppimääränSuoritus2015 {
   def apply(s: LukionOppimääränSuoritus2015): SupaLukionOppimääränSuoritus2015 =

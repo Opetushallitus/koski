@@ -1168,6 +1168,20 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
           ))
         }
 
+        "Lukion oppimäärän suorituksille palautetaan koulusivistyskieli" in {
+          val opiskeluoikeudet = getOpiskeluoikeudet(Some("lukiokoulutus"))
+          def koulusivistyskielet(oppijaOid: String): List[String] =
+            opiskeluoikeudet
+              .filter(oo => (oo \ "oppijaOid").extract[String] == oppijaOid)
+              .flatMap(oo => (oo \ "suoritukset").extract[List[JObject]])
+              .filter(s => tyyppi(s).extract[String] == "lukionoppimaara")
+              .flatMap(s => (s \ "koulusivistyskieli").extractOpt[List[JObject]].getOrElse(Nil))
+              .map(kieli => (kieli \ "koodiarvo").extract[String])
+
+          koulusivistyskielet(KoskiSpecificMockOppijat.lukiolainen.oid) should equal(List("FI"))
+          koulusivistyskielet(KoskiSpecificMockOppijat.uusiLukio.oid) should equal(List("FI"))
+        }
+
         "Opiskeluoikeudet sisältävät versionumeron ja aikaleiman sekä opiskeluoikeuden alkamis- ja päättymispäivän" in {
           val oos = getOpiskeluoikeudet()
             .filterNot(v => (v \ "poistettu").extractOpt[Boolean].contains(true))
