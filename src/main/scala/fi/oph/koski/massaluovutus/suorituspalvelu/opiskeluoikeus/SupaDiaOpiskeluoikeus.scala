@@ -12,6 +12,7 @@ case class SupaDIAOpiskeluoikeus(
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.diatutkinto.koodiarvo)
   tyyppi: Koodistokoodiviite,
   oid: String,
+  sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus],
   koulutustoimija: Option[Koulutustoimija],
   oppilaitos: Option[Oppilaitos],
   tila: DIAOpiskeluoikeudenTila,
@@ -28,6 +29,7 @@ object SupaDIAOpiskeluoikeus {
       oppijaOid = oppijaOid,
       tyyppi = oo.tyyppi,
       oid = oo.oid.get,
+      sisältyyOpiskeluoikeuteen = oo.sisältyyOpiskeluoikeuteen,
       koulutustoimija = oo.koulutustoimija,
       oppilaitos = oo.oppilaitos,
       tila = oo.tila,
