@@ -12,6 +12,7 @@ case class SupaPerusopetuksenOpiskeluoikeus(
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.perusopetus.koodiarvo)
   tyyppi: Koodistokoodiviite,
   oid: String,
+  sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus],
   koulutustoimija: Option[Koulutustoimija],
   oppilaitos: Option[Oppilaitos],
   tila: NuortenPerusopetuksenOpiskeluoikeudenTila,
@@ -29,6 +30,7 @@ object SupaPerusopetuksenOpiskeluoikeus {
       oppijaOid = oppijaOid,
       tyyppi = oo.tyyppi,
       oid = oo.oid.get,
+      sisältyyOpiskeluoikeuteen = oo.sisältyyOpiskeluoikeuteen,
       koulutustoimija = oo.koulutustoimija,
       oppilaitos = oo.oppilaitos,
       tila = oo.tila,
