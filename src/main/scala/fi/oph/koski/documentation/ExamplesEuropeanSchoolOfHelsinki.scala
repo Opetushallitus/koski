@@ -66,6 +66,25 @@ object ExamplesEuropeanSchoolOfHelsinki {
     )
   )
 
+  val opiskeluoikeusPreliminaryArvosanoilla: EuropeanSchoolOfHelsinkiOpiskeluoikeus = {
+    val preliminary = S7OppiaineenAlaosasuoritus(
+      koulutusmoduuli = S7OppiaineKomponentti(Koodistokoodiviite("Preliminary", "europeanschoolofhelsinkis7oppiaineenkomponentti")),
+      arviointi = secondaryS7PreliminaryMarkArviointi(
+        kuvaus = Some(LocalizedString.finnish("Vahvuutena johdonmukainen työskentely")),
+        päivä = alkamispäivä.plusYears(14).plusMonths(5)
+      )
+    )
+    opiskeluoikeus.copy(
+      suoritukset = opiskeluoikeus.suoritukset.map {
+        case `s7` => s7.copy(osasuoritukset = s7.osasuoritukset.map(_.map {
+          case oppiaine: SecondaryUpperOppiaineenSuoritusS7 => oppiaine.copy(osasuoritukset = oppiaine.osasuoritukset.map(_ :+ preliminary))
+          case oppiaine => oppiaine
+        }))
+        case suoritus => suoritus
+      }
+    )
+  }
+
   val examples = List(
     Example("European School of Helsinki", "European School of Helsinki", Oppija(asUusiOppija(KoskiSpecificMockOppijat.europeanSchoolOfHelsinki), List(opiskeluoikeus)))
   )
