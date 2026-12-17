@@ -87,15 +87,17 @@ export const LukionLisätiedot: React.FC<{
 
   return (
     <KeyValueTable>
-      <KeyValueRow localizableLabel="Pidennetty päättymispäivä" largeLabel>
-        <FormField
-          form={form}
-          path={path.prop('pidennettyPäättymispäivä')}
-          view={BooleanView}
-          edit={BooleanEdit}
-          testId="pidennettyPäättymispäivä"
-        />
-      </KeyValueRow>
+      {(form.editMode || form.state.lisätiedot?.pidennettyPäättymispäivä) && (
+        <KeyValueRow localizableLabel="Pidennetty päättymispäivä" largeLabel>
+          <FormField
+            form={form}
+            path={path.prop('pidennettyPäättymispäivä')}
+            view={BooleanView}
+            edit={BooleanEdit}
+            testId="pidennettyPäättymispäivä"
+          />
+        </KeyValueRow>
+      )}
 
       <KeyValueRow localizableLabel="Ulkomainen vaihto-opiskelija" largeLabel>
         <FormField
