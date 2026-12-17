@@ -1189,6 +1189,24 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
           koulusivistyskielet(KoskiSpecificMockOppijat.uusiLukio.oid) should equal(List("FI"))
         }
 
+        "Oppivelvollisille suunnatun vapaan sivistystyön koulutuksen alaosasuorituksille palautetaan arviointi" in {
+          val alaosasuoritukset = getOpiskeluoikeudet(Some("vapaansivistystyonkoulutus"))
+            .filter(oo => (oo \ "oppijaOid").extract[String] == KoskiSpecificMockOppijat.vapaaSivistystyöOppivelvollinen.oid)
+            .flatMap(oo => (oo \ "suoritukset").extract[List[JObject]])
+            .filter(s => tyyppi(s).extract[String] == "vstoppivelvollisillesuunnattukoulutus")
+            .flatMap(s => (s \ "osasuoritukset").extractOpt[List[JObject]].getOrElse(Nil))
+            .flatMap(s => (s \ "osasuoritukset").extractOpt[List[JObject]].getOrElse(Nil))
+
+          extractStrings(alaosasuoritukset, tyyppi) should equal(List(
+            "vstmuuallasuoritetutopinnot",
+            "vstopintokokonaisuus",
+          ))
+          alaosasuoritukset.foreach { alaosasuoritus =>
+            (alaosasuoritus \ "arviointi").extractOpt[List[JObject]].getOrElse(Nil)
+              .map(arviointi => (arviointi \ "arvosana" \ "koodiarvo").extract[String]) should equal(List("Hyväksytty"))
+          }
+        }
+
         "Opiskeluoikeudet sisältävät versionumeron ja aikaleiman sekä opiskeluoikeuden alkamis- ja päättymispäivän" in {
           val oos = getOpiskeluoikeudet()
             .filterNot(v => (v \ "poistettu").extractOpt[Boolean].contains(true))
