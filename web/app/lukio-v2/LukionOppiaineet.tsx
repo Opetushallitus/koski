@@ -1229,8 +1229,21 @@ const LISATTAVAT_VALTAKUNNALLISET_KOODIARVOT = [
   'TE',
   'YH',
   'KT',
-  'MA'
+  'MA',
+  'AI'
 ]
+
+const uusiLukionÄidinkieliJaKirjallisuus = (
+  tunniste: Koodistokoodiviite<'koskioppiaineetyleissivistava'>
+) =>
+  LukionÄidinkieliJaKirjallisuus2019({
+    tunniste: tunniste as any,
+    pakollinen: true,
+    kieli: Koodistokoodiviite({
+      koodiarvo: '',
+      koodistoUri: 'oppiaineaidinkielijakirjallisuus'
+    })
+  })
 
 const uusiValtakunnallinenLukionOppiaine = (
   tunniste: Koodistokoodiviite<'koskioppiaineetyleissivistava'>
@@ -1339,10 +1352,13 @@ const UusiLukionOppiaine: React.FC<{
         setMatematiikanOppimääräAuki(true)
         return
       }
+      const tunniste =
+        option.value as Koodistokoodiviite<'koskioppiaineetyleissivistava'>
       const newSuoritus = LukionOppiaineenSuoritus2019({
-        koulutusmoduuli: uusiValtakunnallinenLukionOppiaine(
-          option.value as Koodistokoodiviite<'koskioppiaineetyleissivistava'>
-        )
+        koulutusmoduuli:
+          option.value.koodiarvo === 'AI'
+            ? uusiLukionÄidinkieliJaKirjallisuus(tunniste)
+            : uusiValtakunnallinenLukionOppiaine(tunniste)
       })
       form.updateAt(osasuorituksetPath, (os) => appendOptional(newSuoritus)(os))
     }
