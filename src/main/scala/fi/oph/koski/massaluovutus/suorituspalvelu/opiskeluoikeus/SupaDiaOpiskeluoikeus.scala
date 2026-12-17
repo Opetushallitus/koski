@@ -98,7 +98,7 @@ case class SupaDIAOppiaineenTutkintovaiheenOsasuorituksenSuoritus(
   @KoodistoKoodiarvo("diaoppiaineentutkintovaiheenosasuorituksensuoritus")
   tyyppi: Koodistokoodiviite,
   koulutusmoduuli: DIAOppiaineenTutkintovaiheenOsasuoritus,
-  arviointi: Option[List[Arviointi]],
+  arviointi: Option[List[DIATutkintovaiheenArviointi]],
 ) extends SupaSuoritus
 
 object SupaDIAOppiaineenTutkintovaiheenOsasuorituksenSuoritus {
