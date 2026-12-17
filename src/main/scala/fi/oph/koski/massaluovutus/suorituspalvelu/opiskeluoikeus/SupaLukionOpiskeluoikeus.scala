@@ -56,9 +56,11 @@ case class SupaLukionOppimääränSuoritus2019(
   koulutusmoduuli: LukionOppimäärä,
   oppimäärä: Koodistokoodiviite,
   vahvistus: Option[SupaVahvistus],
+  suorituskieli: Koodistokoodiviite,
   koulusivistyskieli: Option[List[Koodistokoodiviite]],
 ) extends SupaLukionPäätasonSuoritus
   with SupaVahvistuksellinen
+  with Suorituskielellinen
   with Koulusivistyskieli
 
 object SupaLukionOppimääränSuoritus2019 {
@@ -68,6 +70,7 @@ object SupaLukionOppimääränSuoritus2019 {
       koulutusmoduuli = s.koulutusmoduuli,
       oppimäärä = s.oppimäärä,
       vahvistus = s.vahvistus.map(v => SupaVahvistus(v.päivä)),
+      suorituskieli = s.suorituskieli,
       koulusivistyskieli = s.koulusivistyskieli,
     )
 }
@@ -79,9 +82,11 @@ case class SupaLukionOppimääränSuoritus2015(
   koulutusmoduuli: LukionOppimäärä,
   oppimäärä: Koodistokoodiviite,
   vahvistus: Option[SupaVahvistus],
+  suorituskieli: Koodistokoodiviite,
   koulusivistyskieli: Option[List[Koodistokoodiviite]],
 ) extends SupaLukionPäätasonSuoritus
   with SupaVahvistuksellinen
+  with Suorituskielellinen
   with Koulusivistyskieli
 
 object SupaLukionOppimääränSuoritus2015 {
@@ -91,6 +96,7 @@ object SupaLukionOppimääränSuoritus2015 {
       koulutusmoduuli = s.koulutusmoduuli,
       oppimäärä = s.oppimäärä,
       vahvistus = s.vahvistus.map(v => SupaVahvistus(v.päivä)),
+      suorituskieli = s.suorituskieli,
       koulusivistyskieli = s.koulusivistyskieli,
     )
 }

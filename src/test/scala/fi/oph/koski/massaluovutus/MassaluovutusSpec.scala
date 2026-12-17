@@ -1168,16 +1168,23 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
           ))
         }
 
-        "Lukion oppimäärän suorituksille palautetaan koulusivistyskieli" in {
+        "Lukion oppimäärän suorituksille palautetaan suorituskieli ja koulusivistyskieli" in {
           val opiskeluoikeudet = getOpiskeluoikeudet(Some("lukiokoulutus"))
-          def koulusivistyskielet(oppijaOid: String): List[String] =
+          def oppimääränSuoritukset(oppijaOid: String): List[JObject] =
             opiskeluoikeudet
               .filter(oo => (oo \ "oppijaOid").extract[String] == oppijaOid)
               .flatMap(oo => (oo \ "suoritukset").extract[List[JObject]])
               .filter(s => tyyppi(s).extract[String] == "lukionoppimaara")
+          def suorituskielet(oppijaOid: String): List[String] =
+            oppimääränSuoritukset(oppijaOid)
+              .map(s => (s \ "suorituskieli" \ "koodiarvo").extract[String])
+          def koulusivistyskielet(oppijaOid: String): List[String] =
+            oppimääränSuoritukset(oppijaOid)
               .flatMap(s => (s \ "koulusivistyskieli").extractOpt[List[JObject]].getOrElse(Nil))
               .map(kieli => (kieli \ "koodiarvo").extract[String])
 
+          suorituskielet(KoskiSpecificMockOppijat.lukiolainen.oid) should equal(List("FI"))
+          suorituskielet(KoskiSpecificMockOppijat.uusiLukio.oid) should equal(List("FI"))
           koulusivistyskielet(KoskiSpecificMockOppijat.lukiolainen.oid) should equal(List("FI"))
           koulusivistyskielet(KoskiSpecificMockOppijat.uusiLukio.oid) should equal(List("FI"))
         }
