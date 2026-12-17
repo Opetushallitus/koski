@@ -200,6 +200,29 @@
   align-content: flex-start;
 }
 
+.LukionSuorituksenTiedot__kuvausRivi .KeyValueRow__value {
+  // KeyValueTable.lessin yleinen min-width: min-content sallii ruudukkosarakkeen
+  // leventyä yhtenäisen, välilyönnittömän pitkän merkkijonon mittaiseksi sen
+  // sijaan että teksti rivittyisi - koko sivu venyy sisällön leveyden mukaan.
+  // Kuvaus on vapaata tekstiä eikä sisällä esim. katkeamattomia päivämääriä,
+  // joten tässä on turvallista kumota se ja pakottaa rivitys.
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.LukionSuorituksenTiedot__puhviKoeRivi > .KeyValueRow__value {
+  // Sama erotinviiva kuin ArviointiListan rivien välissä (ks.
+  // .LukioEditor__arviointiListaEdit alla) - Puhvi-koe ei ole lista, joten
+  // sille lisätään sama rajaus suoraan, jotta Suullisen kielitaidon kokeet
+  // -osio erottuu siitä samalla tavalla kuin Lukiodiplomit erottuu kokeista.
+  // Rajattu arvosarakkeeseen (kuten ArviointiListan oma reunaviivakin), ei
+  // koko riviin, jottei viiva ulotu nimisarakkeen (”Puhvi-koe”) alle. Suora
+  // lapsiyhdistin (>), jottei viiva toistu Puhvi-koen sisäisten rivien
+  // (Arvosana/Kuvaus/Arviointipäivä) omissa arvosarakkeissa.
+  padding-bottom: 10px;
+  border-bottom: 1px solid @color-neutral-gray;
+}
+
 .LukionOmanÄidinkielenOpinnot__osasuorituksetEdit {
   list-style: none;
   padding: 0;
