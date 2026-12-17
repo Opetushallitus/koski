@@ -37,6 +37,7 @@ object SupaOpiskeluoikeusO {
       case o: InternationalSchoolOpiskeluoikeus => SupaInternationalSchoolOpiskeluoikeus(o, oppijaOid)
       case o: LukionOpiskeluoikeus => Some(SupaLukionOpiskeluoikeus(o, oppijaOid))
       case o: PerusopetukseenValmistavanOpetuksenOpiskeluoikeus => Some(SupaPerusopetukseenValmistavanOpetuksenOpiskeluoikeus(o, oppijaOid))
+      case o: EuropeanSchoolOfHelsinkiOpiskeluoikeus => Some(SupaEuropeanSchoolOfHelsinkiOpiskeluoikeus(o, oppijaOid))
       case _ => None
     }
 }
