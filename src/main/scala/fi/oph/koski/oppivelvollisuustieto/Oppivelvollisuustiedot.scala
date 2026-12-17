@@ -246,17 +246,6 @@ object Oppivelvollisuustiedot {
 
             select
               distinct master_oid,
-              first_value(opiskeluoikeus.alkamispaiva) over (partition by master_oid order by opiskeluoikeus.alkamispaiva asc nulls last) ammattitutkinnon_alkamispaiva,
-              first_value(
-                case when opiskeluoikeus.viimeisin_tila = 'valmistunut'
-                  then opiskeluoikeus.paattymispaiva
-                  else null
-                end
-              ) over (partition by master_oid order by
-                case when opiskeluoikeus.viimeisin_tila = 'valmistunut'
-                  then opiskeluoikeus.paattymispaiva
-                  else null
-                end desc nulls last) ammattitutkinnon_paattymispaiva,
               first_value(vahvistus_paiva) over (partition by master_oid order by vahvistus_paiva asc nulls last) ammattitutkinnon_vahvistus_paiva,
               true suorittaa_ammattitutkintoa
             from
@@ -264,56 +253,6 @@ object Oppivelvollisuustiedot {
               join #${s.name}.r_opiskeluoikeus opiskeluoikeus on oppivelvolliset_henkilot.oppija_oid = opiskeluoikeus.oppija_oid
               join #${s.name}.r_paatason_suoritus paatason_suoritus on opiskeluoikeus.opiskeluoikeus_oid = paatason_suoritus.opiskeluoikeus_oid
             where paatason_suoritus.suorituksen_tyyppi = 'ammatillinentutkinto'
-
-        ),
-
-        lukionoppimaara as (
-
-            select
-              distinct master_oid,
-              first_value(opiskeluoikeus.alkamispaiva) over (partition by master_oid order by opiskeluoikeus.alkamispaiva asc nulls last) lukion_oppimaaraan_alkamispaiva,
-              first_value(
-                case when opiskeluoikeus.viimeisin_tila = 'valmistunut'
-                  then opiskeluoikeus.paattymispaiva
-                  else null
-                end
-              ) over (partition by master_oid order by
-                case when opiskeluoikeus.viimeisin_tila = 'valmistunut'
-                  then opiskeluoikeus.paattymispaiva
-                  else null
-                end desc nulls last) lukion_oppimaaraan_paattymispaiva,
-              first_value(vahvistus_paiva) over (partition by master_oid order by vahvistus_paiva asc nulls last) lukion_oppimaaraan_vahvistus_paiva,
-              true suorittaa_lukionoppimaaraa
-            from
-              oppivelvolliset_henkilot
-              join #${s.name}.r_opiskeluoikeus opiskeluoikeus on oppivelvolliset_henkilot.oppija_oid = opiskeluoikeus.oppija_oid
-              join #${s.name}.r_paatason_suoritus paatason_suoritus on opiskeluoikeus.opiskeluoikeus_oid = paatason_suoritus.opiskeluoikeus_oid
-            where paatason_suoritus.suorituksen_tyyppi = 'lukionoppimaara'
-
-        ),
-
-        lukionaineopinnot as (
-
-            select
-              distinct master_oid,
-              first_value(opiskeluoikeus.alkamispaiva) over (partition by master_oid order by opiskeluoikeus.alkamispaiva asc nulls last) lukion_aineopintojen_alkamispaiva,
-              first_value(
-                case when opiskeluoikeus.viimeisin_tila = 'valmistunut'
-                  then opiskeluoikeus.paattymispaiva
-                  else null
-                end
-              ) over (partition by master_oid order by
-                case when opiskeluoikeus.viimeisin_tila = 'valmistunut'
-                  then opiskeluoikeus.paattymispaiva
-                  else null
-                end desc nulls last) lukion_aineopintojen_paattymispaiva,
-              first_value(vahvistus_paiva) over (partition by master_oid order by vahvistus_paiva asc nulls last) lukion_aineopintojen_vahvistus_paiva,
-              true suorittaa_lukionaineopintoja
-            from
-              oppivelvolliset_henkilot
-              join #${s.name}.r_opiskeluoikeus opiskeluoikeus on oppivelvolliset_henkilot.oppija_oid = opiskeluoikeus.oppija_oid
-              join #${s.name}.r_paatason_suoritus paatason_suoritus on opiskeluoikeus.opiskeluoikeus_oid = paatason_suoritus.opiskeluoikeus_oid
-            where paatason_suoritus.suorituksen_tyyppi = 'lukionaineopinnot'
 
         ),
 
@@ -331,19 +270,47 @@ object Oppivelvollisuustiedot {
 
         ),
 
+        -- Samanaikaisuus päätellään opiskeluoikeuksittain: yhdistetty aikaväli tulkitsisi peräkkäiset opiskeluoikeudet
+        -- samanaikaisiksi. Päättynyt opiskeluoikeus päättyy päättymispäiväänsä tilasta riippumatta (myös eronnut).
+        -- Ammatilliset opinnot päättyvät viimeistään ensimmäiseen tutkinnon vahvistukseen, lukio-opinnot YO-tutkinnon vahvistukseen.
+        ammattitutkinnon_opiskeluoikeudet as (
+          select
+            oppivelvolliset_henkilot.master_oid,
+            opiskeluoikeus.alkamispaiva,
+            least(opiskeluoikeus.paattymispaiva, ammattitutkinto.ammattitutkinnon_vahvistus_paiva, 'infinity') as paattymispaiva
+          from
+            oppivelvolliset_henkilot
+            join #${s.name}.r_opiskeluoikeus opiskeluoikeus on oppivelvolliset_henkilot.oppija_oid = opiskeluoikeus.oppija_oid
+            join #${s.name}.r_paatason_suoritus paatason_suoritus on opiskeluoikeus.opiskeluoikeus_oid = paatason_suoritus.opiskeluoikeus_oid
+            join ammattitutkinto on oppivelvolliset_henkilot.master_oid = ammattitutkinto.master_oid
+          where paatason_suoritus.suorituksen_tyyppi = 'ammatillinentutkinto'
+        ),
+
+        lukion_opiskeluoikeudet as (
+          select
+            oppivelvolliset_henkilot.master_oid,
+            opiskeluoikeus.alkamispaiva,
+            least(opiskeluoikeus.paattymispaiva, ylioppilastutkinto.ylioppilastutkinnon_vahvistus_paiva, 'infinity') as paattymispaiva
+          from
+            oppivelvolliset_henkilot
+            join #${s.name}.r_opiskeluoikeus opiskeluoikeus on oppivelvolliset_henkilot.oppija_oid = opiskeluoikeus.oppija_oid
+            join #${s.name}.r_paatason_suoritus paatason_suoritus on opiskeluoikeus.opiskeluoikeus_oid = paatason_suoritus.opiskeluoikeus_oid
+            left join ylioppilastutkinto on oppivelvolliset_henkilot.master_oid = ylioppilastutkinto.master_oid
+          where paatason_suoritus.suorituksen_tyyppi in ('lukionoppimaara', 'lukionaineopinnot')
+        ),
+
         amis_ja_lukio_samanaikaisuus as (
           select
-            distinct ammattitutkinto.master_oid as master_oid,
+            distinct ammattitutkinnon_opiskeluoikeudet.master_oid,
             true as amis_ja_lukio_samaan_aikaan
           from
-            ammattitutkinto
-            left join lukionoppimaara on ammattitutkinto.master_oid = lukionoppimaara.master_oid
-            left join lukionaineopinnot on ammattitutkinto.master_oid = lukionaineopinnot.master_oid
-            left join ylioppilastutkinto on ammattitutkinto.master_oid = ylioppilastutkinto.master_oid
-          where
-            (ammattitutkinnon_alkamispaiva is not null and (lukion_oppimaaraan_alkamispaiva is not null or lukion_aineopintojen_alkamispaiva is not null))
-            and ((ammattitutkinnon_alkamispaiva, least(ammattitutkinnon_paattymispaiva, ammattitutkinnon_vahvistus_paiva, 'infinity') + interval '1 day') overlaps (lukion_oppimaaraan_alkamispaiva, least(lukion_oppimaaraan_paattymispaiva, ylioppilastutkinnon_vahvistus_paiva, 'infinity') + interval '1 day')
-            or (ammattitutkinnon_alkamispaiva, least(ammattitutkinnon_paattymispaiva, ammattitutkinnon_vahvistus_paiva, 'infinity') + interval '1 day') overlaps (lukion_aineopintojen_alkamispaiva, least(lukion_aineopintojen_paattymispaiva, ylioppilastutkinnon_vahvistus_paiva, 'infinity') + interval '1 day'))
+            ammattitutkinnon_opiskeluoikeudet
+            join lukion_opiskeluoikeudet on ammattitutkinnon_opiskeluoikeudet.master_oid = lukion_opiskeluoikeudet.master_oid
+          -- Yhteinen päivä on, jos myöhempi alkamispäivä ei ole aiemman päättymispäivän jälkeen.
+          -- Ei OVERLAPS: se kääntäisi takaperoisen aikavälin (ammatillinen alkanut vasta ensimmäisen
+          -- tutkinnon vahvistuksen jälkeen) ja löytäisi päällekkäisyyden, jota ei ole.
+          where greatest(ammattitutkinnon_opiskeluoikeudet.alkamispaiva, lukion_opiskeluoikeudet.alkamispaiva)
+            <= least(ammattitutkinnon_opiskeluoikeudet.paattymispaiva, lukion_opiskeluoikeudet.paattymispaiva)
 
         ),
 
@@ -505,8 +472,6 @@ object Oppivelvollisuustiedot {
         from
           oppivelvolliset_henkilot
           left join ammattitutkinto on oppivelvolliset_henkilot.master_oid = ammattitutkinto.master_oid
-          left join lukionoppimaara on oppivelvolliset_henkilot.master_oid = lukionoppimaara.master_oid
-          left join lukionaineopinnot on oppivelvolliset_henkilot.master_oid = lukionaineopinnot.master_oid
           left join ebtutkinto on oppivelvolliset_henkilot.master_oid = ebtutkinto.master_oid
           left join diatutkinto on oppivelvolliset_henkilot.master_oid = diatutkinto.master_oid
           left join ibdiploma on oppivelvolliset_henkilot.master_oid = ibdiploma.master_oid

@@ -106,6 +106,13 @@ class OppivelvollisuustietoSpec
           reloadRaportointikanta()
           verifyTestiOidit(oppivelvollisuus = date(2021, 12, 31), maksuttomuus = date(2024, 12, 31), kotikuntaSuomessaAlkaen = date(2004, 1, 1))
         }
+        "Eronnut lukiosta ennen ammatillisen tutkinnon aloittamista -> ammatillisen mukaan" in {
+          clearAndInsert(master, perusopetuksenOppimäärä(Some(date(2021, 1, 1))))
+          clearAndInsert(slave1, lisääTila(lukionOppimäärä(vahvistus = None, alkamispäivä = date(2021, 8, 1)), date(2022, 6, 1), opiskeluoikeusEronnut))
+          clearAndInsert(slave2, ammatillinenTutkinto(vahvistus = Some(date(2022, 11, 11)), alkamispäivä = date(2022, 8, 1), keskiarvo = Some(3.0)))
+          reloadRaportointikanta()
+          verifyTestiOidit(oppivelvollisuus = date(2021, 12, 31), maksuttomuus = date(2022, 11, 11), kotikuntaSuomessaAlkaen = date(2004, 1, 1))
+        }
       }
       "Jos suorittaa ammatillista tutkintoa ja lukion aineopintoja erillään, käytetään aiempaa valmistumisaikaa päättymispäivien päättelyssä" - {
         "Ammatillisella tutkinnolla vahvistus-> vahvistus sen mukaan" in {
@@ -135,6 +142,13 @@ class OppivelvollisuustietoSpec
           clearAndInsert(slave2, ammatillinenTutkinto(vahvistus = Some(date(2022, 11, 11)), alkamispäivä = date(2022, 8, 1), keskiarvo = Some(3.0)))
           reloadRaportointikanta()
           verifyTestiOidit(oppivelvollisuus = date(2021, 12, 31), maksuttomuus = date(2024, 12, 31), kotikuntaSuomessaAlkaen = date(2004, 1, 1))
+        }
+        "Eronnut lukiosta ennen ammatillisen tutkinnon aloittamista -> ammatillisen mukaan" in {
+          clearAndInsert(master, perusopetuksenOppimäärä(Some(date(2021, 1, 1))))
+          clearAndInsert(slave1, lisääTila(lukionAineopinnot(vahvistus = None, alkamispäivä = date(2021, 8, 1)), date(2022, 6, 1), opiskeluoikeusEronnut))
+          clearAndInsert(slave2, ammatillinenTutkinto(vahvistus = Some(date(2022, 11, 11)), alkamispäivä = date(2022, 8, 1), keskiarvo = Some(3.0)))
+          reloadRaportointikanta()
+          verifyTestiOidit(oppivelvollisuus = date(2021, 12, 31), maksuttomuus = date(2022, 11, 11), kotikuntaSuomessaAlkaen = date(2004, 1, 1))
         }
       }
 
@@ -232,6 +246,23 @@ class OppivelvollisuustietoSpec
         "ja päättyneitä mutta vahvistamattomia ammattiopintoja (eronnut)" - {
           "käytetään päättimyspäivänä YO-todistuksen vahvistuspäivää" in {
             clearAndInsert(pelkkäYo2021, lisääTila(ammatillinenTutkinto(vahvistus = None, keskiarvo = None, alkamispäivä = date(2015, 8, 1)), date(2015, 8, 2), opiskeluoikeusEronnut))
+            reloadRaportointikanta()
+            queryOids(pelkkäYo2021.oid) should be(List(
+              Oppivelvollisuustieto(
+                pelkkäYo2021.oid,
+                oppivelvollisuusVoimassaAsti = date(2021, 9, 5),
+                oikeusMaksuttomaanKoulutukseenVoimassaAsti = date(2021, 9, 5),
+                kotikuntaSuomessaAlkaen = date(2005, 8, 30)
+              )
+            ))
+          }
+        }
+
+        "ja ammattiopinnoista eronnut ennen lukio-opintojen aloittamista" - {
+          "käytetään päättymispäivänä YO-todistuksen vahvistuspäivää" in {
+            clearAndInsert(pelkkäYo2021,
+              lisääTila(ammatillinenTutkinto(vahvistus = None, keskiarvo = None, alkamispäivä = date(2019, 8, 1)), date(2020, 6, 1), opiskeluoikeusEronnut),
+              lukionOppimäärä(vahvistus = Some(date(2021, 9, 5)), alkamispäivä = date(2020, 8, 1))) // yo: 2021-09-05
             reloadRaportointikanta()
             queryOids(pelkkäYo2021.oid) should be(List(
               Oppivelvollisuustieto(
