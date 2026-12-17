@@ -573,7 +573,7 @@ class MassaluovutusAiemmatOpiskeluoikeudetSpec extends AnyFreeSpec with Massaluo
         val ammatillisenTiedostot = csvTiedostotRaakana(haeTulostiedostot(csvQuery.copy(oppijaOidit = Some(List(ammatillinen.oid)))))
 
         otsikot(ainonTiedostot("esiopetus_opiskeluoik_aikajakso")) should contain allOf("koulukoti", "vaikeasti_vammainen")
-        otsikot(ainonTiedostot("esiopetus_opiskeluoik_aikajakso")) should contain noneOf("tukimuodot", "majoitusetu", "kuljetusetu", "sisaoppilaitosmainen_majoitus")
+        otsikot(ainonTiedostot("esiopetus_opiskeluoik_aikajakso")) should contain noneOf("tukimuodot", "majoitusetu", "kuljetusetu", "sisaoppilaitosmainen_majoitus", "erityisen_tuen_paatos_erityisryhmassa")
         otsikot(ammatillisenTiedostot("opiskeluoikeus_aikajakso")) should contain("vaativan_erityisen_tuen_erityinen_tehtava")
         otsikot(ammatillisenTiedostot("opiskeluoikeus_aikajakso")) should contain noneOf("majoitus", "majoitusetu", "kuljetusetu", "sisaoppilaitosmainen_majoitus", "vaativan_erityisen_tuen_yhteydessa_jarjestettava_majoitus", "vankilaopetuksessa")
         otsikot(ammatillisenTiedostot("opiskeluoikeus")) should not contain "lisatiedot_henkilostokoulutus"
@@ -607,15 +607,19 @@ class MassaluovutusAiemmatOpiskeluoikeudetSpec extends AnyFreeSpec with Massaluo
         tiedostot.keySet shouldBe Set("henkilo", "opiskeluoikeus", "paatason_suoritus")
       }
 
-      "Pois jätettävät sarakkeet ovat juuri ne, joiden tieto tulee piilotetuista kentistä" in {
+      "Pois jätettävät sarakkeet ovat juuri ne, joiden tieto tulee piilotetuista tai vanhentuneista kentistä" in {
         val kaikkiKentät = MassaluovutusResultSchema(MassaluovutusOppija.schema, _ => true, Some(MassaluovutusQueryAiemmatOpiskeluoikeudet.sallitutKoulutusmuodot)).json
         val piilotetut = propertiesMarkedWith(kaikkiKentät, "hiddenFromAiemmatOpiskeluoikeudet").toSet
+        // Vanhentuneista kentistä tulevien sarakkeiden nimet eivät vastaa kentän nimeä, ja osa sarakkeista yhdistää
+        // vanhentuneen kentän korvaajaansa, joten ne luetellaan käsin
+        propertiesMarkedWith(kaikkiKentät, "deprecated") should contain("erityisryhmässä")
+        val vanhentuneistaKentistä = Set("erityisenTuenPäätösErityisryhmässä")
         def sarakkeet(c: Class[_]) = c.getDeclaredFields.map(_.getName).toSet
         def piilotetuistaKentistä(c: Class[_]) = sarakkeet(c).filter(s => piilotetut.exists(k => s == k || s == s"lisätiedot${k.capitalize}"))
         val poisjätettävät = MassaluovutusQueryAiemmatOpiskeluoikeudetCsv.poisjätettävätSarakkeet
         piilotetuistaKentistä(classOf[ROpiskeluoikeusRow]) shouldBe poisjätettävät.opiskeluoikeus
         piilotetuistaKentistä(classOf[ROpiskeluoikeusAikajaksoRow]) shouldBe poisjätettävät.opiskeluoikeudenAikajakso
-        piilotetuistaKentistä(classOf[EsiopetusOpiskeluoikeusAikajaksoRow]) shouldBe poisjätettävät.esiopetuksenAikajakso
+        piilotetuistaKentistä(classOf[EsiopetusOpiskeluoikeusAikajaksoRow]) ++ vanhentuneistaKentistä shouldBe poisjätettävät.esiopetuksenAikajakso
         piilotetuistaKentistä(classOf[RPäätasonSuoritusRow]) shouldBe empty
         piilotetuistaKentistä(classOf[ROsasuoritusRow]) shouldBe empty
       }

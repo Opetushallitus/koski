@@ -299,12 +299,12 @@ case class MassaluovutusQueryAiemmatOpiskeluoikeudetCsv(
 object MassaluovutusQueryAiemmatOpiskeluoikeudetCsv {
   val henkilöTiedosto = "henkilo"
 
-  // Sarakkeet, joiden arvo tulee vain HiddenFromAiemmatOpiskeluoikeudet-kentistä. Karsitusta opiskeluoikeudesta
+  // Sarakkeet, joiden arvo tulee vain HiddenFromAiemmatOpiskeluoikeudet- tai Deprecated-kentistä. Karsitusta opiskeluoikeudesta
   // muodostettuna ne olisivat tyhjiä tai false, mikä näyttäisi oikealta tiedolta, joten ne jätetään kokonaan pois.
   object poisjätettävätSarakkeet {
     val opiskeluoikeus: Set[String] = Set("lisätiedotHenkilöstökoulutus")
     val opiskeluoikeudenAikajakso: Set[String] = Set("majoitus", "majoitusetu", "kuljetusetu", "sisäoppilaitosmainenMajoitus", "vaativanErityisenTuenYhteydessäJärjestettäväMajoitus", "vankilaopetuksessa")
-    val esiopetuksenAikajakso: Set[String] = Set("tukimuodot", "majoitusetu", "kuljetusetu", "sisäoppilaitosmainenMajoitus")
+    val esiopetuksenAikajakso: Set[String] = Set("tukimuodot", "majoitusetu", "kuljetusetu", "sisäoppilaitosmainenMajoitus", "erityisenTuenPäätösErityisryhmässä")
   }
 }
 
