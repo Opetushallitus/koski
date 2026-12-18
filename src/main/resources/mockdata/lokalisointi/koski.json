@@ -6168,6 +6168,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Päättövaiheen alkamispäivä",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Final phase start date"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Päättyminen pvm",
     "locale": "en",
     "modified": null,
@@ -36350,6 +36366,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Päättövaihe"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Päättövaiheen alkamispäivä",
+    "locale": "fi",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Päättövaiheen alkamispäivä"
   },
   {
     "accesscount": null,
@@ -87742,6 +87774,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Slutskede"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Päättövaiheen alkamispäivä",
+    "locale": "sv",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Slutskedets startdatum"
   },
   {
     "accesscount": null,
