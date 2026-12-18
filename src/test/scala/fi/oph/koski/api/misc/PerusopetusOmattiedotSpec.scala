@@ -1,11 +1,11 @@
 package fi.oph.koski.api.misc
 
 import fi.oph.koski.documentation.ExampleData.{opiskeluoikeusLäsnä, suomenKieli, vahvistusPaikkakunnalla, valtionosuusRahoitteinen}
-import fi.oph.koski.documentation.{ExamplesAikuistenPerusopetus, PerusopetusExampleData}
+import fi.oph.koski.documentation.{AhvenanmaanPerusopetusExampleData, ExamplesAikuistenPerusopetus, PerusopetusExampleData}
 import fi.oph.koski.documentation.PerusopetusExampleData._
 import fi.oph.koski.documentation.YleissivistavakoulutusExampleData.jyväskylänNormaalikoulu
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
-import fi.oph.koski.schema.{AikuistenPerusopetuksenOpiskeluoikeudenTila, AikuistenPerusopetuksenOpiskeluoikeusjakso, NuortenPerusopetuksenOppiaineenOppimääränSuoritus, NuortenPerusopetuksenOppiaineenSuoritus, OppiaineenTaiToiminta_AlueenSuoritus, PerusopetuksenPäätasonSuoritus}
+import fi.oph.koski.schema.{AhvenanmaanPerusopetuksenOpiskeluoikeudenTila, AhvenanmaanPerusopetuksenOpiskeluoikeus, AhvenanmaanPerusopetuksenOpiskeluoikeusjakso, AhvenanmaanPerusopetuksenPäätasonSuoritus, AhvenanmaanPerusopetuksenVastuuJaYhteistyöArviointi, AikuistenPerusopetuksenOpiskeluoikeudenTila, AikuistenPerusopetuksenOpiskeluoikeusjakso, LaajuusVuosiviikkotunneissa, NuortenPerusopetuksenOppiaineenOppimääränSuoritus, NuortenPerusopetuksenOppiaineenSuoritus, OppiaineenTaiToiminta_AlueenSuoritus, PerusopetuksenPäätasonSuoritus}
 import fi.oph.koski.{DirtiesFixtures, KoskiHttpSpec}
 import org.json4s.jackson.JsonMethods
 import org.json4s.{DefaultFormats, JObject}
@@ -339,6 +339,173 @@ class PerusopetusOmattiedotSpec extends AnyFreeSpec with KoskiHttpSpec with Opis
         }
       }
     }
+  }
+
+  "Ahvenanmaan perusopetus" - {
+    import AhvenanmaanPerusopetusExampleData.{ahvenanmaanVahvistus, aikuistenPäättötodistuksenSuoritus, päättötodistuksenSuoritus, ysiluokanSuoritus}
+
+    val hetu = "251014-5651"
+    val oppiaineidenLukumäärä = päättötodistuksenSuoritus.osasuoritukset.get.length
+    val kahdeksannenLuokanSuoritus = AhvenanmaanPerusopetusExampleData.kahdeksannenLuokanSuoritus.copy(
+      vastuuJaYhteistyöArvio = Some(AhvenanmaanPerusopetuksenVastuuJaYhteistyöArviointi())
+    )
+    val vahvistettuTänään = ahvenanmaanVahvistus(LocalDate.now())
+    val vahvistettuEilen = ahvenanmaanVahvistus(LocalDate.now().minusDays(1))
+
+    def läsnäolevaOpiskeluoikeus(
+      opiskeluoikeus: AhvenanmaanPerusopetuksenOpiskeluoikeus,
+      suoritukset: List[AhvenanmaanPerusopetuksenPäätasonSuoritus]
+    ) = opiskeluoikeus.copy(
+      tila = AhvenanmaanPerusopetuksenOpiskeluoikeudenTila(List(
+        AhvenanmaanPerusopetuksenOpiskeluoikeusjakso(opiskeluoikeus.alkamispäivä.get, opiskeluoikeusLäsnä)
+      )),
+      suoritukset = suoritukset
+    )
+
+    def nuorten(suoritukset: AhvenanmaanPerusopetuksenPäätasonSuoritus*) =
+      läsnäolevaOpiskeluoikeus(AhvenanmaanPerusopetusExampleData.opiskeluoikeus, suoritukset.toList)
+
+    def aikuisten(suoritukset: AhvenanmaanPerusopetuksenPäätasonSuoritus*) =
+      läsnäolevaOpiskeluoikeus(AhvenanmaanPerusopetusExampleData.aikuistenOpiskeluoikeus, suoritukset.toList)
+
+    def omatTiedot[A](opiskeluoikeus: AhvenanmaanPerusopetuksenOpiskeluoikeus)(verifyResponse: => A): A = {
+      setupOppijaWithOpiskeluoikeus(opiskeluoikeus, henkilö = defaultHenkilö.copy(hetu = hetu)) {
+        verifyResponseStatusOk()
+      }
+      get("api/omattiedot/editor", headers = kansalainenLoginHeaders(hetu)) {
+        verifyResponse
+      }
+    }
+
+    def oppimääränSuoritusNäkyy = päätasonSuoritukset.exists(s =>
+      (s \ "value" \ "classes").extract[List[String]].contains("ahvenanmaanperusopetuksenoppimaaransuoritus")
+    )
+
+    "Vuosiluokan suoritus" - {
+      "kun suoritus on kesken, piilotetaan arvosanat ja vastuu ja yhteistyö -arvio" in {
+        omatTiedot(nuorten(kahdeksannenLuokanSuoritus.copy(vahvistus = None))) {
+          osasuoritukset.length should equal(oppiaineidenLukumäärä)
+          arvioinnit.length should equal(0)
+          vastuuJaYhteistyöArvio.length should equal(0)
+        }
+      }
+      "kun suoritus on vahvistettu tänään, piilotetaan arvosanat ja vastuu ja yhteistyö -arvio" in {
+        omatTiedot(nuorten(kahdeksannenLuokanSuoritus.copy(vahvistus = vahvistettuTänään))) {
+          arvioinnit.length should equal(0)
+          vastuuJaYhteistyöArvio.length should equal(0)
+        }
+      }
+      "kun suoritus on vahvistettu eilen, palautetaan arvosanat ja vastuu ja yhteistyö -arvio" in {
+        omatTiedot(nuorten(kahdeksannenLuokanSuoritus.copy(vahvistus = vahvistettuEilen))) {
+          arvioinnit.length should equal(oppiaineidenLukumäärä)
+          vastuuJaYhteistyöArvio.length should equal(1)
+        }
+      }
+    }
+
+    "Oppimäärän suoritus" - {
+      "kun suoritus on kesken" - {
+        "ja suoritus ei ole opiskeluoikeuden ainoa päätason suoritus, piilotetaan oppimäärän suoritus" in {
+          omatTiedot(nuorten(kahdeksannenLuokanSuoritus, päättötodistuksenSuoritus.copy(vahvistus = None))) {
+            päätasonSuoritukset.length should equal(1)
+            oppimääränSuoritusNäkyy should be(false)
+            arvioinnit.length should equal(oppiaineidenLukumäärä)
+          }
+        }
+        "ja suoritus on opiskeluoikeuden ainoa päätason suoritus, piilotetaan osasuoritukset" in {
+          omatTiedot(nuorten(päättötodistuksenSuoritus.copy(vahvistus = None))) {
+            päätasonSuoritukset.length should equal(1)
+            oppimääränSuoritusNäkyy should be(true)
+            osasuoritukset.length should equal(0)
+          }
+        }
+      }
+      "kun suoritus on vahvistettu tänään, piilotetaan arvosanat" in {
+        omatTiedot(nuorten(ysiluokanSuoritus.copy(vahvistus = vahvistettuTänään), päättötodistuksenSuoritus.copy(vahvistus = vahvistettuTänään))) {
+          osasuoritukset.length should equal(oppiaineidenLukumäärä)
+          arvioinnit.length should equal(0)
+        }
+      }
+      "kun suoritus on vahvistettu eilen, palautetaan arvosanat" in {
+        omatTiedot(nuorten(ysiluokanSuoritus.copy(vahvistus = vahvistettuEilen), päättötodistuksenSuoritus.copy(vahvistus = vahvistettuEilen))) {
+          arvioinnit.length should equal(oppiaineidenLukumäärä)
+        }
+      }
+    }
+
+    "Oppimäärän suoritus (muut kuin oppivelvolliset)" - {
+      "kun suoritus on kesken, palautetaan osasuoritukset ilman arvosanoja" in {
+        omatTiedot(aikuisten(aikuistenPäättötodistuksenSuoritus.copy(vahvistus = None))) {
+          päätasonSuoritukset.length should equal(1)
+          osasuoritukset.length should equal(oppiaineidenLukumäärä)
+          arvioinnit.length should equal(0)
+        }
+      }
+      "kun suoritus on vahvistettu tänään, piilotetaan arvosanat" in {
+        omatTiedot(aikuisten(aikuistenPäättötodistuksenSuoritus.copy(vahvistus = vahvistettuTänään))) {
+          arvioinnit.length should equal(0)
+        }
+      }
+      "kun suoritus on vahvistettu eilen, palautetaan arvosanat" in {
+        omatTiedot(aikuisten(aikuistenPäättötodistuksenSuoritus.copy(vahvistus = vahvistettuEilen))) {
+          arvioinnit.length should equal(oppiaineidenLukumäärä)
+        }
+      }
+    }
+  }
+
+  "Ahvenanmaan perusopetuksen pakollisten oppiaineiden laajuuksien piilottaminen" - {
+    import AhvenanmaanPerusopetusExampleData.{ahvenanmaanVahvistus, aikuistenOpiskeluoikeus, aikuistenPäättötodistuksenSuoritus, kahdeksannenLuokanSuoritus, oppiaine, oppiaineenSuoritus, opiskeluoikeus, vierasKieli}
+
+    val hetu = "251014-5651"
+    val laajuudellisetOppiaineet = Some(List(
+      oppiaineenSuoritus(oppiaine("SV", "Svenska").copy(laajuus = Some(LaajuusVuosiviikkotunneissa(3))), 9),
+      oppiaineenSuoritus(vierasKieli("B1", "FI").copy(pakollinen = false, laajuus = Some(LaajuusVuosiviikkotunneissa(2))), 7)
+    ))
+
+    def verify[A](oo: AhvenanmaanPerusopetuksenOpiskeluoikeus, suoritus: AhvenanmaanPerusopetuksenPäätasonSuoritus)(verifyResponse: => A): A = {
+      val läsnä = oo.copy(
+        tila = AhvenanmaanPerusopetuksenOpiskeluoikeudenTila(List(
+          AhvenanmaanPerusopetuksenOpiskeluoikeusjakso(oo.alkamispäivä.get, opiskeluoikeusLäsnä)
+        )),
+        suoritukset = List(suoritus)
+      )
+      setupOppijaWithOpiskeluoikeus(läsnä, henkilö = defaultHenkilö.copy(hetu = hetu)) {
+        verifyResponseStatusOk()
+      }
+      get("api/omattiedot/editor", headers = kansalainenLoginHeaders(hetu)) {
+        verifyResponse
+      }
+    }
+
+    "vuosiluokan suoritus" - {
+      "ilman vahvistusta laajuudet piilotetaan pakollisilta oppiaineilta" in {
+        verify(opiskeluoikeus, kahdeksannenLuokanSuoritus.copy(vahvistus = None, osasuoritukset = laajuudellisetOppiaineet)) {
+          laajuudet.length should equal(1)
+        }
+      }
+      "vahvistetulta suoritukselta näytetään kaikki laajuudet" in {
+        verify(opiskeluoikeus, kahdeksannenLuokanSuoritus.copy(vahvistus = ahvenanmaanVahvistus(LocalDate.now().minusDays(1)), osasuoritukset = laajuudellisetOppiaineet)) {
+          laajuudet.length should equal(2)
+        }
+      }
+    }
+    "oppimäärän suoritus (muut kuin oppivelvolliset)" - {
+      "ilman vahvistusta laajuudet piilotetaan pakollisilta oppiaineilta" in {
+        verify(aikuistenOpiskeluoikeus, aikuistenPäättötodistuksenSuoritus.copy(vahvistus = None, osasuoritukset = laajuudellisetOppiaineet)) {
+          laajuudet.length should equal(1)
+        }
+      }
+      "vahvistetulta suoritukselta näytetään kaikki laajuudet" in {
+        verify(aikuistenOpiskeluoikeus, aikuistenPäättötodistuksenSuoritus.copy(vahvistus = ahvenanmaanVahvistus(LocalDate.now().minusDays(1)), osasuoritukset = laajuudellisetOppiaineet)) {
+          laajuudet.length should equal(2)
+        }
+      }
+    }
+  }
+
+  def vastuuJaYhteistyöArvio = JsonMethods.parse(body).filter { json =>
+    (json \ "key").extractOpt[String].contains("vastuuJaYhteistyöArvio") && (json \ "model" \ "value").toOption.isDefined
   }
 
   def käyttäytymisenArviointi = JsonMethods.parse(body).filter { json =>

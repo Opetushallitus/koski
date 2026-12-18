@@ -5,6 +5,7 @@ import java.time.{LocalDate, LocalDateTime}
 import fi.oph.koski.koskiuser.Rooli
 import fi.oph.koski.schema.annotation._
 import fi.oph.scalaschema.annotation._
+import mojave.{Traversal, traversal}
 
 // Ahvenanmaan perusopetuksen skeema (TOR-2587), haarautettu NuortenPerusopetus.scala:sta
 // tietomalliluonnoksen mukaan: https://wiki.eduuni.fi/spaces/ophPPK/pages/721432495
@@ -50,6 +51,29 @@ case class AhvenanmaanPerusopetuksenOpiskeluoikeus(
     this.copy(koulutustoimija = Some(koulutustoimija))
   override def arvioituPäättymispäivä = None
   override def sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus] = None
+}
+
+object AhvenanmaanPerusopetuksenOpiskeluoikeus {
+  val päätasonSuorituksetTraversal: Traversal[Oppija, Suoritus] = traversal[Oppija]
+    .field[Seq[Opiskeluoikeus]]("opiskeluoikeudet").items
+    .ifInstanceOf[AhvenanmaanPerusopetuksenOpiskeluoikeus]
+    .field[List[Suoritus]]("suoritukset").items
+
+  val osasuoritustenArvioinnitTraversal: Traversal[Suoritus, Option[List[Arviointi]]] = traversal[Suoritus]
+    .ifInstanceOf[AhvenanmaanPerusopetuksenPäätasonSuoritus]
+    .field[Option[List[Suoritus]]]("osasuoritukset").items.items
+    .field[Option[List[Arviointi]]]("arviointi")
+
+  val vastuuJaYhteistyöArvioTraversal: Traversal[Suoritus, Option[AhvenanmaanPerusopetuksenVastuuJaYhteistyöArviointi]] = traversal[Suoritus]
+    .ifInstanceOf[AhvenanmaanPerusopetuksenVuosiluokanSuoritus]
+    .field[Option[AhvenanmaanPerusopetuksenVastuuJaYhteistyöArviointi]]("vastuuJaYhteistyöArvio")
+
+  val pakollistenOppiaineidenLaajuudetTraversal: Traversal[Suoritus, Option[LaajuusVuosiviikkotunneissa]] = traversal[Suoritus]
+    .field[Option[List[Suoritus]]]("osasuoritukset").items.items
+    .ifInstanceOf[AhvenanmaanPerusopetuksenOppiaineenSuoritus]
+    .field[AhvenanmaanPerusopetuksenOppiaine]("koulutusmoduuli")
+    .filter(_.pakollinen)
+    .field[Option[LaajuusVuosiviikkotunneissa]]("laajuus")
 }
 
 // Manner-Suomen lisätiedoista on jäljellä vain kotiopetusjaksot. Alkuvaihe on vain muille kuin
