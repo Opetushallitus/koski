@@ -32,6 +32,7 @@ import {
   BooleanView
 } from '../components-v2/opiskeluoikeus/BooleanField'
 import { FormField } from '../components-v2/forms/FormField'
+import { SisältyyOpiskeluoikeuteenField } from '../components-v2/opiskeluoikeus/SisaltyyOpiskeluoikeuteen'
 import { lukionOppiaineenArviointiVaaditaanVahvistetultaSuoritukselta } from './validointi'
 import { RemovePaatasonSuoritus } from '../components-v2/opiskeluoikeus/RemovePaatasonSuoritus'
 import { deleteAt } from '../util/fp/arrays'
@@ -252,10 +253,18 @@ const useSyncPaikallisetOppiaineetJaKurssit = (
 
 const LukionOpiskeluoikeudenLisäkentät: React.FC<{
   form: FormModel<LukionOpiskeluoikeus>
-}> = ({ form }) =>
-  !form.editMode && !form.state.oppimääräSuoritettu ? null : (
-    <KeyValueTable>
-      <KeyValueRow localizableLabel="Oppimäärä suoritettu">
+}> = ({ form }) => {
+  const sisältyyOpiskeluoikeuteenPath = form.root.prop(
+    'sisältyyOpiskeluoikeuteen'
+  )
+  return !form.editMode &&
+    !form.state.oppimääräSuoritettu &&
+    !form.state.sisältyyOpiskeluoikeuteen ? null : (
+    <KeyValueTable editMode={form.editMode}>
+      <KeyValueRow
+        localizableLabel="Oppimäärä suoritettu"
+        hideIfEmpty={form.state.oppimääräSuoritettu}
+      >
         <FormField
           form={form}
           path={form.root.prop('oppimääräSuoritettu').valueOr(false)}
@@ -265,7 +274,18 @@ const LukionOpiskeluoikeudenLisäkentät: React.FC<{
           testId="oppimääräSuoritettu"
         />
       </KeyValueRow>
+      <KeyValueRow
+        localizableLabel="Sisältyy opiskeluoikeuteen"
+        hideIfEmpty={form.state.sisältyyOpiskeluoikeuteen}
+      >
+        <SisältyyOpiskeluoikeuteenField
+          form={form}
+          path={sisältyyOpiskeluoikeuteenPath}
+          testId="sisältyyOpiskeluoikeuteen"
+        />
+      </KeyValueRow>
     </KeyValueTable>
   )
+}
 
 export default LukioEditor

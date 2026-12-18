@@ -86,8 +86,12 @@ export const LukionLisätiedot: React.FC<{
   }
 
   return (
-    <KeyValueTable>
-      <KeyValueRow localizableLabel="Pidennetty päättymispäivä" largeLabel>
+    <KeyValueTable editMode={form.editMode}>
+      <KeyValueRow
+        localizableLabel="Pidennetty päättymispäivä"
+        largeLabel
+        hideIfEmpty={form.state.lisätiedot?.pidennettyPäättymispäivä}
+      >
         <FormField
           form={form}
           path={path.prop('pidennettyPäättymispäivä')}

@@ -815,7 +815,10 @@ const PuhviKoeRow: React.FC<{
   if (!puhviKoe) return null
 
   return (
-    <KeyValueRow labelContent={<PuhviKoeLabel />}>
+    <KeyValueRow
+      labelContent={<PuhviKoeLabel />}
+      className="LukionSuorituksenTiedot__puhviKoeRivi"
+    >
       <Removable
         isRemovable={form.editMode}
         onClick={() => form.updateAt(path.prop('puhviKoe'), () => undefined)}

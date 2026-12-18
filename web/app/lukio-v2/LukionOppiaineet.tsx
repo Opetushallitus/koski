@@ -1229,18 +1229,32 @@ const LISATTAVAT_VALTAKUNNALLISET_KOODIARVOT = [
   'TE',
   'YH',
   'KT',
-  'MA'
+  'MA',
+  'AI'
 ]
 
 const uusiValtakunnallinenLukionOppiaine = (
   tunniste: Koodistokoodiviite<'koskioppiaineetyleissivistava'>
-) =>
-  tunniste.koodiarvo === 'KT'
-    ? LukionUskonto2019({ tunniste: tunniste as any, pakollinen: true })
-    : LukionMuuValtakunnallinenOppiaine2019({
+) => {
+  switch (tunniste.koodiarvo) {
+    case 'KT':
+      return LukionUskonto2019({ tunniste: tunniste as any, pakollinen: true })
+    case 'AI':
+      return LukionÄidinkieliJaKirjallisuus2019({
+        tunniste: tunniste as any,
+        pakollinen: true,
+        kieli: Koodistokoodiviite({
+          koodiarvo: '',
+          koodistoUri: 'oppiaineaidinkielijakirjallisuus'
+        })
+      })
+    default:
+      return LukionMuuValtakunnallinenOppiaine2019({
         tunniste: tunniste as any,
         pakollinen: true
       })
+  }
+}
 
 const UUSI_PAIKALLINEN_OPPIAINE_KEY = 'uusi-paikallinen-oppiaine'
 

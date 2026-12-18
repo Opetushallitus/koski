@@ -95,7 +95,7 @@ export const OpiskeluoikeudenTilaView = <T extends OpiskeluoikeudenTila>(
                       jakso.opintojenRahoitus && (
                         <>
                           {' ('}
-                          <TestIdText id="rahoitus">
+                          <TestIdText id="rahoitus" className="rahoitus">
                             {t(jakso.opintojenRahoitus.nimi)}
                           </TestIdText>
                           {')'}
@@ -168,7 +168,7 @@ export const OpiskeluoikeudenTilaEdit = <T extends OpiskeluoikeudenTila>(
                         jakso.opintojenRahoitus && (
                           <>
                             {' '}
-                            <TestIdText id="rahoitus">
+                            <TestIdText id="rahoitus" className="rahoitus">
                               {'('}
                               {t(jakso.opintojenRahoitus?.nimi)}
                               {')'}
