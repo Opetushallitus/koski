@@ -6,15 +6,16 @@ import fi.oph.koski.db.PostgresDriverWithJsonSupport.plainAPI._
 import fi.oph.koski.db._
 import fi.oph.koski.henkilo.{Hetu, KoskiSpecificMockOppijat, LaajatOppijaHenkilöTiedot}
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
-import fi.oph.koski.json.{SensitiveAndRedundantDataFilter, SensitiveDataAllowed}
+import fi.oph.koski.json.{JsonManipulation, SensitiveAndRedundantDataFilter, SensitiveDataAllowed}
 import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession, Rooli, Session}
 import fi.oph.koski.log.AuditLogMessage.AuditLogMessageField
 import fi.oph.koski.log.{KoskiAuditLogMessageField, KoskiOperation, Logging, OpiskeluoikeusOiditAuditLog}
 import fi.oph.koski.massaluovutus.MassaluovutusUtils.{QueryResourceManager, auditlokinKentät}
-import fi.oph.koski.massaluovutus.organisaationopiskeluoikeudet.MassaluovutusOppija
-import fi.oph.koski.massaluovutus.{KoulutuksenjärjestäjienMassaluovutusQueryParameters, MassaluovutusException, MassaluovutusResultSchema, MassaluovutusUtils, QueryFormat, QueryResultWriter}
+import fi.oph.koski.massaluovutus.organisaationopiskeluoikeudet.{CsvOsauoritus, CsvPäätasonSuoritus, CsvResultFile, MassaluovutusOppija}
+import fi.oph.koski.massaluovutus.{CsvRecordWithoutFields, KoulutuksenjärjestäjienMassaluovutusQueryParameters, MassaluovutusException, MassaluovutusResultSchema, MassaluovutusUtils, QueryFormat, QueryResultWriter}
 import fi.oph.koski.opiskeluoikeus.OpiskeluoikeusQueryContext
 import fi.oph.koski.organisaatio.{MockOrganisaatiot, OrganisaationAlaisetOrganisaatiot}
+import fi.oph.koski.raportointikanta.OpiskeluoikeusLoaderRowBuilder
 import fi.oph.koski.schema._
 import fi.oph.koski.schema.annotation.{Deprecated, EnumValues, HiddenFromAiemmatOpiskeluoikeudet}
 import fi.oph.koski.util.Retry.retryWithInterval
@@ -24,6 +25,7 @@ import org.json4s.JValue
 
 import java.time.LocalDate
 import scala.concurrent.duration.DurationInt
+import scala.util.Using
 
 @Title("Tiedonvaihtotyökalu oppijan siirtymä- ja nivelvaiheisiin")
 @Description("Oppilaitos saa siirtymä- ja nivelvaiheessa olevien uusien opiskelijoidensa aiemmat opinnot muilta koulutuksen järjestäjiltä.")
@@ -31,52 +33,41 @@ import scala.concurrent.duration.DurationInt
 @Description("Oppijat annetaan henkilötunnuksina tai oppijanumeroina. Jokaisen annetun oppijan on oltava oppilaitoksen nykyinen opiskelija ja alle 18-vuotias tai kyselyn tekovuonna 18 vuotta täyttävä, muuten koko kysely hylätään ja vastaus kertoo, mitkä oppijat eivät täytä ehtoja. Nykyinen opiskelija on oppija, jolla on kyselyn oppilaitoksessa päättymätön, myös vasta tulevaisuudessa alkava, jonkin näistä koulutusmuodoista opiskeluoikeus. Kysely tehdään aina yhdelle oppilaitokselle.")
 @Description("Esiopetustasoiset tiedot eli esiopetuksen opiskeluoikeudet sekä International Schoolin explorer-vuosiluokka ja Helsingin eurooppalaisen koulun nursery-vuosiluokat palautetaan vain, jos oppija on kyselyn oppilaitoksessa esi- tai perusopetustasoinen (myös perusopetukseen valmistavan opetuksen) opiskelija. International Schoolissa ja eurooppalaisessa koulussa taso päätellään nykyisen opiskeluoikeuden uusimmasta vuosiluokasta: PYP ja MYP 6–9 sekä nursery, primary ja S1–S4 ovat perusopetustasoa, MYP 10, Diploma ja S5–S7 toista astetta. Oppilaitoksen omaa nykyistä opiskeluoikeutta ei karsita.")
 @Description("Kysely on käytettävissä palvelukäyttäjälle, jolla on kyselyn oppilaitoksessa lukuoikeus ja AIEMMAT_OPISKELUOIKEUDET-käyttöoikeus, sekä Opetushallituksen pääkäyttäjälle. Palautettavat koulutusmuodot eivät riipu käyttäjän omista koulutusmuotokohtaisista käyttöoikeuksista, vaan ainoastaan tästä roolista. Arkaluontoiset tiedot palautetaan aina. Skeemassa HiddenFromAiemmatOpiskeluoikeudet-merkinnällä varustetut kentät (esim. vankilaopetuksessa ja käyttäytymisenArvio), vanhentuneiksi (Deprecated) merkityt kentät sekä RedundantData-merkityt kentät, joita KOSKI ei tallenna, jätetään pois.")
-@Description("Tulostiedostot vastaavat organisaationOpiskeluoikeudet-kyselyn json-muotoa: yksi tiedosto oppijaa kohden. Vastauksen skeema, josta on karsittu muut koulutusmuodot sekä pois jätettävät kentät, on saatavana <a href=\"/koski/json-schema-viewer/?schema=aiemmat-opiskeluoikeudet-result.json\">täältä.</a>")
-case class MassaluovutusQueryAiemmatOpiskeluoikeudet(
-  @EnumValues(Set("aiemmatOpiskeluoikeudet"))
-  `type`: String = "aiemmatOpiskeluoikeudet",
-  @EnumValues(Set(QueryFormat.json))
-  format: String = QueryFormat.json,
-  @Description("Oppilaitoksen oid, jonka nykyisten opiskelijoiden opiskeluoikeudet haetaan. Koulutustoimijan tai kunnan oidia ei hyväksytä.")
-  organisaatioOid: Organisaatio.Oid,
-  @Description("Haettavat oppijat henkilötunnuksina. Kentässä hetut tai oppijaOidit on annettava vähintään yksi oppija.")
-  hetut: Option[List[String]] = None,
-  @Description("Haettavat oppijat oppijanumeroina.")
-  oppijaOidit: Option[List[String]] = None,
-  @Description("Palautettavat koulutusmuodot. Oletuksena kaikki sallitut: esiopetus, perusopetus, perusopetukseenvalmistavaopetus, ammatillinenkoulutus, lukiokoulutus, tuva, ibtutkinto, ebtutkinto, diatutkinto, internationalschool, europeanschoolofhelsinki.")
-  koulutusmuoto: Option[List[String]] = None,
-) extends KoulutuksenjärjestäjienMassaluovutusQueryParameters with DatabaseConverters with Logging {
+trait MassaluovutusQueryAiemmatOpiskeluoikeudet extends KoulutuksenjärjestäjienMassaluovutusQueryParameters with DatabaseConverters with Logging {
   import MassaluovutusQueryAiemmatOpiskeluoikeudet._
+
+  @EnumValues(Set("aiemmatOpiskeluoikeudet"))
+  def `type`: String
+  def organisaatioOid: Organisaatio.Oid
+  def hetut: Option[List[String]]
+  def oppijaOidit: Option[List[String]]
+  def koulutusmuoto: Option[List[String]]
+
+  protected def withKoulutusmuoto(koulutusmuoto: Option[List[String]]): MassaluovutusQueryAiemmatOpiskeluoikeudet
+
+  protected def writeResults(application: KoskiApplication, writer: QueryResultWriter, oppijamäärä: Int, oppijat: Iterator[PalautettavaOppija])(implicit user: KoskiSpecificSession, manager: Using.Manager): Unit
 
   override def run(application: KoskiApplication, writer: QueryResultWriter)(implicit user: Session with SensitiveDataAllowed): Either[String, Unit] =
     withKoskiSpecificSession { implicit u =>
-      QueryResourceManager(logger) { _ =>
+      QueryResourceManager(logger) { implicit manager =>
         val db = application.replicaDatabase.db
         // Virheviestiin vain virheavaimet: tunnisteet kerrottiin jo kyselyn luonnin 400-vastauksessa, eikä niitä haluta lokiin
         val opiskelijat = haeNykyisetOpiskelijat(application, LocalDate.now(), onrYritykset = 5)
           .fold(status => throw new MassaluovutusException(s"Kyselyn oppijat eivät enää täytä ehtoja: ${status.errors.map(_.key).distinct.mkString(", ")}"), identity)
 
-        writer.predictFileCount(opiskelijat.size)
-        opiskelijat.foreach { opiskelija =>
+        writeResults(application, writer, opiskelijat.size, opiskelijat.iterator.map { opiskelija =>
           val henkilö = opiskelija.henkilö
           // Esiopetustasoisten tietojen oikeus päätellään kaikista omista opiskeluoikeuksista, ei vain pyydetyistä koulutusmuodoista
-          val kaikki = haeOpiskeluoikeudet(db, henkilö).map(MassaluovutusUtils.toKoskeenTallennettavaOpiskeluoikeus(application, logger))
+          val kaikki = haeOpiskeluoikeudet(db, henkilö).map(row => (row, MassaluovutusUtils.toKoskeenTallennettavaOpiskeluoikeus(application, logger)(row)))
           val oma = (oo: KoskeenTallennettavaOpiskeluoikeus) => oo.oid.exists(opiskelija.omatOpiskeluoikeusOidit)
-          val esiopetustasoisetSallittu = kaikki.exists(oo => oma(oo) && oikeuttaaEsiopetustasoisiinTietoihin(oo))
+          val esiopetustasoisetSallittu = kaikki.exists { case (_, oo) => oma(oo) && oikeuttaaEsiopetustasoisiinTietoihin(oo) }
           val opiskeluoikeudet = kaikki
-            .filter(oo => pyydetytKoulutusmuodot.contains(oo.tyyppi.koodiarvo))
-            .flatMap(oo => if (esiopetustasoisetSallittu || oma(oo)) Some(oo) else ilmanEsiopetustasoisiaTietoja(oo))
-          if (opiskeluoikeudet.isEmpty) {
-            writer.skipFile()
-          } else {
-            writer.putJson(henkilö.oid, serialize(MassaluovutusOppija(
-              henkilö = application.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(henkilö),
-              linkitetytOidit = henkilö.linkitetytOidit,
-              opiskeluoikeudet = opiskeluoikeudet,
-            )))
-            auditLog(henkilö.oid, opiskeluoikeudet.flatMap(_.oid), writer)
-          }
-        }
+            .filter { case (_, oo) => pyydetytKoulutusmuodot.contains(oo.tyyppi.koodiarvo) }
+            .flatMap { case (row, oo) =>
+              (if (esiopetustasoisetSallittu || oma(oo)) Some(oo) else ilmanEsiopetustasoisiaTietoja(oo)).map(PalautettavaOpiskeluoikeus(row, _))
+            }
+          PalautettavaOppija(henkilö, opiskeluoikeudet)
+        })
       }
     }
 
@@ -100,7 +91,7 @@ case class MassaluovutusQueryAiemmatOpiskeluoikeudet(
     } else if (tuntemattomat.nonEmpty) {
       Left(KoskiErrorCategory.badRequest(s"Tuntematon koulutusmuoto: ${tuntemattomat.mkString(", ")}. Sallitut arvot: ${sallitutKoulutusmuodot.mkString(", ")}"))
     } else {
-      Right(copy(koulutusmuoto = koulutusmuoto.orElse(Some(sallitutKoulutusmuodot))))
+      Right(withKoulutusmuoto(koulutusmuoto.orElse(Some(sallitutKoulutusmuodot))))
     }
   }
 
@@ -112,9 +103,6 @@ case class MassaluovutusQueryAiemmatOpiskeluoikeudet(
       else Left(KoskiErrorCategory.badRequest.massaluovutus.eiOppilaitos())
     case _ => Left(KoskiErrorCategory.forbidden())
   }
-
-  private def serialize(oppija: MassaluovutusOppija): JValue =
-    Serializer.serialize(oppija, sensitiveDataFilter.serializationContext.copy(propertyProcessor = (_, property) => if (includeProperty(property)) List(property) else Nil))
 
   private def annetutHetut: List[String] = hetut.toList.flatten
   private def annetutOidit: List[String] = oppijaOidit.toList.flatten
@@ -191,12 +179,12 @@ case class MassaluovutusQueryAiemmatOpiskeluoikeudet(
         ORDER BY alkamispaiva
       """.as[KoskiOpiskeluoikeusRow])
 
-  private def auditLog(oppijaOid: String, opiskeluoikeusOidit: Seq[String], writer: QueryResultWriter)(implicit user: KoskiSpecificSession): Unit =
+  protected def auditLog(oppijaOid: String, opiskeluoikeusOidit: Seq[String], queryId: String, tiedosto: Option[String])(implicit user: KoskiSpecificSession): Unit =
     OpiskeluoikeusOiditAuditLog.log(
       KoskiOperation.AIEMMAT_OPISKELUOIKEUDET_KATSOMINEN,
       oppijaOid,
       opiskeluoikeusOidit,
-      auditlokinKentät(writer.queryId.toString, Some(writer.jsonFileName(oppijaOid))) ++ Map[AuditLogMessageField, String](
+      auditlokinKentät(queryId, tiedosto) ++ Map[AuditLogMessageField, String](
         KoskiAuditLogMessageField.juuriOrganisaatio -> organisaatioOid,
         KoskiAuditLogMessageField.hakuEhto -> OpiskeluoikeusQueryContext.queryForAuditLog(Map(
           "organisaatio" -> List(organisaatioOid),
@@ -204,6 +192,158 @@ case class MassaluovutusQueryAiemmatOpiskeluoikeudet(
         )),
       ),
     )
+}
+
+@Title("(JSON)")
+@Description("Tulostiedostot vastaavat organisaationOpiskeluoikeudet-kyselyn json-muotoa: yksi tiedosto oppijaa kohden. Vastauksen skeema, josta on karsittu muut koulutusmuodot sekä pois jätettävät kentät, on saatavana <a href=\"/koski/json-schema-viewer/?schema=aiemmat-opiskeluoikeudet-result.json\">täältä.</a>")
+case class MassaluovutusQueryAiemmatOpiskeluoikeudetJson(
+  `type`: String = "aiemmatOpiskeluoikeudet",
+  @EnumValues(Set(QueryFormat.json))
+  format: String = QueryFormat.json,
+  @Description("Oppilaitoksen oid, jonka nykyisten opiskelijoiden opiskeluoikeudet haetaan. Koulutustoimijan tai kunnan oidia ei hyväksytä.")
+  organisaatioOid: Organisaatio.Oid,
+  @Description("Haettavat oppijat henkilötunnuksina. Kentässä hetut tai oppijaOidit on annettava vähintään yksi oppija.")
+  hetut: Option[List[String]] = None,
+  @Description("Haettavat oppijat oppijanumeroina.")
+  oppijaOidit: Option[List[String]] = None,
+  @Description("Palautettavat koulutusmuodot. Oletuksena kaikki sallitut: esiopetus, perusopetus, perusopetukseenvalmistavaopetus, ammatillinenkoulutus, lukiokoulutus, tuva, ibtutkinto, ebtutkinto, diatutkinto, internationalschool, europeanschoolofhelsinki.")
+  koulutusmuoto: Option[List[String]] = None,
+) extends MassaluovutusQueryAiemmatOpiskeluoikeudet {
+  import MassaluovutusQueryAiemmatOpiskeluoikeudet._
+
+  protected def withKoulutusmuoto(koulutusmuoto: Option[List[String]]): MassaluovutusQueryAiemmatOpiskeluoikeudetJson = copy(koulutusmuoto = koulutusmuoto)
+
+  protected def writeResults(application: KoskiApplication, writer: QueryResultWriter, oppijamäärä: Int, oppijat: Iterator[PalautettavaOppija])(implicit user: KoskiSpecificSession, manager: Using.Manager): Unit = {
+    writer.predictFileCount(oppijamäärä)
+    oppijat.foreach { case PalautettavaOppija(henkilö, opiskeluoikeudet) =>
+      if (opiskeluoikeudet.isEmpty) {
+        writer.skipFile()
+      } else {
+        writer.putJson(henkilö.oid, serialize(MassaluovutusOppija(
+          henkilö = application.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(henkilö),
+          linkitetytOidit = henkilö.linkitetytOidit,
+          opiskeluoikeudet = opiskeluoikeudet.map(_.opiskeluoikeus),
+        )))
+        auditLog(henkilö.oid, opiskeluoikeudet.flatMap(_.opiskeluoikeus.oid), writer.queryId.toString, Some(writer.jsonFileName(henkilö.oid)))
+      }
+    }
+  }
+}
+
+@Title("(CSV)")
+@Description("Tulostiedostot ovat organisaationOpiskeluoikeudet-kyselyn csv-muotoisia raportointikannan tiedostoja koko kyselylle, ja id-kentät ovat kyselykohtaisia. Niistä on jätetty pois sarakkeet, joiden tiedot tulevat pois jätettävistä kentistä, ja data-sarakkeiden json on karsittu samoin kuin json-muodossa. Lisäksi tiedosto henkilo.csv kertoo kunkin oppijan henkilötiedot, joilla annetut henkilötunnukset voi yhdistää muiden tiedostojen oppija_master_oid-sarakkeeseen. Tiedostoa ei luoda, jos se jää sisällöltään tyhjäksi.")
+@Description(AiemmatOpiskeluoikeudetCsvDocumentation.fileDescriptionsAsHtml)
+case class MassaluovutusQueryAiemmatOpiskeluoikeudetCsv(
+  `type`: String = "aiemmatOpiskeluoikeudet",
+  @EnumValues(Set(QueryFormat.csv))
+  format: String,
+  @Description("Oppilaitoksen oid, jonka nykyisten opiskelijoiden opiskeluoikeudet haetaan. Koulutustoimijan tai kunnan oidia ei hyväksytä.")
+  organisaatioOid: Organisaatio.Oid,
+  @Description("Haettavat oppijat henkilötunnuksina. Kentässä hetut tai oppijaOidit on annettava vähintään yksi oppija.")
+  hetut: Option[List[String]] = None,
+  @Description("Haettavat oppijat oppijanumeroina.")
+  oppijaOidit: Option[List[String]] = None,
+  @Description("Palautettavat koulutusmuodot. Oletuksena kaikki sallitut: esiopetus, perusopetus, perusopetukseenvalmistavaopetus, ammatillinenkoulutus, lukiokoulutus, tuva, ibtutkinto, ebtutkinto, diatutkinto, internationalschool, europeanschoolofhelsinki.")
+  koulutusmuoto: Option[List[String]] = None,
+  @Description("Jos true, ei kyselyllä luoda osasuoritustiedostoja")
+  eiOsasuorituksia: Option[Boolean] = None,
+  @Description("Jos true, ei kyselyllä luoda opiskeluoikeuden aikajaksotiedostoja")
+  eiAikajaksoja: Option[Boolean] = None,
+) extends MassaluovutusQueryAiemmatOpiskeluoikeudet {
+  import MassaluovutusQueryAiemmatOpiskeluoikeudet._
+  import MassaluovutusQueryAiemmatOpiskeluoikeudetCsv._
+
+  protected def withKoulutusmuoto(koulutusmuoto: Option[List[String]]): MassaluovutusQueryAiemmatOpiskeluoikeudetCsv = copy(koulutusmuoto = koulutusmuoto)
+
+  protected def writeResults(application: KoskiApplication, writer: QueryResultWriter, oppijamäärä: Int, oppijat: Iterator[PalautettavaOppija])(implicit user: KoskiSpecificSession, manager: Using.Manager): Unit = {
+    val includeAikajaksot = !eiAikajaksoja.contains(true)
+    val includeOsasuoritukset = !eiOsasuorituksia.contains(true)
+    val henkilöCsv = writer.createCsv[AiemmatOpiskeluoikeudetHenkilöRow](henkilöTiedosto, None)
+    val opiskeluoikeusCsv = CsvResultFile.opiskeluoikeudet.create(writer)
+    val päätasonSuoritusCsv = CsvResultFile.päätasonSuoritukset.create(writer)
+    val osasuoritusCsv = CsvResultFile.osasuoritukset.create(writer)
+    val opiskeluoikeudenAikajaksoCsv = CsvResultFile.opiskeluoikeudenAikajaksot.create(writer)
+    val esiopetuksenAikajaksoCsv = CsvResultFile.esiopetuksenOpiskeluoikeudenAikajaksot.create(writer)
+
+    oppijat.filter(_.opiskeluoikeudet.nonEmpty).foreach { case PalautettavaOppija(henkilö, opiskeluoikeudet) =>
+      val rivit = opiskeluoikeudet.map { case PalautettavaOpiskeluoikeus(row, oo) =>
+        // Rivit muodostetaan karsitusta opiskeluoikeudesta, jotta pois jätetyt kentät eivät päädy data-sarakkeisiin
+        // eivätkä vaikuta aikajaksojen rajoihin
+        OpiskeluoikeusLoaderRowBuilder.buildKoskiRow(row.copy(data = serializeForStorage(oo)), Some(henkilö.oid), includeAikajaksot, includeOsasuoritukset)
+          .fold(virhe => throw new MassaluovutusException(s"Opiskeluoikeuden ${virhe.oid} csv-rivien muodostus epäonnistui: ${virhe.error}"), identity)
+      }
+      henkilöCsv.put(AiemmatOpiskeluoikeudetHenkilöRow(application.henkilöRepository.oppijaHenkilöToTäydellisetHenkilötiedot(henkilö), henkilö.linkitetytOidit))
+      rivit.foreach { rows =>
+        opiskeluoikeusCsv.put(new CsvRecordWithoutFields(rows.rOpiskeluoikeusRow, poisjätettävätSarakkeet.opiskeluoikeus))
+        rows.rPäätasonSuoritusRows.foreach(row => päätasonSuoritusCsv.put(new CsvPäätasonSuoritus(row)))
+        if (includeOsasuoritukset) {
+          rows.rOsasuoritusRows.foreach(row => osasuoritusCsv.put(new CsvOsauoritus(row)))
+        }
+        if (includeAikajaksot) {
+          rows.rOpiskeluoikeusAikajaksoRows.foreach(row => opiskeluoikeudenAikajaksoCsv.put(new CsvRecordWithoutFields(row, poisjätettävätSarakkeet.opiskeluoikeudenAikajakso)))
+          rows.esiopetusOpiskeluoikeusAikajaksoRows.foreach(row => esiopetuksenAikajaksoCsv.put(new CsvRecordWithoutFields(row, poisjätettävätSarakkeet.esiopetuksenAikajakso)))
+        }
+      }
+      auditLog(henkilö.oid, opiskeluoikeudet.flatMap(_.opiskeluoikeus.oid), writer.queryId.toString, None)
+    }
+
+    henkilöCsv.save()
+    opiskeluoikeusCsv.save()
+    päätasonSuoritusCsv.save()
+    osasuoritusCsv.save()
+    opiskeluoikeudenAikajaksoCsv.save()
+    esiopetuksenAikajaksoCsv.save()
+  }
+}
+
+object MassaluovutusQueryAiemmatOpiskeluoikeudetCsv {
+  val henkilöTiedosto = "henkilo"
+
+  // Sarakkeet, joiden arvo tulee vain HiddenFromAiemmatOpiskeluoikeudet- tai Deprecated-kentistä. Karsitusta opiskeluoikeudesta
+  // muodostettuna ne olisivat tyhjiä tai false, mikä näyttäisi oikealta tiedolta, joten ne jätetään kokonaan pois.
+  object poisjätettävätSarakkeet {
+    val opiskeluoikeus: Set[String] = Set("lisätiedotHenkilöstökoulutus")
+    val opiskeluoikeudenAikajakso: Set[String] = Set("majoitus", "majoitusetu", "kuljetusetu", "sisäoppilaitosmainenMajoitus", "vaativanErityisenTuenYhteydessäJärjestettäväMajoitus", "vankilaopetuksessa")
+    val esiopetuksenAikajakso: Set[String] = Set("tukimuodot", "majoitusetu", "kuljetusetu", "sisäoppilaitosmainenMajoitus", "erityisenTuenPäätösErityisryhmässä")
+  }
+}
+
+case class AiemmatOpiskeluoikeudetHenkilöRow(
+  oppijaOid: String,
+  hetu: Option[String],
+  syntymäaika: Option[LocalDate],
+  etunimet: String,
+  kutsumanimi: String,
+  sukunimi: String,
+  äidinkieli: Option[String],
+  kansalaisuus: Option[String],
+  turvakielto: Option[Boolean],
+  linkitetytOidit: String,
+)
+
+object AiemmatOpiskeluoikeudetHenkilöRow {
+  def apply(henkilö: TäydellisetHenkilötiedot, linkitetytOidit: List[String]): AiemmatOpiskeluoikeudetHenkilöRow = AiemmatOpiskeluoikeudetHenkilöRow(
+    oppijaOid = henkilö.oid,
+    hetu = henkilö.hetu,
+    syntymäaika = henkilö.syntymäaika,
+    etunimet = henkilö.etunimet,
+    kutsumanimi = henkilö.kutsumanimi,
+    sukunimi = henkilö.sukunimi,
+    äidinkieli = henkilö.äidinkieli.map(_.koodiarvo),
+    kansalaisuus = henkilö.kansalaisuus.map(_.map(_.koodiarvo).mkString(";")),
+    turvakielto = henkilö.turvakielto,
+    linkitetytOidit = linkitetytOidit.mkString(";"),
+  )
+}
+
+object AiemmatOpiskeluoikeudetCsvDocumentation {
+  val fileDescriptionsAsHtml: String =
+    "<ul>" +
+      s"<li>${MassaluovutusQueryAiemmatOpiskeluoikeudetCsv.henkilöTiedosto}.csv (oppijan henkilötiedot: oppija_oid, hetu, syntymaaika, etunimet, kutsumanimi, sukunimi, aidinkieli, kansalaisuus, turvakielto ja linkitetyt_oidit puolipisteellä eroteltuina)</li>\n" +
+      List(CsvResultFile.opiskeluoikeudet, CsvResultFile.päätasonSuoritukset, CsvResultFile.osasuoritukset, CsvResultFile.opiskeluoikeudenAikajaksot, CsvResultFile.esiopetuksenOpiskeluoikeudenAikajaksot)
+        .map(d => s"<li>${d.fullName} (<a href=" + '"' + d.schemaUrl + '"' + s">${d.title}</a>)</li>")
+        .mkString("\n") +
+    "</ul>"
 }
 
 object MassaluovutusQueryAiemmatOpiskeluoikeudet {
@@ -253,15 +393,35 @@ object MassaluovutusQueryAiemmatOpiskeluoikeudet {
     MassaluovutusResultSchema(MassaluovutusOppija.schema, includeProperty, Some(sallitutKoulutusmuodot))
   lazy val schemaJson: JValue = resultSchema.json
 
+  def serialize(oppija: MassaluovutusOppija): JValue =
+    Serializer.serialize(oppija, sensitiveDataFilter.serializationContext.copy(propertyProcessor = (_, property) => if (includeProperty(property)) List(property) else Nil))
+
+  // Tallennusmuoto ilman laskettuja kenttiä, jotta karsitusta opiskeluoikeudesta voi muodostaa raportointikannan rivit
+  def serializeForStorage(oo: KoskeenTallennettavaOpiskeluoikeus): JValue =
+    JsonManipulation.removeFields(
+      Serializer.serialize(oo, sensitiveDataFilter.serializationContext.copy(propertyProcessor = (schema, property) => KoskiSchema.skipComputedProperties(schema, property).filter(includeProperty))),
+      Set("oid", "versionumero", "aikaleima"),
+    )
+
+  case class PalautettavaOpiskeluoikeus(row: KoskiOpiskeluoikeusRow, opiskeluoikeus: KoskeenTallennettavaOpiskeluoikeus)
+  case class PalautettavaOppija(henkilö: LaajatOppijaHenkilöTiedot, opiskeluoikeudet: Seq[PalautettavaOpiskeluoikeus])
+
   private case class OmaOpiskeluoikeus(oid: String, oppijaOid: String)
   private case class NykyinenOpiskelija(henkilö: LaajatOppijaHenkilöTiedot, omatOpiskeluoikeusOidit: Set[String])
 }
 
 object MassaluovutusQueryAiemmatOpiskeluoikeudetDocumentation {
-  def example: MassaluovutusQueryAiemmatOpiskeluoikeudet = MassaluovutusQueryAiemmatOpiskeluoikeudet(
+  def jsonExample: MassaluovutusQueryAiemmatOpiskeluoikeudetJson = MassaluovutusQueryAiemmatOpiskeluoikeudetJson(
     organisaatioOid = MockOrganisaatiot.stadinAmmattiopisto,
     hetut = KoskiSpecificMockOppijat.aiemmatAmmatillinen.hetu.map(List(_)),
     oppijaOidit = Some(List(KoskiSpecificMockOppijat.aiemmatLukio.oid)),
     koulutusmuoto = Some(List("perusopetus", "lukiokoulutus")),
+  )
+
+  def csvExample: MassaluovutusQueryAiemmatOpiskeluoikeudetCsv = MassaluovutusQueryAiemmatOpiskeluoikeudetCsv(
+    format = QueryFormat.csv,
+    organisaatioOid = MockOrganisaatiot.stadinAmmattiopisto,
+    hetut = KoskiSpecificMockOppijat.aiemmatAmmatillinen.hetu.map(List(_)),
+    oppijaOidit = Some(List(KoskiSpecificMockOppijat.aiemmatLukio.oid)),
   )
 }

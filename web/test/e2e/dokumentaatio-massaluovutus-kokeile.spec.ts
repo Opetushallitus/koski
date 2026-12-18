@@ -26,9 +26,13 @@ test.describe('Massaluovutus-dokumentaation Kokeile-lomake', () => {
     const section = page.locator('section.query-doc', {
       has: page.locator('#aiemmatOpiskeluoikeudet')
     })
-    const kokeile = section.locator('details', {
-      has: page.locator('summary', { hasText: 'Kokeile' })
-    })
+    // Ensimmäinen välilehti on json-muoto
+    const kokeile = section
+      .locator('section.format-tab')
+      .first()
+      .locator('details', {
+        has: page.locator('summary', { hasText: 'Kokeile' })
+      })
     const queryJson = kokeile.getByRole('textbox')
     await expect(queryJson).toBeVisible()
 
@@ -57,9 +61,13 @@ test.describe('Massaluovutus-dokumentaation Kokeile-lomake', () => {
     const section = page.locator('section.query-doc', {
       has: page.locator('#aiemmatOpiskeluoikeudet')
     })
-    const kokeile = section.locator('details', {
-      has: page.locator('summary', { hasText: 'Kokeile' })
-    })
+    // Ensimmäinen välilehti on json-muoto
+    const kokeile = section
+      .locator('section.format-tab')
+      .first()
+      .locator('details', {
+        has: page.locator('summary', { hasText: 'Kokeile' })
+      })
     const queryJson = kokeile.getByRole('textbox')
     const sendButton = kokeile.getByRole('button', { name: 'Lähetä kysely' })
     const result = kokeile.locator('.result')

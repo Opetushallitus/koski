@@ -280,24 +280,35 @@ object ByteInputStream {
   def apply(string: String) = new ByteInputStream(LazyList.from(string.getBytes("UTF-8").iterator))
 }
 
-abstract class CsvRecord[T <: Product](val self: T) {
+abstract class CsvRecord[T <: Product](val self: T, excludedFields: Set[String] = Set.empty) {
   def get(fieldName: String): Option[Any]
 
-  lazy val fields: Seq[String] =
+  private lazy val allFields: List[String] =
     self
       .getClass
       .getDeclaredFields
       .map(_.getName)
       .toList
 
+  lazy val fields: Seq[String] = {
+    require(excludedFields.subsetOf(allFields.toSet), s"Tuntemattomia poisjätettäviä kenttiä: ${excludedFields.diff(allFields.toSet).mkString(", ")}")
+    allFields.filterNot(excludedFields.contains)
+  }
+
   def csvFields: Seq[String] =
     fields.map(CsvFormatter.snakecasify)
 
-  def values: Seq[Any] =
+  def values: Seq[Any] = {
+    val kept = fields.toSet
     self
       .productIterator
       .toSeq
-      .zip(fields)
-      .map { case (default, field) => get(field).getOrElse(default) }
+      .zip(allFields)
+      .collect { case (default, field) if kept.contains(field) => get(field).getOrElse(default) }
       .toList
+  }
+}
+
+class CsvRecordWithoutFields[T <: Product](self: T, excludedFields: Set[String]) extends CsvRecord(self, excludedFields) {
+  def get(fieldName: String): Option[Any] = None
 }

@@ -53,7 +53,7 @@ class MassaluovutusDocumentationSpec extends AnyFreeSpec with Matchers {
     }
 
     "tuotannossa kokeilulomaketta ei tarjota" in {
-      val html = QueryDocumentation.addQueryDocs("{{query:AiemmatOpiskeluoikeudet}}", includeTester = false)
+      val html = QueryDocumentation.addQueryDocs("{{query:AiemmatOpiskeluoikeudetJson}}", includeTester = false)
       html should include("<summary>Esimerkki</summary>")
       html should not include "Kokeile"
       html should not include "query-tester"
