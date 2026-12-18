@@ -1233,27 +1233,28 @@ const LISATTAVAT_VALTAKUNNALLISET_KOODIARVOT = [
   'AI'
 ]
 
-const uusiLukionÄidinkieliJaKirjallisuus = (
-  tunniste: Koodistokoodiviite<'koskioppiaineetyleissivistava'>
-) =>
-  LukionÄidinkieliJaKirjallisuus2019({
-    tunniste: tunniste as any,
-    pakollinen: true,
-    kieli: Koodistokoodiviite({
-      koodiarvo: '',
-      koodistoUri: 'oppiaineaidinkielijakirjallisuus'
-    })
-  })
-
 const uusiValtakunnallinenLukionOppiaine = (
   tunniste: Koodistokoodiviite<'koskioppiaineetyleissivistava'>
-) =>
-  tunniste.koodiarvo === 'KT'
-    ? LukionUskonto2019({ tunniste: tunniste as any, pakollinen: true })
-    : LukionMuuValtakunnallinenOppiaine2019({
+) => {
+  switch (tunniste.koodiarvo) {
+    case 'KT':
+      return LukionUskonto2019({ tunniste: tunniste as any, pakollinen: true })
+    case 'AI':
+      return LukionÄidinkieliJaKirjallisuus2019({
+        tunniste: tunniste as any,
+        pakollinen: true,
+        kieli: Koodistokoodiviite({
+          koodiarvo: '',
+          koodistoUri: 'oppiaineaidinkielijakirjallisuus'
+        })
+      })
+    default:
+      return LukionMuuValtakunnallinenOppiaine2019({
         tunniste: tunniste as any,
         pakollinen: true
       })
+  }
+}
 
 const UUSI_PAIKALLINEN_OPPIAINE_KEY = 'uusi-paikallinen-oppiaine'
 
@@ -1352,13 +1353,10 @@ const UusiLukionOppiaine: React.FC<{
         setMatematiikanOppimääräAuki(true)
         return
       }
-      const tunniste =
-        option.value as Koodistokoodiviite<'koskioppiaineetyleissivistava'>
       const newSuoritus = LukionOppiaineenSuoritus2019({
-        koulutusmoduuli:
-          option.value.koodiarvo === 'AI'
-            ? uusiLukionÄidinkieliJaKirjallisuus(tunniste)
-            : uusiValtakunnallinenLukionOppiaine(tunniste)
+        koulutusmoduuli: uusiValtakunnallinenLukionOppiaine(
+          option.value as Koodistokoodiviite<'koskioppiaineetyleissivistava'>
+        )
       })
       form.updateAt(osasuorituksetPath, (os) => appendOptional(newSuoritus)(os))
     }

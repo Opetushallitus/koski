@@ -10,8 +10,15 @@ import { OppilaitosSearch } from '../../uusiopiskeluoikeus/components/Oppilaitos
 import { CHARCODE_REMOVE } from '../texts/Icon'
 import { IconButton } from '../controls/IconButton'
 import { hasErrorInField } from '../forms/validator'
-import { FieldEditorProps, FieldViewerProps } from '../forms/FormField'
+import {
+  FieldEditorProps,
+  FieldViewerProps,
+  FormField
+} from '../forms/FormField'
+import { FormModel, FormOptic, getValue } from '../forms/FormModel'
 import { KeyValueRow, KeyValueTable } from '../containers/KeyValueTable'
+import { ButtonGroup } from '../containers/ButtonGroup'
+import { FlatButton } from '../controls/FlatButton'
 import { OrganisaatioView } from './OrganisaatioField'
 
 export const emptySisältäväOpiskeluoikeus: SisältäväOpiskeluoikeus =
@@ -82,3 +89,30 @@ export const SisältyyOpiskeluoikeuteenEdit = ({
     </>
   )
 }
+
+export const SisältyyOpiskeluoikeuteenField = <FormState extends object>({
+  form,
+  path,
+  testId
+}: {
+  form: FormModel<FormState>
+  path: FormOptic<FormState, SisältäväOpiskeluoikeus | undefined>
+  testId?: string
+}) =>
+  getValue(path)(form.state) ? (
+    <FormField
+      form={form}
+      view={SisältyyOpiskeluoikeuteenView}
+      edit={SisältyyOpiskeluoikeuteenEdit}
+      path={path}
+      testId={testId}
+    />
+  ) : form.editMode ? (
+    <ButtonGroup>
+      <FlatButton
+        onClick={() => form.updateAt(path, () => emptySisältäväOpiskeluoikeus)}
+      >
+        {t('Lisää')}
+      </FlatButton>
+    </ButtonGroup>
+  ) : null

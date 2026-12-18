@@ -32,13 +32,7 @@ import {
   BooleanView
 } from '../components-v2/opiskeluoikeus/BooleanField'
 import { FormField } from '../components-v2/forms/FormField'
-import { ButtonGroup } from '../components-v2/containers/ButtonGroup'
-import { FlatButton } from '../components-v2/controls/FlatButton'
-import {
-  emptySisältäväOpiskeluoikeus,
-  SisältyyOpiskeluoikeuteenEdit,
-  SisältyyOpiskeluoikeuteenView
-} from '../components-v2/opiskeluoikeus/SisaltyyOpiskeluoikeuteen'
+import { SisältyyOpiskeluoikeuteenField } from '../components-v2/opiskeluoikeus/SisaltyyOpiskeluoikeuteen'
 import { lukionOppiaineenArviointiVaaditaanVahvistetultaSuoritukselta } from './validointi'
 import { RemovePaatasonSuoritus } from '../components-v2/opiskeluoikeus/RemovePaatasonSuoritus'
 import { deleteAt } from '../util/fp/arrays'
@@ -284,30 +278,11 @@ const LukionOpiskeluoikeudenLisäkentät: React.FC<{
         localizableLabel="Sisältyy opiskeluoikeuteen"
         hideIfEmpty={form.state.sisältyyOpiskeluoikeuteen}
       >
-        {form.state.sisältyyOpiskeluoikeuteen ? (
-          <FormField
-            form={form}
-            view={SisältyyOpiskeluoikeuteenView}
-            edit={SisältyyOpiskeluoikeuteenEdit}
-            path={sisältyyOpiskeluoikeuteenPath}
-            testId="sisältyyOpiskeluoikeuteen"
-          />
-        ) : (
-          form.editMode && (
-            <ButtonGroup>
-              <FlatButton
-                onClick={() =>
-                  form.updateAt(
-                    sisältyyOpiskeluoikeuteenPath,
-                    () => emptySisältäväOpiskeluoikeus
-                  )
-                }
-              >
-                {t('Lisää')}
-              </FlatButton>
-            </ButtonGroup>
-          )
-        )}
+        <SisältyyOpiskeluoikeuteenField
+          form={form}
+          path={sisältyyOpiskeluoikeuteenPath}
+          testId="sisältyyOpiskeluoikeuteen"
+        />
       </KeyValueRow>
     </KeyValueTable>
   )

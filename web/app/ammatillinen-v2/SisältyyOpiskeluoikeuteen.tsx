@@ -7,18 +7,11 @@ import {
   KeyValueRow,
   KeyValueTable
 } from '../components-v2/containers/KeyValueTable'
-import { ButtonGroup } from '../components-v2/containers/ButtonGroup'
-import { FlatButton } from '../components-v2/controls/FlatButton'
-import { t } from '../i18n/i18n'
 import {
   BooleanEdit,
   BooleanView
 } from '../components-v2/opiskeluoikeus/BooleanField'
-import {
-  emptySisältäväOpiskeluoikeus,
-  SisältyyOpiskeluoikeuteenEdit,
-  SisältyyOpiskeluoikeuteenView
-} from '../components-v2/opiskeluoikeus/SisaltyyOpiskeluoikeuteen'
+import { SisältyyOpiskeluoikeuteenField } from '../components-v2/opiskeluoikeus/SisaltyyOpiskeluoikeuteen'
 
 interface SisältyyOpiskeluoikeuteenProps<
   T extends AmisTaiAhvenanmaanOpiskeluoikeus
@@ -51,26 +44,7 @@ export const SisältyyOpiskeluoikeuteen = <
         </KeyValueRow>
       )}
       <KeyValueRow localizableLabel={'Sisältyy opiskeluoikeuteen'}>
-        {form.state.sisältyyOpiskeluoikeuteen ? (
-          <FormField
-            form={form}
-            view={SisältyyOpiskeluoikeuteenView}
-            edit={SisältyyOpiskeluoikeuteenEdit}
-            path={path}
-          />
-        ) : (
-          form.editMode && (
-            <ButtonGroup>
-              <FlatButton
-                onClick={() =>
-                  form.updateAt(path, () => emptySisältäväOpiskeluoikeus)
-                }
-              >
-                {t('Lisää')}
-              </FlatButton>
-            </ButtonGroup>
-          )
-        )}
+        <SisältyyOpiskeluoikeuteenField form={form} path={path} />
       </KeyValueRow>
     </KeyValueTable>
   )
