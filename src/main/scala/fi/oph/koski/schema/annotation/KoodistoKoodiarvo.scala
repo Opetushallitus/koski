@@ -1,6 +1,6 @@
 package fi.oph.koski.schema.annotation
 
-import fi.oph.koski.kela.KelaKoodistokoodiviite
+import fi.oph.koski.luovutuspalvelu.kela.KelaKoodistokoodiviite
 import fi.oph.koski.schema.Koodistokoodiviite
 import fi.oph.koski.schema.annotation.SchemaClassMapper.mapClasses
 import fi.oph.scalaschema._
