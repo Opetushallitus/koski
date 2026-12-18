@@ -4,3 +4,6 @@ CVE-2026-124709 exp:2026-12-28
 
 # Suppressed: BusyBox httpd information disclosure in the amazoncorretto Alpine base image. The image does not run httpd.
 CVE-2026-140044 exp:2026-12-28
+
+# Suppressed: BusyBox wget FTP resume overflow in the Alpine base images. Neither image runs wget at runtime.
+CVE-2026-124747 exp:2027-02-03
