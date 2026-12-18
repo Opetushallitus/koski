@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@mischnic/json-sourcemap@0.1.1': 441620b4e04d316b7e3256a5d10cdc36f477d161660ffb6c182d585c4d0d2632
+
 importers:
 
   .:
@@ -4117,7 +4120,7 @@ snapshots:
 
   '@mdn/browser-compat-data@6.1.5': {}
 
-  '@mischnic/json-sourcemap@0.1.1':
+  '@mischnic/json-sourcemap@0.1.1(patch_hash=441620b4e04d316b7e3256a5d10cdc36f477d161660ffb6c182d585c4d0d2632)':
     dependencies:
       '@lezer/common': 1.5.7
       '@lezer/lr': 1.4.13
@@ -4215,7 +4218,7 @@ snapshots:
 
   '@parcel/core@2.16.4(@swc/helpers@0.5.24)':
     dependencies:
-      '@mischnic/json-sourcemap': 0.1.1
+      '@mischnic/json-sourcemap': 0.1.1(patch_hash=441620b4e04d316b7e3256a5d10cdc36f477d161660ffb6c182d585c4d0d2632)
       '@parcel/cache': 2.16.4(@parcel/core@2.16.4(@swc/helpers@0.5.24))
       '@parcel/diagnostic': 2.16.4
       '@parcel/events': 2.16.4
@@ -4246,7 +4249,7 @@ snapshots:
 
   '@parcel/diagnostic@2.16.4':
     dependencies:
-      '@mischnic/json-sourcemap': 0.1.1
+      '@mischnic/json-sourcemap': 0.1.1(patch_hash=441620b4e04d316b7e3256a5d10cdc36f477d161660ffb6c182d585c4d0d2632)
       nullthrows: 1.1.1
 
   '@parcel/error-overlay@2.16.4': {}
@@ -4292,7 +4295,7 @@ snapshots:
 
   '@parcel/node-resolver-core@3.7.4(@parcel/core@2.16.4(@swc/helpers@0.5.24))':
     dependencies:
-      '@mischnic/json-sourcemap': 0.1.1
+      '@mischnic/json-sourcemap': 0.1.1(patch_hash=441620b4e04d316b7e3256a5d10cdc36f477d161660ffb6c182d585c4d0d2632)
       '@parcel/core': 2.16.4(@swc/helpers@0.5.24)
       '@parcel/diagnostic': 2.16.4
       '@parcel/fs': 2.16.4(@parcel/core@2.16.4(@swc/helpers@0.5.24))
