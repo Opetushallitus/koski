@@ -83,11 +83,11 @@ class PerusopetusOmattiedotSpec extends AnyFreeSpec with KoskiHttpSpec with Opis
         }
       }
     }
-    "kun suoritus on valmistunut alle 5 päivää sitten" - {
+    "kun suoritus on vahvistettu tänään" - {
       "piilotetaan arvosanat" in {
         val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(
-          yhdeksännenLuokanSuoritus.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(4)))),
-          päättötodistusIlmanYksilöllistämistä.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(4))))
+          yhdeksännenLuokanSuoritus.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now()))),
+          päättötodistusIlmanYksilöllistämistä.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now())))
         ))
         setupOppijaWithOpiskeluoikeus(opiskeluoikeus = opiskeluoikeus, henkilö = defaultHenkilö.copy(hetu = "251014-5651")) {
           verifyResponseStatusOk()
@@ -97,10 +97,10 @@ class PerusopetusOmattiedotSpec extends AnyFreeSpec with KoskiHttpSpec with Opis
         }
       }
     }
-    "kun suoritus on valmistut vähintään 5 päivää sitten" - {
+    "kun suoritus on vahvistettu eilen" - {
       val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(
-        yhdeksännenLuokanSuoritus.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(5)))),
-        päättötodistusIlmanYksilöllistämistä.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(5))))
+        yhdeksännenLuokanSuoritus.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(1)))),
+        päättötodistusIlmanYksilöllistämistä.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(1))))
       ))
       "palautetaan arvosanat" in {
         setupOppijaWithOpiskeluoikeus(opiskeluoikeus = opiskeluoikeus, henkilö = defaultHenkilö.copy(hetu = "251014-5651")) {
@@ -135,9 +135,9 @@ class PerusopetusOmattiedotSpec extends AnyFreeSpec with KoskiHttpSpec with Opis
         }
       }
     }
-    "kun suoritus on valmistunut alle 5 päivää sitten" - {
+    "kun suoritus on vahvistettu tänään" - {
       "piilotetaan arvosanat" in {
-        val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(kahdeksannenLuokanSuoritusIlmanYksilöllistämistä.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(4))))))
+        val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(kahdeksannenLuokanSuoritusIlmanYksilöllistämistä.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now())))))
         setupOppijaWithOpiskeluoikeus(opiskeluoikeus = opiskeluoikeus, henkilö = defaultHenkilö.copy(hetu = "251014-5651")) {
           verifyResponseStatusOk()
         }
@@ -147,8 +147,8 @@ class PerusopetusOmattiedotSpec extends AnyFreeSpec with KoskiHttpSpec with Opis
         }
       }
     }
-    "kun suoritus on valmistut vähintään 5 päivää sitten" - {
-      val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(kahdeksannenLuokanSuoritusIlmanYksilöllistämistä.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(5))))))
+    "kun suoritus on vahvistettu eilen" - {
+      val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(kahdeksannenLuokanSuoritusIlmanYksilöllistämistä.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(1))))))
       "palautetaan arvosanat" in {
         setupOppijaWithOpiskeluoikeus(opiskeluoikeus = opiskeluoikeus, henkilö = defaultHenkilö.copy(hetu = "251014-5651")) {
           verifyResponseStatusOk()
@@ -191,9 +191,9 @@ class PerusopetusOmattiedotSpec extends AnyFreeSpec with KoskiHttpSpec with Opis
         }
       }
     }
-    "kun suoritus on valmistunut alle 5 päivää sitten" - {
+    "kun suoritus on vahvistettu tänään" - {
       "piilotetaan arvosanat" in {
-        val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(oppiaineenOppimääränSuoritus.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(4))))))
+        val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(oppiaineenOppimääränSuoritus.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now())))))
         setupOppijaWithOpiskeluoikeus(opiskeluoikeus = opiskeluoikeus, henkilö = defaultHenkilö.copy(hetu = "251014-5651")) {
           verifyResponseStatusOk()
         }
@@ -202,8 +202,8 @@ class PerusopetusOmattiedotSpec extends AnyFreeSpec with KoskiHttpSpec with Opis
         }
       }
     }
-    "kun suoritus on valmistut vähintään 5 päivää sitten" - {
-      val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(oppiaineenOppimääränSuoritus.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(5))))))
+    "kun suoritus on vahvistettu eilen" - {
+      val opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(oppiaineenOppimääränSuoritus.copy(vahvistus = vahvistus.map(_.copy(päivä = LocalDate.now().minusDays(1))))))
       "palautetaan arvosanat" in {
         setupOppijaWithOpiskeluoikeus(opiskeluoikeus = opiskeluoikeus, henkilö = defaultHenkilö.copy(hetu = "251014-5651")) {
           verifyResponseStatusOk()
