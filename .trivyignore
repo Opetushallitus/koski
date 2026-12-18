@@ -1,6 +1,12 @@
 # Suppressed: OpenSSL QUIC DoS in the amazoncorretto Alpine base image. Java does not use the system OpenSSL and nothing in the image uses QUIC.
-CVE-2026-107494 exp:2026-12-28
-CVE-2026-124709 exp:2026-12-28
+CVE-2026-107494 exp:2027-02-03
+CVE-2026-124709 exp:2027-02-03
 
 # Suppressed: BusyBox httpd information disclosure in the amazoncorretto Alpine base image. The image does not run httpd.
-CVE-2026-140044 exp:2026-12-28
+CVE-2026-140044 exp:2027-02-03
+
+# Suppressed: BusyBox wget FTP resume overflow in the Alpine base images. Neither image runs wget at runtime.
+CVE-2026-124747 exp:2027-02-03
+
+# Suppressed: BusyBox ash word-splitting overflow in the amazoncorretto Alpine base image. The shell only runs run.sh, whose input comes from the task definition.
+CVE-2026-38754 exp:2027-02-03
