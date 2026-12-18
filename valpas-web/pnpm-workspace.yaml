@@ -16,3 +16,9 @@ trustPolicyExclude:
   # 7.5.x-versiot julkaistiin jo CI:stä provenance-todistuksen kanssa. 6.x-haaraan
   # ei tule uusia versioita.
   - "semver@6.3.1"
+
+patchedDependencies:
+  # Parcel 2:n riippuvuus pyytää jäsentimeltä "json"-dialektia, jota sen kieliopissa ei ole.
+  # @lezer/lr 1.4.14 alkaen tuntematon dialekti kaataa buildin.
+  # Paikkaus poistuu, kun Parcel 2 vaihtuu: pnpm install hylkää käyttämättömän paikkauksen.
+  "@mischnic/json-sourcemap@0.1.1": patches/@mischnic__json-sourcemap@0.1.1.patch

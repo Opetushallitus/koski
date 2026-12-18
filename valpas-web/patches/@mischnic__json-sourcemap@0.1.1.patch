@@ -1,0 +1,13 @@
+diff --git a/dist/index.js b/dist/index.js
+index bb1f36a59341e5e472b72728727388381be6c609..24624e35245f2d7df8ac9f0f4a3accd4b4822f77 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -84,7 +84,7 @@ function $83c796b2b9543406$export$98e6a39c04603d36(input, reviver, { dialect: di
+     let data = dialect === "JSON5" ? (0, ($parcel$interopDefault($hlrUL$json5))).parse(input, reviver) : JSON.parse(input, reviver);
+     let tree = (0, $1adaef8fb7bb1497$export$8f49e4af10703ce3).configure({
+         strict: true,
+-        dialect: dialect === "JSON5" ? "json5" : "json"
++        dialect: dialect === "JSON5" ? "json5" : undefined
+     }).parse(input);
+     let pointers = new Map();
+     let currentPath = [
