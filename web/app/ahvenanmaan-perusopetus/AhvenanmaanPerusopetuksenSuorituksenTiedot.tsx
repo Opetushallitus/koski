@@ -373,7 +373,7 @@ const OppimääränTiedot: React.FC<{
           kuin oppivelvollisilla se on päättövaiheen alku, joka voi olla
           opiskeluoikeuden alkamispäivää myöhempi (alkuvaihe on lisätiedoissa). */}
       {isAhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus(suoritus) && (
-        <KeyValueRow localizableLabel="Alkamispäivä">
+        <KeyValueRow localizableLabel="Päättövaiheen alkamispäivä">
           <FormField
             form={form}
             path={aikuistenOppimääräPath.prop('alkamispäivä')}
