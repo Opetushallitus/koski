@@ -537,26 +537,36 @@ class KoskiOppijaFacade(
   }
 
   private def piilotaArvosanatKeskeneräisistäSuorituksista(oppija: Oppija) = {
-    val keskeneräisetTaiLiianÄskettäinVahvistetutTraversal = traversal[Suoritus].filter { s =>
-      s.vahvistus.isEmpty || !s.vahvistus.exists { v => v.päivä.plusDays(4).isBefore(LocalDate.now())}
+    val keskeneräisetTaiTänäänVahvistetutTraversal = traversal[Suoritus].filter { s =>
+      s.vahvistus.isEmpty || !s.vahvistus.exists { v => v.päivä.isBefore(LocalDate.now())}
     }
 
-    val nuortenKeskeneräisetTaiLiianÄskettäinVahvistetut = keskeneräisetTaiLiianÄskettäinVahvistetutTraversal.compose(PerusopetuksenOpiskeluoikeus.päätasonSuorituksetTraversal)
+    val nuortenKeskeneräisetTaiTänäänVahvistetut = keskeneräisetTaiTänäänVahvistetutTraversal.compose(PerusopetuksenOpiskeluoikeus.päätasonSuorituksetTraversal)
     val nuortenPiilotettavatOppiaineidenArvioinnit = (
       PerusopetuksenOpiskeluoikeus.oppimääränArvioinnitTraversal ++
         PerusopetuksenOpiskeluoikeus.vuosiluokanArvioinnitTraversal ++
         PerusopetuksenOpiskeluoikeus.oppiaineenOppimääränArvioinnitTraversal
-      ).compose(nuortenKeskeneräisetTaiLiianÄskettäinVahvistetut)
-    val nuortenPiilotettavaKäyttäytymisenArviointi = PerusopetuksenOpiskeluoikeus.käyttäytymisenArviointiTraversal.compose(nuortenKeskeneräisetTaiLiianÄskettäinVahvistetut)
+      ).compose(nuortenKeskeneräisetTaiTänäänVahvistetut)
+    val nuortenPiilotettavaKäyttäytymisenArviointi = PerusopetuksenOpiskeluoikeus.käyttäytymisenArviointiTraversal.compose(nuortenKeskeneräisetTaiTänäänVahvistetut)
 
-    val aikuistenKeskeneräisetTaiLiianÄskettäinVahvistetut = keskeneräisetTaiLiianÄskettäinVahvistetutTraversal.compose(AikuistenPerusopetuksenOpiskeluoikeus.päätasonSuorituksetTraversal)
+    val aikuistenKeskeneräisetTaiTänäänVahvistetut = keskeneräisetTaiTänäänVahvistetutTraversal.compose(AikuistenPerusopetuksenOpiskeluoikeus.päätasonSuorituksetTraversal)
     val aikuistenPiilotettavatOppiaineidenArvioinnit = (
       AikuistenPerusopetuksenOpiskeluoikeus.oppimääränArvioinnitTraversal ++
         AikuistenPerusopetuksenOpiskeluoikeus.alkuvaiheenArvioinnitTraversal ++
         AikuistenPerusopetuksenOpiskeluoikeus.oppiaineenOppimääränArvioinnitTraversal
-    ).compose(aikuistenKeskeneräisetTaiLiianÄskettäinVahvistetut)
+    ).compose(aikuistenKeskeneräisetTaiTänäänVahvistetut)
 
-    List(nuortenPiilotettavatOppiaineidenArvioinnit, nuortenPiilotettavaKäyttäytymisenArviointi, aikuistenPiilotettavatOppiaineidenArvioinnit).foldLeft(oppija) { (oppija, traversal) =>
+    val ahvenanmaanKeskeneräisetTaiTänäänVahvistetut = keskeneräisetTaiTänäänVahvistetutTraversal.compose(AhvenanmaanPerusopetuksenOpiskeluoikeus.päätasonSuorituksetTraversal)
+    val ahvenanmaanPiilotettavatArvioinnit = AhvenanmaanPerusopetuksenOpiskeluoikeus.osasuoritustenArvioinnitTraversal.compose(ahvenanmaanKeskeneräisetTaiTänäänVahvistetut)
+    val ahvenanmaanPiilotettavaVastuuJaYhteistyöArvio = AhvenanmaanPerusopetuksenOpiskeluoikeus.vastuuJaYhteistyöArvioTraversal.compose(ahvenanmaanKeskeneräisetTaiTänäänVahvistetut)
+
+    List(
+      nuortenPiilotettavatOppiaineidenArvioinnit,
+      nuortenPiilotettavaKäyttäytymisenArviointi,
+      aikuistenPiilotettavatOppiaineidenArvioinnit,
+      ahvenanmaanPiilotettavatArvioinnit,
+      ahvenanmaanPiilotettavaVastuuJaYhteistyöArvio
+    ).foldLeft(oppija) { (oppija, traversal) =>
       traversal.set(oppija)(None)
     }
   }
@@ -573,8 +583,11 @@ class KoskiOppijaFacade(
     }.compose(AikuistenPerusopetuksenOpiskeluoikeus.päätasonSuorituksetTraversal)
     val aikuistenPiilotettavatLaajuudet = AikuistenPerusopetuksenOpiskeluoikeus.pakollistenOppiaineidenLaajuudetTraversal.compose(aikuistenKeskeneräiset)
 
+    val ahvenanmaanKeskeneräiset = traversal[Suoritus].filter(_.vahvistus.isEmpty)
+      .compose(AhvenanmaanPerusopetuksenOpiskeluoikeus.päätasonSuorituksetTraversal)
+    val ahvenanmaanPiilotettavatLaajuudet = AhvenanmaanPerusopetuksenOpiskeluoikeus.pakollistenOppiaineidenLaajuudetTraversal.compose(ahvenanmaanKeskeneräiset)
 
-    List(nuortenPiilotettavatLaajuudet, aikuistenPiilotettavatLaajuudet).foldLeft(oppija) { (oppija, traversal) =>
+    List(nuortenPiilotettavatLaajuudet, aikuistenPiilotettavatLaajuudet, ahvenanmaanPiilotettavatLaajuudet).foldLeft(oppija) { (oppija, traversal) =>
       traversal.set(oppija)(None)
     }
   }
@@ -622,6 +635,7 @@ class KoskiOppijaFacade(
     def poistaKeskeneräisetPäättötodistukset = (suoritukset: List[PäätasonSuoritus]) => suoritukset.filter(_ match {
       case _: AikuistenPerusopetuksenPäätasonSuoritus => true
       case s: PerusopetuksenOppimääränSuoritus if !s.valmis => false
+      case s: AhvenanmaanPerusopetuksenOppimääränSuoritus if !s.valmis => false
       case _ => true
     })
 
@@ -633,6 +647,7 @@ class KoskiOppijaFacade(
     shapeless.lens[Oppija].field[Seq[Opiskeluoikeus]]("opiskeluoikeudet").modify(oppija)(_.map(oo => {
       val isKeskeneräinenPäättötodistusAinoaSuoritus = oo.suoritukset match {
         case (s: PerusopetuksenOppimääränSuoritus) :: Nil if s.kesken => true
+        case (s: AhvenanmaanPerusopetuksenOppimääränSuoritus) :: Nil if s.kesken => true
         case _ => false
       }
 
