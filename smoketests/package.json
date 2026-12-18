@@ -37,7 +37,7 @@
     "concurrently": "10.1.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "eslint-plugin-import-x": "4.20.1",
+    "eslint-plugin-import-x": "4.20.2",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0"
