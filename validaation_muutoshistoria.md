@@ -2,6 +2,7 @@
 
 ## 21.12.2026
 
+- Nuorten perusopetuksen vahvistetun päättötodistuksen (`perusopetuksenoppimaara`) oppiaineella ei saa olla luokka-astetta (`luokkaAste`). Sama pakollinen oppiaine voi siis olla vahvistetulla päättötodistuksella vain kerran (vrt. 18.9.2025).
 - 1.3.2027 alkaen ammatillisen perustutkinnon yhteisen tutkinnon osan arvioidun valtakunnallisen osa-alueen pakollisen ja valinnaisen osan laajuuden on vastattava perustetta, kun peruste määrittelee laajuuden ja perusteen voimassaolo alkaa 1.8.2026 tai myöhemmin. Tällöin arvioidulta osa-alueelta laajuus on pakollinen. Kielivalinnallisen osa-alueen laajuutta verrataan perusteen saman kielen osa-alueeseen, esim. `VVTK26`: ruotsi 1 osp, suomi 2 osp. Aiemmin poikkeavaa laajuutta ei hylätty.
 
 ## 10.12.2026
