@@ -316,8 +316,8 @@ importers:
         specifier: 4.9.1
         version: 4.9.1(supports-color@8.1.1)
       less-loader:
-        specifier: 13.1.2
-        version: 13.1.2(less@4.9.1(supports-color@8.1.1))(webpack@5.113.0)
+        specifier: 13.1.3
+        version: 13.1.3(less@4.9.1(supports-color@8.1.1))(webpack@5.113.0)
       mocha:
         specifier: 12.0.3
         version: 12.0.3
@@ -2334,8 +2334,8 @@ packages:
     resolution: {integrity: sha512-dcS1ul+9tmeD95T+x28/ehLgd9mENa3LsvDTtzm3vyBEO7RPptvAD+t44WVXaUjTBRcrpFeFlC8WCruUR456hw==}
     engines: {node: '>=0.10.0'}
 
-  less-loader@13.1.2:
-    resolution: {integrity: sha512-Xx81yLwWHy/rK0+VuJDGUaxc4BLcuWQ94ECSxkoy990KDvQ5p1Z0QiJGY/gv3Nf220R8YOrSoJxvPKRWh8fSFw==}
+  less-loader@13.1.3:
+    resolution: {integrity: sha512-CYZFpAxacylnpGgSKZ9CWEoc3IptpvBgmCx4BQWndS9010ygjxy15lIPYnOrF4DGeM9ZmErhlSeJyX+KYDXouA==}
     engines: {node: '>= 22.11.0'}
     peerDependencies:
       '@rspack/core': 0.x || ^1.0.0 || ^2.0.0-0
@@ -5407,7 +5407,7 @@ snapshots:
 
   kind-of@6.0.3: {}
 
-  less-loader@13.1.2(less@4.9.1(supports-color@8.1.1))(webpack@5.113.0):
+  less-loader@13.1.3(less@4.9.1(supports-color@8.1.1))(webpack@5.113.0):
     dependencies:
       '@types/less': 3.0.8
       less: 4.9.1(supports-color@8.1.1)
