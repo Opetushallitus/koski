@@ -12,6 +12,7 @@ case class SupaLukionOpiskeluoikeus(
   @KoodistoKoodiarvo(OpiskeluoikeudenTyyppi.lukiokoulutus.koodiarvo)
   tyyppi: Koodistokoodiviite,
   oid: String,
+  sisältyyOpiskeluoikeuteen: Option[SisältäväOpiskeluoikeus],
   koulutustoimija: Option[Koulutustoimija],
   oppilaitos: Option[Oppilaitos],
   tila: LukionOpiskeluoikeudenTila,
@@ -29,6 +30,7 @@ object SupaLukionOpiskeluoikeus {
       oppijaOid = oppijaOid,
       tyyppi = oo.tyyppi,
       oid = oo.oid.get,
+      sisältyyOpiskeluoikeuteen = oo.sisältyyOpiskeluoikeuteen,
       koulutustoimija = oo.koulutustoimija,
       oppilaitos = oo.oppilaitos,
       tila = oo.tila,
@@ -54,9 +56,12 @@ case class SupaLukionOppimääränSuoritus2019(
   koulutusmoduuli: LukionOppimäärä,
   oppimäärä: Koodistokoodiviite,
   vahvistus: Option[SupaVahvistus],
+  suorituskieli: Koodistokoodiviite,
   koulusivistyskieli: Option[List[Koodistokoodiviite]],
 ) extends SupaLukionPäätasonSuoritus
   with SupaVahvistuksellinen
+  with Suorituskielellinen
+  with Koulusivistyskieli
 
 object SupaLukionOppimääränSuoritus2019 {
   def apply(s: LukionOppimääränSuoritus2019): SupaLukionOppimääränSuoritus2019 =
@@ -65,6 +70,7 @@ object SupaLukionOppimääränSuoritus2019 {
       koulutusmoduuli = s.koulutusmoduuli,
       oppimäärä = s.oppimäärä,
       vahvistus = s.vahvistus.map(v => SupaVahvistus(v.päivä)),
+      suorituskieli = s.suorituskieli,
       koulusivistyskieli = s.koulusivistyskieli,
     )
 }
@@ -76,9 +82,12 @@ case class SupaLukionOppimääränSuoritus2015(
   koulutusmoduuli: LukionOppimäärä,
   oppimäärä: Koodistokoodiviite,
   vahvistus: Option[SupaVahvistus],
+  suorituskieli: Koodistokoodiviite,
   koulusivistyskieli: Option[List[Koodistokoodiviite]],
 ) extends SupaLukionPäätasonSuoritus
   with SupaVahvistuksellinen
+  with Suorituskielellinen
+  with Koulusivistyskieli
 
 object SupaLukionOppimääränSuoritus2015 {
   def apply(s: LukionOppimääränSuoritus2015): SupaLukionOppimääränSuoritus2015 =
@@ -87,6 +96,7 @@ object SupaLukionOppimääränSuoritus2015 {
       koulutusmoduuli = s.koulutusmoduuli,
       oppimäärä = s.oppimäärä,
       vahvistus = s.vahvistus.map(v => SupaVahvistus(v.päivä)),
+      suorituskieli = s.suorituskieli,
       koulusivistyskieli = s.koulusivistyskieli,
     )
 }

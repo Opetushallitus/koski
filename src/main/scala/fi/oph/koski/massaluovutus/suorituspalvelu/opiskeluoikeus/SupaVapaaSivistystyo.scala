@@ -102,6 +102,7 @@ case class SupaOppivelvollisilleSuunnatunVapaanSivistystyönOpintokokonaisuudenS
   @KoodistoKoodiarvo("vstopintokokonaisuus")
   tyyppi: Koodistokoodiviite,
   koulutusmoduuli: OppivelvollisilleSuunnattuVapaanSivistystyönOpintokokonaisuus,
+  arviointi: Option[List[OppivelvollisilleSuunnatunVapaanSivistystyönOpintokokonaisuudenArviointi]],
 ) extends SupaVapaanSivistystyönOpintokokonaisuudenSuoritus
 
 object SupaOppivelvollisilleSuunnatunVapaanSivistystyönOpintokokonaisuudenSuoritus {
@@ -109,6 +110,7 @@ object SupaOppivelvollisilleSuunnatunVapaanSivistystyönOpintokokonaisuudenSuori
     SupaOppivelvollisilleSuunnatunVapaanSivistystyönOpintokokonaisuudenSuoritus(
       tyyppi = s.tyyppi,
       koulutusmoduuli = s.koulutusmoduuli,
+      arviointi = s.arviointi,
     )
 }
 
@@ -141,6 +143,7 @@ case class SupaMuuallaSuoritettuOppivelvollisilleSuunnatunVapaanSivistystyönOpi
   @KoodistoKoodiarvo("vstmuuallasuoritetutopinnot")
   tyyppi: Koodistokoodiviite,
   koulutusmoduuli: MuuallaSuoritetutVapaanSivistystyönOpinnot,
+  arviointi: Option[List[OppivelvollisilleSuunnatunVapaanSivistystyönOpintokokonaisuudenArviointi]],
 ) extends SupaVapaanSivistystyönOpintokokonaisuudenSuoritus
 
 object SupaMuuallaSuoritettuOppivelvollisilleSuunnatunVapaanSivistystyönOpintojenSuoritus {
@@ -148,6 +151,7 @@ object SupaMuuallaSuoritettuOppivelvollisilleSuunnatunVapaanSivistystyönOpintoj
     SupaMuuallaSuoritettuOppivelvollisilleSuunnatunVapaanSivistystyönOpintojenSuoritus(
       tyyppi = s.tyyppi,
       koulutusmoduuli = s.koulutusmoduuli,
+      arviointi = s.arviointi,
     )
 }
 
@@ -175,7 +179,7 @@ case class SupaVapaanSivistystyönVapaatavoitteisenKoulutuksenOsasuorituksenSuor
   @KoodistoKoodiarvo("vstvapaatavoitteisenkoulutuksenosasuoritus")
   tyyppi: Koodistokoodiviite,
   koulutusmoduuli: VapaanSivistystyönVapaatavoitteisenKoulutuksenOsasuoritus,
-  arviointi: Option[List[Arviointi]],
+  arviointi: Option[List[VapaanSivistystyöVapaatavoitteisenKoulutuksenArviointi]],
   osasuoritukset: Option[List[SupaVapaanSivistystyönVapaatavoitteisenKoulutuksenOsasuorituksenOsasuoritus]]
 ) extends SupaSuoritus
 
@@ -194,7 +198,7 @@ case class SupaVapaanSivistystyönVapaatavoitteisenKoulutuksenOsasuorituksenOsas
   @KoodistoKoodiarvo("vstvapaatavoitteisenkoulutuksenosasuoritus")
   tyyppi: Koodistokoodiviite,
   koulutusmoduuli: VapaanSivistystyönVapaatavoitteisenKoulutuksenOsasuoritus,
-  arviointi: Option[List[Arviointi]]
+  arviointi: Option[List[VapaanSivistystyöVapaatavoitteisenKoulutuksenArviointi]]
 ) extends SupaSuoritus
 
 object SupaVapaanSivistystyönVapaatavoitteisenKoulutuksenOsasuorituksenOsasuoritus {

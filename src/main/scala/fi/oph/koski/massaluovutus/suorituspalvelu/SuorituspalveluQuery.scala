@@ -142,6 +142,7 @@ object SuorituspalveluQuery {
     "lukionaineopinnot",
     "lukionoppimaara",
     "perusopetukseenvalmistavaopetus",
+    "europeanschoolofhelsinkivuosiluokkasecondaryupper",
   )
 
   def auditLog(

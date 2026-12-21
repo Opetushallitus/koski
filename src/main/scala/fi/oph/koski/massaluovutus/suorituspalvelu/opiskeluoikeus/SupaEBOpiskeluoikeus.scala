@@ -85,7 +85,7 @@ case class SupaEBOppiaineenAlaosasuoritus(
   @KoodistoKoodiarvo("ebtutkinnonalaosasuoritus")
   tyyppi: Koodistokoodiviite,
   koulutusmoduuli: EBOppiaineKomponentti,
-  arviointi: Option[List[Arviointi]],
+  arviointi: Option[List[EBArviointi]],
 ) extends SupaSuoritus
 
 object SupaEBOppiaineenAlaosasuoritus {

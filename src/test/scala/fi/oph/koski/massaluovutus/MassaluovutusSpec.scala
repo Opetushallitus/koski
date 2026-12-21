@@ -996,6 +996,7 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
             "ammatillinentutkintoosittainen",
             "diatutkintovaihe",
             "ebtutkinto",
+            "europeanschoolofhelsinkivuosiluokkasecondaryupper",
             "ibtutkinto",
             "internationalschooldiplomavuosiluokka",
             "lukionaineopinnot",
@@ -1166,6 +1167,75 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
             "lasna",
             "valmistunut"
           ))
+        }
+
+        "Lukion oppimäärän suorituksille palautetaan suorituskieli ja koulusivistyskieli" in {
+          val opiskeluoikeudet = getOpiskeluoikeudet(Some("lukiokoulutus"))
+          def oppimääränSuoritukset(oppijaOid: String): List[JObject] =
+            opiskeluoikeudet
+              .filter(oo => (oo \ "oppijaOid").extract[String] == oppijaOid)
+              .flatMap(oo => (oo \ "suoritukset").extract[List[JObject]])
+              .filter(s => tyyppi(s).extract[String] == "lukionoppimaara")
+          def suorituskielet(oppijaOid: String): List[String] =
+            oppimääränSuoritukset(oppijaOid)
+              .map(s => (s \ "suorituskieli" \ "koodiarvo").extract[String])
+          def koulusivistyskielet(oppijaOid: String): List[String] =
+            oppimääränSuoritukset(oppijaOid)
+              .flatMap(s => (s \ "koulusivistyskieli").extractOpt[List[JObject]].getOrElse(Nil))
+              .map(kieli => (kieli \ "koodiarvo").extract[String])
+
+          suorituskielet(KoskiSpecificMockOppijat.lukiolainen.oid) should equal(List("FI"))
+          suorituskielet(KoskiSpecificMockOppijat.uusiLukio.oid) should equal(List("FI"))
+          koulusivistyskielet(KoskiSpecificMockOppijat.lukiolainen.oid) should equal(List("FI"))
+          koulusivistyskielet(KoskiSpecificMockOppijat.uusiLukio.oid) should equal(List("FI"))
+        }
+
+        "Oppivelvollisille suunnatun vapaan sivistystyön koulutuksen alaosasuorituksille palautetaan arviointi" in {
+          val alaosasuoritukset = getOpiskeluoikeudet(Some("vapaansivistystyonkoulutus"))
+            .filter(oo => (oo \ "oppijaOid").extract[String] == KoskiSpecificMockOppijat.vapaaSivistystyöOppivelvollinen.oid)
+            .flatMap(oo => (oo \ "suoritukset").extract[List[JObject]])
+            .filter(s => tyyppi(s).extract[String] == "vstoppivelvollisillesuunnattukoulutus")
+            .flatMap(s => (s \ "osasuoritukset").extractOpt[List[JObject]].getOrElse(Nil))
+            .flatMap(s => (s \ "osasuoritukset").extractOpt[List[JObject]].getOrElse(Nil))
+
+          extractStrings(alaosasuoritukset, tyyppi) should equal(List(
+            "vstmuuallasuoritetutopinnot",
+            "vstopintokokonaisuus",
+          ))
+          alaosasuoritukset.foreach { alaosasuoritus =>
+            (alaosasuoritus \ "arviointi").extractOpt[List[JObject]].getOrElse(Nil)
+              .map(arviointi => (arviointi \ "arvosana" \ "koodiarvo").extract[String]) should equal(List("Hyväksytty"))
+          }
+        }
+
+        "European School of Helsinki -opiskeluoikeudesta palautetaan S7-vuosiluokka ja sen oppiaineiden A-, B- ja Preliminary-arvosanat mutta ei Year mark -arvosanoja" in {
+          val suoritukset = getOpiskeluoikeudet(Some("europeanschoolofhelsinki"))
+            .filter(oo => (oo \ "oppijaOid").extract[String] == KoskiSpecificMockOppijat.pelkkäESH.oid)
+            .flatMap(oo => (oo \ "suoritukset").extract[List[JObject]])
+          extractStrings(suoritukset, suorituksenTunniste) should equal(List("S7"))
+
+          val oppiaineet = suoritukset.flatMap(s => (s \ "osasuoritukset").extractOpt[List[JObject]].getOrElse(Nil))
+          def oppiaineenKomponentit(oppiaine: JValue): List[JObject] =
+            (oppiaine \ "osasuoritukset").extractOpt[List[JObject]].getOrElse(Nil)
+          val komponentitOppiaineittain = oppiaineet
+            .map(oppiaine => suorituksenTunniste(oppiaine).extract[String] -> oppiaineenKomponentit(oppiaine).map(suorituksenTunniste(_).extract[String]).sorted)
+            .toMap
+
+          komponentitOppiaineittain("MA") should equal(List("A", "B", "Preliminary"))
+          komponentitOppiaineittain("LA") shouldBe empty
+          komponentitOppiaineittain("GRC") shouldBe empty
+
+          val komponentit = oppiaineet.flatMap(oppiaineenKomponentit)
+          extractStrings(komponentit, suorituksenTunniste) should equal(List("A", "B", "Preliminary"))
+
+          val arvioinnit = komponentit.flatMap(k => (k \ "arviointi").extractOpt[List[JObject]].getOrElse(Nil))
+          arvioinnit.length should equal(komponentit.length)
+          arvioinnit.foreach { arviointi =>
+            (arviointi \ "arvosana" \ "koodiarvo").extract[String] should equal("8.9")
+            (arviointi \ "päivä") should not equal JNothing
+            (arviointi \ "kuvaus") should equal(JNothing)
+            (arviointi \ "arvioitsijat") should equal(JNothing)
+          }
         }
 
         "Opiskeluoikeudet sisältävät versionumeron ja aikaleiman sekä opiskeluoikeuden alkamis- ja päättymispäivän" in {
@@ -1418,6 +1488,7 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
             "ammatillinentutkintoosittainen",
             "diatutkintovaihe",
             "ebtutkinto",
+            "europeanschoolofhelsinkivuosiluokkasecondaryupper",
             "ibtutkinto",
             "internationalschooldiplomavuosiluokka",
             "lukionaineopinnot",
