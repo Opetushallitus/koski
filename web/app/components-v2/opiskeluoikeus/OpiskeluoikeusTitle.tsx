@@ -100,9 +100,12 @@ export const OpiskeluoikeusTitle = (props: OpiskeluoikeusTitleProps) => {
             {otsikkoteksti}
             {!props.hidePvmJaTila && (
               <>
-                {' ('}
-                <Lowercase>{props.pvmJaTila || aikaväliJaTila()}</Lowercase>
-                {')'}
+                {' '}
+                <span className="OpiskeluoikeusTitle__pvmJaTila">
+                  {'('}
+                  <Lowercase>{props.pvmJaTila || aikaväliJaTila()}</Lowercase>
+                  {')'}
+                </span>
               </>
             )}
           </TestIdText>
