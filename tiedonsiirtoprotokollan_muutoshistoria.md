@@ -1,3 +1,7 @@
+# 21.12.2026
+
+- Ahvenanmaan ammatillisen koulutuksen (`ahvenanmaanammatillinenkoulutus`) opiskeluoikeuden lisätiedoista poistettu kenttä `koulutusvienti`. Manner-Suomen ammatillisen koulutuksen ja TUVA-koulutuksen kentät eivät muutu. Ei vielä käytössä tuotannossa.
+
 # 15.12.2026
 
 - IB Diploman (IBO) suoritukselle (`ibdiplomaibo`) lisätty kenttä `retake`, joka kertoo, sisältyykö diplomaan korotuksia tai uusintoja.

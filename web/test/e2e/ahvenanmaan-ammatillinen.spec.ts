@@ -124,9 +124,8 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen käyttöliittymä', () => {
       page.locator(
         '.EditorContainer__lisatiedot > .KeyValueTable > .KeyValueRow'
       )
-    ).toHaveCount(3)
+    ).toHaveCount(2)
     await expect(lisätietoRivi(page, 'Ulkomaanjaksot')).toBeVisible()
-    await expect(lisätietoRivi(page, 'Koulutusvienti')).toBeVisible()
     await expect(
       lisätietoRivi(page, 'Siirtynyt tutkinnon uusiin perusteisiin')
     ).toBeVisible()

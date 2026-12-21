@@ -8,20 +8,17 @@ import { Ulkomaanjakso } from './Ulkomaanjakso'
 export type AhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot = {
   $class: 'fi.oph.koski.schema.AhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot'
   ulkomaanjaksot?: Array<Ulkomaanjakso>
-  koulutusvienti: boolean
   siirtynytUusiinTutkinnonPerusteisiin?: boolean
 }
 
 export const AhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot = (
   o: {
     ulkomaanjaksot?: Array<Ulkomaanjakso>
-    koulutusvienti?: boolean
     siirtynytUusiinTutkinnonPerusteisiin?: boolean
   } = {}
 ): AhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot => ({
   $class:
     'fi.oph.koski.schema.AhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot',
-  koulutusvienti: false,
   ...o
 })
 
