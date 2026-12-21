@@ -75,10 +75,6 @@ case class AhvenanmaanAmmatillinenOpiskeluoikeus(
 
 case class AhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot(
   ulkomaanjaksot: Option[List[Ulkomaanjakso]] = None,
-  @Description("Onko kyseessä koulutusvientikoulutus (kyllä/ei). Kentän välittämättä jättäminen tulkitaan että kyseessä ei ole koulutusvientikoulutus.")
-  @Tooltip("Valitse valintaruutu, jos kyseessä on koulutusvientikoulutus.")
-  @DefaultValue(false)
-  koulutusvienti: Boolean = false,
   @Description("Onko opiskeluoikeuden päättymisen syy siirtyminen tutkinnon uusiin perusteisiin.")
   siirtynytUusiinTutkinnonPerusteisiin: Option[Boolean] = None,
 ) extends MannerSuomenTaiAhvenanmaanAmmatillisenOpiskeluoikeudenLisätiedot

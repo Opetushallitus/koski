@@ -60,16 +60,6 @@ export const AhvenanmaanAmmatillinenLisatiedot: React.FC<
         )}
       </KeyValueRow>
 
-      <KeyValueRow localizableLabel="Koulutusvienti" largeLabel>
-        <FormField
-          form={form}
-          view={BooleanView}
-          viewProps={{ hideFalse: true }}
-          edit={BooleanEdit}
-          path={lisatiedotPath.prop('koulutusvienti')}
-        />
-      </KeyValueRow>
-
       <KeyValueRow
         localizableLabel="Siirtynyt tutkinnon uusiin perusteisiin"
         largeLabel
