@@ -11,6 +11,20 @@
   font-size: 1.286rem;
   font-weight: 400;
 
+  @media screen and (min-width: (@Columns-small-breakpoint + 1)) {
+    .ColumnRow {
+      grid-template-columns: 1fr auto;
+
+      .Column {
+        grid-column-end: auto;
+      }
+    }
+  }
+
+  .OpiskeluoikeusTitle__pvmJaTila {
+    display: inline-block;
+  }
+
   .OpiskeluoikeusTitle__poistuVersiohistoriasta {
     position: absolute;
     top: 0;
