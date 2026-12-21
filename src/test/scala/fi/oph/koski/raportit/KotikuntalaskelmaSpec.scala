@@ -2,12 +2,12 @@ package fi.oph.koski.raportit
 
 import fi.oph.koski.api.misc.OpiskeluoikeusTestMethodsPerusopetus
 import fi.oph.koski.documentation.ExampleData.{opiskeluoikeusEronnut, opiskeluoikeusLäsnä, suomenKieli, vahvistusPaikkakunnalla}
-import fi.oph.koski.documentation.PerusopetusExampleData
-import fi.oph.koski.documentation.YleissivistavakoulutusExampleData.oppilaitos
+import fi.oph.koski.documentation.{ExamplesEsiopetus, PerusopetusExampleData}
+import fi.oph.koski.documentation.YleissivistavakoulutusExampleData.{oppilaitos, päiväkotiTouhula}
 import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, LaajatOppijaHenkilöTiedot}
 import fi.oph.koski.koskiuser.{KoskiMockUser, MockUsers}
 import fi.oph.koski.localization.LocalizationReader
-import fi.oph.koski.organisaatio.MockOrganisaatiot.{aapajoenKoulu, jyväskylänNormaalikoulu}
+import fi.oph.koski.organisaatio.MockOrganisaatiot.{aapajoenKoulu, helsinginKaupunki, jyväskylänNormaalikoulu}
 import fi.oph.koski.raportointikanta.RaportointikantaTestMethods
 import fi.oph.koski.schema._
 import fi.oph.koski.{DirtiesFixtures, KoskiApplicationForTests}
@@ -20,6 +20,7 @@ import java.time.LocalDate.{of => date}
 
 class KotikuntalaskelmaSpec extends AnyFreeSpec with Matchers with RaportointikantaTestMethods with OpiskeluoikeusTestMethodsPerusopetus with BeforeAndAfterAll with DirtiesFixtures {
   private val raportointipäivä = date(2026, 9, 1)
+  private val päiväkotiTouhulaNimi = "Päiväkoti Touhula"
 
   override protected def alterFixture(): Unit = {
     reloadRaportointikanta()
@@ -326,6 +327,42 @@ class KotikuntalaskelmaSpec extends AnyFreeSpec with Matchers with Raportointika
       val ilmarinRivi = uudetOppijatRivit.find(_.oppijaNumero.contains(ilmari.oid)).get
       ilmarinRivi.kuusitoistaErityisenTuenPerusteella shouldBe true
       ilmarinRivi.kuusitoistaEiErityisenTuenPerusteella shouldBe false
+    }
+
+    "Ostopalveluna tai palvelusetelillä järjestetty esiopetus näkyy ostavan kunnan raportilla" - {
+      lazy val elias = KoskiSpecificMockOppijat.kotikuntalaskelmaEsiopetus
+      lazy val kunnanOppilaitosOidit = RaportitAccessResolver(application).kyselyOiditOrganisaatiolle(helsinginKaupunki).toSeq
+
+      def lisääOstopalveluesiopetus(järjestämismuoto: String): Unit = {
+        val muoto = Some(Koodistokoodiviite(järjestämismuoto, "vardajarjestamismuoto"))
+        val aiempi = getOpiskeluoikeudet(elias.oid, MockUsers.helsinkiTallentaja).collectFirst { case oo: EsiopetuksenOpiskeluoikeus if oo.järjestämismuoto.isDefined => oo }
+        val ostopalvelu = aiempi.map(_.copy(järjestämismuoto = muoto)).getOrElse(EsiopetuksenOpiskeluoikeus(
+          oppilaitos = None,
+          suoritukset = List(ExamplesEsiopetus.päiväkotisuoritus(päiväkotiTouhula).copy(vahvistus = None, muutSuorituskielet = None)),
+          tila = NuortenPerusopetuksenOpiskeluoikeudenTila(List(NuortenPerusopetuksenOpiskeluoikeusjakso(date(2026, 8, 1), opiskeluoikeusLäsnä))),
+          järjestämismuoto = muoto
+        ))
+        putOppija(Oppija(elias, List(ostopalvelu)), headers = authHeaders(MockUsers.helsinkiTallentaja) ++ jsonContent) {
+          verifyResponseStatusOk()
+        }
+        reloadRaportointikanta()
+      }
+
+      def eliaksenOppilaitokset = kotikuntalaskelmaBuilder
+        .buildOppijat(kunnanOppilaitosOidit, raportointipäivä, t)(session(defaultUser))
+        .rows.map(_.asInstanceOf[KotikuntalaskelmaOppijaRow])
+        .filter(_.oppijaNumero.contains(elias.oid))
+        .flatMap(_.oppilaitos)
+
+      "Ostopalvelu (JM02)" in {
+        lisääOstopalveluesiopetus("JM02")
+        eliaksenOppilaitokset should contain(päiväkotiTouhulaNimi)
+      }
+
+      "Palveluseteli (JM03)" in {
+        lisääOstopalveluesiopetus("JM03")
+        eliaksenOppilaitokset should contain(päiväkotiTouhulaNimi)
+      }
     }
   }
 }

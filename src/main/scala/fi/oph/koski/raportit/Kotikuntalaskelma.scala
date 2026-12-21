@@ -36,7 +36,15 @@ case class Kotikuntalaskelma(db: DB) extends KotikunnistaRaportoiva {
     )
   }
 
-  private def oppilaitoksissa(oppilaitosOids: Seq[String]): SQLActionBuilder = sql"oo.oppilaitos_oid = any($oppilaitosOids)"
+  // Ostopalvelun ja palvelusetelin tuottaja ei kuulu ostavan kunnan hierarkiaan, joten ne haetaan koulutustoimijan perusteella
+  private def oppilaitoksissa(oppilaitosOids: Seq[String]): SQLActionBuilder = sql"""(
+    oo.oppilaitos_oid = any($oppilaitosOids)
+    or (
+      oo.koulutustoimija_oid = any($oppilaitosOids)
+      and oo.koulutusmuoto = 'esiopetus'
+      and oo.data -> 'järjestämismuoto' ->> 'koodiarvo' in ('JM02', 'JM03')
+    )
+  )"""
 
   private def query(oppilaitosOids: Seq[String], päivä: LocalDate, hetutonTeksti: String) = concatMany(
     Some(sql"with "),
