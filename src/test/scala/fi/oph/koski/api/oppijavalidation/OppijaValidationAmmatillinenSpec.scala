@@ -16,6 +16,7 @@ import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.MockUsers.{omniaTallentaja, stadinAmmattiopistoPalvelukäyttäjä}
 import fi.oph.koski.koskiuser.{AccessType, KoskiSpecificSession}
 import fi.oph.koski.localization.LocalizedStringImplicits._
+import fi.oph.koski.log.RootLogTester
 import fi.oph.koski.organisaatio.MockOrganisaatiot
 import fi.oph.koski.schema.LocalizedString.finnish
 import fi.oph.koski.schema._
@@ -269,22 +270,26 @@ class OppijaValidationAmmatillinenSpec extends TutkinnonPerusteetTest[Ammatillin
             }
 
             "Osa-alueen laajuus ei perusteen mukainen, MLMA" - {
-              val suoritus = ajoneuvoalanPerustutkinnonSuoritus().copy(
+              def suoritus(osaAlueenArviointi: Option[List[AmmatillinenArviointi]]) = ajoneuvoalanPerustutkinnonSuoritus().copy(
                 osasuoritukset = Some(List(
                   yhteisenTutkinnonOsanSuoritus("106728", "Matemaattis-luonnontieteellinen osaaminen", k3, 3).copy(
                     osasuoritukset = Some(List(
-                      YhteisenTutkinnonOsanOsaAlueenSuoritus(koulutusmoduuli = ValtakunnallinenAmmatillisenTutkinnonOsanOsaAlue(Koodistokoodiviite("MLMA", "ammatillisenoppiaineet"), pakollinen = true, Some(LaajuusOsaamispisteissä(5)))),
+                      YhteisenTutkinnonOsanOsaAlueenSuoritus(koulutusmoduuli = ValtakunnallinenAmmatillisenTutkinnonOsanOsaAlue(Koodistokoodiviite("MLMA", "ammatillisenoppiaineet"), pakollinen = true, Some(LaajuusOsaamispisteissä(5))), arviointi = osaAlueenArviointi),
                     )),
                     arviointi = None,
                     vahvistus = None,
                   )))
               )
               "Palautetaan HTTP 400" in (
-                setupOppijaWithOpiskeluoikeus(henkilö = KoskiSpecificMockOppijat.tyhjä, opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(suoritus))) {
+                setupOppijaWithOpiskeluoikeus(henkilö = KoskiSpecificMockOppijat.tyhjä, opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(suoritus(Some(List(arviointiKiitettävä)))))) {
                   verifyResponseStatus(400,
                     KoskiErrorCategory.badRequest.validation.laajuudet.suorituksenLaajuusEiVastaaRakennetta(
                       "Osa-alueen 'Matematiikka ja matematiikan soveltaminen' (MLMA) pakollisen osan laajuus oltava perusteen mukaan 4 (oli 5.0)")
                   )
+                })
+              "Arvioimattomalla osa-alueella palautetaan HTTP 200" in (
+                setupOppijaWithOpiskeluoikeus(henkilö = KoskiSpecificMockOppijat.tyhjä, opiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(suoritus(None)))) {
+                  verifyResponseStatusOk()
                 })
             }
 
@@ -2118,6 +2123,99 @@ class OppijaValidationAmmatillinenSpec extends TutkinnonPerusteetTest[Ammatillin
         setupOppijaWithOpiskeluoikeus(opiskeluoikeus) {
           verifyResponseStatusOk()
         }
+      }
+    }
+
+    "Yhteisen tutkinnon osan osa-alueen laajuusvalidaatio 1.8.2026 alkaen voimassa olevilla perusteilla" - {
+      implicit val session: KoskiSpecificSession = KoskiSpecificSession.systemUser
+      implicit val accessType: AccessType.Value = AccessType.write
+
+      def validaatiovirhe(oo: AmmatillinenOpiskeluoikeus, validaatioAlkaa: LocalDate = LocalDate.now.minusDays(1)): Option[HttpStatus] = {
+        val config = KoskiApplicationForTests.config
+          .withValue("validaatiot.ammatillinenEPerusteOsaAlueLaajuusValidaatio", fromAnyRef(false))
+          .withValue("validaatiot.ammatillinenEPerusteYtoOsaAlueLaajuusValidaatioAlkaa", fromAnyRef(validaatioAlkaa.toString))
+        mockKoskiValidator(config).updateFieldsAndValidateAsJson(Oppija(defaultHenkilö, List(oo))).swap.toOption
+      }
+
+      def uudenPerusteenOpiskeluoikeus(osaAlue: AmmatillisenTutkinnonOsanOsaAlue, arvioitu: Boolean = true) = makeOpiskeluoikeus(alkamispäivä = date(2026, 8, 1)).copy(suoritukset = List(
+        ajoneuvoalanPerustutkinnonSuoritus().copy(
+          koulutusmoduuli = ajoneuvoalanPerustutkinto.copy(perusteenDiaarinumero = Some("OPH-7918-2025")),
+          alkamispäivä = Some(date(2026, 8, 1)),
+          osasuoritukset = Some(List(
+            yhteisenTutkinnonOsanSuoritus("108357", "Viestintä- ja vuorovaikutusosaaminen", k3, 2).copy(
+              osasuoritukset = Some(List(YhteisenTutkinnonOsanOsaAlueenSuoritus(
+                koulutusmoduuli = osaAlue,
+                arviointi = if (arvioitu) Some(List(AmmatillinenArviointi(k3, date(2026, 9, 1)))) else None
+              ))),
+              arviointi = None,
+              vahvistus = None
+            )
+          ))
+        )
+      ))
+
+      def vvtk26(kieli: String, laajuus: Option[Double], pakollinen: Boolean = true) = AmmatillisenTutkinnonViestintäJaVuorovaikutusKielivalinnalla(
+        Koodistokoodiviite("VVTK26", "ammatillisenoppiaineet"),
+        Koodistokoodiviite(kieli, "kielivalikoima"),
+        pakollinen = pakollinen,
+        laajuus.map(LaajuusOsaamispisteissä(_))
+      )
+
+      def laajuusvirhe(virhe: String) = KoskiErrorCategory.badRequest.validation.laajuudet.suorituksenLaajuusEiVastaaRakennetta(
+        s"Osa-alueen 'Viestintä ja vuorovaikutus toisella kotimaisella kielellä, suomi' (VVTK26) $virhe"
+      )
+
+      "Ruotsi toisena kotimaisena kielenä, 1 osp" in {
+        validaatiovirhe(uudenPerusteenOpiskeluoikeus(vvtk26("SV", Some(1)))) should be(None)
+      }
+
+      "Suomi toisena kotimaisena kielenä, 1 osp" in {
+        validaatiovirhe(uudenPerusteenOpiskeluoikeus(vvtk26("FI", Some(1)))) should equal(Some(laajuusvirhe("pakollisen osan laajuus oltava perusteen mukaan 2 (oli 1.0)")))
+      }
+
+      "Suomi toisena kotimaisena kielenä valinnaisena, 2 osp" in {
+        validaatiovirhe(uudenPerusteenOpiskeluoikeus(vvtk26("FI", Some(2), pakollinen = false))) should equal(Some(laajuusvirhe("valinnaisen osan laajuus oltava perusteen mukaan 3 (oli 2.0)")))
+      }
+
+      "Arvioitu osa-alue ilman laajuutta" in {
+        validaatiovirhe(uudenPerusteenOpiskeluoikeus(vvtk26("FI", None))) should equal(Some(laajuusvirhe("pakollisen osan laajuus oltava perusteen mukaan 2")))
+      }
+
+      "Arvioimaton osa-alue ilman laajuutta" in {
+        validaatiovirhe(uudenPerusteenOpiskeluoikeus(vvtk26("FI", None), arvioitu = false)) should be(None)
+      }
+
+      "Ennen validaation alkamispäivää virhe vain kirjataan lokiin" in {
+        RootLogTester.clearMessages()
+        validaatiovirhe(uudenPerusteenOpiskeluoikeus(vvtk26("FI", Some(1))), validaatioAlkaa = LocalDate.now.plusDays(1)) should be(None)
+        RootLogTester.getLogMessages.filter(_.startsWith("Yhteisen tutkinnon osan osa-alueen laajuusvalidaatio alkaa")).mkString should include(
+          "(VVTK26) pakollisen osan laajuus oltava perusteen mukaan 2 (oli 1.0)"
+        )
+      }
+
+      "Ennen 1.8.2026 voimassa olleen perusteen osa-alueen virhe vain kirjataan lokiin" in {
+        val vanhanPerusteenOpiskeluoikeus = defaultOpiskeluoikeus.copy(suoritukset = List(ajoneuvoalanPerustutkinnonSuoritus().copy(
+          osasuoritukset = Some(List(
+            yhteisenTutkinnonOsanSuoritus("106727", "Viestintä- ja vuorovaikutusosaaminen", k3, 1).copy(
+              osasuoritukset = Some(List(YhteisenTutkinnonOsanOsaAlueenSuoritus(
+                koulutusmoduuli = AmmatillisenTutkinnonViestintäJaVuorovaikutusKielivalinnalla(Koodistokoodiviite("VVTK", "ammatillisenoppiaineet"), Koodistokoodiviite("FI", "kielivalikoima"), pakollinen = true, Some(LaajuusOsaamispisteissä(1))),
+                arviointi = Some(List(arviointiKiitettävä))
+              ))),
+              arviointi = None,
+              vahvistus = None
+            )
+          ))
+        )))
+        RootLogTester.clearMessages()
+        validaatiovirhe(vanhanPerusteenOpiskeluoikeus) should be(None)
+        RootLogTester.getLogMessages.filter(_.startsWith("Ammatillisen suoritusken E-peruste validaatio poissa päältä")).mkString should include(
+          "(VVTK) pakollisen osan laajuus oltava perusteen mukaan 2 (oli 1.0)"
+        )
+      }
+
+      "Paikallista osa-aluetta ei verrata perusteeseen, vaikka sillä on perusteen osa-alueen koodi" in {
+        val paikallinen = PaikallinenAmmatillisenTutkinnonOsanOsaAlue(PaikallinenKoodi("VVTD26", "Paikallinen viestintä"), "Paikallinen viestintä", pakollinen = true, Some(LaajuusOsaamispisteissä(9)))
+        validaatiovirhe(uudenPerusteenOpiskeluoikeus(paikallinen)) should be(None)
       }
     }
 

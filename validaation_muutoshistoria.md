@@ -1,5 +1,9 @@
 # Koskeen tallennettavien tietojen validaatiosäännöt
 
+## 21.12.2026
+
+- 1.3.2027 alkaen ammatillisen perustutkinnon yhteisen tutkinnon osan arvioidun valtakunnallisen osa-alueen pakollisen ja valinnaisen osan laajuuden on vastattava perustetta, kun peruste määrittelee laajuuden ja perusteen voimassaolo alkaa 1.8.2026 tai myöhemmin. Tällöin arvioidulta osa-alueelta laajuus on pakollinen. Kielivalinnallisen osa-alueen laajuutta verrataan perusteen saman kielen osa-alueeseen, esim. `VVTK26`: ruotsi 1 osp, suomi 2 osp. Aiemmin poikkeavaa laajuutta ei hylätty.
+
 ## 10.12.2026
 
 - Ahvenanmaan perusopetuksen muiden kuin oppivelvollisten oppimäärän suoritukselta (`ahvenanmaanperusopetuksenoppimaaraaikuiset`) ei vaadita alkamispäivää (päättövaiheen alkua), kun opiskeluoikeuden alkuvaihe (`lisätiedot.alkuvaihe`) on kesken eli sillä ei ole päättymispäivää eikä suoritusta ole vahvistettu. Muuten alkamispäivä vaaditaan kuten ennenkin (ks. 27.8.2026). Alku- ja päättövaihe saavat olla päällekkäin.
