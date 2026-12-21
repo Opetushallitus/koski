@@ -595,7 +595,9 @@ const OppiaineFootnoteHints: React.FC<{
   ].filter(Boolean) as string[]
 
   return hints.length > 0 ? (
-    <sup className="footnote-hint">{` ${hints.join(' ')}`}</sup>
+    <sup className="footnote-hint LukionOppiaineet__oppiaineFootnoteHint">
+      {` ${hints.join(' ')}`}
+    </sup>
   ) : null
 }
 
