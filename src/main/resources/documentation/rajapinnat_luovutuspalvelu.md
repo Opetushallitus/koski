@@ -57,11 +57,11 @@ lisätietoja vastauksen body:ssä.
 
 ## /koski/api/luovutuspalvelu/valvira/
 
-Tällä kutsulla Valvira voi hakea suoritustietoja.
+Tällä kutsulla Lupa- ja valvontavirasto (LVV, entinen Valvira) voi hakea suoritustietoja.
 
 Esimerkkipyyntö
 
-    GET /koski/api/luovutuspalvelu/valvira/010326-953H' HTTP/1.1
+    GET /koski/api/luovutuspalvelu/valvira/010326-953H HTTP/1.1
 
 Esimerkkivastaus
 
@@ -99,7 +99,7 @@ Esimerkkivastaus
 Palautettavan JSON-rakenteen tietomallin dokumentaatio on
 <a href="/koski/json-schema-viewer/?schema=valvira-oppija-schema.json">täällä</a>.
 
-Rajapinta palauttaa tiedot vain, jos oppijalla on Valviraa kiinnostavien ammattitutkintojen suorituksia.
+Rajapinta palauttaa tiedot vain, jos oppijalla on LVV:tä kiinnostavien ammattitutkintojen suorituksia.
 Tällä hetkellä niitä ovat sosiaali- ja terveysalan perustutkinto (371101), hieroja (371171) ja
 hieronnan ammattitutkinto (374111).
 
