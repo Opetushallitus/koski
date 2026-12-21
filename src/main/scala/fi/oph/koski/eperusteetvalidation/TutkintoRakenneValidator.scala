@@ -541,8 +541,13 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
     val laajuusValidaatioPäällä = config.getBoolean("validaatiot.ammatillinenEPerusteOsaAlueLaajuusValidaatio")
     val koodiValidaatioAlkaa = LocalDate.parse(config.getString("validaatiot.ammatillinenEPerusteOsaAlueKoodiValidaatioAlkaa"))
     val koodiValidaatioPällä = LocalDate.now().isAfter(koodiValidaatioAlkaa.minusDays(1))
+    val ytoOsaAlueLaajuusValidaatioAlkaa = LocalDate.parse(config.getString("validaatiot.ammatillinenEPerusteYtoOsaAlueLaajuusValidaatioAlkaa"))
+    val ytoOsaAlueLaajuusValidaatioKoskee = suoritus.isInstanceOf[YhteisenTutkinnonOsanSuoritus] &&
+      rakenne.voimassaoloAlkaa.exists(_.isEqualOrAfter(LocalDate.of(2026, 8, 1)))
+    val ytoOsaAlueLaajuusValidaatioPäällä = ytoOsaAlueLaajuusValidaatioKoskee && !LocalDate.now().isBefore(ytoOsaAlueLaajuusValidaatioAlkaa)
 
     val logOnlyErrors = new ArrayBuffer[HttpStatus]()
+    val ytoOsaAlueLogOnlyErrors = new ArrayBuffer[HttpStatus]()
 
     val osaStatus = perusteenTutkinnonOsa.laajuus match {
       case Some(perusteenLaajuus) if suoritus.arvioitu && suoritus.koulutusmoduuli.laajuus.exists(_.arvo < perusteenLaajuus) =>
@@ -559,13 +564,15 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
     }
 
     // Kielivalinnallisella osa-alueella on perusteessa kielikohtaiset laajuudet (esim. VVTK: ruotsi 1, suomi 2).
-    def perusteenOsaAlue(osaAlueSuoritus: Suoritus): Option[TutkinnonOsanOsaAlue] = {
-      val samaKoodi = perusteenTutkinnonOsa.osaAlueet.filter(_.koodiarvo == osaAlueSuoritus.koulutusmoduuli.tunniste.koodiarvo)
-      val samaKieli = osaAlueSuoritus.koulutusmoduuli match {
-        case k: Kieliaine => samaKoodi.find(_.kieliKoodiarvo.exists(_.equalsIgnoreCase(k.kieli.koodiarvo)))
-        case _ => None
-      }
-      samaKieli.orElse(samaKoodi.headOption)
+    def perusteenOsaAlue(osaAlueSuoritus: Suoritus): Option[TutkinnonOsanOsaAlue] = osaAlueSuoritus.koulutusmoduuli.tunniste match {
+      case _: PaikallinenKoodi => None
+      case tunniste =>
+        val samaKoodi = perusteenTutkinnonOsa.osaAlueet.filter(_.koodiarvo == tunniste.koodiarvo)
+        val samaKieli = osaAlueSuoritus.koulutusmoduuli match {
+          case k: Kieliaine => samaKoodi.find(_.kieliKoodiarvo.exists(_.equalsIgnoreCase(k.kieli.koodiarvo)))
+          case _ => None
+        }
+        samaKieli.orElse(samaKoodi.headOption)
     }
 
     val osaAlueStatuses = suoritus.osasuoritusLista.map(osaAlueSuoritus => perusteenOsaAlue(osaAlueSuoritus)
@@ -575,7 +582,7 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
           case _ => ""
         }
         val laajuusError = osaAlueSuoritus.koulutusmoduuli match {
-          case mod: Valinnaisuus => mod.pakollinen match {
+          case mod: Valinnaisuus if osaAlueSuoritus.arvioitu => mod.pakollinen match {
             case true if perusteOsaAlue.pakollisenOsanLaajuus.isDefined && mod.getLaajuus.map(_.arvo) != perusteOsaAlue.pakollisenOsanLaajuus =>
               KoskiErrorCategory.badRequest.validation.laajuudet.suorituksenLaajuusEiVastaaRakennetta(
                 s"Osa-alueen '${mod.nimi.get("fi")}${kieliStr}' (${osaAlueSuoritus.koulutusmoduuli.tunniste.koodiarvo}) pakollisen osan laajuus oltava perusteen mukaan ${perusteOsaAlue.pakollisenOsanLaajuus.get}${mod.getLaajuus.map(l => s" (oli ${l.arvo})").getOrElse("")}"
@@ -588,10 +595,10 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
           }
           case _ => HttpStatus.ok
         }
-        if (laajuusValidaatioPäällä) {
+        if (laajuusValidaatioPäällä || ytoOsaAlueLaajuusValidaatioPäällä) {
           laajuusError
         } else {
-          logOnlyErrors += laajuusError
+          (if (ytoOsaAlueLaajuusValidaatioKoskee) ytoOsaAlueLogOnlyErrors else logOnlyErrors) += laajuusError
           HttpStatus.ok
         }
       }).getOrElse(
@@ -610,18 +617,21 @@ case class TutkintoRakenneValidator(tutkintoRepository: TutkintoRepository, kood
         }
       ))
 
-    logOnlyErrors.foreach(error => {
+    def logitaVirheet(viesti: String, virheet: Iterable[HttpStatus]): Unit = virheet.foreach(error => {
       if (error.isError) {
         val diaari = ps.koulutusmoduuli match {
           case d: Diaarinumerollinen => d.perusteenDiaarinumero.getOrElse("")
           case _ => ""
         }
-        logger.warn(s"Ammatillisen suoritusken E-peruste validaatio poissa päältä mutta epäonnistuisi virheillä: '${error.errorString.getOrElse("")}' " +
+        logger.warn(s"$viesti: '${error.errorString.getOrElse("")}' " +
           s"opiskeluoikeus_oid: ${oo.oid.getOrElse("")} koulutustoimija_oid: ${oo.koulutustoimija.map(_.oid).getOrElse("")} oppilaitos_oid: ${oo.oppilaitos.map(_.oid).getOrElse("")} " +
           s"tutkinnon_diaarinumero: ${diaari} tutkinnon_nimi: '${ps.koulutusmoduuli.nimi.get("fi")}' tunnustettu: ${if (suoritus.tunnustettu.isDefined) "kyllä" else "ei"}"
         )
       }
     })
+
+    logitaVirheet("Ammatillisen suoritusken E-peruste validaatio poissa päältä mutta epäonnistuisi virheillä", logOnlyErrors)
+    logitaVirheet(s"Yhteisen tutkinnon osan osa-alueen laajuusvalidaatio alkaa $ytoOsaAlueLaajuusValidaatioAlkaa, epäonnistuisi virheillä", ytoOsaAlueLogOnlyErrors)
 
     HttpStatus.fold(List(osaStatus) ++ osaAlueStatuses)
   }
