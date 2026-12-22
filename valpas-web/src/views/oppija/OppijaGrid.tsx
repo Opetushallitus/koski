@@ -93,6 +93,9 @@ const Grid = (props: GridProps) => (
         <BorderlessCard id="oppivelvollisuustiedot">
           <CardHeader>
             <T id="oppija__oppivelvollisuustiedot_otsikko" />
+            <InfoTooltip
+              content={t("oppija__oppivelvollisuustiedot_tooltip")}
+            />
           </CardHeader>
           <CardBody>
             <OppijanOppivelvollisuustiedot
@@ -140,6 +143,7 @@ const Grid = (props: GridProps) => (
           <BorderlessCard id="opiskeluhistoria">
             <CardHeader>
               <T id="oppija__opiskeluhistoria_otsikko" />
+              <InfoTooltip content={t("oppija__opiskeluhistoria_tooltip")} />
             </CardHeader>
             <CardBody>
               <OppijanOpiskeluhistoria
@@ -157,6 +161,7 @@ const Grid = (props: GridProps) => (
           <BorderlessCard id="haut">
             <CardHeader>
               <T id="oppija__haut_otsikko" />
+              <InfoTooltip content={t("oppija__haut_tooltip")} />
             </CardHeader>
             <CardBody>
               <OppijanHaut
