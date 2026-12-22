@@ -707,7 +707,7 @@ const KurssiTunnisteJaInfoPopup = <T extends KurssiData>({
     <button
       type="button"
       className="tunniste"
-      title={t(kurssi.koulutusmoduuli.tunniste.nimi)}
+      title={editMode ? t(kurssi.koulutusmoduuli.tunniste.nimi) : undefined}
       onClick={editMode ? () => setMuokkausAuki(true) : undefined}
       onMouseEnter={!editMode ? () => setHoverAuki(true) : undefined}
       onMouseLeave={!editMode ? () => setHoverAuki(false) : undefined}
@@ -1501,19 +1501,18 @@ const OppiaineNimi: React.FC<{
         suoritus={suoritus}
         päätasonSuoritusErityinen={päätasonSuoritusErityinen}
       />
-      {paikallinenPath &&
-        (form.editMode || t(paikallinenKoulutusmoduuli!.kuvaus)) && (
-          <div className="LukionOppiaineet__kuvaus">
-            <FormField
-              form={form}
-              path={paikallinenPath.prop('kuvaus')}
-              view={LocalizedTextView}
-              edit={LocalizedTextEdit}
-              editProps={{ large: true, ariaLabel: t('Kuvaus') }}
-              testId="paikallinenKuvaus"
-            />
-          </div>
-        )}
+      {paikallinenPath && form.editMode && (
+        <div className="LukionOppiaineet__kuvaus">
+          <FormField
+            form={form}
+            path={paikallinenPath.prop('kuvaus')}
+            view={LocalizedTextView}
+            edit={LocalizedTextEdit}
+            editProps={{ large: true, ariaLabel: t('Kuvaus') }}
+            testId="paikallinenKuvaus"
+          />
+        </div>
+      )}
     </>
   )
 }
