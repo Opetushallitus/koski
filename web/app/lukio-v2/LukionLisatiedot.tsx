@@ -101,7 +101,11 @@ export const LukionLisätiedot: React.FC<{
         />
       </KeyValueRow>
 
-      <KeyValueRow localizableLabel="Ulkomainen vaihto-opiskelija" largeLabel>
+      <KeyValueRow
+        localizableLabel="Ulkomainen vaihto-opiskelija"
+        largeLabel
+        hideIfEmpty={form.state.lisätiedot?.ulkomainenVaihtoopiskelija}
+      >
         <FormField
           form={form}
           path={path.prop('ulkomainenVaihtoopiskelija')}
