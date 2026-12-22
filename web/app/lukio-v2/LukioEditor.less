@@ -11,12 +11,16 @@
 .LukionOppiaineet {
   .footnote-hint {
     color: @color-link-blue;
-    font-weight: bold;
+  }
+
+  .LukionOppiaineet__oppiaineFootnoteHint {
+    color: @color-label;
   }
 
   .selitteet {
     margin-top: 10px;
     font-size: 0.9em;
+    color: @color-disabled-text;
   }
 
   [data-testid$='uusi-oppiaine'] {
@@ -107,6 +111,15 @@
 
   .kurssit {
     display: block;
+
+    ul {
+      display: block;
+    }
+
+    &__lisaa {
+      display: inline-block;
+      vertical-align: top;
+    }
 
     .tunniste {
       border: none;
@@ -287,4 +300,9 @@
 .KurssiInfoPopup.KeyValueTable {
   display: grid;
   padding: 10px 14px;
+
+  .KeyValueRow__value {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 }

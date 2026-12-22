@@ -24,6 +24,15 @@
       right: 10px;
     }
   }
+
+  &.PositionalPopup--open-upward {
+    top: auto;
+    bottom: 40px;
+    .PositionalPopup__overlay:before {
+      top: auto;
+      bottom: -10px;
+    }
+  }
 }
 
 .PositionalPopup__overlay {

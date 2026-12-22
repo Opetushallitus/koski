@@ -281,10 +281,7 @@ export const LukionOppiaineet: React.FC<LukionOppiaineetProps> = ({
         <TestIdLayer id="osasuoritukset">
           <tbody>
             {kaikkiRivit.map((rivi, i) => (
-              <TestIdLayer
-                id={i}
-                key={rivi.suoritus.koulutusmoduuli.tunniste.koodiarvo}
-              >
+              <TestIdLayer id={i} key={i}>
                 {rivi.kind === 'oppiaine' ? (
                   <OppiaineRivi
                     form={form}
@@ -595,7 +592,9 @@ const OppiaineFootnoteHints: React.FC<{
   ].filter(Boolean) as string[]
 
   return hints.length > 0 ? (
-    <sup className="footnote-hint">{` ${hints.join(' ')}`}</sup>
+    <sup className="footnote-hint LukionOppiaineet__oppiaineFootnoteHint">
+      {` ${hints.join(' ')}`}
+    </sup>
   ) : null
 }
 
@@ -705,7 +704,7 @@ const KurssiTunnisteJaInfoPopup = <T extends KurssiData>({
     <button
       type="button"
       className="tunniste"
-      title={t(kurssi.koulutusmoduuli.tunniste.nimi)}
+      title={editMode ? t(kurssi.koulutusmoduuli.tunniste.nimi) : undefined}
       onClick={editMode ? () => setMuokkausAuki(true) : undefined}
       onMouseEnter={!editMode ? () => setHoverAuki(true) : undefined}
       onMouseLeave={!editMode ? () => setHoverAuki(false) : undefined}
@@ -734,7 +733,11 @@ const KurssiTunnisteJaInfoPopup = <T extends KurssiData>({
   return (
     <PositionalPopupHolder>
       {tunniste}
-      <PositionalPopup open={hoverAuki} onDismiss={() => setHoverAuki(false)}>
+      <PositionalPopup
+        open={hoverAuki}
+        onDismiss={() => setHoverAuki(false)}
+        vertical="auto"
+      >
         {hoverAuki && (
           <KurssiInfoPopup kurssi={kurssi} paikallinen={paikallinen} />
         )}
@@ -939,6 +942,12 @@ function KurssiLista<
     }
   }
 
+  const lisääOsasuoritusButton = form.editMode && (
+    <FlatButton onClick={() => setLisääAuki(true)} testId="lisaa-osasuoritus">
+      {t('Lisää osasuoritus')}
+    </FlatButton>
+  )
+
   return (
     <span className="kurssit">
       {kurssit.length > 0 && (
@@ -997,29 +1006,24 @@ function KurssiLista<
               </TestIdLayer>
             )
           })}
+          {lisääOsasuoritusButton && (
+            <li className="kurssit__lisaa">{lisääOsasuoritusButton}</li>
+          )}
         </ul>
       )}
-      {form.editMode && (
-        <>
-          <FlatButton
-            onClick={() => setLisääAuki(true)}
-            testId="lisaa-osasuoritus"
-          >
-            {t('Lisää osasuoritus')}
-          </FlatButton>
-          {lisääAuki &&
-            renderLisaaModal({
-              olemassaOlevatKoodiarvot: kurssit.map(
-                (k) => k.koulutusmoduuli.tunniste.koodiarvo
-              ),
-              onAdd: (uusi) => {
-                updateKurssit(appendOptional(uusi)(kurssit))
-                setLisääAuki(false)
-              },
-              onClose: () => setLisääAuki(false)
-            })}
-        </>
-      )}
+      {kurssit.length === 0 && lisääOsasuoritusButton}
+      {form.editMode &&
+        lisääAuki &&
+        renderLisaaModal({
+          olemassaOlevatKoodiarvot: kurssit.map(
+            (k) => k.koulutusmoduuli.tunniste.koodiarvo
+          ),
+          onAdd: (uusi) => {
+            updateKurssit(appendOptional(uusi)(kurssit))
+            setLisääAuki(false)
+          },
+          onClose: () => setLisääAuki(false)
+        })}
     </span>
   )
 }
@@ -1499,19 +1503,18 @@ const OppiaineNimi: React.FC<{
         suoritus={suoritus}
         päätasonSuoritusErityinen={päätasonSuoritusErityinen}
       />
-      {paikallinenPath &&
-        (form.editMode || t(paikallinenKoulutusmoduuli!.kuvaus)) && (
-          <div className="LukionOppiaineet__kuvaus">
-            <FormField
-              form={form}
-              path={paikallinenPath.prop('kuvaus')}
-              view={LocalizedTextView}
-              edit={LocalizedTextEdit}
-              editProps={{ large: true, ariaLabel: t('Kuvaus') }}
-              testId="paikallinenKuvaus"
-            />
-          </div>
-        )}
+      {paikallinenPath && form.editMode && (
+        <div className="LukionOppiaineet__kuvaus">
+          <FormField
+            form={form}
+            path={paikallinenPath.prop('kuvaus')}
+            view={LocalizedTextView}
+            edit={LocalizedTextEdit}
+            editProps={{ large: true, ariaLabel: t('Kuvaus') }}
+            testId="paikallinenKuvaus"
+          />
+        </div>
+      )}
     </>
   )
 }
