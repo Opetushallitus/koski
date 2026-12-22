@@ -124,12 +124,25 @@ object PerusopetuksenOpiskeluoikeusValidation extends Logging {
     HttpStatus.fold(
       oo.suoritukset.map {
         case suoritus: NuortenPerusopetuksenOppimääränSuoritus if suoritus.vahvistettu =>
-          validateValmistuneellaOpiskeluoikeudellaYhdeksäsLuokkaTaiSitäEiTarvita(oo)
+          HttpStatus.fold(
+            validateValmistuneellaOpiskeluoikeudellaYhdeksäsLuokkaTaiSitäEiTarvita(oo),
+            validateEiLuokkaAstettaOppiaineilla(suoritus)
+          )
         case _ => HttpStatus.ok
       } ++
       oo.suoritukset.map(validateEtJaKt)
     )
   }
+
+  private def validateEiLuokkaAstettaOppiaineilla(päättötodistus: NuortenPerusopetuksenOppimääränSuoritus): HttpStatus =
+    HttpStatus.fold(
+      päättötodistus.osasuoritukset.toList.flatten.collect {
+        case oppiaine: NuortenPerusopetuksenOppiaineenSuoritus if oppiaine.luokkaAste.isDefined =>
+          KoskiErrorCategory.badRequest.validation.perusopetus.luokkaAstePäättötodistuksenOppiaineella(
+            s"Luokka-astetta (luokkaAste) ei voi merkitä vahvistetun päättötodistuksen oppiaineelle ${oppiaine.koulutusmoduuli.tunniste.koodiarvo}"
+          )
+      }
+    )
 
   private def validateValmistuneellaOpiskeluoikeudellaYhdeksäsLuokkaTaiSitäEiTarvita(oo: PerusopetuksenOpiskeluoikeus) = {
     val aineopiskelija = oo.suoritukset.filter(_.isInstanceOf[NuortenPerusopetuksenOppiaineenOppimääränSuoritus]).nonEmpty
