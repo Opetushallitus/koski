@@ -1,12 +1,13 @@
 package fi.oph.koski.raportit
 
+import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.localization.LocalizationReader
 
 import java.lang.Character.isDigit
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import fi.oph.koski.raportointikanta._
-import fi.oph.koski.schema.{Aikajakso, Jakso}
+import fi.oph.koski.schema.{Aikajakso, Jakso, LocalizedString}
 
 
 case class YleissivistäväOppiaineenTiedot(suoritus: RSuoritusRow, osasuoritukset: Seq[ROsasuoritusRow]) {
@@ -22,7 +23,7 @@ case class YleissivistäväOppiaineenTiedot(suoritus: RSuoritusRow, osasuorituks
         suorituksenOsasuoritukset
           .find(_.koulutusmoduuliLaajuusYksikkö.nonEmpty)
           .flatMap(r => r.koulutusModuulinLaajuusYksikköNimi)
-      )
+      ).orElse(extendedEssaynAineenLaajuusYksikkö(s))
     }
   }
   private val hylätytOsasuoritukset = suorituksenOsasuoritukset.filterNot(_.arvioituJaHyväksytty)
@@ -31,6 +32,7 @@ case class YleissivistäväOppiaineenTiedot(suoritus: RSuoritusRow, osasuorituks
       suoritus match {
         case s: ROsasuoritusRow if s.suorituksenTyyppi == "perusopetuksenoppiaineperusopetukseenvalmistavassaopetuksessa" => s.laajuus
         case s: ROsasuoritusRow if s.suorituksenTyyppi == "perusopetukseenvalmistavanopetuksenoppiaine" => s.laajuus
+        case s: ROsasuoritusRow if isIBExtendedEssay(s) && s.koulutusmoduuliLaajuusArvo.isDefined => s.laajuus
         case _ => suorituksenOsasuoritukset.map(_.laajuus).sum
     }
   }
@@ -39,6 +41,17 @@ case class YleissivistäväOppiaineenTiedot(suoritus: RSuoritusRow, osasuorituks
     case s: ROsasuoritusRow => s.luokkaAsteNimi
     case _ => None
   }
+
+  private def isIBExtendedEssay(s: ROsasuoritusRow): Boolean =
+    s.suorituksenTyyppi == "ibcore" && s.koulutusmoduuliKoodiarvo == "EE"
+
+  // Extended Essayn laajuus tallennetaan sen aineelle, ei koulutusmoduulille itselleen
+  private def extendedEssaynAineenLaajuusYksikkö(s: ROsasuoritusRow): Option[LocalizedString] =
+    if (isIBExtendedEssay(s)) {
+      JsonSerializer.extract[Option[LocalizedString]](s.data \ "koulutusmoduuli" \ "aine" \ "laajuus" \ "yksikkö" \ "nimi")
+    } else {
+      None
+    }
 
   private def hylätytKurssitStr(t: LocalizationReader) =
     if (hylättyjenLaajuus > 0) f"(${t.get("raportti-excel-default-value-joista")} $hylättyjenLaajuus%.1f ${t.get("raportti-excel-default-value-hylättyjä")})" else ""
