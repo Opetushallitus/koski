@@ -3,6 +3,7 @@ package fi.oph.koski.todistus
 import fi.oph.koski.KoskiApplicationForTests
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.json.JsonSerializer
+import fi.oph.koski.localization.{MockLocalizationRepository, UpdateLocalization}
 import fi.oph.koski.opiskeluoikeus.OidGenerator
 import fi.oph.koski.organisaatio.MockOrganisaatiot.YleinenKielitutkintoOrg
 import fi.oph.koski.organisaatio.MockOrganisaatiot
@@ -21,6 +22,7 @@ class YleinenKielitutkintoTodistusDataBuilderSpec extends AnyFreeSpec with Match
   private val mockOppija = KoskiSpecificMockOppijat.kielitutkinnonSuorittaja
 
   private val oidGenerator = OidGenerator(app.config)
+  private val localizationRepository = app.koskiLocalizationRepository.asInstanceOf[MockLocalizationRepository]
 
   "YleinenKielitutkintoTodistusDataBuilder" - {
     "Osasuoritusten järjestäminen" - {
@@ -372,6 +374,46 @@ class YleinenKielitutkintoTodistusDataBuilderSpec extends AnyFreeSpec with Match
       }
     }
 
+    "Tekstien lokalisointi" - {
+      "palauttaa taitotasokuvaukset suomeksi" in {
+        verifyTaitotasokuvaukset(
+          TodistusTemplateVariant.FI,
+          taso6 = "Ymmärtää vaikeuksitta kaikenlaista puhuttua ja kirjoitettua kieltä.",
+          taso1 = "Ymmärtää hitaasta ja selkeästä puheesta"
+        )
+      }
+
+      "palauttaa taitotasokuvaukset ruotsiksi" in {
+        verifyTaitotasokuvaukset(
+          TodistusTemplateVariant.SV,
+          taso6 = "Förstår utan svårigheter alla slag av talat och skrivet språk.",
+          taso1 = "Förstår enkla och elementära uttryck vid långsamt och tydligt tal"
+        )
+      }
+
+      "palauttaa taitotasokuvaukset englanniksi" in {
+        verifyTaitotasokuvaukset(
+          TodistusTemplateVariant.EN,
+          taso6 = "Understands a wide range of spoken and written language without difficulty.",
+          taso1 = "Understands in slow and clear speech simple basic expressions"
+        )
+      }
+
+      "hylkää todistuksen, kun teksti puuttuu todistuksen kielellä" in {
+        val localizationKey = "todistus:kielitutkinto_yleinenkielitutkinto_tutkinnon_nimi_FI_kt"
+        localizationRepository.createOrUpdate(List(UpdateLocalization("sv", localizationKey, "", "koski")))
+
+        try {
+          generator.createTodistusData(mockOppija, createOpiskeluoikeus(createOsakokeet()), createTodistusJob(TodistusTemplateVariant.SV)) match {
+            case Left(error) => error.errorString.get should include(s"Lokalisaatio puuttuu tai on tyhjä avaimelle '$localizationKey' kielellä 'sv'")
+            case Right(_) => fail("Odotettiin virhettä")
+          }
+        } finally {
+          localizationRepository.reset
+        }
+      }
+    }
+
     "Päivämääräformatoinnin lokalisointi" - {
       "formatoi päivämäärät suomeksi (DD.MM.YYYY)" in {
         val osasuoritukset = List(
@@ -671,6 +713,23 @@ class YleinenKielitutkintoTodistusDataBuilderSpec extends AnyFreeSpec with Match
         )
       })
     )
+  }
+
+  private def createOsakokeet(): List[YleisenKielitutkinnonOsakokeenSuoritus] =
+    List("puheenymmartaminen", "puhuminen", "tekstinymmartaminen", "kirjoittaminen")
+      .map(createOsakokeenSuoritus(_, "3", LocalDate.of(2011, 3, 4)))
+
+  private def verifyTaitotasokuvaukset(templateVariant: TodistusTemplateVariant.TodistusTemplateVariant, taso6: String, taso1: String): Unit = {
+    val result = generator.createTodistusData(mockOppija, createOpiskeluoikeus(createOsakokeet()), createTodistusJob(templateVariant))
+
+    result match {
+      case Left(error) => fail(s"Virhe todistuksen luonnissa: ${error.errorString.mkString(", ")}")
+      case Right(_) => // OK
+    }
+    val todistusData = result.toOption.get.asInstanceOf[YleinenKielitutkintoTodistusData]
+    todistusData.taitotasokuvaukset.keySet should equal(Set(1, 2, 3, 4, 5, 6))
+    todistusData.taitotasokuvaukset(6) should startWith(taso6)
+    todistusData.taitotasokuvaukset(1) should startWith(taso1)
   }
 
   private def verifyTemplateName(templateVariant: TodistusTemplateVariant.TodistusTemplateVariant, expectedTemplateName: String): Unit = {

@@ -12,6 +12,7 @@ case class YleinenKielitutkintoTodistusData(
   tutkinnonNimi: String,
   suorituksetJaArvosanat: List[YleinenKielitutkintoSuoritusJaArvosana],
   tasonArvosanarajat: String,
+  taitotasokuvaukset: Map[Int, String],
   järjestäjäNimi: String,
   allekirjoitusPäivämäärä: String,
   oidTunniste: String,
@@ -19,7 +20,7 @@ case class YleinenKielitutkintoTodistusData(
   siistittyOo: KielitutkinnonOpiskeluoikeus
  ) extends TodistusData {
 
-  def toTemplateVariables: Map[String, Object] = Map(
+  def toTemplateVariables: Map[String, Object] = Map[String, Object](
     "oppijaNimi" -> oppijaNimi,
     "oppijaSyntymäaika" -> oppijaSyntymäaika,
     "tutkinnonNimi" -> tutkinnonNimi,
@@ -29,7 +30,11 @@ case class YleinenKielitutkintoTodistusData(
     "allekirjoitusPäivämäärä" -> allekirjoitusPäivämäärä,
     "oidTunniste" -> oidTunniste,
     "vahvistusViimeinenPäivämäärä" -> vahvistusViimeinenPäivämäärä
-  )
+  ) ++ taitotasokuvaukset.map { case (taso, kuvaus) => s"taitotasokuvaus$taso" -> kuvaus }
+}
+
+object YleinenKielitutkintoTodistusData {
+  val taitotasot: Seq[Int] = 1 to 6
 }
 
 case class YleinenKielitutkintoSuoritusJaArvosana(

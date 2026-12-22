@@ -18,6 +18,7 @@ object TodistusDataValidation {
       _ <- validateTutkinnonNimi(data.tutkinnonNimi, todistusId)
       _ <- validateSuorituksetJaArvosanat(data.suorituksetJaArvosanat, todistusId)
       _ <- validateTasonArvosanarajat(data.tasonArvosanarajat, todistusId)
+      _ <- validateTaitotasokuvaukset(data.taitotasokuvaukset, todistusId)
       _ <- validateJärjestäjäNimi(data.järjestäjäNimi, todistusId)
       _ <- validateAllekirjoitusPäivämäärä(data.allekirjoitusPäivämäärä, todistusId)
       _ <- validateOidTunniste(data.oidTunniste, todistusId)
@@ -73,6 +74,20 @@ object TodistusDataValidation {
       .flatMap(_ => validateNotLocalizationKey(arvosanarajat, "Tason arvosanarajat", todistusId))
       .flatMap(_ => validateNotMissingString(arvosanarajat, "Tason arvosanarajat", todistusId))
       .flatMap(_ => validateReasonableLength(arvosanarajat, "Tason arvosanarajat", todistusId, minLength = 3, maxLength = 20))
+  }
+
+  private def validateTaitotasokuvaukset(taitotasokuvaukset: Map[Int, String], todistusId: String): Either[HttpStatus, Unit] = {
+    val validationResults = YleinenKielitutkintoTodistusData.taitotasot.map { taso =>
+      val kuvaus = taitotasokuvaukset.getOrElse(taso, "")
+      val fieldName = s"Taitotason $taso kuvaus"
+
+      validateNonEmptyNonWhitespace(kuvaus, fieldName, todistusId)
+        .flatMap(_ => validateNotLocalizationKey(kuvaus, fieldName, todistusId))
+        .flatMap(_ => validateNotMissingString(kuvaus, fieldName, todistusId))
+        .flatMap(_ => validateReasonableLength(kuvaus, fieldName, todistusId, minLength = 50, maxLength = 1000))
+    }
+
+    HttpStatus.foldEithers(validationResults).map(_ => ())
   }
 
   private def validateJärjestäjäNimi(järjestäjäNimi: String, todistusId: String): Either[HttpStatus, Unit] = {

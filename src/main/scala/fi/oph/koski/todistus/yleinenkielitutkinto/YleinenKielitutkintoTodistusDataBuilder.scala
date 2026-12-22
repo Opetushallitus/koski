@@ -46,6 +46,8 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
 
       tasonArvosanarajat <- createTasonArvosanarajat(yleinenKtSuoritus.koulutusmoduuli.tunniste, todistus.language)
 
+      taitotasokuvaukset <- createTaitotasokuvaukset(todistus.language)
+
       järjestäjäNimi <- yleinenKtSuoritus.järjestäjä.nimi.map(_.get(todistus.language))
         .filter(_.nonEmpty)
         .toRight(KoskiErrorCategory.internalError(s"Testin järjestäjän nimi puuttuu todistukselle ${todistus.id}"))
@@ -63,6 +65,7 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
         tutkinnonNimi = tutkinnonNimi,
         suorituksetJaArvosanat = suorituksetJaArvosanat.toList,
         tasonArvosanarajat = tasonArvosanarajat,
+        taitotasokuvaukset = taitotasokuvaukset,
         järjestäjäNimi = järjestäjäNimi,
         allekirjoitusPäivämäärä = allekirjoitusPäivämäärä,
         oidTunniste = oidTunniste,
@@ -174,15 +177,20 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
     getLocalization(localizationKey, language)
   }
 
-  private def getLocalization(localizationKey: String, language: String): Either[HttpStatus, String] = {
-    val localizedString = application.koskiLocalizationRepository.get(localizationKey)
-    val translatedValue = localizedString.get(language)
+  private def createTaitotasokuvaukset(language: String): Either[HttpStatus, Map[Int, String]] = {
+    HttpStatus.foldEithers(
+      YleinenKielitutkintoTodistusData.taitotasot.map { taso =>
+        val localizationKey = s"todistus:kielitutkinto_yleinenkielitutkinto_taitotasokuvaus_${taso}"
+        getLocalization(localizationKey, language).map(kuvaus => taso -> kuvaus)
+      }
+    ).map(_.toMap)
+  }
 
-    if (translatedValue.nonEmpty) {
-      Right(translatedValue)
-    } else {
-      Left(KoskiErrorCategory.internalError(s"Lokalisaatio puuttuu tai on tyhjä avaimelle '$localizationKey' kielellä '$language'"))
-    }
+  private def getLocalization(localizationKey: String, language: String): Either[HttpStatus, String] = {
+    application.koskiLocalizationRepository.get(localizationKey)
+      .getOptional(language)
+      .filter(_.nonEmpty)
+      .toRight(KoskiErrorCategory.internalError(s"Lokalisaatio puuttuu tai on tyhjä avaimelle '$localizationKey' kielellä '$language'"))
   }
 
   private def formatDateDDMMYYYY(date: LocalDate): String = {
