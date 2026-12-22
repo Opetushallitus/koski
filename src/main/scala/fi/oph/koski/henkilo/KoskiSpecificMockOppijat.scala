@@ -468,6 +468,7 @@ object KoskiSpecificMockOppijat {
   val ahvenanmaanAmmattiopiskelija = koskiSpecificOppijat.oppija("Ålänning", "Ebba", "120502A417R")
   val aiemmatTestiValmistava = koskiSpecificOppijat.oppijaSyntymäaikaHetusta("AiemmatTesti-Valmistava", "Valma", aiemmatHetu(14, 1, vuosi = aiemmatSyntymävuosi + 6))
   val ibDiploma = koskiSpecificOppijat.oppija("IB-Diploma", "Dani", "040701A002J")
+  val kielitutkintoViittomakieli = koskiSpecificOppijat.oppijaSyntymäaikaHetusta("Viittomakieli-Kielitutkinto", "Viivi", "170693-512A")
 
   def defaultOppijat = koskiSpecificOppijat.getOppijat
   def defaultKuntahistoriat: mutable.Map[String, Seq[OppijanumerorekisteriKotikuntahistoriaRow]] = koskiSpecificOppijat.getKuntahistoriat
