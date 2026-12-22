@@ -526,7 +526,10 @@ class OppijaValidationAmmatillinenSpec extends TutkinnonPerusteetTest[Ammatillin
             }
 
             "Yhteinen tutkinnon osa" in {
-              tallennettuPerusteenNimi(yhtTutkinnonOsanSuoritus.copy(tutkinto = Some(autoalanPerustutkinto2017))) should equal(Some("Autoalan perustutkinto"))
+              tallennettuPerusteenNimi(yhtTutkinnonOsanSuoritus.copy(
+                koulutusmoduuli = yhtTutkinnonOsanSuoritus.koulutusmoduuli.copy(laajuus = Some(LaajuusOsaamispisteissä(13))),
+                tutkinto = Some(autoalanPerustutkinto2017)
+              )) should equal(Some("Autoalan perustutkinto"))
             }
 
             "Tunnustettu osa, jonka peruste ei ole enää voimassa" in {

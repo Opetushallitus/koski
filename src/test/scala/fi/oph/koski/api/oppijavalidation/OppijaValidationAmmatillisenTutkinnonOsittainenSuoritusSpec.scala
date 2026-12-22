@@ -128,7 +128,10 @@ class OppijaValidationAmmatillisenTutkinnonOsittainenSuoritusSpec extends Tutkin
             val autoalanPerustutkinto2017 = AmmatillinenTutkintoKoulutus(Koodistokoodiviite("351301", "koulutus"), Some("OPH-2762-2017"))
             List(
               osittaisenTutkinnonOsaSuoritus.copy(tutkinto = Some(autoalanPerustutkinto2017)),
-              yhteisenTutkinnonOsanSuoritus.copy(tutkinto = Some(autoalanPerustutkinto2017))
+              yhteisenTutkinnonOsanSuoritus.copy(
+                koulutusmoduuli = yhteisenTutkinnonOsanSuoritus.koulutusmoduuli.copy(laajuus = Some(LaajuusOsaamispisteissä(5))),
+                tutkinto = Some(autoalanPerustutkinto2017)
+              )
             ).foreach { suoritus =>
               setupOppijaWithTutkinnonOsaSuoritus(suoritus)(verifyResponseStatusOk())
               lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.head.osasuoritusLista.head match {
