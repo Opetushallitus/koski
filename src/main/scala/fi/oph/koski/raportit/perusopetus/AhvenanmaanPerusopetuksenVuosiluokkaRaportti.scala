@@ -122,7 +122,7 @@ object AhvenanmaanPerusopetuksenVuosiluokkaRaportti extends PerusopetuksenVuosil
   private def yhteisenOppiaineenArvosanat(oppiaineet: Seq[ROsasuoritusRow], koodiarvo: String, t: LocalizationReader): String =
     oppiaineet.filter(_.koulutusmoduuliKoodiarvo == koodiarvo) match {
       case Nil => t.get("raportti-excel-default-value-oppiaine-puuttuu")
-      case suoritukset => suoritukset.map(arvosanaJaLaajuus(_, t)).mkString(",")
+      case suoritukset => suoritukset.map(arvosanaJaTähti(_, t)).mkString(",")
     }
 
   private def yhteisenOppiaineenKielet(oppiaineet: Seq[ROsasuoritusRow], koodiarvo: String, t: LocalizationReader): String =
@@ -131,16 +131,15 @@ object AhvenanmaanPerusopetuksenVuosiluokkaRaportti extends PerusopetuksenVuosil
       case suoritukset => suoritukset.map(oppiaineenNimi(_, t)).mkString(",")
     }
 
-  // Esim. "8", "8*" (mukautettu oppimäärä) tai "8* (2.0)" (laajuus vuosiviikkotunteina, jos siirretty)
-  private def arvosanaJaLaajuus(osasuoritus: ROsasuoritusRow, t: LocalizationReader): String = {
+  // Esim. "8" tai "8*" (mukautettu oppimäärä)
+  private def arvosanaJaTähti(osasuoritus: ROsasuoritusRow, t: LocalizationReader): String = {
     val arvosana = osasuoritus.arviointiArvosanaKoodiarvo.getOrElse(t.get("raportti-excel-default-value-arvosana-puuttuu"))
     val tähti = if (isMukautettu(osasuoritus)) "*" else ""
-    val laajuus = osasuoritus.koulutusmoduuliLaajuusArvo.map(l => s" ($l)").getOrElse("")
-    s"$arvosana$tähti$laajuus"
+    s"$arvosana$tähti"
   }
 
   private def nimiKoodiJaArvosana(osasuoritus: ROsasuoritusRow, t: LocalizationReader): String =
-    s"${nimiJaKoodi(osasuoritus, t)} ${arvosanaJaLaajuus(osasuoritus, t)}"
+    s"${nimiJaKoodi(osasuoritus, t)} ${arvosanaJaTähti(osasuoritus, t)}"
 
   def columnSettings(t: LocalizationReader): Seq[(String, Column)] = Seq(
     "opiskeluoikeusOid" -> Column(t.get("raportti-excel-kolumni-opiskeluoikeusOid")),

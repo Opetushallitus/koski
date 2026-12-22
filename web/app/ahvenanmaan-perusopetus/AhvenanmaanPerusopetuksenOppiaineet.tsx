@@ -9,7 +9,6 @@ import {
 } from '../components-v2/containers/KeyValueTable'
 import { FlatButton } from '../components-v2/controls/FlatButton'
 import { IconButton } from '../components-v2/controls/IconButton'
-import { NumberField } from '../components-v2/controls/NumberField'
 import {
   LocalizedTextEdit,
   LocalizedTextView
@@ -22,8 +21,6 @@ import {
 import { TextEdit, TextView } from '../components-v2/controls/TextField'
 import { FieldViewerProps, FormField } from '../components-v2/forms/FormField'
 import { FormModel, FormOptic } from '../components-v2/forms/FormModel'
-import { parsePath } from '../util/optics'
-import { errorPathIs } from '../components-v2/forms/validator'
 import {
   ParasArvosanaEdit,
   ParasArvosanaKoodiarvoView,
@@ -53,7 +50,6 @@ import {
 } from '../components-v2/texts/Icon'
 import { FootnoteDescriptions } from '../components/footnote'
 import { finnish, t } from '../i18n/i18n'
-import { shouldShowLaajuusColumn } from '../perusopetus-v2/oppiaineLaajuus'
 import { oppiaineSarakkeet } from '../perusopetus-v2/oppiaineSarakkeet'
 import { AhvenanmaanPerusopetuksenMuuOppiaine } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenMuuOppiaine'
 import { AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus'
@@ -78,7 +74,6 @@ import {
   isAhvenanmaanPerusopetuksenVuosiluokanSuoritus
 } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenVuosiluokanSuoritus'
 import { Koodistokoodiviite } from '../types/fi/oph/koski/schema/Koodistokoodiviite'
-import { LaajuusVuosiviikkotunneissa } from '../types/fi/oph/koski/schema/LaajuusVuosiviikkotunneissa'
 import { PaikallinenKoodi } from '../types/fi/oph/koski/schema/PaikallinenKoodi'
 import { appendOptional } from '../util/array'
 import { deleteAt } from '../util/fp/arrays'
@@ -251,15 +246,6 @@ const Oppiainetaulukko: React.FC<OppiainetaulukkoProps> = ({
   const suoritus = form.state.suoritukset[suoritusIndex] as
     SuoritusWithOsasuoritukset | undefined
   const allOsasuoritukset = suoritus?.osasuoritukset || []
-  const showLaajuus = shouldShowLaajuusColumn({
-    editMode: form.editMode,
-    // Ahvenanmaalla lippu päätellään jo valmiiksi osasuoritusten tyypeistä,
-    // joten se vastaa sellaisenaan uutta parametrinimeä (TOR-2596).
-    sisältääToimintaAlueita: isToimintaAlueittain,
-    pakollinen,
-    suoritus,
-    osasuoritukset
-  })
   const rows = osasuoritukset.map((s, i) => {
     const dataIndex = allOsasuoritukset.indexOf(s)
     return oppiaineToRow(
@@ -269,7 +255,6 @@ const Oppiainetaulukko: React.FC<OppiainetaulukkoProps> = ({
       columnHeader,
       form,
       suoritusPath,
-      showLaajuus,
       showArvosana
     )
   })
@@ -278,7 +263,7 @@ const Oppiainetaulukko: React.FC<OppiainetaulukkoProps> = ({
     editMode: form.editMode,
     nimiSpan: täysleveä ? NIMI_SPAN_TÄYSLEVEÄ : NIMI_SPAN,
     showArvosana,
-    showLaajuus
+    showLaajuus: false
   })
 
   return (
@@ -401,18 +386,15 @@ const oppiaineToRow = <T extends string>(
     AhvenanmaanPerusopetuksenOpiskeluoikeus,
     SuoritusWithOsasuoritukset
   >,
-  showLaajuus?: boolean,
   showArvosana = true
-): OsasuoritusRowData<T | 'Arvosana' | 'Laajuus' | ' '> => {
+): OsasuoritusRowData<T | 'Arvosana' | ' '> => {
   const osasuoritusPath = suoritusPath
     .prop('osasuoritukset')
     .optional()
     .at(osasuoritusIndex)
   const expandable = hasExpandableProperties(suoritus, form.editMode)
 
-  const columns: Partial<
-    Record<T | 'Arvosana' | 'Laajuus' | ' ', React.ReactNode>
-  > = {}
+  const columns: Partial<Record<T | 'Arvosana' | ' ', React.ReactNode>> = {}
   const isPaikallinen =
     isAhvenanmaanPerusopetuksenOppiaineenSuoritus(suoritus) &&
     isAhvenanmaanPerusopetuksenPaikallinenOppiaine(suoritus.koulutusmoduuli)
@@ -534,53 +516,6 @@ const oppiaineToRow = <T extends string>(
         {footnoteEl}
       </>
     )
-  }
-  if (showLaajuus) {
-    const laajuus =
-      'koulutusmoduuli' in suoritus &&
-      'laajuus' in suoritus.koulutusmoduuli &&
-      suoritus.koulutusmoduuli.laajuus
-        ? (suoritus.koulutusmoduuli.laajuus as LaajuusVuosiviikkotunneissa)
-        : undefined
-    const laajuusPath = form.editMode
-      ? parsePath(osasuoritusPath.prop('koulutusmoduuli'), form.state)
-      : undefined
-    const laajuusHasErrors =
-      laajuusPath !== undefined &&
-      form.errors.some(
-        errorPathIs((path) => path.startsWith(`${laajuusPath}.laajuus`))
-      )
-    columns['Laajuus' as T | 'Arvosana' | 'Laajuus' | ' '] = form.editMode ? (
-      <NumberField
-        value={laajuus?.arvo}
-        hasErrors={laajuusHasErrors}
-        onChange={(arvo) => {
-          form.updateAt(osasuoritusPath.prop('koulutusmoduuli'), (km) => ({
-            ...km,
-            laajuus:
-              arvo !== undefined
-                ? LaajuusVuosiviikkotunneissa({ arvo })
-                : undefined
-          }))
-        }}
-        testId="laajuus"
-      />
-    ) : laajuus ? (
-      <TestIdText id="laajuus.value">
-        <span className="PerusopetuksenOppiaineet__laajuus">
-          {laajuus.arvo}{' '}
-          <span
-            className={`PerusopetuksenOppiaineet__laajuusYksikko${
-              laajuus.yksikkö.koodiarvo === '3'
-                ? ' PerusopetuksenOppiaineet__laajuusYksikko--vuosiviikkotuntia'
-                : ''
-            }`}
-          >
-            {t(laajuus.yksikkö.nimi)}
-          </span>
-        </span>
-      </TestIdText>
-    ) : null
   }
   // Jos arvosanasaraketta ei näytetä, liitetään alaviite oppiaineen nimeen.
   if (footnoteEl && !showArvosana) {
