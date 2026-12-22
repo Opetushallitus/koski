@@ -19,3 +19,4 @@ TOR-2837 - Ahvenanmaan ammatillinen: ePerusteet-validoinnin ohitus uudelle tyypi
 TOR-2837 - Ahvenanmaan ammatillinen: perusteen nimi täydennetään ePerusteista kuten manner-Suomessa, ei validaatiomuutos
 TOR-747 - IB Diploman (IBO) validaatiovirheiden avaimet nimetty uudelleen tyypin mukaan (ibdiplomaibo), validaatiosäännöt ennallaan
 TOR-2835 - koulutusmuotorajaus tarkistetaan tallennettaessa organisaatiokohtaisesti, validaatiomuutokset ennallaan
+TOR-2870 - toiseen tutkintoon liittyvän tutkinnon osan perusteen nimi täydennetään ePerusteista, ei validaatiomuutos
