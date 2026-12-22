@@ -3,7 +3,7 @@ package fi.oph.koski.todistus.yleinenkielitutkinto
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.henkilo.OppijaHenkilö
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
-import fi.oph.koski.schema.{KielitutkinnonOpiskeluoikeus, Koodistokoodiviite, YleinenKielitutkinto, YleisenKielitutkinnonSuoritus}
+import fi.oph.koski.schema.{KielitutkinnonOpiskeluoikeus, Koodistokoodiviite, YleisenKielitutkinnonKoulutusmoduuli, YleisenKielitutkinnonSuoritus}
 import fi.oph.koski.todistus.{TodistusDataValidation, TodistusJob}
 import fi.oph.koski.todistus.pdfgenerator.TodistusData
 import fi.oph.koski.util.DateOrdering.localDateOptionOrdering
@@ -98,7 +98,7 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
     )
   }
 
-  private def createTutkinnonNimi(tutkinto: YleinenKielitutkinto, language: String): Either[HttpStatus, String] = {
+  private def createTutkinnonNimi(tutkinto: YleisenKielitutkinnonKoulutusmoduuli, language: String): Either[HttpStatus, String] = {
     val kieliKoodi = tutkinto.kieli.koodiarvo
     val tasoKoodi = tutkinto.tunniste.koodiarvo
     val localizationKey = s"todistus:kielitutkinto_yleinenkielitutkinto_tutkinnon_nimi_${kieliKoodi}_${tasoKoodi}"

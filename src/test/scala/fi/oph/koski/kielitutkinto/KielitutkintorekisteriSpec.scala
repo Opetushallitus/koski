@@ -6,7 +6,7 @@ import fi.oph.koski.db.QueryMethods.runDbSync
 import fi.oph.koski.documentation.ExamplesKielitutkinto.{Opiskeluoikeusjakso, YleisetKielitutkinnot, exampleHenkilö, tutkinnonOsa}
 import fi.oph.koski.documentation.{ExamplesKielitutkinto, ExamplesLukio}
 import fi.oph.koski.henkilo.{KoskiSpecificMockOppijat, LaajatOppijaHenkilöTiedot}
-import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
+import fi.oph.koski.http.{ErrorMatcher, HttpStatus, KoskiErrorCategory}
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.koskiuser.{AccessType, AuthenticationUser, KoskiMockUser, KoskiSpecificSession, MockUsers, OoPtsMask, Rooli}
 import fi.oph.koski.oppija.{HenkilönOpiskeluoikeusVersiot, OppijaServletOppijaAdder}
@@ -215,6 +215,37 @@ class KielitutkintorekisteriSpec
             verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.date.päättymispäivämäärä(
               s"Arviointipäivä $invalidDate (hyvaksytystisuoritettu -tilainen opiskeluoikeusjakso) on eri kuin vahvistuksen päivämäärä $arviointipäivä")
             )
+          }
+        }
+      }
+
+      "Tutkintokieli" - {
+        "Suomalaisen ja suomenruotsalaisen viittomakielen tutkinnon voi siirtää" in {
+          resetFixturesAfter {
+            List("FSE", "FSS").foreach { kieli =>
+              postOpiskeluoikeus(YleisetKielitutkinnot.opiskeluoikeus(tutkintopäivä, kieli, "pt")) {
+                verifyResponseStatusOk()
+              }
+            }
+          }
+        }
+
+        "Kieltä ei voi siirtää väärästä koodistosta" in {
+          val perustaso = Koodistokoodiviite("pt", "ykitutkintotaso")
+
+          List(
+            YleinenKielitutkinto(perustaso, Koodistokoodiviite("FI", "kielivalikoima")),
+            YleinenViittomakielenTutkinto(perustaso, Koodistokoodiviite("FSE", "kieli")),
+          ).foreach { koulutusmoduuli =>
+            val invalidOo = opiskeluoikeus.copy(
+              suoritukset = List(
+                YleisetKielitutkinnot.päätasonSuoritus("pt", "FI", arviointipäivä).copy(koulutusmoduuli = koulutusmoduuli)
+              )
+            )
+
+            postOpiskeluoikeus(invalidOo) {
+              verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*opiskeluoikeudet.0.suoritukset.0.koulutusmoduuli\".*notAnyOf.*".r))
+            }
           }
         }
       }

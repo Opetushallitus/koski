@@ -58,10 +58,7 @@ object ExamplesKielitutkinto {
         case "yt" => 5
       }
       YleisenKielitutkinnonSuoritus(
-        koulutusmoduuli = YleinenKielitutkinto(
-          tunniste = Koodistokoodiviite(tutkintotaso.toString, "ykitutkintotaso"),
-          kieli = Koodistokoodiviite(kieli, "kieli"),
-        ),
+        koulutusmoduuli = koulutusmoduuli(tutkintotaso, kieli),
         toimipiste = OidOrganisaatio(YleinenKielitutkintoOrg.organisaatio),
         järjestäjä = OidOrganisaatio(MockOrganisaatiot.varsinaisSuomenKansanopistoToimipiste),
         vahvistus = Some(Päivämäärävahvistus(
@@ -76,6 +73,14 @@ object ExamplesKielitutkinto {
         )),
         yleisarvosana = if (arviointipäivä.isBefore(LocalDate.of(2012, 1, 1))) Some(Koodistokoodiviite(s"$arvosana", "ykiarvosana")) else None,
       )
+    }
+
+    def koulutusmoduuli(tutkintotaso: String, kieli: String): YleisenKielitutkinnonKoulutusmoduuli = {
+      val tunniste = Koodistokoodiviite(tutkintotaso, "ykitutkintotaso")
+      kieli match {
+        case "FSE" | "FSS" => YleinenViittomakielenTutkinto(tunniste, Koodistokoodiviite(kieli, "kielivalikoima"))
+        case _ => YleinenKielitutkinto(tunniste, Koodistokoodiviite(kieli, "kieli"))
+      }
     }
 
     def tutkinnonOsaMonellaArvioinnilla(tyyppi: String, arvosana: Int, uusinArvosana: String, arviointiPäivä: LocalDate): YleisenKielitutkinnonOsakokeenSuoritus = {
