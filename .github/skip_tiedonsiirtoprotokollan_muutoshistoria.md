@@ -34,3 +34,5 @@ TOR-2587 - poistettu AhvenanmaanPerusopetuksenOpiskeluoikeus-luokasta validaatio
 TOR-2837 - päivitetty AhvenanmaanAmmatillinen.scala-tiedoston otsakekommentti vastaamaan Ahvenanmaan ammatillisen koulutuksen validointia; ei muutosta skeemaan tai tiedonsiirtoprotokollaan
 TOR-2587 - siivottu AhvenanmaanPerusopetus.scala-tiedoston kommentit: poistettu ratkaistut avoimet kysymykset ja vanhentuneet TODO-merkinnät; ei muutosta skeemaan tai tiedonsiirtoprotokollaan
 TOR-2587 - lisätty AhvenanmaanPerusopetuksenOpiskeluoikeus-kumppaniolioon traversalit, joilla Ahvenanmaan perusopetuksen arvosanat ja pakollisten oppiaineiden laajuudet piilotetaan kansalaisen näkymästä manner-Suomen tapaan; ei muutosta skeemaan tai tiedonsiirtoprotokollaan
+TOR-2105 - KoodistoKoodiarvo-annotaation import päivitetty, kun Kelan koodi siirtyi luovutuspalvelu-pakettiin; ei muutosta skeemaan tai tiedonsiirtoprotokollaan
+TOR-2105 - Migri ja HSL/Suomi.fi poistettu FilterNonAnnotationableSensitiveData-roolilistasta; Migrin skeema rajaa tiedot itse, ei muutosta skeemaan

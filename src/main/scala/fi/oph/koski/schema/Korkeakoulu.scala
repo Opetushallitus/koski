@@ -447,7 +447,7 @@ case class Lukukausi_Ilmoittautumisjakso(
   ilmoittautumispäivä: Option[LocalDate] = None,
   @VirtaSource("LukukausiIlmoittautuminen/YlioppilaskuntaJasen", "1 tai true = tosi")
   ylioppilaskunnanJäsen: Option[Boolean] = None,
-  @SensitiveData(Set(Rooli.MIGRI, Rooli.HSL, Rooli.SUOMIFI))
+  @SensitiveData(Set())
   @Deprecated("ei kaytossa yths maksettu")
   @VirtaSource("LukukausiIlmoittautuminen/YTHSMaksu", "1 tai true = tosi")
   ythsMaksettu: Option[Boolean] = None,
