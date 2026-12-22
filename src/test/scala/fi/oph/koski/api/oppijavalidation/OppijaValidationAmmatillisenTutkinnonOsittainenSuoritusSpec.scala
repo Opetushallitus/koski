@@ -124,6 +124,23 @@ class OppijaValidationAmmatillisenTutkinnonOsittainenSuoritusSpec extends Tutkin
               verifyResponseStatusOk()))
           }
 
+          "Tutkinnon perusteen nimi täydennetään ePerusteista diaarinumeron perusteella" in {
+            val autoalanPerustutkinto2017 = AmmatillinenTutkintoKoulutus(Koodistokoodiviite("351301", "koulutus"), Some("OPH-2762-2017"))
+            List(
+              osittaisenTutkinnonOsaSuoritus.copy(tutkinto = Some(autoalanPerustutkinto2017)),
+              yhteisenTutkinnonOsanSuoritus.copy(
+                koulutusmoduuli = yhteisenTutkinnonOsanSuoritus.koulutusmoduuli.copy(laajuus = Some(LaajuusOsaamispisteissä(5))),
+                tutkinto = Some(autoalanPerustutkinto2017)
+              )
+            ).foreach { suoritus =>
+              setupOppijaWithTutkinnonOsaSuoritus(suoritus)(verifyResponseStatusOk())
+              lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.head.osasuoritusLista.head match {
+                case os: MahdollisestiToiseenTutkintoonLiittyvä => os.tutkinto.flatMap(_.perusteenNimi).map(_.get("fi")) should equal(Some("Autoalan perustutkinto"))
+                case os => fail(s"Odottamaton osasuoritus $os")
+              }
+            }
+          }
+
           "Kun tutkintoa ei löydy" - {
             val suoritus = osanSuoritusToisestaTutkinnosta(AmmatillinenTutkintoKoulutus(Koodistokoodiviite("123456", "koulutus"), Some("40/011/2001")), kestävälläTavallaToimiminen)
             "palautetaan HTTP 400" in (setupOppijaWithTutkinnonOsaSuoritus(suoritus)(

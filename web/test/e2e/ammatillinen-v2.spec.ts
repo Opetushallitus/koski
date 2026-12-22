@@ -86,7 +86,7 @@ test.describe('Osittaisen ammatillisen tutkinnon uusi käyttöliittymä', () => 
     for (const tila of ['katselu', 'muokkaus']) {
       if (tila === 'muokkaus') await page.getByTestId('oo.0.opiskeluoikeus.edit').click()
       await expect(page.getByTestId(`${os}.0.properties.vahvistus`)).toHaveText('31.5.2016 Helsinki Reijo Reksi, rehtori')
-      await expect(page.getByTestId(`${os}.4.properties.tutkintoNimi`)).toHaveText('Ajoneuvoalan perustutkinto')
+      await expect(page.getByTestId(`${os}.4.properties.tutkintoNimi`)).toHaveText('Autoalan perustutkinto')
       await expect(page.getByTestId(`${os}.5.properties.osasuoritukset.2.properties.alkamispäivä`)).toHaveText('1.1.2014')
       await expect(page.getByText('Näyttö jäi kesken')).toBeVisible()
     }

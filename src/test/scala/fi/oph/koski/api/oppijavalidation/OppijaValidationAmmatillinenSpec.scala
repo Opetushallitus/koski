@@ -505,6 +505,41 @@ class OppijaValidationAmmatillinenSpec extends TutkinnonPerusteetTest[Ammatillin
               verifyResponseStatusOk()))
           }
 
+          "Tutkinnon perusteen nimi täydennetään ePerusteista diaarinumeron perusteella" - {
+            def tallennettuPerusteenNimi(suoritus: AmmatillisenTutkinnonOsanSuoritus): Option[String] = {
+              setupTutkinnonOsaSuoritus(suoritus, tutkinnonSuoritustapaOps)(verifyResponseStatusOk())
+              lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.head.osasuoritusLista.head match {
+                case os: MahdollisestiToiseenTutkintoonLiittyvä => os.tutkinto.flatMap(_.perusteenNimi).map(_.get("fi"))
+                case os => fail(s"Odottamaton osasuoritus $os")
+              }
+            }
+
+            // Koulutuskoodin 351301 nimi koodistossa on "Ajoneuvoalan perustutkinto"
+            val autoalanPerustutkinto2017 = AmmatillinenTutkintoKoulutus(
+              Koodistokoodiviite("351301", "koulutus"),
+              Some("OPH-2762-2017"),
+              perusteenNimi = Some(finnish("Siirretty nimi"))
+            )
+
+            "Muu tutkinnon osa" in {
+              tallennettuPerusteenNimi(tutkinnonOsaSuoritus.copy(tutkinto = Some(autoalanPerustutkinto2017))) should equal(Some("Autoalan perustutkinto"))
+            }
+
+            "Yhteinen tutkinnon osa" in {
+              tallennettuPerusteenNimi(yhtTutkinnonOsanSuoritus.copy(
+                koulutusmoduuli = yhtTutkinnonOsanSuoritus.koulutusmoduuli.copy(laajuus = Some(LaajuusOsaamispisteissä(13))),
+                tutkinto = Some(autoalanPerustutkinto2017)
+              )) should equal(Some("Autoalan perustutkinto"))
+            }
+
+            "Tunnustettu osa, jonka peruste ei ole enää voimassa" in {
+              tallennettuPerusteenNimi(tutkinnonOsaSuoritus.copy(
+                tutkinto = Some(AmmatillinenTutkintoKoulutus(Koodistokoodiviite("331101", "koulutus"), Some("1000/011/2014"))),
+                tunnustettu = Some(tunnustettu)
+              )) should equal(Some("Liiketalouden perustutkinto - päättymisajan testi"))
+            }
+          }
+
           "Kun tutkintoa ei löydy" - {
             val suoritus = osanSuoritusToisestaTutkinnosta(AmmatillinenTutkintoKoulutus(Koodistokoodiviite("123456", "koulutus"), Some("40/011/2001")), johtaminenJaHenkilöstönKehittäminen)
             "palautetaan HTTP 400" in (setupTutkinnonOsaSuoritus(suoritus, tutkinnonSuoritustapaNäyttönä)(

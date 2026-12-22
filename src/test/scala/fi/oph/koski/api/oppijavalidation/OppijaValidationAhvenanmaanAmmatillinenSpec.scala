@@ -378,6 +378,17 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
       }
     }
 
+    "Toiseen tutkintoon liittyvän tutkinnon osan perusteen nimi täydennetään ePerusteista" in {
+      val osa = ajoneuvonHuoltotyöt.copy(tutkinto = Some(AmmatillinenTutkintoKoulutus(Koodistokoodiviite("351301", "koulutus"), Some("OPH-2762-2017"))))
+      setupOppijaWithOpiskeluoikeus(tutkinto(List(osa))) {
+        verifyResponseStatusOk()
+      }
+      lastOpiskeluoikeusByHetu(defaultHenkilö).suoritukset.head.osasuoritusLista.head match {
+        case os: MahdollisestiToiseenTutkintoonLiittyvä => os.tutkinto.flatMap(_.perusteenNimi).map(_.get("fi")) should equal(Some("Autoalan perustutkinto"))
+        case os => fail(s"Odottamaton osasuoritus $os")
+      }
+    }
+
     "Mukautetun arvioinnin lisätieto piilotetaan käyttäjältä, jolla ei ole luottamuksellisia oikeuksia" in {
       val muuLisätieto = AmmatillisenTutkinnonOsanLisätieto(Koodistokoodiviite("muu", "ammatillisentutkinnonosanlisatieto"), "Muu lisätieto")
       val lisätiedoilla = defaultOpiskeluoikeus.copy(suoritukset = List(perustutkinnonSuoritus.copy(
