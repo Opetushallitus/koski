@@ -21,6 +21,7 @@ import java.time.LocalDate.{of => date}
 class KotikuntalaskelmaSpec extends AnyFreeSpec with Matchers with RaportointikantaTestMethods with OpiskeluoikeusTestMethodsPerusopetus with BeforeAndAfterAll with DirtiesFixtures {
   private val raportointipäivä = date(2026, 9, 1)
   private val päiväkotiTouhulaNimi = "Päiväkoti Touhula"
+  private val päiväkotiTouhulanJärjestäjä = "1.2.246.562.10.69417312936"
 
   override protected def alterFixture(): Unit = {
     reloadRaportointikanta()
@@ -332,6 +333,7 @@ class KotikuntalaskelmaSpec extends AnyFreeSpec with Matchers with Raportointika
     "Ostopalveluna tai palvelusetelillä järjestetty esiopetus näkyy ostavan kunnan raportilla" - {
       lazy val elias = KoskiSpecificMockOppijat.kotikuntalaskelmaEsiopetus
       lazy val kunnanOppilaitosOidit = RaportitAccessResolver(application).kyselyOiditOrganisaatiolle(helsinginKaupunki).toSeq
+      lazy val palveluntuottajanOidit = RaportitAccessResolver(application).kyselyOiditOrganisaatiolle(päiväkotiTouhulanJärjestäjä).toSeq
 
       def lisääOstopalveluesiopetus(järjestämismuoto: String): Unit = {
         val muoto = Some(Koodistokoodiviite(järjestämismuoto, "vardajarjestamismuoto"))
@@ -348,20 +350,22 @@ class KotikuntalaskelmaSpec extends AnyFreeSpec with Matchers with Raportointika
         reloadRaportointikanta()
       }
 
-      def eliaksenOppilaitokset = kotikuntalaskelmaBuilder
-        .buildOppijat(kunnanOppilaitosOidit, raportointipäivä, t)(session(defaultUser))
+      def eliaksenOppilaitokset(oidit: Seq[String]) = kotikuntalaskelmaBuilder
+        .buildOppijat(oidit, raportointipäivä, t)(session(defaultUser))
         .rows.map(_.asInstanceOf[KotikuntalaskelmaOppijaRow])
         .filter(_.oppijaNumero.contains(elias.oid))
         .flatMap(_.oppilaitos)
 
       "Ostopalvelu (JM02)" in {
         lisääOstopalveluesiopetus("JM02")
-        eliaksenOppilaitokset should contain(päiväkotiTouhulaNimi)
+        eliaksenOppilaitokset(kunnanOppilaitosOidit) should contain(päiväkotiTouhulaNimi)
+        eliaksenOppilaitokset(palveluntuottajanOidit) shouldBe empty
       }
 
       "Palveluseteli (JM03)" in {
         lisääOstopalveluesiopetus("JM03")
-        eliaksenOppilaitokset should contain(päiväkotiTouhulaNimi)
+        eliaksenOppilaitokset(kunnanOppilaitosOidit) should contain(päiväkotiTouhulaNimi)
+        eliaksenOppilaitokset(palveluntuottajanOidit) shouldBe empty
       }
     }
   }

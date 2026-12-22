@@ -37,12 +37,16 @@ case class Kotikuntalaskelma(db: DB) extends KotikunnistaRaportoiva {
   }
 
   // Ostopalvelun ja palvelusetelin tuottaja ei kuulu ostavan kunnan hierarkiaan, joten ne haetaan koulutustoimijan perusteella
+  // Ostopalvelu ja palveluseteli kuuluvat ostajalle, ei palveluntuottajan hierarkialle
   private def oppilaitoksissa(oppilaitosOids: Seq[String]): SQLActionBuilder = sql"""(
-    oo.oppilaitos_oid = any($oppilaitosOids)
-    or (
-      oo.koulutustoimija_oid = any($oppilaitosOids)
-      and oo.koulutusmuoto = 'esiopetus'
+    (
+      oo.koulutusmuoto = 'esiopetus'
       and oo.data -> 'järjestämismuoto' ->> 'koodiarvo' in ('JM02', 'JM03')
+      and oo.koulutustoimija_oid = any($oppilaitosOids)
+    )
+    or (
+      oo.oppilaitos_oid = any($oppilaitosOids)
+      and not coalesce(oo.koulutusmuoto = 'esiopetus' and oo.data -> 'järjestämismuoto' ->> 'koodiarvo' in ('JM02', 'JM03'), false)
     )
   )"""
 
