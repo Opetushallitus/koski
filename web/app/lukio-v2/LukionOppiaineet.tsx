@@ -736,7 +736,11 @@ const KurssiTunnisteJaInfoPopup = <T extends KurssiData>({
   return (
     <PositionalPopupHolder>
       {tunniste}
-      <PositionalPopup open={hoverAuki} onDismiss={() => setHoverAuki(false)}>
+      <PositionalPopup
+        open={hoverAuki}
+        onDismiss={() => setHoverAuki(false)}
+        vertical="auto"
+      >
         {hoverAuki && (
           <KurssiInfoPopup kurssi={kurssi} paikallinen={paikallinen} />
         )}
