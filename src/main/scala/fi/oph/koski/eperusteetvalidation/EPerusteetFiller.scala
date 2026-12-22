@@ -30,70 +30,62 @@ class EPerusteetFiller(
     }
   }
 
-  def fillPerusteenNimi(oo: KoskeenTallennettavaOpiskeluoikeus): KoskeenTallennettavaOpiskeluoikeus = oo match {
-    case a: AmmatillinenOpiskeluoikeus => a.withSuoritukset(
-      a.suoritukset.map {
-        case s: AmmatillisenTutkinnonSuoritus =>
-          fillTutkinnonOsienPerusteidenNimet(s.copy(koulutusmoduuli = s.koulutusmoduuli.copy(perusteenNimi = s.koulutusmoduuli.perusteenDiaarinumero.flatMap(diaarinumero => perusteenNimi(diaarinumero, Some(oo.getVaadittuPerusteenVoimassaolopäivä))))), oo.getVaadittuPerusteenVoimassaolopäivä)
-        case s: NäyttötutkintoonValmistavanKoulutuksenSuoritus =>
-          s.copy(tutkinto = s.tutkinto.copy(perusteenNimi = s.tutkinto.perusteenDiaarinumero.flatMap(diaarinumero => perusteenNimi(diaarinumero, Some(oo.getVaadittuPerusteenVoimassaolopäivä)))))
-        case s: AmmatillisenTutkinnonOsittainenSuoritus =>
-          fillTutkinnonOsienPerusteidenNimet(s.copy(koulutusmoduuli = s.koulutusmoduuli.copy(perusteenNimi = s.koulutusmoduuli.perusteenDiaarinumero.flatMap(diaarinumero => perusteenNimi(diaarinumero, Some(oo.getVaadittuPerusteenVoimassaolopäivä))))), oo.getVaadittuPerusteenVoimassaolopäivä)
-        case s: AmmatillisenTutkinnonOsittainenUseastaTutkinnostaSuoritus =>
-          fillTutkinnonOsienPerusteidenNimet(s, oo.getVaadittuPerusteenVoimassaolopäivä)
-        case s: TutkinnonOsaaPienemmistäKokonaisuuksistaKoostuvaSuoritus =>
-          s.withOsasuoritukset(s.osasuoritukset.map(_.map {
-            case os: PaikalliseenTutkinnonOsaanLiittyvänTutkinnonOsaaPienemmänKokonaisuudenSuoritus =>
-              os.copy(
-                liittyyTutkintoon = os.liittyyTutkintoon.copy(
-                  perusteenNimi = os.liittyyTutkintoon.perusteenDiaarinumero.flatMap(diaarinumero => perusteenNimi(diaarinumero, Some(oo.getVaadittuPerusteenVoimassaolopäivä)))
-                )
-              )
-            case os => os
-          }))
-        case s: MuunAmmatillisenKoulutuksenSuoritus =>
-          s.withOsasuoritukset(s.osasuoritukset.map(_.map {
-            case os: PaikalliseenTutkinnonOsaanLiittyvänTutkinnonOsaaPienemmänKokonaisuudenSuoritus =>
-              os.copy(
-                liittyyTutkintoon = os.liittyyTutkintoon.copy(
-                  perusteenNimi = os.liittyyTutkintoon.perusteenDiaarinumero.flatMap(diaarinumero => perusteenNimi(diaarinumero, Some(oo.getVaadittuPerusteenVoimassaolopäivä)))
-                )
-              )
-            case os => os
-          }))
-        case o => o
-      })
-    case a: AhvenanmaanAmmatillinenOpiskeluoikeus =>
-      def perusteenNimellä(koulutus: AmmatillinenTutkintoKoulutus) =
-        koulutus.copy(perusteenNimi = koulutus.perusteenDiaarinumero.flatMap(diaarinumero => perusteenNimi(diaarinumero, Some(oo.getVaadittuPerusteenVoimassaolopäivä))))
-      a.withSuoritukset(
+  def fillPerusteenNimi(oo: KoskeenTallennettavaOpiskeluoikeus): KoskeenTallennettavaOpiskeluoikeus = {
+    val päivä = oo.getVaadittuPerusteenVoimassaolopäivä
+    oo match {
+      case a: AmmatillinenOpiskeluoikeus => a.withSuoritukset(
+        a.suoritukset.map {
+          case s: AmmatillisenTutkinnonSuoritus =>
+            fillTutkinnonOsienPerusteidenNimet(s.copy(koulutusmoduuli = perusteenNimellä(s.koulutusmoduuli, päivä)), päivä)
+          case s: NäyttötutkintoonValmistavanKoulutuksenSuoritus =>
+            s.copy(tutkinto = perusteenNimellä(s.tutkinto, päivä))
+          case s: AmmatillisenTutkinnonOsittainenSuoritus =>
+            fillTutkinnonOsienPerusteidenNimet(s.copy(koulutusmoduuli = perusteenNimellä(s.koulutusmoduuli, päivä)), päivä)
+          case s: AmmatillisenTutkinnonOsittainenUseastaTutkinnostaSuoritus =>
+            fillTutkinnonOsienPerusteidenNimet(s, päivä)
+          case s: TutkinnonOsaaPienemmistäKokonaisuuksistaKoostuvaSuoritus =>
+            fillPienempienKokonaisuuksienPerusteidenNimet(s, päivä)
+          case s: MuunAmmatillisenKoulutuksenSuoritus =>
+            fillPienempienKokonaisuuksienPerusteidenNimet(s, päivä)
+          case o => o
+        })
+      case a: AhvenanmaanAmmatillinenOpiskeluoikeus => a.withSuoritukset(
         a.suoritukset.map {
           case s: AhvenanmaanAmmatillisenTutkinnonSuoritus =>
-            fillTutkinnonOsienPerusteidenNimet(s.copy(koulutusmoduuli = perusteenNimellä(s.koulutusmoduuli)), oo.getVaadittuPerusteenVoimassaolopäivä)
+            fillTutkinnonOsienPerusteidenNimet(s.copy(koulutusmoduuli = perusteenNimellä(s.koulutusmoduuli, päivä)), päivä)
           case s: AhvenanmaanAmmatillisenTutkinnonOsittainenSuoritus =>
-            fillTutkinnonOsienPerusteidenNimet(s.copy(koulutusmoduuli = perusteenNimellä(s.koulutusmoduuli)), oo.getVaadittuPerusteenVoimassaolopäivä)
+            fillTutkinnonOsienPerusteidenNimet(s.copy(koulutusmoduuli = perusteenNimellä(s.koulutusmoduuli, päivä)), päivä)
         })
-    case x => x
+      case x => x
+    }
   }
 
-  private def fillTutkinnonOsienPerusteidenNimet(suoritus: PäätasonSuoritus, päivä: LocalDate): PäätasonSuoritus = {
-    def perusteenNimellä(tutkinto: AmmatillinenTutkintoKoulutus) =
-      tutkinto.copy(perusteenNimi = tutkinto.perusteenDiaarinumero.flatMap(linkitetynPerusteenNimi(_, päivä)))
-
+  private def fillTutkinnonOsienPerusteidenNimet(suoritus: PäätasonSuoritus, päivä: LocalDate): PäätasonSuoritus =
     suoritus.withOsasuoritukset(suoritus.osasuoritukset.map(_.map {
-      case os: YhteisenAmmatillisenTutkinnonOsanSuoritus => os.copy(tutkinto = os.tutkinto.map(perusteenNimellä))
-      case os: MuunAmmatillisenTutkinnonOsanSuoritus => os.copy(tutkinto = os.tutkinto.map(perusteenNimellä))
-      case os: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus => os.copy(tutkinto = os.tutkinto.map(perusteenNimellä))
-      case os: MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus => os.copy(tutkinto = os.tutkinto.map(perusteenNimellä))
-      case os: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanUseastaTutkinnostaSuoritus => os.copy(tutkinto = perusteenNimellä(os.tutkinto))
-      case os: MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanUseastaTutkinnostaSuoritus => os.copy(tutkinto = perusteenNimellä(os.tutkinto))
+      case os: YhteisenAmmatillisenTutkinnonOsanSuoritus => os.copy(tutkinto = os.tutkinto.map(linkitetynPerusteenNimellä(_, päivä)))
+      case os: MuunAmmatillisenTutkinnonOsanSuoritus => os.copy(tutkinto = os.tutkinto.map(linkitetynPerusteenNimellä(_, päivä)))
+      case os: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus => os.copy(tutkinto = os.tutkinto.map(linkitetynPerusteenNimellä(_, päivä)))
+      case os: MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus => os.copy(tutkinto = os.tutkinto.map(linkitetynPerusteenNimellä(_, päivä)))
+      case os: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanUseastaTutkinnostaSuoritus => os.copy(tutkinto = linkitetynPerusteenNimellä(os.tutkinto, päivä))
+      case os: MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanUseastaTutkinnostaSuoritus => os.copy(tutkinto = linkitetynPerusteenNimellä(os.tutkinto, päivä))
       case os => os
     }))
-  }
+
+  private def fillPienempienKokonaisuuksienPerusteidenNimet(suoritus: PäätasonSuoritus, päivä: LocalDate): PäätasonSuoritus =
+    suoritus.withOsasuoritukset(suoritus.osasuoritukset.map(_.map {
+      case os: PaikalliseenTutkinnonOsaanLiittyvänTutkinnonOsaaPienemmänKokonaisuudenSuoritus =>
+        os.copy(liittyyTutkintoon = perusteenNimellä(os.liittyyTutkintoon, päivä))
+      case os => os
+    }))
+
+  private def perusteenNimellä(tutkinto: AmmatillinenTutkintoKoulutus, päivä: LocalDate): AmmatillinenTutkintoKoulutus =
+    tutkinto.copy(perusteenNimi = tutkinto.perusteenDiaarinumero.flatMap(perusteenNimi(_, Some(päivä))))
 
   // Linkitetyn tutkinnon peruste on voinut vanhentua ennen opiskeluoikeutta, esim. kun osa on tunnustettu
-  private def linkitetynPerusteenNimi(diaarinumero: String, päivä: LocalDate): Option[LocalizedString] =
-    perusteenNimi(diaarinumero, Some(päivä)).orElse(perusteenNimi(diaarinumero, None))
+  private def linkitetynPerusteenNimellä(tutkinto: AmmatillinenTutkintoKoulutus, päivä: LocalDate): AmmatillinenTutkintoKoulutus =
+    tutkinto.copy(perusteenNimi = tutkinto.perusteenDiaarinumero.flatMap(diaarinumero =>
+      perusteenNimi(diaarinumero, Some(päivä)).orElse(perusteenNimi(diaarinumero, None))
+    ))
 
   private def perusteenNimi(diaariNumero: String, päivä: Option[LocalDate]): Option[LocalizedString] = {
     ePerusteet.findPerusteenYksilöintitiedot(diaariNumero, päivä)
