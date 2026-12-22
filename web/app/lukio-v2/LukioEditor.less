@@ -112,6 +112,10 @@
   .kurssit {
     display: block;
 
+    ul {
+      display: block;
+    }
+
     .tunniste {
       border: none;
       background: transparent;
@@ -291,4 +295,9 @@
 .KurssiInfoPopup.KeyValueTable {
   display: grid;
   padding: 10px 14px;
+
+  .KeyValueRow__value {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 }
