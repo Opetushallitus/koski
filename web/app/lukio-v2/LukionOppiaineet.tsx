@@ -281,10 +281,7 @@ export const LukionOppiaineet: React.FC<LukionOppiaineetProps> = ({
         <TestIdLayer id="osasuoritukset">
           <tbody>
             {kaikkiRivit.map((rivi, i) => (
-              <TestIdLayer
-                id={i}
-                key={rivi.suoritus.koulutusmoduuli.tunniste.koodiarvo}
-              >
+              <TestIdLayer id={i} key={i}>
                 {rivi.kind === 'oppiaine' ? (
                   <OppiaineRivi
                     form={form}
