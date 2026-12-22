@@ -1,0 +1,37 @@
+// Kentät asettuvat painikkeen vasemmalle puolelle, jottei painike kasvata
+// välilehtien ja kenttien väliä.
+.RemovePaatasonSuoritus {
+  float: right;
+  position: relative;
+
+  // Poista- ja peruuta-painikkeet ovat samanlevyiset, jotteivät kentät siirry
+  // poiston vahvistuksen avautuessa.
+  .FlatButton {
+    min-width: 12.5 * @baseline;
+    min-height: 2.5 * @baseline;
+    padding: 0 @Columns-gutter;
+    text-align: right;
+  }
+
+  // Vahvistuspainike avautuu kenttien päälle eikä siirrä niitä.
+  .RaisedButton {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%);
+    z-index: 1;
+
+    // Painikkeet eivät mahdu puhelimella vierekkäin.
+    @media screen and (max-width: @Columns-phone-breakpoint) {
+      top: 100%;
+      right: 0;
+      transform: none;
+    }
+  }
+
+  // Jos kentät eivät mahdu painikkeen viereen, ne siirtyvät sen alapuolelle.
+  // Muuten leveä sisältö jäisi painikkeen taakse.
+  + .KeyValueTable {
+    min-width: min-content;
+  }
+}

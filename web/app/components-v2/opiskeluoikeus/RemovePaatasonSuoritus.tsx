@@ -16,7 +16,6 @@ import {
 } from '../../util/opiskeluoikeus'
 import { CommonProps } from '../CommonProps'
 import { useWriteAccess } from '../access/RequiresWriteAccess'
-import { Column, ColumnRow } from '../containers/Columns'
 import { ActivePäätasonSuoritus } from '../containers/EditorContainer'
 import { FlatButton } from '../controls/FlatButton'
 import { RaisedButton } from '../controls/RaisedButton'
@@ -60,25 +59,23 @@ export const RemovePaatasonSuoritus = <S extends Opiskeluoikeus>(
   }
 
   return (
-    <ColumnRow>
-      <Column span={24} align="right">
-        {katselutilassa ? (
-          <TallennetunSuorituksenPoisto
-            opiskeluoikeus={props.form.state}
-            suoritus={props.päätasonSuoritus.suoritus}
-          />
-        ) : (
-          <RemoveArrayItemField
-            form={props.form}
-            path={props.form.root.prop('suoritukset')}
-            removeAt={props.päätasonSuoritus.index}
-            label="Poista suoritus"
-            onRemove={props.removePäätasonSuoritus}
-            confirmation={confirmation}
-          />
-        )}
-      </Column>
-    </ColumnRow>
+    <div className="RemovePaatasonSuoritus">
+      {katselutilassa ? (
+        <TallennetunSuorituksenPoisto
+          opiskeluoikeus={props.form.state}
+          suoritus={props.päätasonSuoritus.suoritus}
+        />
+      ) : (
+        <RemoveArrayItemField
+          form={props.form}
+          path={props.form.root.prop('suoritukset')}
+          removeAt={props.päätasonSuoritus.index}
+          label="Poista suoritus"
+          onRemove={props.removePäätasonSuoritus}
+          confirmation={confirmation}
+        />
+      )}
+    </div>
   )
 }
 
