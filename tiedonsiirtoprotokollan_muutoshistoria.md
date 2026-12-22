@@ -1,3 +1,7 @@
+# 22.12.2026
+
+- Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) toiminta-alueen suorituksen (`ahvenanmaanperusopetuksentoimintaalue`) koulutusmoduulista poistettu kenttä `laajuus`. Oppiaineiden `laajuus` ja manner-Suomen perusopetuksen kentät eivät muutu. Ei vielä käytössä tuotannossa.
+
 # 21.12.2026
 
 - Ahvenanmaan ammatillisen koulutuksen (`ahvenanmaanammatillinenkoulutus`) opiskeluoikeuden lisätiedoista poistettu kenttä `koulutusvienti`. Manner-Suomen ammatillisen koulutuksen ja TUVA-koulutuksen kentät eivät muutu. Ei vielä käytössä tuotannossa.

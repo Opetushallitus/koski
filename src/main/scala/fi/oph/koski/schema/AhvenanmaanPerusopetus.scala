@@ -295,9 +295,8 @@ case class AhvenanmaanPerusopetuksenLuokkaAste(
 @Description("Ahvenanmaan perusopetuksen toiminta-alueen tunnistetiedot")
 case class AhvenanmaanPerusopetuksenToimintaAlue(
   @KoodistoUri("ahvenanmaanperusopetuksentoimintaalue")
-  tunniste: Koodistokoodiviite,
-  laajuus: Option[LaajuusVuosiviikkotunneissa] = None
-) extends KoodistostaLöytyväKoulutusmoduuli with KoulutusmoduuliValinnainenLaajuus
+  tunniste: Koodistokoodiviite
+) extends KoodistostaLöytyväKoulutusmoduuli
 
 // ---------- Oppiaineet ----------
 
