@@ -89,6 +89,7 @@ valpas-web/src/                # Valpas frontend (separate React app)
 - **Line endings**: LF
 - **Trailing whitespace**: None
 - **Final newline**: Required
+- **Never guess a reason.** In code comments, commit messages and PR descriptions, state why something is done only if you know it from a source: the ticket, the person who asked, documentation or the code itself. If you don't know the reason, leave it out or ask
 
 ### Scala
 - Scalafix enforces the rules in `.scalafix.conf` (tests: `.scalafix-test.conf`, which extends it and allows `println`); run `make scalafix` after changes. Silence a justified hit with `// scalafix:ok <Rule>` on that line

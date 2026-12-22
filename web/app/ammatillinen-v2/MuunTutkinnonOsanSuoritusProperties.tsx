@@ -3,6 +3,7 @@ import {
   AmisMuunTutkinnonOsanSuoritus,
   AmisTaiAhvenanmaanOpiskeluoikeus
 } from './tutkinnonOsanSuoritukset'
+import { TutkinnonOsanTutkinto } from './TutkinnonOsanTutkinto'
 import {
   isMuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus,
   MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus
@@ -54,13 +55,11 @@ import {
 } from '../components-v2/opiskeluoikeus/LaajuusField'
 import { LaajuusOsaamispisteissä } from '../types/fi/oph/koski/schema/LaajuusOsaamispisteissa'
 import { hasAmmatillinenArviointi } from './OsasuoritusTables'
-import { TestIdLayer, TestIdText } from '../appstate/useTestId'
+import { TestIdLayer } from '../appstate/useTestId'
 import {
   LocalizedTextEdit,
   LocalizedTextView
 } from '../components-v2/controls/LocalizedTestField'
-import { PerusteView } from '../components-v2/opiskeluoikeus/PerusteField'
-import { KoulutuksenKoodiarvo } from '../components-v2/opiskeluoikeus/KoulutuksenKoodiarvo'
 
 type MuunTutkinnonOsanSuoritusPropertiesProps<
   T extends AmisTaiAhvenanmaanOpiskeluoikeus
@@ -92,30 +91,11 @@ export const MuunTutkinnonOsanSuoritusProperties = <
         </OsasuoritusProperty>
       )}
       {osasuoritus.tutkinto && (
-        <OsasuoritusProperty label={'Tutkinto'}>
-          <OsasuoritusPropertyValue>
-            <span className="AmmatillinenTutkinto">
-              <TestIdText id="tutkintoNimi">
-                {t(
-                  osasuoritus.tutkinto.perusteenNimi ||
-                    osasuoritus.tutkinto.tunniste.nimi
-                )}
-              </TestIdText>
-              <KoulutuksenKoodiarvo
-                koodiarvo={osasuoritus.tutkinto.tunniste.koodiarvo}
-              />
-              <FormField
-                form={form}
-                path={osasuoritusPath
-                  .prop('tutkinto')
-                  .optional()
-                  .prop('perusteenDiaarinumero')}
-                view={PerusteView}
-                viewProps={{ päättymispäivä: form.state.päättymispäivä }}
-              />
-            </span>
-          </OsasuoritusPropertyValue>
-        </OsasuoritusProperty>
+        <TutkinnonOsanTutkinto
+          form={form}
+          path={osasuoritusPath.prop('tutkinto')}
+          tutkinto={osasuoritus.tutkinto}
+        />
       )}
       {(form.editMode || osasuoritus.koulutusmoduuli.kuvaus) && (
         <OsasuoritusProperty label={'Kuvaus'}>

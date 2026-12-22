@@ -187,6 +187,48 @@ test.describe('Ahvenanmaan ammatillisen koulutuksen käyttöliittymä', () => {
     )
   })
 
+  test('Toisesta tutkinnosta lisätyn osan tutkinto näytetään tutkinnon perusteena', async ({
+    page,
+    oppijaPage
+  }) => {
+    await oppijaPage.goto(ebba)
+    await muokkaa(page)
+
+    await page
+      .getByRole('button', { name: 'Lisää tutkinnon osa toisesta tutkinnosta' })
+      .first()
+      .click()
+    const modal = page.locator('.Modal')
+    await expect(
+      modal.getByText('Tutkinnon peruste', { exact: true })
+    ).toBeVisible()
+    await expect(modal.getByText('Tutkinto', { exact: true })).toHaveCount(0)
+
+    await suoritus(page, 'modal.tutkinto.input').fill('auto')
+    await suoritus(
+      page,
+      'modal.tutkinto.options.351301_39/011/2014.item'
+    ).click()
+    await suoritus(
+      page,
+      'modal.uusi-muu-tutkinnonosa-toisesta-tutkinnosta.input'
+    ).click()
+    await suoritus(
+      page,
+      'modal.uusi-muu-tutkinnonosa-toisesta-tutkinnosta.options.100021.item'
+    ).click()
+    await suoritus(page, 'modal.confirm').click()
+
+    // Lisätty rivi avautuu valmiiksi
+    const osa = suoritus(page, 'osasuoritukset.5.properties.tutkintoNimi')
+    await expect(osa).toHaveText('Autoalan perustutkinto')
+    await expect(
+      page
+        .locator('.OsasuoritusProperty', { has: osa })
+        .getByText('Tutkinnon peruste', { exact: true })
+    ).toBeVisible()
+  })
+
   test('Lukio-opinto lisätään ilman perustetta', async ({
     page,
     oppijaPage,
