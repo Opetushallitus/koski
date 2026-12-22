@@ -942,6 +942,12 @@ function KurssiLista<
     }
   }
 
+  const lisääOsasuoritusButton = form.editMode && (
+    <FlatButton onClick={() => setLisääAuki(true)} testId="lisaa-osasuoritus">
+      {t('Lisää osasuoritus')}
+    </FlatButton>
+  )
+
   return (
     <span className="kurssit">
       {kurssit.length > 0 && (
@@ -1000,29 +1006,24 @@ function KurssiLista<
               </TestIdLayer>
             )
           })}
+          {lisääOsasuoritusButton && (
+            <li className="kurssit__lisaa">{lisääOsasuoritusButton}</li>
+          )}
         </ul>
       )}
-      {form.editMode && (
-        <>
-          <FlatButton
-            onClick={() => setLisääAuki(true)}
-            testId="lisaa-osasuoritus"
-          >
-            {t('Lisää osasuoritus')}
-          </FlatButton>
-          {lisääAuki &&
-            renderLisaaModal({
-              olemassaOlevatKoodiarvot: kurssit.map(
-                (k) => k.koulutusmoduuli.tunniste.koodiarvo
-              ),
-              onAdd: (uusi) => {
-                updateKurssit(appendOptional(uusi)(kurssit))
-                setLisääAuki(false)
-              },
-              onClose: () => setLisääAuki(false)
-            })}
-        </>
-      )}
+      {kurssit.length === 0 && lisääOsasuoritusButton}
+      {form.editMode &&
+        lisääAuki &&
+        renderLisaaModal({
+          olemassaOlevatKoodiarvot: kurssit.map(
+            (k) => k.koulutusmoduuli.tunniste.koodiarvo
+          ),
+          onAdd: (uusi) => {
+            updateKurssit(appendOptional(uusi)(kurssit))
+            setLisääAuki(false)
+          },
+          onClose: () => setLisääAuki(false)
+        })}
     </span>
   )
 }
