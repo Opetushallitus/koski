@@ -2,7 +2,10 @@ import {
   AhvenanmaanAmmatillinenPäätasonSuoritus,
   isAhvenanmaanAmmatillinenPäätasonSuoritus
 } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillinenPaatasonSuoritus'
-import { AhvenanmaanAmmatillinenOpiskeluoikeus } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillinenOpiskeluoikeus'
+import {
+  AhvenanmaanAmmatillinenOpiskeluoikeus,
+  isAhvenanmaanAmmatillinenOpiskeluoikeus
+} from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillinenOpiskeluoikeus'
 import { AhvenanmaanAmmatillisenTutkinnonOsanSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanAmmatillisenTutkinnonOsanSuoritus'
 import {
   AhvenanmaanAmmatillisenTutkinnonOsanJatkoOpintovalmiuksiaTukevienOpintojenSuoritus,
@@ -89,6 +92,13 @@ export const isAmisTutkinnonSuoritus = (
 
 export type AmisTaiAhvenanmaanOpiskeluoikeus =
   AmmatillinenOpiskeluoikeus | AhvenanmaanAmmatillinenOpiskeluoikeus
+
+export const tutkintoKentänNimi = (
+  opiskeluoikeus: AmisTaiAhvenanmaanOpiskeluoikeus
+): string =>
+  isAhvenanmaanAmmatillinenOpiskeluoikeus(opiskeluoikeus)
+    ? 'Tutkinnon peruste'
+    : 'Tutkinto'
 
 export const isKokoTutkinnonSuoritus = (s: unknown): boolean =>
   isAmmatillisenTutkinnonSuoritus(s) ||

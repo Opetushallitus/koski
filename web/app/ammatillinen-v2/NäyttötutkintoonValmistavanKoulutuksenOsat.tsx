@@ -41,6 +41,7 @@ import {
   yhteisenTutkinnonOsat,
   YhteisenTutkinnonOsatTunniste
 } from './OsasuoritusTables'
+import { tutkintoKentänNimi } from './tutkinnonOsanSuoritukset'
 import { useTutkinnonOsat } from './useTutkinnonOsat'
 import { OsasuorituksenAlkamispäivä } from './OsasuorituksenAlkamispäivä'
 import {
@@ -262,6 +263,7 @@ const NewValmistavanKoulutuksenOsa = ({
           </FlatButton>
           {toisestaTutkinnostaModal && (
             <NewToisestaTutkinnostaModal
+              tutkintoLabel={tutkintoKentänNimi(form.state)}
               oppilaitosOid={oppilaitosOid}
               onClose={() => setToisestaTutkinnostaModal(false)}
               onSubmit={(_tutkinto, tunniste) => {

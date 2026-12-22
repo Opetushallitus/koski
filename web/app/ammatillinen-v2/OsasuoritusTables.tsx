@@ -30,7 +30,8 @@ import {
   newJatkoOpintovalmiuksiaTukevienOpintojenSuoritus,
   newKorkeakouluopintoSuoritus,
   newMuunTutkinnonOsanSuoritus,
-  newYhteisenTutkinnonOsanSuoritus
+  newYhteisenTutkinnonOsanSuoritus,
+  tutkintoKentänNimi
 } from './tutkinnonOsanSuoritukset'
 import { MuunTutkinnonOsanSuoritusProperties } from './MuunTutkinnonOsanSuoritusProperties'
 import { YhteisenTutkinnonOsanSuoritusProperties } from './YhteisenTutkinnonOsanSuoritusProperties'
@@ -832,6 +833,7 @@ const NewToisestaTutkinnosta = <T extends AmisTaiAhvenanmaanOpiskeluoikeus>({
       </FlatButton>
       {showModal && (
         <NewToisestaTutkinnostaModal
+          tutkintoLabel={tutkintoKentänNimi(form.state)}
           oppilaitosOid={oppilaitosOid}
           ryhmäKoodiArvo={ryhmäKoodi.koodiarvo}
           onClose={() => setShowModal(false)}
@@ -853,6 +855,7 @@ const NewToisestaTutkinnosta = <T extends AmisTaiAhvenanmaanOpiskeluoikeus>({
 }
 
 type NewToisestaTutkinnostaModalProps = {
+  tutkintoLabel: string
   oppilaitosOid?: string
   ryhmäKoodiArvo?: string
   onClose: () => void
@@ -863,6 +866,7 @@ type NewToisestaTutkinnostaModalProps = {
 }
 
 export const NewToisestaTutkinnostaModal = ({
+  tutkintoLabel,
   oppilaitosOid,
   ryhmäKoodiArvo,
   onClose,
@@ -896,7 +900,7 @@ export const NewToisestaTutkinnostaModal = ({
       <ModalTitle>{t('Tutkinnon osan lisäys toisesta tutkinnosta')}</ModalTitle>
       <ModalBody>
         <label>
-          {t('Tutkinto')}
+          {t(tutkintoLabel)}
           <DialogSelect
             options={tutkinnot.options}
             value={tutkinto && tutkintoKey(tutkinto)}
