@@ -100,14 +100,14 @@ class AhvenanmaanPerusopetuksenVuosiluokkaRaporttiSpec
         historiasta.kotikunta should equal(Some("Maarianhamina"))
       }
 
-      "mukautettu oppimäärä merkitään tähdellä ja laajuus näytetään, jos se on siirretty" in {
-        rivi.matematiikka should equal("6* (3.0)")
+      "mukautettu oppimäärä merkitään tähdellä, eikä siirrettyä laajuutta näytetä" in {
+        rivi.matematiikka should equal("6*")
         rivi.ruotsi should equal("7")
         rivi.mukautetutYhteisetOppiaineet should equal("MA")
       }
 
-      "valinnaiset ja paikalliset oppiaineet arvosanoineen ja laajuuksineen" in {
-        rivi.valinnaisetValtakunnalliset should equal("suomi (B1) 7 (2.0)")
+      "valinnaiset ja paikalliset oppiaineet arvosanoineen ilman laajuuksia" in {
+        rivi.valinnaisetValtakunnalliset should equal("suomi (B1) 7")
         rivi.valinnaisetPaikalliset should equal("Kokkikurssi (KOK) G")
         rivi.paikallistenOppiaineidenKoodit should equal("KOK")
         rivi.pakollisetPaikalliset should equal("")
