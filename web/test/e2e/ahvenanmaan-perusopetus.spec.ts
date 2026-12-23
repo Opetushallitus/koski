@@ -31,6 +31,8 @@ const url = `${oppijaOid}?opiskeluoikeudenTyyppi=ahvenanmaanperusopetus`
 const aikuisopiskelijaOid = '1.2.246.562.24.00000000193'
 const aikuisopiskelijaUrl = `${aikuisopiskelijaOid}?opiskeluoikeudenTyyppi=ahvenanmaanperusopetus`
 
+const övernäsSkola = '1.2.246.562.10.31756453904'
+
 const editButton = 'oo.0.opiskeluoikeus.edit'
 const saveButton = 'oo.0.opiskeluoikeus.save'
 
@@ -915,5 +917,37 @@ test.describe('Ahvenanmaan perusopetus kansalaiselle', () => {
     await expect(
       page.getByTestId('oo.0.suoritukset.0.koulutuskoodi')
     ).toHaveCount(0)
+  })
+
+  test('Suoritusjaossa oppimäärän nimi on Päättötodistus', async ({
+    kansalainenPage
+  }) => {
+    await kansalainenPage.goto()
+    await kansalainenPage.openJaaSuoritustietoja()
+    await expect(
+      kansalainenPage.suoritustietoLabel(
+        övernäsSkola,
+        'ahvenanmaanperusopetuksenoppimaara',
+        '201101'
+      )
+    ).toHaveText('Päättötodistus')
+  })
+
+  test.describe('Muu kuin oppivelvollinen', () => {
+    test.use({ storageState: kansalainen('150488-2002') })
+
+    test('Suoritusjaossa oppimäärän nimi on Päättötodistus', async ({
+      kansalainenPage
+    }) => {
+      await kansalainenPage.goto()
+      await kansalainenPage.openJaaSuoritustietoja()
+      await expect(
+        kansalainenPage.suoritustietoLabel(
+          övernäsSkola,
+          'ahvenanmaanperusopetuksenoppimaaraaikuiset',
+          '201101'
+        )
+      ).toHaveText('Päättötodistus')
+    })
   })
 })
