@@ -260,14 +260,7 @@ class OppijaValidationAhvenanmaanPerusopetusSpec
     val vuosiluokka = AhvenanmaanPerusopetusExampleData.kahdeksannenLuokanSuoritus
     val oppimäärä = AhvenanmaanPerusopetusExampleData.päättötodistuksenSuoritus
 
-    val toimintaAlueet = List("1", "2", "3", "4", "5").map { koodiarvo =>
-      AhvenanmaanPerusopetuksenToimintaAlueenSuoritus(
-        koulutusmoduuli = AhvenanmaanPerusopetuksenToimintaAlue(
-          Koodistokoodiviite(koodiarvo, "ahvenanmaanperusopetuksentoimintaalue")
-        ),
-        arviointi = AhvenanmaanPerusopetusExampleData.sanallinen()
-      )
-    }
+    val toimintaAlueet = AhvenanmaanPerusopetusExampleData.toimintaAlueet(date(2025, 6, 4))
     val sekaisin = Some(AhvenanmaanPerusopetusExampleData.oppiaineet(date(2025, 6, 4)).take(1) ++ toimintaAlueet.take(1))
 
     def verifySekaisinHylätään(opiskeluoikeus: AhvenanmaanPerusopetuksenOpiskeluoikeus) =
@@ -276,11 +269,7 @@ class OppijaValidationAhvenanmaanPerusopetusSpec
       }
 
     "pelkät toiminta-alueet voidaan tallentaa vuosiluokalle ja päättötodistukselle" in {
-      setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus.copy(suoritukset = List(
-        vuosiluokka.copy(osasuoritukset = Some(toimintaAlueet)),
-        AhvenanmaanPerusopetusExampleData.ysiluokanSuoritus,
-        oppimäärä.copy(osasuoritukset = Some(toimintaAlueet))
-      ))) {
+      setupOppijaWithOpiskeluoikeus(AhvenanmaanPerusopetusExampleData.toimintaAlueittainOpiskeluoikeus) {
         verifyResponseStatusOk()
       }
     }

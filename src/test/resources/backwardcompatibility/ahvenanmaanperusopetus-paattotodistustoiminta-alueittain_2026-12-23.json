@@ -1,0 +1,647 @@
+{
+  "henkilö" : {
+    "hetu" : "120510A247A",
+    "etunimet" : "Viktor",
+    "kutsumanimi" : "Viktor",
+    "sukunimi" : "Verksamhetsområde"
+  },
+  "opiskeluoikeudet" : [ {
+    "oppilaitos" : {
+      "oid" : "1.2.246.562.10.31756453904",
+      "oppilaitosnumero" : {
+        "koodiarvo" : "06880",
+        "nimi" : {
+          "fi" : "Övernäs skola",
+          "sv" : "Övernäs skola",
+          "en" : "Övernäs skola"
+        },
+        "lyhytNimi" : {
+          "fi" : "Övernäs skola",
+          "sv" : "Övernäs skola",
+          "en" : "Övernäs skola"
+        },
+        "koodistoUri" : "oppilaitosnumero"
+      },
+      "nimi" : {
+        "fi" : "Övernäs skola",
+        "sv" : "Övernäs skola",
+        "en" : "Övernäs skola"
+      },
+      "kotipaikka" : {
+        "koodiarvo" : "478",
+        "nimi" : {
+          "fi" : "Maarianhamina",
+          "sv" : "Mariehamn"
+        },
+        "koodistoUri" : "kunta"
+      }
+    },
+    "tila" : {
+      "opiskeluoikeusjaksot" : [ {
+        "alku" : "2017-08-15",
+        "tila" : {
+          "koodiarvo" : "lasna",
+          "nimi" : {
+            "fi" : "Läsnä"
+          },
+          "koodistoUri" : "koskiopiskeluoikeudentila",
+          "koodistoVersio" : 1
+        }
+      }, {
+        "alku" : "2026-06-04",
+        "tila" : {
+          "koodiarvo" : "valmistunut",
+          "nimi" : {
+            "fi" : "Valmistunut"
+          },
+          "koodistoUri" : "koskiopiskeluoikeudentila",
+          "koodistoVersio" : 1
+        }
+      } ]
+    },
+    "suoritukset" : [ {
+      "koulutusmoduuli" : {
+        "tunniste" : {
+          "koodiarvo" : "8",
+          "koodistoUri" : "perusopetuksenluokkaaste"
+        },
+        "perusteenDiaarinumero" : "ÅLR2020/9841"
+      },
+      "luokka" : "8A",
+      "toimipiste" : {
+        "oid" : "1.2.246.562.10.31756453904",
+        "oppilaitosnumero" : {
+          "koodiarvo" : "06880",
+          "nimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "lyhytNimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "koodistoUri" : "oppilaitosnumero"
+        },
+        "nimi" : {
+          "fi" : "Övernäs skola",
+          "sv" : "Övernäs skola",
+          "en" : "Övernäs skola"
+        },
+        "kotipaikka" : {
+          "koodiarvo" : "478",
+          "nimi" : {
+            "fi" : "Maarianhamina",
+            "sv" : "Mariehamn"
+          },
+          "koodistoUri" : "kunta"
+        }
+      },
+      "alkamispäivä" : "2024-08-15",
+      "vahvistus" : {
+        "päivä" : "2025-06-04",
+        "paikkakunta" : {
+          "koodiarvo" : "478",
+          "nimi" : {
+            "fi" : "Maarianhamina"
+          },
+          "koodistoUri" : "kunta"
+        },
+        "myöntäjäOrganisaatio" : {
+          "oid" : "1.2.246.562.10.31756453904",
+          "oppilaitosnumero" : {
+            "koodiarvo" : "06880",
+            "nimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "lyhytNimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "koodistoUri" : "oppilaitosnumero"
+          },
+          "nimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "kotipaikka" : {
+            "koodiarvo" : "478",
+            "nimi" : {
+              "fi" : "Maarianhamina",
+              "sv" : "Mariehamn"
+            },
+            "koodistoUri" : "kunta"
+          }
+        },
+        "myöntäjäHenkilöt" : [ {
+          "nimi" : "Reijo Reksi",
+          "titteli" : {
+            "fi" : "rehtori"
+          },
+          "organisaatio" : {
+            "oid" : "1.2.246.562.10.31756453904",
+            "oppilaitosnumero" : {
+              "koodiarvo" : "06880",
+              "nimi" : {
+                "fi" : "Övernäs skola",
+                "sv" : "Övernäs skola",
+                "en" : "Övernäs skola"
+              },
+              "lyhytNimi" : {
+                "fi" : "Övernäs skola",
+                "sv" : "Övernäs skola",
+                "en" : "Övernäs skola"
+              },
+              "koodistoUri" : "oppilaitosnumero"
+            },
+            "nimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "kotipaikka" : {
+              "koodiarvo" : "478",
+              "nimi" : {
+                "fi" : "Maarianhamina",
+                "sv" : "Mariehamn"
+              },
+              "koodistoUri" : "kunta"
+            }
+          }
+        } ]
+      },
+      "suorituskieli" : {
+        "koodiarvo" : "SV",
+        "nimi" : {
+          "fi" : "ruotsi"
+        },
+        "koodistoUri" : "kieli"
+      },
+      "jääLuokalle" : false,
+      "osasuoritukset" : [ {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "1",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2025-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      }, {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "2",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2025-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      }, {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "3",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2025-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      }, {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "4",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2025-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      }, {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "5",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2025-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      } ],
+      "tyyppi" : {
+        "koodiarvo" : "ahvenanmaanperusopetuksenvuosiluokka",
+        "koodistoUri" : "suorituksentyyppi"
+      }
+    }, {
+      "koulutusmoduuli" : {
+        "tunniste" : {
+          "koodiarvo" : "9",
+          "koodistoUri" : "perusopetuksenluokkaaste"
+        },
+        "perusteenDiaarinumero" : "ÅLR2020/9841"
+      },
+      "luokka" : "9A",
+      "toimipiste" : {
+        "oid" : "1.2.246.562.10.31756453904",
+        "oppilaitosnumero" : {
+          "koodiarvo" : "06880",
+          "nimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "lyhytNimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "koodistoUri" : "oppilaitosnumero"
+        },
+        "nimi" : {
+          "fi" : "Övernäs skola",
+          "sv" : "Övernäs skola",
+          "en" : "Övernäs skola"
+        },
+        "kotipaikka" : {
+          "koodiarvo" : "478",
+          "nimi" : {
+            "fi" : "Maarianhamina",
+            "sv" : "Mariehamn"
+          },
+          "koodistoUri" : "kunta"
+        }
+      },
+      "alkamispäivä" : "2025-08-15",
+      "vahvistus" : {
+        "päivä" : "2026-06-04",
+        "paikkakunta" : {
+          "koodiarvo" : "478",
+          "nimi" : {
+            "fi" : "Maarianhamina"
+          },
+          "koodistoUri" : "kunta"
+        },
+        "myöntäjäOrganisaatio" : {
+          "oid" : "1.2.246.562.10.31756453904",
+          "oppilaitosnumero" : {
+            "koodiarvo" : "06880",
+            "nimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "lyhytNimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "koodistoUri" : "oppilaitosnumero"
+          },
+          "nimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "kotipaikka" : {
+            "koodiarvo" : "478",
+            "nimi" : {
+              "fi" : "Maarianhamina",
+              "sv" : "Mariehamn"
+            },
+            "koodistoUri" : "kunta"
+          }
+        },
+        "myöntäjäHenkilöt" : [ {
+          "nimi" : "Reijo Reksi",
+          "titteli" : {
+            "fi" : "rehtori"
+          },
+          "organisaatio" : {
+            "oid" : "1.2.246.562.10.31756453904",
+            "oppilaitosnumero" : {
+              "koodiarvo" : "06880",
+              "nimi" : {
+                "fi" : "Övernäs skola",
+                "sv" : "Övernäs skola",
+                "en" : "Övernäs skola"
+              },
+              "lyhytNimi" : {
+                "fi" : "Övernäs skola",
+                "sv" : "Övernäs skola",
+                "en" : "Övernäs skola"
+              },
+              "koodistoUri" : "oppilaitosnumero"
+            },
+            "nimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "kotipaikka" : {
+              "koodiarvo" : "478",
+              "nimi" : {
+                "fi" : "Maarianhamina",
+                "sv" : "Mariehamn"
+              },
+              "koodistoUri" : "kunta"
+            }
+          }
+        } ]
+      },
+      "suorituskieli" : {
+        "koodiarvo" : "SV",
+        "nimi" : {
+          "fi" : "ruotsi"
+        },
+        "koodistoUri" : "kieli"
+      },
+      "jääLuokalle" : false,
+      "tyyppi" : {
+        "koodiarvo" : "ahvenanmaanperusopetuksenvuosiluokka",
+        "koodistoUri" : "suorituksentyyppi"
+      }
+    }, {
+      "koulutusmoduuli" : {
+        "perusteenDiaarinumero" : "ÅLR2020/9841",
+        "tunniste" : {
+          "koodiarvo" : "201101",
+          "koodistoUri" : "koulutus"
+        }
+      },
+      "toimipiste" : {
+        "oid" : "1.2.246.562.10.31756453904",
+        "oppilaitosnumero" : {
+          "koodiarvo" : "06880",
+          "nimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "lyhytNimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "koodistoUri" : "oppilaitosnumero"
+        },
+        "nimi" : {
+          "fi" : "Övernäs skola",
+          "sv" : "Övernäs skola",
+          "en" : "Övernäs skola"
+        },
+        "kotipaikka" : {
+          "koodiarvo" : "478",
+          "nimi" : {
+            "fi" : "Maarianhamina",
+            "sv" : "Mariehamn"
+          },
+          "koodistoUri" : "kunta"
+        }
+      },
+      "vahvistus" : {
+        "päivä" : "2026-06-04",
+        "paikkakunta" : {
+          "koodiarvo" : "478",
+          "nimi" : {
+            "fi" : "Maarianhamina"
+          },
+          "koodistoUri" : "kunta"
+        },
+        "myöntäjäOrganisaatio" : {
+          "oid" : "1.2.246.562.10.31756453904",
+          "oppilaitosnumero" : {
+            "koodiarvo" : "06880",
+            "nimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "lyhytNimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "koodistoUri" : "oppilaitosnumero"
+          },
+          "nimi" : {
+            "fi" : "Övernäs skola",
+            "sv" : "Övernäs skola",
+            "en" : "Övernäs skola"
+          },
+          "kotipaikka" : {
+            "koodiarvo" : "478",
+            "nimi" : {
+              "fi" : "Maarianhamina",
+              "sv" : "Mariehamn"
+            },
+            "koodistoUri" : "kunta"
+          }
+        },
+        "myöntäjäHenkilöt" : [ {
+          "nimi" : "Reijo Reksi",
+          "titteli" : {
+            "fi" : "rehtori"
+          },
+          "organisaatio" : {
+            "oid" : "1.2.246.562.10.31756453904",
+            "oppilaitosnumero" : {
+              "koodiarvo" : "06880",
+              "nimi" : {
+                "fi" : "Övernäs skola",
+                "sv" : "Övernäs skola",
+                "en" : "Övernäs skola"
+              },
+              "lyhytNimi" : {
+                "fi" : "Övernäs skola",
+                "sv" : "Övernäs skola",
+                "en" : "Övernäs skola"
+              },
+              "koodistoUri" : "oppilaitosnumero"
+            },
+            "nimi" : {
+              "fi" : "Övernäs skola",
+              "sv" : "Övernäs skola",
+              "en" : "Övernäs skola"
+            },
+            "kotipaikka" : {
+              "koodiarvo" : "478",
+              "nimi" : {
+                "fi" : "Maarianhamina",
+                "sv" : "Mariehamn"
+              },
+              "koodistoUri" : "kunta"
+            }
+          }
+        } ]
+      },
+      "suoritustapa" : {
+        "koodiarvo" : "koulutus",
+        "koodistoUri" : "perusopetuksensuoritustapa"
+      },
+      "suorituskieli" : {
+        "koodiarvo" : "SV",
+        "nimi" : {
+          "fi" : "ruotsi"
+        },
+        "koodistoUri" : "kieli"
+      },
+      "osasuoritukset" : [ {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "1",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2026-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      }, {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "2",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2026-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      }, {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "3",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2026-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      }, {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "4",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2026-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      }, {
+        "koulutusmoduuli" : {
+          "tunniste" : {
+            "koodiarvo" : "5",
+            "koodistoUri" : "ahvenanmaanperusopetuksentoimintaalue"
+          }
+        },
+        "arviointi" : [ {
+          "arvosana" : {
+            "koodiarvo" : "G",
+            "koodistoUri" : "ahvenanmaanarviointiasteikkoyleissivistava"
+          },
+          "päivä" : "2026-06-04",
+          "hyväksytty" : true
+        } ],
+        "tyyppi" : {
+          "koodiarvo" : "ahvenanmaanperusopetuksentoimintaalue",
+          "koodistoUri" : "suorituksentyyppi"
+        }
+      } ],
+      "tyyppi" : {
+        "koodiarvo" : "ahvenanmaanperusopetuksenoppimaara",
+        "koodistoUri" : "suorituksentyyppi"
+      }
+    } ],
+    "tyyppi" : {
+      "koodiarvo" : "ahvenanmaanperusopetus",
+      "koodistoUri" : "opiskeluoikeudentyyppi"
+    },
+    "alkamispäivä" : "2017-08-15",
+    "päättymispäivä" : "2026-06-04"
+  } ]
+}

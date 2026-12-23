@@ -416,6 +416,7 @@ class KoskiSpecificDatabaseFixtureCreator(application: KoskiApplication) extends
       ),
     ) ++ AiemmatOpiskeluoikeudetDemoFixtures.opiskeluoikeudet ++ List(
       (KoskiSpecificMockOppijat.ahvenanmaanAmmattiopiskelija, AhvenanmaanAmmatillinenExampleData.opiskeluoikeus),
+      (KoskiSpecificMockOppijat.ahvenanmaanToimintaAlueittainOpiskellut, AhvenanmaanPerusopetusExampleData.toimintaAlueittainOpiskeluoikeus),
     )
   }
 

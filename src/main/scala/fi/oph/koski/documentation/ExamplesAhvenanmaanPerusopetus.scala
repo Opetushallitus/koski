@@ -39,10 +39,10 @@ object AhvenanmaanPerusopetusExampleData {
       päivä = Some(päivä)
     )))
 
-  def sanallinen(arvosana: String = "G") =
+  def sanallinen(arvosana: String = "G", päivä: LocalDate = date(2026, 6, 4)) =
     Some(List(SanallinenAhvenanmaanPerusopetuksenOppiaineenArviointi(
       arvosana = Koodistokoodiviite(arvosana, "ahvenanmaanarviointiasteikkoyleissivistava"),
-      päivä = Some(date(2026, 6, 4))
+      päivä = Some(päivä)
     )))
 
   def oppiaineenSuoritus(
@@ -80,6 +80,16 @@ object AhvenanmaanPerusopetusExampleData {
     oppiaineenSuoritus(vierasKieli("A1", "EN"), 9, päivä),
     oppiaineenSuoritus(vierasKieli("B1", "FI").copy(pakollinen = false), 7, päivä),
   )
+
+  def toimintaAlueet(päivä: LocalDate): List[AhvenanmaanPerusopetuksenToimintaAlueenSuoritus] =
+    List("1", "2", "3", "4", "5").map { koodiarvo =>
+      AhvenanmaanPerusopetuksenToimintaAlueenSuoritus(
+        koulutusmoduuli = AhvenanmaanPerusopetuksenToimintaAlue(
+          Koodistokoodiviite(koodiarvo, "ahvenanmaanperusopetuksentoimintaalue")
+        ),
+        arviointi = sanallinen("G", päivä)
+      )
+    }
 
   // Läsårsbetyg åk 8: viimeinen vuosiluokka, jolta annetaan oma lukuvuositodistus
   // oppiaineiden arvosanoineen. (Ansvar och samarbete -arvio annetaan editorissa.)
@@ -163,6 +173,14 @@ object AhvenanmaanPerusopetusExampleData {
     ),
     suoritukset = List(kahdeksannenLuokanSuoritus, ysiluokanSuoritus, päättötodistuksenSuoritus),
   )
+
+  val toimintaAlueittainOpiskeluoikeus = opiskeluoikeus.copy(
+    suoritukset = List(
+      kahdeksannenLuokanSuoritus.copy(osasuoritukset = Some(toimintaAlueet(date(2025, 6, 4)))),
+      ysiluokanSuoritus,
+      päättötodistuksenSuoritus.copy(osasuoritukset = Some(toimintaAlueet(date(2026, 6, 4)))),
+    )
+  )
 }
 
 object ExamplesAhvenanmaanPerusopetus {
@@ -178,8 +196,14 @@ object ExamplesAhvenanmaanPerusopetus {
     List(aikuistenOpiskeluoikeus)
   )
 
+  val ahvenanmaanToimintaAlueittainOpiskellut = Oppija(
+    asUusiOppija(KoskiSpecificMockOppijat.ahvenanmaanToimintaAlueittainOpiskellut),
+    List(toimintaAlueittainOpiskeluoikeus)
+  )
+
   val examples = List(
     Example("ahvenanmaan perusopetus - päättötodistus", "Ahvenanmaalainen oppilas on saanut perusopetuksen päättötodistuksen (avgångsbetyg)", ahvenanmaanPerusoppilas),
     Example("ahvenanmaan perusopetus - päättötodistus muille kuin oppivelvollisille", "Ahvenanmaalainen aikuisopiskelija on saanut perusopetuksen päättötodistuksen (avgångsbetyg); opiskeluoikeudella ei ole vuosiluokkasuorituksia", ahvenanmaanAikuisopiskelija),
+    Example("ahvenanmaan perusopetus - päättötodistus toiminta-alueittain", "Ahvenanmaalainen oppilas on opiskellut toiminta-alueittain ja saanut perusopetuksen päättötodistuksen (avgångsbetyg)", ahvenanmaanToimintaAlueittainOpiskellut),
   )
 }
