@@ -66,7 +66,7 @@ class LinkitettyjenPerusteidenNimienKorjausSpec
       jsonDiff(ennen.data, jälkeen.data).arr.map(_ \ "path") should equal(List(JString("/suoritukset/0/osasuoritukset/0/tutkinto/perusteenNimi")))
       AuditLogTester.verifyLastAuditLogMessageForOperation(Map(
         "operation" -> "OPISKELUOIKEUS_MUUTOS",
-        "target" -> Map("opiskeluoikeusOid" -> korjattavaOid)
+        "target" -> Map("opiskeluoikeusId" -> ennen.id.toString, "opiskeluoikeusVersio" -> jälkeen.versionumero.toString)
       ))
 
       List(listaltaPuuttuvaOid, muutakinMuuttavaOid).map(rivi) should equal(muutEnnen)
