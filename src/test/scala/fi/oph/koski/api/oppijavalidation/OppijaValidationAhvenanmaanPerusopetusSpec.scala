@@ -256,6 +256,78 @@ class OppijaValidationAhvenanmaanPerusopetusSpec
     }
   }
 
+  "Oppiaineet ja toiminta-alueet" - {
+    val vuosiluokka = AhvenanmaanPerusopetusExampleData.kahdeksannenLuokanSuoritus
+    val oppimäärä = AhvenanmaanPerusopetusExampleData.päättötodistuksenSuoritus
+    val aikuistenOppimäärä = AhvenanmaanPerusopetusExampleData.aikuistenPäättötodistuksenSuoritus
+
+    val toimintaAlueet = List("1", "2", "3", "4", "5").map { koodiarvo =>
+      AhvenanmaanPerusopetuksenToimintaAlueenSuoritus(
+        koulutusmoduuli = AhvenanmaanPerusopetuksenToimintaAlue(
+          Koodistokoodiviite(koodiarvo, "ahvenanmaanperusopetuksentoimintaalue")
+        ),
+        arviointi = AhvenanmaanPerusopetusExampleData.sanallinen()
+      )
+    }
+    val sekaisin = Some(AhvenanmaanPerusopetusExampleData.oppiaineet(date(2025, 6, 4)).take(1) ++ toimintaAlueet.take(1))
+
+    def verifySekaisinHylätään(opiskeluoikeus: AhvenanmaanPerusopetuksenOpiskeluoikeus) =
+      setupOppijaWithOpiskeluoikeus(opiskeluoikeus) {
+        verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.rakenne.ahvenanmaanOppiaineitaJaToimintaAlueita())
+      }
+
+    "pelkät toiminta-alueet voidaan tallentaa vuosiluokalle ja päättötodistukselle" in {
+      setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus.copy(suoritukset = List(
+        vuosiluokka.copy(osasuoritukset = Some(toimintaAlueet)),
+        AhvenanmaanPerusopetusExampleData.ysiluokanSuoritus,
+        oppimäärä.copy(osasuoritukset = Some(toimintaAlueet))
+      ))) {
+        verifyResponseStatusOk()
+      }
+    }
+
+    "kirjaustapa voi olla eri vuosiluokalla ja päättötodistuksella" in {
+      setupOppijaWithOpiskeluoikeus(defaultOpiskeluoikeus.copy(suoritukset = List(
+        vuosiluokka.copy(osasuoritukset = Some(toimintaAlueet)),
+        AhvenanmaanPerusopetusExampleData.ysiluokanSuoritus,
+        oppimäärä
+      ))) {
+        verifyResponseStatusOk()
+      }
+    }
+
+    "eivät voi olla sekaisin vuosiluokan suorituksella" in {
+      verifySekaisinHylätään(defaultOpiskeluoikeus.copy(suoritukset = List(
+        vuosiluokka.copy(osasuoritukset = sekaisin),
+        AhvenanmaanPerusopetusExampleData.ysiluokanSuoritus,
+        oppimäärä
+      )))
+    }
+
+    "eivät voi olla sekaisin vahvistamattomalla vuosiluokan suorituksella" in {
+      verifySekaisinHylätään(defaultOpiskeluoikeus.copy(
+        tila = AhvenanmaanPerusopetuksenOpiskeluoikeudenTila(
+          List(AhvenanmaanPerusopetuksenOpiskeluoikeusjakso(date(2017, 8, 15), opiskeluoikeusLäsnä))
+        ),
+        suoritukset = List(vuosiluokka.copy(vahvistus = None, osasuoritukset = sekaisin))
+      ))
+    }
+
+    "eivät voi olla sekaisin päättötodistuksella" in {
+      verifySekaisinHylätään(defaultOpiskeluoikeus.copy(suoritukset = List(
+        vuosiluokka,
+        AhvenanmaanPerusopetusExampleData.ysiluokanSuoritus,
+        oppimäärä.copy(osasuoritukset = sekaisin)
+      )))
+    }
+
+    "eivät voi olla sekaisin muiden kuin oppivelvollisten päättötodistuksella" in {
+      verifySekaisinHylätään(AhvenanmaanPerusopetusExampleData.aikuistenOpiskeluoikeus.copy(
+        suoritukset = List(aikuistenOppimäärä.copy(osasuoritukset = sekaisin))
+      ))
+    }
+  }
+
   "Ahvenanmaan perusopetuksen oppimäärä muille kuin oppivelvollisille" - {
     val aikuistenOpiskeluoikeus = AhvenanmaanPerusopetusExampleData.aikuistenOpiskeluoikeus
 

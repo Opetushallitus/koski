@@ -1,5 +1,6 @@
 import { ahvenanmaanPäättötodistuksenOppiaineet } from '../../ahvenanmaan-perusopetus/ahvenanmaanLuokkaAsteenOppiaineet'
 import { AHVENANMAAN_PERUSOPETUKSEN_DIAARINUMERO } from '../../ahvenanmaan-perusopetus/ahvenanmaanPeruste'
+import { toimintaAlueidenSuoritukset } from '../../ahvenanmaan-perusopetus/toimintaAlueittain'
 import { OrganisaatioHierarkia } from '../../types/fi/oph/koski/organisaatio/OrganisaatioHierarkia'
 import { AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus } from '../../types/fi/oph/koski/schema/AhvenanmaanAikuistenPerusopetuksenOppimaaranSuoritus'
 import { AhvenanmaanPerusopetus } from '../../types/fi/oph/koski/schema/AhvenanmaanPerusopetus'
@@ -19,7 +20,8 @@ export const createAhvenanmaanPerusopetuksenOpiskeluoikeus = (
   organisaatio: OrganisaatioHierarkia,
   alku: string,
   tila: AhvenanmaanPerusopetuksenOpiskeluoikeusjakso['tila'],
-  suorituskieli: Koodistokoodiviite<'kieli'> | undefined
+  suorituskieli: Koodistokoodiviite<'kieli'> | undefined,
+  kirjataanToimintaAlueittain: boolean
 ) => {
   if (!suorituskieli) return undefined
 
@@ -27,7 +29,8 @@ export const createAhvenanmaanPerusopetuksenOpiskeluoikeus = (
     suorituksenTyyppi,
     organisaatio,
     alku,
-    suorituskieli
+    suorituskieli,
+    kirjataanToimintaAlueittain
   )
 
   return (
@@ -48,7 +51,8 @@ const createAhvenanmaanPerusopetuksenSuoritus = (
   suorituksenTyyppi: Koodistokoodiviite<'suorituksentyyppi'>,
   organisaatio: OrganisaatioHierarkia,
   alku: string,
-  suorituskieli: Koodistokoodiviite<'kieli'>
+  suorituskieli: Koodistokoodiviite<'kieli'>,
+  kirjataanToimintaAlueittain: boolean
 ): AhvenanmaanPerusopetuksenPäätasonSuoritus | undefined => {
   // Ops ei ole ePerusteissa, joten diaarinumeroa ei valita dialogissa vaan se
   // kirjataan vakiona. Esitäytettävät oppiaineet tulevat samasta lähteestä kuin
@@ -63,9 +67,11 @@ const createAhvenanmaanPerusopetuksenSuoritus = (
       koodiarvo: 'koulutus',
       koodistoUri: 'perusopetuksensuoritustapa'
     }),
-    osasuoritukset: ahvenanmaanPäättötodistuksenOppiaineet(
-      AHVENANMAAN_PERUSOPETUKSEN_DIAARINUMERO
-    )
+    osasuoritukset: kirjataanToimintaAlueittain
+      ? toimintaAlueidenSuoritukset()
+      : ahvenanmaanPäättötodistuksenOppiaineet(
+          AHVENANMAAN_PERUSOPETUKSEN_DIAARINUMERO
+        )
   }
 
   switch (suorituksenTyyppi.koodiarvo) {

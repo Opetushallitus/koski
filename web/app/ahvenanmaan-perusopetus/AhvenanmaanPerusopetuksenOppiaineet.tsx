@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useKoodisto, useKoodistoFiller } from '../appstate/koodisto'
 import { TestIdLayer, TestIdText } from '../appstate/useTestId'
 import { Column, ColumnRow } from '../components-v2/containers/Columns'
@@ -7,6 +7,7 @@ import {
   KeyValueRow,
   KeyValueTable
 } from '../components-v2/containers/KeyValueTable'
+import { Checkbox } from '../components-v2/controls/Checkbox'
 import { FlatButton } from '../components-v2/controls/FlatButton'
 import { IconButton } from '../components-v2/controls/IconButton'
 import {
@@ -82,6 +83,10 @@ import {
   AhvenanmaanOppimääränSuoritus,
   isAhvenanmaanOppimääränSuoritus
 } from './oppimaaranSuoritus'
+import {
+  isToimintaAlueittainOpiskelu,
+  sisältääToimintaAlueita
+} from './toimintaAlueittain'
 
 type SuoritusWithOsasuoritukset =
   AhvenanmaanOppimääränSuoritus | AhvenanmaanPerusopetuksenVuosiluokanSuoritus
@@ -96,6 +101,15 @@ export const AhvenanmaanPerusopetuksenOppiaineet: React.FC<
 > = ({ form, päätasonSuoritus }) => {
   const suoritus = päätasonSuoritus.suoritus
   const suoritusIndex = päätasonSuoritus.index
+
+  // Tyhjällä listalla käyttäjä valitsee kirjaustavan samoin kuin manner-Suomen
+  // perusopetuksessa, ks. perusopetus-v2/PerusopetuksenOppiaineet.
+  const kirjaustavanOletus = isToimintaAlueittainOpiskelu(form.state)
+  const [kirjataanToimintaAlueittain, setKirjataanToimintaAlueittain] =
+    useState(kirjaustavanOletus)
+  useEffect(() => {
+    setKirjataanToimintaAlueittain(kirjaustavanOletus)
+  }, [suoritusIndex, kirjaustavanOletus])
 
   // 9. vuosiluokan oppiaineet näytetään vain jos oppilas jää luokalle; muuten
   // päättövuoden arvosanat ovat päättötodistuksella (avgångsbetyg), eikä
@@ -114,19 +128,12 @@ export const AhvenanmaanPerusopetuksenOppiaineet: React.FC<
   >
   const osasuoritukset = suoritus.osasuoritukset || []
 
-  // Ahvenanmaalla ei ole lisätietolippua toiminta-alueittain opiskelusta, joten
-  // tila päätellään osasuorituksista. Sekamuotoinen lista ei ole tuettu tapaus
-  // (ks. perusopetus-v2/toimintaAlueittain.ts). Manner-Suomen tapaa valita
-  // kirjaustapa tyhjällä listalla (TOR-2596) ei ole tuotu tänne, koska
-  // Ahvenanmaalta ei ole vielä toiminta-aluedataa. Käyttöliittymässä
-  // toiminta-alueita voi siksi lisätä vain listaan, jossa niitä jo on. Uuden
-  // vuosiluokan dialogi esitäyttää ne, jos opiskeluoikeuden jollakin
-  // suorituksella on toiminta-alueita.
-  // TODO TOR-2587: tarkenna Ahvenanmaan työryhmän kanssa, tarvitaanko
-  // toiminta-alueittain kirjausta ja miten se kirjataan.
-  const isToimintaAlueittain = osasuoritukset.some(
-    isAhvenanmaanPerusopetuksenToimintaAlueenSuoritus
-  )
+  // Sekamuotoista listaa ei tarvitse käsitellä erikseen kuten manner-Suomessa,
+  // koska AhvenanmaanPerusopetuksenValidation hylkää sen.
+  const listaOnTyhjä = osasuoritukset.length === 0
+  const isToimintaAlueittain = listaOnTyhjä
+    ? kirjataanToimintaAlueittain
+    : sisältääToimintaAlueita(osasuoritukset)
 
   // Oppimäärän arvosanoja ei näytetä ennen vahvistusta ellei olla
   // muokkaustilassa. Sääntö koskee myös muita kuin oppivelvollisia, kuten
@@ -172,6 +179,16 @@ export const AhvenanmaanPerusopetuksenOppiaineet: React.FC<
 
   return (
     <div className="oppiaineet">
+      {listaOnTyhjä && form.editMode && (
+        <div className="oppiaineet__kirjaustapa">
+          <Checkbox
+            checked={kirjataanToimintaAlueittain}
+            onChange={setKirjataanToimintaAlueittain}
+            label="Kirjataan toiminta-alueittain"
+            testId="kirjaustapa"
+          />
+        </div>
+      )}
       <h5>{t(title)}</h5>
       <p
         className="perusopetuksen-arviointiasteikko"

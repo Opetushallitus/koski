@@ -486,6 +486,85 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
     ).toHaveCount(8)
   })
 
+  test('Uuden vuosiluokan voi lisätä toiminta-alueittain', async ({
+    page,
+    oppijaPage,
+    fixtures
+  }) => {
+    test.setTimeout(60000)
+    await fixtures.reset()
+    await oppijaPage.goto(url)
+    await page.getByTestId(editButton).click()
+
+    // Valmistunut-jakso estää vuosiluokan lisäyksen, ks. edellinen testi.
+    await page
+      .getByTestId('oo.0.opiskeluoikeus.tila.edit.items.1.remove')
+      .click()
+
+    await lisääVuosiluokka(page, '1', '1A', '15.8.2017', {
+      vaihdaKirjaustapa: true
+    })
+
+    const rivit = page.locator(
+      '[data-testid^="oo.0.suoritukset.3.osasuoritukset."][data-testid$=".nimi"]'
+    )
+    await expect(rivit).toHaveCount(5)
+    await expect(rivit.first()).toHaveText('motoriset taidot')
+    await expect(page.locator('.oppiaineet > h5')).toHaveText(
+      'Toiminta-alueiden arvosanat'
+    )
+    // Kirjaustapaa ei voi vaihtaa, kun listalla on jo osasuorituksia.
+    await expect(
+      page.getByTestId('oo.0.suoritukset.3.kirjaustapa')
+    ).toHaveCount(0)
+
+    await page.getByTestId(saveButton).click()
+    await expect(page.getByTestId(editButton)).toBeVisible()
+    await page.reload()
+    await page.getByTestId('oo.0.suoritusTabs.3.tab').click()
+    await expect(rivit).toHaveCount(5)
+  })
+
+  test('Tyhjällä vuosiluokalla kirjaustavan voi vaihtaa toiminta-alueittaiseksi', async ({
+    page,
+    oppijaPage,
+    fixtures
+  }) => {
+    test.setTimeout(60000)
+    await fixtures.reset()
+    await oppijaPage.goto(url)
+    await page.getByTestId(editButton).click()
+
+    // 9. vuosiluokka on tyhjä, ja oppiaineet näytetään vain luokalle jäävälle.
+    await page.getByTestId(ysiluokkaTab).click()
+    await page.getByTestId('oo.0.suoritukset.1.jääLuokalle.edit.input').click()
+
+    const kirjaustapa = page.getByTestId('oo.0.suoritukset.1.kirjaustapa.input')
+    await expect(kirjaustapa).not.toBeChecked()
+    await kirjaustapa.click()
+
+    await expect(page.locator('.oppiaineet > h5')).toHaveText(
+      'Toiminta-alueiden arvosanat'
+    )
+    await expect(page.getByTestId('oppiaineet-pakolliset')).toHaveCount(0)
+
+    await page.getByTestId('oo.0.suoritukset.1.uusi-oppiaine.input').click()
+    await page
+      .locator('.Select__optionLabel')
+      .filter({ hasText: /motoriset taidot/i })
+      .click()
+    await expect(
+      page.getByTestId('oo.0.suoritukset.1.osasuoritukset.0.nimi')
+    ).toHaveText('motoriset taidot')
+
+    // Lista ei ole enää tyhjä, joten valinta katoaa ja lisäyspudotus tarjoaa
+    // yhä vain toiminta-alueita.
+    await expect(kirjaustapa).toHaveCount(0)
+    await expect(page.locator('.oppiaineet > h5')).toHaveText(
+      'Toiminta-alueiden arvosanat'
+    )
+  })
+
   test('Toimipistevalikko merkitsee lakkautetut organisaatiot', async ({
     page,
     oppijaPage,
@@ -749,7 +828,8 @@ async function lisääVuosiluokka(
   page: import('@playwright/test').Page,
   luokkaAste: string,
   luokka: string,
-  alkamispäivä: string
+  alkamispäivä: string,
+  { vaihdaKirjaustapa = false } = {}
 ) {
   await page
     .getByRole('button', { name: /lisää vuosiluokan suoritus/i })
@@ -779,6 +859,11 @@ async function lisääVuosiluokka(
   await page
     .getByTestId('oo.0.modal.uusiVuosiluokanSuoritus.alkamispäivä.edit.input')
     .blur()
+  if (vaihdaKirjaustapa) {
+    await page
+      .getByTestId('oo.0.modal.uusiVuosiluokanSuoritus.kirjaustapa.input')
+      .click()
+  }
 
   await page.getByTestId('oo.0.modal.uusiVuosiluokanSuoritus.submit').click()
   await expect(modal).not.toBeVisible()

@@ -156,6 +156,7 @@ const UusiOpiskeluoikeusFormControls = {
   oppilaitos: Select,
   opiskeluoikeus: Select,
   oppimäärä: Select,
+  kirjaustapa: Checkbox,
   suoritustyyppi: Select,
   peruste: Select,
   taiteenala: Select,

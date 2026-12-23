@@ -136,6 +136,44 @@ test.describe('Ahvenanmaan perusopetuksen opiskeluoikeuden luonti', () => {
     expect(suoritus.osasuoritukset).toHaveLength(17)
   })
 
+  test('Oppimäärän voi luoda toiminta-alueittain', async ({
+    uusiOppijaPage,
+    page
+  }) => {
+    await uusiOppijaPage.goTo(oppivelvollisenHetu)
+    await uusiOppijaPage.fill({
+      etunimet: 'Anton',
+      sukunimi: 'Ålänning',
+      oppilaitos,
+      opiskeluoikeus,
+      aloituspäivä,
+      opiskeluoikeudenTila: 'Läsnä'
+    })
+    await uusiOppijaPage.controls.oppimäärä.set(oppimääränKey)
+
+    expect(await uusiOppijaPage.controls.kirjaustapa.value()).toBe(false)
+    await uusiOppijaPage.controls.kirjaustapa.click()
+
+    await uusiOppijaPage.submitAndExpectSuccess()
+
+    await expect(page.locator('.oppiaineet > h5')).toHaveText(
+      'Toiminta-alueiden arvosanat'
+    )
+
+    const opiskeluoikeus0 = await haeLuotuOpiskeluoikeus(page)
+    expect(
+      opiskeluoikeus0.suoritukset[0].osasuoritukset?.map((s) => [
+        s.tyyppi.koodiarvo,
+        s.koulutusmoduuli.tunniste.koodiarvo
+      ])
+    ).toEqual(
+      ['1', '2', '3', '4', '5'].map((koodiarvo) => [
+        'ahvenanmaanperusopetuksentoimintaalue',
+        koodiarvo
+      ])
+    )
+  })
+
   test('Muiden kuin oppivelvollisten oppimäärän suorituksen luonti onnistuu', async ({
     uusiOppijaPage,
     page

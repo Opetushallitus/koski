@@ -1,5 +1,9 @@
 # Koskeen tallennettavien tietojen validaatiosäännöt
 
+## 23.12.2026
+
+- Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) vuosiluokan tai oppimäärän suorituksella ei voi olla sekä oppiaineita (`ahvenanmaanperusopetuksenoppiaine`) että toiminta-alueita (`ahvenanmaanperusopetuksentoimintaalue`). Sääntö koskee myös vahvistamattomia suorituksia ja muiden kuin oppivelvollisten oppimäärää. Suoritukset tarkistetaan erikseen, joten kirjaustapa voi vaihtua suoritusten välillä. Ei vielä käytössä tuotannossa.
+
 ## 21.12.2026
 
 - Nuorten perusopetuksen vahvistetun päättötodistuksen (`perusopetuksenoppimaara`) oppiaineella ei saa olla luokka-astetta (`luokkaAste`). Sama pakollinen oppiaine voi siis olla vahvistetulla päättötodistuksella vain kerran (vrt. 18.9.2025).
