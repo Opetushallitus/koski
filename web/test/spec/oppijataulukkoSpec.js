@@ -229,6 +229,7 @@ describe('Oppijataulukko', function () {
           'dia, opiskelija',
           'ib, opiskelija',
           'IB-Diploma, Dani',
+          'IB-Extended-Essay, Essi',
           'IB-final, Iina',
           'IB-Pre-IB-uusilukio, Pate',
           'IB-predicted, Petteri',
@@ -237,7 +238,7 @@ describe('Oppijataulukko', function () {
           'Kurssikertyma, Eronnut Aineopiskelija',
           'Kurssikertyma, Valmistunut Aineopiskelija'
         ])
-        expect(page.opiskeluoikeudeTotal()).to.equal('11')
+        expect(page.opiskeluoikeudeTotal()).to.equal('12')
       })
     })
 

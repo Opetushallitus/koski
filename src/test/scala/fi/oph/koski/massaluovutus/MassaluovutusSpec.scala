@@ -631,9 +631,9 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         }
         val complete = waitForCompletion(queryId, user)
 
-        // 20, ei 21: yksi partitiotiedosto vähemmän, kun ostopalveluyksikön vieras
+        // 21, ei 22: yksi partitiotiedosto vähemmän, kun ostopalveluyksikön vieras
         // esiopetuksen opiskeluoikeus ei enää kuulu piiriin.
-        complete.files should have length 20
+        complete.files should have length 21
         complete.files.foreach(verifyResult(_, user))
       }
 
