@@ -496,6 +496,39 @@ object ExamplesIB {
     ))
   )
 
+  def extendedEssayOpiskeluoikeus(aineenLaajuus: Option[LaajuusOpintopisteissä], kurssit: Option[List[IBCoreKurssinSuoritus]]): IBOpiskeluoikeus = {
+    val extendedEssay = extendedEssayDPCore.copy(
+      koulutusmoduuli = IBDPCoreOppiaineExtendedEssay(
+        aine = IBDPCoreOppiaineMuu(
+          tunniste = Koodistokoodiviite("BIO", "oppiaineetib"),
+          ryhmä = Koodistokoodiviite("4", "aineryhmaib"),
+          laajuus = aineenLaajuus
+        ),
+        aihe = Finnish("Torakoiden jalostus"),
+      ),
+      arviointi = Some(List(IBCoreOppiaineenArviointi(
+        arvosana = Koodistokoodiviite("S", "arviointiasteikkocorerequirementsib"),
+        päivä = None
+      ))),
+      osasuoritukset = kurssit
+    )
+
+    ibTutkinnonOpiskeluoikeusDPCoreOsasuorituksilla.copy(
+      suoritukset = List(IBTutkinnonSuoritus(
+        toimipiste = ressunLukio,
+        suorituskieli = englanti,
+        ryhmä = Some("AH"),
+        osasuoritukset = Some(List(extendedEssay)),
+        theoryOfKnowledge = None,
+        extendedEssay = None,
+        creativityActionService = None
+      ))
+    )
+  }
+
+  val opiskeluoikeusExtendedEssayIlmanKursseja: IBOpiskeluoikeus =
+    extendedEssayOpiskeluoikeus(aineenLaajuus = Some(LaajuusOpintopisteissä(4)), kurssit = None)
+
   val examples = List(
     Example("ib - final grades", "Oppija on suorittanut pre-IB vuoden ja IB-tutkinnon, IBO on vahvistanut arvosanat", Oppija(asUusiOppija(KoskiSpecificMockOppijat.ibFinal), List(opiskeluoikeus))),
     Example("ib - predicted grades", "Oppija on suorittanut pre-IB vuoden ja IB-tutkinnon, IBO ei ole vahvistanut arvosanoja", Oppija(asUusiOppija(KoskiSpecificMockOppijat.ibPredicted), List(opiskeluoikeusPredictedGrades))),

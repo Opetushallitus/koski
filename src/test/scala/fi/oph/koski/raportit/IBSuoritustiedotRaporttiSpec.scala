@@ -4,13 +4,13 @@ import fi.oph.koski.{DirtiesFixtures, KoskiApplicationForTests}
 import fi.oph.koski.api.misc.{OpiskeluoikeusTestMethods, PutOpiskeluoikeusTestMethods}
 import fi.oph.koski.documentation.ExamplesIB.ibTutkinnonSuoritus
 import fi.oph.koski.documentation.{ExampleData, ExamplesIB, LukioExampleData}
-import fi.oph.koski.henkilo.KoskiSpecificMockOppijat.{eero, eiKoskessa, eskari, ibPreIB2019, ibPredicted, tyhjä}
+import fi.oph.koski.henkilo.KoskiSpecificMockOppijat.{eero, eskari, ibExtendedEssayIlmanKursseja, ibPreIB2019, ibPredicted, tyhjä}
 import fi.oph.koski.henkilo.LaajatOppijaHenkilöTiedot
 import fi.oph.koski.koskiuser.{KoskiMockUser, KoskiSpecificSession}
 import fi.oph.koski.localization.LocalizationReader
 import fi.oph.koski.organisaatio.MockOrganisaatiot.ressunLukio
 import fi.oph.koski.raportointikanta.RaportointikantaTestMethods
-import fi.oph.koski.schema.{IBCoreOppiaineenArviointi, IBDPCoreOppiaineExtendedEssay, IBDPCoreOppiaineMuu, IBDPCoreSuoritus, IBOpiskeluoikeus, IBOppiaineMuu, IBOppiaineenSuoritus, IBTutkinnonSuoritus, Koodistokoodiviite, LaajuusOpintopisteissä, LaajuusTunneissa, LocalizedString, LukionOpiskeluoikeudenTila, LukionOpiskeluoikeusjakso}
+import fi.oph.koski.schema.{IBOpiskeluoikeus, IBOppiaineMuu, IBOppiaineenSuoritus, Koodistokoodiviite, LaajuusOpintopisteissä, LaajuusTunneissa, LukionOpiskeluoikeudenTila, LukionOpiskeluoikeusjakso}
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
@@ -91,33 +91,8 @@ class IBSuoritustiedotRaporttiSpec extends
       )
     )
 
-  private def ibTutkintoExtendedEssaylla(aineenLaajuus: Option[LaajuusOpintopisteissä], kurssit: Boolean): IBOpiskeluoikeus = {
-    val extendedEssay = IBDPCoreSuoritus(
-      koulutusmoduuli = IBDPCoreOppiaineExtendedEssay(
-        aine = IBDPCoreOppiaineMuu(
-          tunniste = Koodistokoodiviite("BIO", "oppiaineetib"),
-          ryhmä = Koodistokoodiviite("4", "aineryhmaib"),
-          laajuus = aineenLaajuus
-        ),
-        aihe = LocalizedString.finnish("Torakoiden jalostus")
-      ),
-      arviointi = Some(List(IBCoreOppiaineenArviointi(
-        arvosana = Koodistokoodiviite("A", "arviointiasteikkocorerequirementsib"),
-        päivä = None
-      ))),
-      osasuoritukset = if (kurssit) Some(List(ExamplesIB.ibCoreKurssinSuoritus)) else None
-    )
-    val opiskeluoikeus = ExamplesIB.ibTutkinnonOpiskeluoikeusDPCoreOsasuorituksilla
-
-    opiskeluoikeus.copy(suoritukset = opiskeluoikeus.suoritukset.map {
-      case s: IBTutkinnonSuoritus => s.copy(osasuoritukset = Some(List(extendedEssay)))
-      case s => s
-    })
-  }
-
   override protected def alterFixture(): Unit = {
-    setupOppijaWithAndGetOpiskeluoikeus(ibTutkintoExtendedEssaylla(Some(LaajuusOpintopisteissä(4)), kurssit = false), eiKoskessa)
-    setupOppijaWithAndGetOpiskeluoikeus(ibTutkintoExtendedEssaylla(None, kurssit = true), eero)
+    setupOppijaWithAndGetOpiskeluoikeus(ExamplesIB.extendedEssayOpiskeluoikeus(aineenLaajuus = None, kurssit = Some(List(ExamplesIB.ibCoreKurssinSuoritus))), eero)
     setupOppijaWithAndGetOpiskeluoikeus(ibTutkinto2024, tyhjä.copy(hetu = "010106A8691"))
     setupOppijaWithAndGetOpiskeluoikeus(ibTutkinto2024, eskari)
 
@@ -184,11 +159,11 @@ class IBSuoritustiedotRaporttiSpec extends
       }
 
       "Extended Essayn laajuus näytetään oppiainetasolta, kun kursseja ei ole" in {
-        extendedEssay(eiKoskessa) shouldBe "Arvosana A, Laajuus 4.0 opintopistettä"
+        extendedEssay(ibExtendedEssayIlmanKursseja) shouldBe "Arvosana S, Laajuus 4.0 opintopistettä"
       }
 
       "Extended Essayn laajuus lasketaan kursseista, kun oppiainetasolla ei ole laajuutta" in {
-        extendedEssay(eero) shouldBe "Arvosana A, Laajuus 1.0 opintopistettä"
+        extendedEssay(eero) shouldBe "Arvosana S, Laajuus 1.0 opintopistettä"
       }
 
       "suoritustiedot sheetillä IB-tutkinnon suorituksille" in {
