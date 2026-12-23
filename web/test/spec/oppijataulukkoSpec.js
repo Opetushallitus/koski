@@ -367,7 +367,7 @@ describe('Oppijataulukko', function () {
           'Tekijä, Teija',
           'Telmanen, Tuula'
         ])
-        expect(page.opiskeluoikeudeTotal()).to.equal('126')
+        expect(page.opiskeluoikeudeTotal()).to.equal('127')
       })
     })
 
@@ -597,6 +597,7 @@ describe('Oppijataulukko', function () {
               '9A',
               '9A',
               '9A',
+              '9A',
               '9B',
               '9C',
               '9C',
@@ -637,6 +638,7 @@ describe('Oppijataulukko', function () {
               '9C',
               '9C',
               '9B',
+              '9A',
               '9A',
               '9A',
               '9A'
