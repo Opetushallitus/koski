@@ -51,8 +51,11 @@ A set is a module in `scripts/api-diff/sets/`. See `luovutuspalvelu.py`.
 - `run(api, ctx)` makes the requests with `api.call(key, method, path, headers, body)`. Each key must be
   unique and stable between runs. `api.call` returns `{status, body, headers}`, so later requests can use
   earlier responses; only status and body are recorded. Redirects are not followed. `api.note(key, value)`
-  records a value the set derives itself, such as a redirect's parameters without a random code. `api.query(sql)` reads the Koski database, and `ctx["hetut"]` holds every hetu in the mock data.
+  records a value the set derives itself, such as a redirect's parameters without a random code. `api.fetch(...)`
+  makes a request without recording it, e.g. for polling. `api.query(sql)` reads the Koski database, and `ctx["hetut"]` holds every hetu in the mock data.
 - `setup_sql` (optional): statements run after the fixture load, for state the fixtures lack.
+- `supports_only` (optional): `True` if `run` limits itself to `ctx["only"]`, the list given with `--only`.
+- `koski_props` (optional): extra `-D` settings for the Koski the requests go to.
 - `normalize(key, response)` (optional): returns the response with values that legitimately vary removed,
   e.g. request timestamps. Add it only when the second base run shows noise.
 
@@ -63,3 +66,9 @@ Sets so far:
 - `luovutuspalvelu`: every mTLS partner endpoint for every mock hetu and oid.
 - `omadataoauth2`: mock citizen login, consent, token and resource server for every mock hetu, with each
   `OPISKELUOIKEUDET_*` and `HENKILOTIEDOT_*` scope and the narrower client; the error cases for one oppija.
+- `raportit`: every report of the raportit page for every oppilaitos with matching mock data, compared row by
+  row, so a difference names the oppija and the changed cells. Each version reloads the reporting database
+  first, so changes to the load show up, too. The reports are encrypted xlsx files, which needs two packages:
+  `uv run --with msoffcrypto-tool --with openpyxl scripts/api-diff/api_diff.py --set raportit`.
+  Koski starts one report query a second, so the full set takes over ten minutes; `--only ibSuoritustiedot,lukionSuoritustiedot`
+  limits it to the reports you changed.
