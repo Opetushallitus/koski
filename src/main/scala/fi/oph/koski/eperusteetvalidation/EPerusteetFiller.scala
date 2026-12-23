@@ -60,14 +60,41 @@ class EPerusteetFiller(
     }
   }
 
+  // Vaihtaa vain linkitettyjen tutkinnon osien perusteiden nimet, ja vain jos näytettävä nimi muuttuisi
+  def korjaaLinkitettyjenPerusteidenNimet(
+    oo: KoskeenTallennettavaOpiskeluoikeus,
+    korjattava: AmmatillinenTutkintoKoulutus => Boolean
+  ): KoskeenTallennettavaOpiskeluoikeus = {
+    val päivä = oo.getVaadittuPerusteenVoimassaolopäivä
+
+    def korjaa(tutkinto: AmmatillinenTutkintoKoulutus): AmmatillinenTutkintoKoulutus =
+      Some(tutkinto)
+        .filter(korjattava)
+        .map(linkitetynPerusteenNimellä(_, päivä))
+        .filter(korjattu => korjattu.perusteenNimi.isDefined && näytettäväNimi(korjattu) != näytettäväNimi(tutkinto))
+        .getOrElse(tutkinto)
+
+    oo match {
+      case a: MannerSuomenTaiAhvenanmaanAmmatillinenOpiskeluoikeus =>
+        a.withSuoritukset(a.suoritukset.map(mapLinkitetytTutkinnot(_)(korjaa)))
+      case x => x
+    }
+  }
+
+  private def näytettäväNimi(tutkinto: AmmatillinenTutkintoKoulutus): Option[String] =
+    tutkinto.perusteenNimi.orElse(tutkinto.tunniste.nimi).map(_.get("fi"))
+
   private def fillTutkinnonOsienPerusteidenNimet(suoritus: PäätasonSuoritus, päivä: LocalDate): PäätasonSuoritus =
+    mapLinkitetytTutkinnot(suoritus)(linkitetynPerusteenNimellä(_, päivä))
+
+  private def mapLinkitetytTutkinnot(suoritus: PäätasonSuoritus)(f: AmmatillinenTutkintoKoulutus => AmmatillinenTutkintoKoulutus): PäätasonSuoritus =
     suoritus.withOsasuoritukset(suoritus.osasuoritukset.map(_.map {
-      case os: YhteisenAmmatillisenTutkinnonOsanSuoritus => os.copy(tutkinto = os.tutkinto.map(linkitetynPerusteenNimellä(_, päivä)))
-      case os: MuunAmmatillisenTutkinnonOsanSuoritus => os.copy(tutkinto = os.tutkinto.map(linkitetynPerusteenNimellä(_, päivä)))
-      case os: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus => os.copy(tutkinto = os.tutkinto.map(linkitetynPerusteenNimellä(_, päivä)))
-      case os: MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus => os.copy(tutkinto = os.tutkinto.map(linkitetynPerusteenNimellä(_, päivä)))
-      case os: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanUseastaTutkinnostaSuoritus => os.copy(tutkinto = linkitetynPerusteenNimellä(os.tutkinto, päivä))
-      case os: MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanUseastaTutkinnostaSuoritus => os.copy(tutkinto = linkitetynPerusteenNimellä(os.tutkinto, päivä))
+      case os: YhteisenAmmatillisenTutkinnonOsanSuoritus => os.copy(tutkinto = os.tutkinto.map(f))
+      case os: MuunAmmatillisenTutkinnonOsanSuoritus => os.copy(tutkinto = os.tutkinto.map(f))
+      case os: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus => os.copy(tutkinto = os.tutkinto.map(f))
+      case os: MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanSuoritus => os.copy(tutkinto = os.tutkinto.map(f))
+      case os: YhteisenOsittaisenAmmatillisenTutkinnonTutkinnonosanUseastaTutkinnostaSuoritus => os.copy(tutkinto = f(os.tutkinto))
+      case os: MuunOsittaisenAmmatillisenTutkinnonTutkinnonosanUseastaTutkinnostaSuoritus => os.copy(tutkinto = f(os.tutkinto))
       case os => os
     }))
 
