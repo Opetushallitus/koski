@@ -376,10 +376,10 @@ class MassaluovutusSpec extends AnyFreeSpec with MassaluovutusTestMethods with M
         }
         val complete = waitForCompletion(queryId, user)
 
-        // 28, ei 29: Jyväskylän yliopiston esiopetus Jyväskylän normaalikoulussa ei kuulu
+        // 29, ei 30: Jyväskylän yliopiston esiopetus Jyväskylän normaalikoulussa ei kuulu
         // Helsingin piiriin, vaikka koulu onkin Helsingin ostopalveluyksikkö.
         // Ks. "Ostopalveluyksiköstä palautetaan vain ostajan omat opiskeluoikeudet".
-        complete.files should have length 28
+        complete.files should have length 29
         complete.files.foreach(verifyResult(_, user))
 
         AuditLogTester.verifyLastAuditLogMessageForOperation(Map(
