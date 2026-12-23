@@ -2,7 +2,8 @@
 
 ## 23.12.2026
 
-- Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) vuosiluokan tai oppimäärän suorituksella ei voi olla sekä oppiaineita (`ahvenanmaanperusopetuksenoppiaine`) että toiminta-alueita (`ahvenanmaanperusopetuksentoimintaalue`). Sääntö koskee myös vahvistamattomia suorituksia ja muiden kuin oppivelvollisten oppimäärää. Suoritukset tarkistetaan erikseen, joten kirjaustapa voi vaihtua suoritusten välillä. Ei vielä käytössä tuotannossa.
+- Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) vuosiluokan tai oppimäärän suorituksella ei voi olla sekä oppiaineita (`ahvenanmaanperusopetuksenoppiaine`) että toiminta-alueita (`ahvenanmaanperusopetuksentoimintaalue`). Sääntö koskee myös vahvistamattomia suorituksia. Suoritukset tarkistetaan erikseen, joten kirjaustapa voi vaihtua suoritusten välillä. Ei vielä käytössä tuotannossa.
+- Ahvenanmaan perusopetuksen muiden kuin oppivelvollisten oppimäärän suorituksella (`ahvenanmaanperusopetuksenoppimaaraaikuiset`) ei voi olla toiminta-alueita. Ei vielä käytössä tuotannossa.
 
 ## 21.12.2026
 

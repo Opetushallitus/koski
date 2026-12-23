@@ -2,7 +2,7 @@ import { Koodistokoodiviite } from './Koodistokoodiviite'
 import { LocalizedString } from './LocalizedString'
 import { AhvenanmaanPerusopetus } from './AhvenanmaanPerusopetus'
 import { OrganisaatioWithOid } from './OrganisaatioWithOid'
-import { AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus } from './AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus'
+import { AhvenanmaanPerusopetuksenOppiaineenSuoritus } from './AhvenanmaanPerusopetuksenOppiaineenSuoritus'
 import { HenkilövahvistusPaikkakunnalla } from './HenkilovahvistusPaikkakunnalla'
 
 /**
@@ -21,7 +21,7 @@ export type AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus = {
   todistuksellaNäkyvätLisätiedot?: LocalizedString
   koulutusmoduuli: AhvenanmaanPerusopetus
   toimipiste: OrganisaatioWithOid
-  osasuoritukset?: Array<AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus>
+  osasuoritukset?: Array<AhvenanmaanPerusopetuksenOppiaineenSuoritus>
   vahvistus?: HenkilövahvistusPaikkakunnalla
   tila?: Koodistokoodiviite<'suorituksentila', string>
   alkamispäivä?: string
@@ -37,7 +37,7 @@ export const AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus = (o: {
   todistuksellaNäkyvätLisätiedot?: LocalizedString
   koulutusmoduuli?: AhvenanmaanPerusopetus
   toimipiste: OrganisaatioWithOid
-  osasuoritukset?: Array<AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus>
+  osasuoritukset?: Array<AhvenanmaanPerusopetuksenOppiaineenSuoritus>
   vahvistus?: HenkilövahvistusPaikkakunnalla
   tila?: Koodistokoodiviite<'suorituksentila', string>
   alkamispäivä?: string

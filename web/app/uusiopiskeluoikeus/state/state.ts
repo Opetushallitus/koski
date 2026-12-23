@@ -278,7 +278,7 @@ export const useUusiOpiskeluoikeusDialogState =
 
     // Ahvenanmaan perusopetuksen esitäyttö toiminta-alueilla oppiaineiden sijaan
     const kirjataanToimintaAlueittain = useDialogField<boolean>(
-      opiskeluoikeudeksiValittu('ahvenanmaanperusopetus')
+      päätasonSuoritukseksiValittu('ahvenanmaanperusopetuksenoppimaara')
     )
 
     // Opiskelun maksuttomuus

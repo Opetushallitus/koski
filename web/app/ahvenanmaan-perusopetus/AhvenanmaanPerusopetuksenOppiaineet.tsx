@@ -52,6 +52,7 @@ import {
 import { FootnoteDescriptions } from '../components/footnote'
 import { finnish, t } from '../i18n/i18n'
 import { oppiaineSarakkeet } from '../perusopetus-v2/oppiaineSarakkeet'
+import { isAhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanAikuistenPerusopetuksenOppimaaranSuoritus'
 import { AhvenanmaanPerusopetuksenMuuOppiaine } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenMuuOppiaine'
 import { AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus'
 import { AhvenanmaanPerusopetuksenOpiskeluoikeus } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenOpiskeluoikeus'
@@ -134,6 +135,10 @@ export const AhvenanmaanPerusopetuksenOppiaineet: React.FC<
   const isToimintaAlueittain = listaOnTyhjä
     ? kirjataanToimintaAlueittain
     : sisältääToimintaAlueita(osasuoritukset)
+  const näytäKirjaustapaValinta =
+    listaOnTyhjä &&
+    form.editMode &&
+    !isAhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus(suoritus)
 
   // Oppimäärän arvosanoja ei näytetä ennen vahvistusta ellei olla
   // muokkaustilassa. Sääntö koskee myös muita kuin oppivelvollisia, kuten
@@ -179,7 +184,7 @@ export const AhvenanmaanPerusopetuksenOppiaineet: React.FC<
 
   return (
     <div className="oppiaineet">
-      {listaOnTyhjä && form.editMode && (
+      {näytäKirjaustapaValinta && (
         <div className="oppiaineet__kirjaustapa">
           <Checkbox
             checked={kirjataanToimintaAlueittain}
@@ -292,10 +297,14 @@ const Oppiainetaulukko: React.FC<OppiainetaulukkoProps> = ({
       onRemove={(rowIndex) => {
         const dataIndex = allOsasuoritukset.indexOf(osasuoritukset[rowIndex])
         if (dataIndex >= 0) {
-          form.updateAt(suoritusPath, (pts) => ({
-            ...pts,
-            osasuoritukset: deleteAt(pts.osasuoritukset || [], dataIndex)
-          }))
+          form.updateAt(
+            suoritusPath,
+            (pts) =>
+              ({
+                ...pts,
+                osasuoritukset: deleteAt(pts.osasuoritukset || [], dataIndex)
+              }) as SuoritusWithOsasuoritukset
+          )
         }
       }}
       addNewOsasuoritusView={

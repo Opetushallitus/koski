@@ -259,7 +259,6 @@ class OppijaValidationAhvenanmaanPerusopetusSpec
   "Oppiaineet ja toiminta-alueet" - {
     val vuosiluokka = AhvenanmaanPerusopetusExampleData.kahdeksannenLuokanSuoritus
     val oppimäärä = AhvenanmaanPerusopetusExampleData.päättötodistuksenSuoritus
-    val aikuistenOppimäärä = AhvenanmaanPerusopetusExampleData.aikuistenPäättötodistuksenSuoritus
 
     val toimintaAlueet = List("1", "2", "3", "4", "5").map { koodiarvo =>
       AhvenanmaanPerusopetuksenToimintaAlueenSuoritus(
@@ -321,10 +320,18 @@ class OppijaValidationAhvenanmaanPerusopetusSpec
       )))
     }
 
-    "eivät voi olla sekaisin muiden kuin oppivelvollisten päättötodistuksella" in {
-      verifySekaisinHylätään(AhvenanmaanPerusopetusExampleData.aikuistenOpiskeluoikeus.copy(
-        suoritukset = List(aikuistenOppimäärä.copy(osasuoritukset = sekaisin))
+    // Skeema ei salli toiminta-alueita muiden kuin oppivelvollisten oppimäärässä. Siksi testidata
+    // tehdään oppivelvollisten oppimäärän suorituksesta sen tyyppiä vaihtamalla.
+    "toiminta-alueita ei voi tallentaa muiden kuin oppivelvollisten päättötodistukselle" in {
+      val opiskeluoikeus = AhvenanmaanPerusopetusExampleData.aikuistenOpiskeluoikeus.copy(suoritukset = List(
+        oppimäärä.copy(
+          osasuoritukset = Some(toimintaAlueet),
+          tyyppi = AhvenanmaanPerusopetusExampleData.aikuistenPäättötodistuksenSuoritus.tyyppi
+        )
       ))
+      setupOppijaWithOpiskeluoikeus(opiskeluoikeus) {
+        verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.jsonSchema, ".*osasuoritukset.*".r))
+      }
     }
   }
 

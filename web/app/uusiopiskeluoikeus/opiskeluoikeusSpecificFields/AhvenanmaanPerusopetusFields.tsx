@@ -20,14 +20,18 @@ export const AhvenanmaanPerusopetusFields = (props: SuoritusFieldsProps) => (
         testId="oppimäärä"
       />
     </label>
-    <Checkbox
-      checked={!!props.state.kirjataanToimintaAlueittain.value}
-      onChange={props.state.kirjataanToimintaAlueittain.set}
-      label="Kirjataan toiminta-alueittain"
-      testId="kirjaustapa"
-    />
-    <p className="uusiVuosiluokka__kirjaustapa-ohje">
-      {t('Esitäyttää viisi toiminta-aluetta oppiaineiden sijaan.')}
-    </p>
+    {props.state.kirjataanToimintaAlueittain.visible && (
+      <>
+        <Checkbox
+          checked={!!props.state.kirjataanToimintaAlueittain.value}
+          onChange={props.state.kirjataanToimintaAlueittain.set}
+          label="Kirjataan toiminta-alueittain"
+          testId="kirjaustapa"
+        />
+        <p className="uusiVuosiluokka__kirjaustapa-ohje">
+          {t('Esitäyttää viisi toiminta-aluetta oppiaineiden sijaan.')}
+        </p>
+      </>
+    )}
   </>
 )

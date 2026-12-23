@@ -243,6 +243,30 @@ test.describe('Ahvenanmaan perusopetuksen käyttöliittymä', () => {
     ).toContainText('4.6.2025')
   })
 
+  test('Muun kuin oppivelvollisen tyhjälle päättötodistukselle ei tarjota toiminta-alueita', async ({
+    page,
+    oppijaPage,
+    fixtures
+  }) => {
+    test.setTimeout(60000)
+    await fixtures.reset()
+    await oppijaPage.goto(aikuisopiskelijaUrl)
+    await page.getByTestId(editButton).click()
+
+    const poistot = page.locator(
+      '[data-testid^="oo.0.suoritukset.0.osasuoritukset."][data-testid$=".delete"]'
+    )
+    for (let n = await poistot.count(); n > 0; n--) {
+      await poistot.first().click()
+      await expect(poistot).toHaveCount(n - 1)
+    }
+
+    await expect(page.getByTestId('oppiaineet-pakolliset')).toBeVisible()
+    await expect(
+      page.getByTestId('oo.0.suoritukset.0.kirjaustapa')
+    ).toHaveCount(0)
+  })
+
   test('Muun kuin oppivelvollisen päättötodistuksen arvosanoja ei näytetä ennen vahvistusta', async ({
     page,
     oppijaPage,

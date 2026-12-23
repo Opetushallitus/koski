@@ -66,23 +66,27 @@ const createAhvenanmaanPerusopetuksenSuoritus = (
     suoritustapa: Koodistokoodiviite({
       koodiarvo: 'koulutus',
       koodistoUri: 'perusopetuksensuoritustapa'
-    }),
-    osasuoritukset: kirjataanToimintaAlueittain
-      ? toimintaAlueidenSuoritukset()
-      : ahvenanmaanPäättötodistuksenOppiaineet(
-          AHVENANMAAN_PERUSOPETUKSEN_DIAARINUMERO
-        )
+    })
   }
+  const oppiaineet = ahvenanmaanPäättötodistuksenOppiaineet(
+    AHVENANMAAN_PERUSOPETUKSEN_DIAARINUMERO
+  )
 
   switch (suorituksenTyyppi.koodiarvo) {
     case 'ahvenanmaanperusopetuksenoppimaara':
-      return AhvenanmaanPerusopetuksenOppimääränSuoritus(yhteiset)
+      return AhvenanmaanPerusopetuksenOppimääränSuoritus({
+        ...yhteiset,
+        osasuoritukset: kirjataanToimintaAlueittain
+          ? toimintaAlueidenSuoritukset()
+          : oppiaineet
+      })
     case 'ahvenanmaanperusopetuksenoppimaaraaikuiset':
       // Muiden kuin oppivelvollisten opiskeluoikeudella ei ole vuosiluokan
       // suorituksia, joten alkamispäivä kirjataan oppimäärän suoritukselle
       // (ks. KoskiValidator.validateAlkamispäivä).
       return AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus({
         ...yhteiset,
+        osasuoritukset: oppiaineet,
         alkamispäivä: alku
       })
     default:

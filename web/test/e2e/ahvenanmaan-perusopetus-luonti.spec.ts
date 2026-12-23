@@ -187,7 +187,12 @@ test.describe('Ahvenanmaan perusopetuksen opiskeluoikeuden luonti', () => {
       aloituspäivä,
       opiskeluoikeudenTila: 'Läsnä'
     })
+
+    // Toiminta-alueittain kirjaus on vain oppivelvollisille. Oppimäärän vaihto
+    // piilottaa valinnan ja palauttaa esitäytön oppiaineisiin.
+    await uusiOppijaPage.controls.kirjaustapa.click()
     await uusiOppijaPage.controls.oppimäärä.set(aikuistenOppimääränKey)
+    await expect(uusiOppijaPage.controls.kirjaustapa.input).toHaveCount(0)
 
     await uusiOppijaPage.submitAndExpectSuccess()
 
@@ -211,6 +216,8 @@ test.describe('Ahvenanmaan perusopetuksen opiskeluoikeuden luonti', () => {
     expect(suoritus.tyyppi.koodiarvo).toEqual(
       'ahvenanmaanperusopetuksenoppimaaraaikuiset'
     )
-    expect(suoritus.osasuoritukset).toHaveLength(17)
+    expect(
+      suoritus.osasuoritukset?.map((s) => s.tyyppi.koodiarvo)
+    ).toEqual(Array(17).fill('ahvenanmaanperusopetuksenoppiaine'))
   })
 })

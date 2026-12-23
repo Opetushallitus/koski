@@ -155,7 +155,8 @@ case class AhvenanmaanPerusopetuksenOppimääränSuoritus(
 ) extends AhvenanmaanPerusopetuksenPäätasonSuoritus with Arvioinniton
 
 // Aikuisopiskelijat ("muut kuin oppivelvolliset") erotetaan oppivelvollisten oppimäärän
-// suorituksesta tyyppi-kentän koodiarvolla. Ainoa rakenteellinen ero on alkamispäivä, koska
+// suorituksesta tyyppi-kentän koodiarvolla. Rakenteellisia eroja on kaksi: osasuorituksina voi
+// olla vain oppiaineita, ei toiminta-alueita, ja suorituksella on alkamispäivä, koska
 // opiskeluoikeudella ei ole vuosiluokkasuorituksia, joilta se muuten löytyisi (ks.
 // KoskiValidator.validatePäätasonSuoritukset). Alkamispäivä on päättövaiheen alku; alkuvaiheen
 // jakso on opiskeluoikeuden lisätiedoissa.
@@ -170,7 +171,7 @@ case class AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus(
   @KoodistoUri("perusopetuksensuoritustapa")
   suoritustapa: Koodistokoodiviite,
   suorituskieli: Koodistokoodiviite,
-  override val osasuoritukset: Option[List[AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus]] = None,
+  override val osasuoritukset: Option[List[AhvenanmaanPerusopetuksenOppiaineenSuoritus]] = None,
   todistuksellaNäkyvätLisätiedot: Option[LocalizedString] = None,
   @KoodistoKoodiarvo("ahvenanmaanperusopetuksenoppimaaraaikuiset")
   tyyppi: Koodistokoodiviite =
