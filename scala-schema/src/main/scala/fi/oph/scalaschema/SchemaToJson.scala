@@ -1,5 +1,7 @@
 package fi.oph.scalaschema
 
+import java.time.{LocalDate, LocalDateTime}
+
 import fi.oph.scalaschema.annotation.{DefaultValue, SkipSerialization}
 import org.json4s.ext.JodaTimeSerializers
 import org.json4s.{DefaultFormats, Extraction, Formats}
@@ -45,7 +47,7 @@ object SchemaToJson {
   }
 
   private def toJsonSchemaWithoutMetadata(t: Schema)(implicit decorator: SchemaJsonDecorator): JObject = t match {
-    case DateSchema(_) => JObject(List("type" -> JString("string"), "format" -> JString("date")))
+    case DateSchema(dateType) => JObject(List("type" -> JString("string"), "format" -> JString(dateFormat(dateType))))
     case StringSchema(enumValues) => withMinLength(simpleObjectToJson("string", enumValues), Some(1))
     case BooleanSchema(enumValues) => simpleObjectToJson("boolean", enumValues)
     case NumberSchema(_, enumValues) => simpleObjectToJson("number", enumValues)
@@ -74,6 +76,17 @@ object SchemaToJson {
     case AnyObjectSchema() => JObject("type" -> JString("object"))
     case AnyListSchema() => JObject("type" -> JString("array"))
   }
+
+  private def dateFormat(dateType: Class[_]): String =
+    if (dateType == classOf[LocalDate]) {
+      "date"
+    } else if (dateType == classOf[LocalDateTime]) {
+      // Not a JSON Schema built-in: https://spec.openapis.org/registry/format/date-time-local.html
+      // The built-in date-time requires a UTC offset.
+      "date-time-local"
+    } else {
+      "date-time"
+    }
 
   private def simpleObjectToJson(tyep: String, enumValues: Option[List[Any]]): JObject = {
     addOptionalField(JObject(List("type" -> JString(tyep))), toEnumValueProperty(enumValues))

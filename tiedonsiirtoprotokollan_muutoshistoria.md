@@ -1,5 +1,8 @@
 # 23.12.2026
 
+- Korjattu JSON-skeemoihin kellonajan sisältävien kenttien (esim. `aikaleima`) formaatti. Aiemmin formaattina oli virheellisesti `date`. Siirrettävä data ei muutu.
+  - Kentät, joissa ei ole aikavyöhykettä (esim. `2026-10-15T11:08:22.525683`), ovat nyt formaattia [`date-time-local`](https://spec.openapis.org/registry/format/date-time-local.html). Se ei kuulu JSON Scheman vakioformaatteihin, joten validaattorista riippuen se voi olla tarpeen sallia erikseen.
+  - Kentät, joissa on aikavyöhyke, ovat nyt formaattia `date-time`.
 - Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) muiden kuin oppivelvollisten oppimäärän suorituksen (`ahvenanmaanperusopetuksenoppimaaraaikuiset`) osasuorituksina sallitaan enää oppiaineita (`ahvenanmaanperusopetuksenoppiaine`), ei toiminta-alueita (`ahvenanmaanperusopetuksentoimintaalue`). Oppivelvollisten oppimäärä ja vuosiluokat eivät muutu. Ei vielä käytössä tuotannossa.
 
 # 22.12.2026
