@@ -64,7 +64,7 @@ trait KielitutkinnonPäätasonSuoritus extends KoskeenTallennettavaPäätasonSuo
 
 case class YleisenKielitutkinnonSuoritus(
   @Title("Koulutus")
-  koulutusmoduuli: YleinenKielitutkinto,
+  koulutusmoduuli: YleisenKielitutkinnonKoulutusmoduuli,
   toimipiste: OrganisaatioWithOid,
   järjestäjä: OrganisaatioWithOid,
   vahvistus: Option[Päivämäärävahvistus] = None,
@@ -76,13 +76,21 @@ case class YleisenKielitutkinnonSuoritus(
   yleisarvosana: Option[Koodistokoodiviite],
 ) extends KielitutkinnonPäätasonSuoritus with Arvioinniton
 
-case class YleinenKielitutkinto(
+trait YleisenKielitutkinnonKoulutusmoduuli extends Koulutusmoduuli {
   @KoodistoUri("ykitutkintotaso")
-  tunniste: Koodistokoodiviite,
-  @KoodistoUri("kieli")
+  def tunniste: Koodistokoodiviite
   // Sallitaan vain olemassaolevat tutkintokielet. Jos näitä tulee lisää,
   // pitää ottaa huomioon todistuksissakin, eli lisätä puuttuvat käännösavaimet
   // ja niille käännökset.
+  @Discriminator
+  def kieli: Koodistokoodiviite
+
+  def nimi: LocalizedString = tunniste.nimi.getOrElse(unlocalized(tunniste.koodiarvo))
+}
+
+case class YleinenKielitutkinto(
+  tunniste: Koodistokoodiviite,
+  @KoodistoUri("kieli")
   @KoodistoKoodiarvo("FI")
   @KoodistoKoodiarvo("EN")
   @KoodistoKoodiarvo("ES")
@@ -93,9 +101,15 @@ case class YleinenKielitutkinto(
   @KoodistoKoodiarvo("RU")
   @KoodistoKoodiarvo("DE")
   kieli: Koodistokoodiviite,
-) extends Koulutusmoduuli {
-  def nimi: LocalizedString = tunniste.nimi.getOrElse(unlocalized(tunniste.koodiarvo))
-}
+) extends YleisenKielitutkinnonKoulutusmoduuli
+
+case class YleinenViittomakielenTutkinto(
+  tunniste: Koodistokoodiviite,
+  @KoodistoUri("kielivalikoima")
+  @KoodistoKoodiarvo("FSE")
+  @KoodistoKoodiarvo("FSS")
+  kieli: Koodistokoodiviite,
+) extends YleisenKielitutkinnonKoulutusmoduuli
 
 // Yleisen kielitutkinnon osakoe
 

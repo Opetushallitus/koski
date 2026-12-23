@@ -12,6 +12,9 @@ class TodistusDataValidationSpec extends AnyFreeSpec with Matchers {
 
   val missingString = LocalizedString.missingString
 
+  private val validitTaitotasokuvaukset: Map[Int, String] =
+    YleinenKielitutkintoTodistusData.taitotasot.map(_ -> "Ymmärtää vaikeuksitta kaikenlaista puhuttua ja kirjoitettua kieltä.").toMap
+
   "TodistusDataValidation" - {
     "validateYleinenKielitutkintoData" - {
       "hyväksyy validin datan" in {
@@ -196,6 +199,40 @@ class TodistusDataValidationSpec extends AnyFreeSpec with Matchers {
         }
       }
 
+      "Taitotasokuvaukset" - {
+        "hylkää puuttuvan kuvauksen" in {
+          val data = createValidTodistusData().copy(taitotasokuvaukset = validitTaitotasokuvaukset - 6)
+          val result = TodistusDataValidation.validateYleinenKielitutkintoData(data, "test-id")
+          result match {
+            case Left(error) => error.errorString.get should include("Taitotason 6 kuvaus")
+            case Right(_) => fail("Odotettiin virhettä")
+          }
+        }
+
+        "hylkää tyhjän kuvauksen" in {
+          val data = createValidTodistusData().copy(taitotasokuvaukset = validitTaitotasokuvaukset + (6 -> ""))
+          val result = TodistusDataValidation.validateYleinenKielitutkintoData(data, "test-id")
+          result.isLeft shouldBe true
+        }
+
+        "hylkää '???' -merkkijonon" in {
+          val data = createValidTodistusData().copy(taitotasokuvaukset = validitTaitotasokuvaukset + (6 -> missingString))
+          val result = TodistusDataValidation.validateYleinenKielitutkintoData(data, "test-id")
+          result.isLeft shouldBe true
+        }
+
+        "hylkää lokalisaatioavaimen" in {
+          val data = createValidTodistusData().copy(
+            taitotasokuvaukset = validitTaitotasokuvaukset + (6 -> "todistus:kielitutkinto_yleinenkielitutkinto_taitotasokuvaus_6")
+          )
+          val result = TodistusDataValidation.validateYleinenKielitutkintoData(data, "test-id")
+          result match {
+            case Left(error) => error.errorString.get should include("lokalisaatioavain")
+            case Right(_) => fail("Odotettiin virhettä")
+          }
+        }
+      }
+
       "Järjestäjän nimi" - {
         "hyväksyy lyhyen mutta validin nimen (esim. 'OSAO')" in {
           val data = createValidTodistusData().copy(järjestäjäNimi = "OSAO")
@@ -308,6 +345,7 @@ class TodistusDataValidationSpec extends AnyFreeSpec with Matchers {
         YleinenKielitutkintoSuoritusJaArvosana("Kirjoittaminen", "3, perustaso")
       ),
       tasonArvosanarajat = "3-4",
+      taitotasokuvaukset = validitTaitotasokuvaukset,
       järjestäjäNimi = "Testioppilaitos",
       allekirjoitusPäivämäärä = "1. kesäkuuta vuonna 2020",
       oidTunniste = "1.2.246.562.15.12345678901",

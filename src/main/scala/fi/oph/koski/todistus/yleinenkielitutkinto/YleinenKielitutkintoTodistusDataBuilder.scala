@@ -3,7 +3,7 @@ package fi.oph.koski.todistus.yleinenkielitutkinto
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.henkilo.OppijaHenkilö
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
-import fi.oph.koski.schema.{KielitutkinnonOpiskeluoikeus, Koodistokoodiviite, YleinenKielitutkinto, YleisenKielitutkinnonSuoritus}
+import fi.oph.koski.schema.{KielitutkinnonOpiskeluoikeus, Koodistokoodiviite, YleinenViittomakielenTutkinto, YleisenKielitutkinnonKoulutusmoduuli, YleisenKielitutkinnonSuoritus}
 import fi.oph.koski.todistus.{TodistusDataValidation, TodistusJob}
 import fi.oph.koski.todistus.pdfgenerator.TodistusData
 import fi.oph.koski.util.DateOrdering.localDateOptionOrdering
@@ -46,6 +46,8 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
 
       tasonArvosanarajat <- createTasonArvosanarajat(yleinenKtSuoritus.koulutusmoduuli.tunniste, todistus.language)
 
+      taitotasokuvaukset <- createTaitotasokuvaukset(yleinenKtSuoritus.koulutusmoduuli, todistus.language)
+
       järjestäjäNimi <- yleinenKtSuoritus.järjestäjä.nimi.map(_.get(todistus.language))
         .filter(_.nonEmpty)
         .toRight(KoskiErrorCategory.internalError(s"Testin järjestäjän nimi puuttuu todistukselle ${todistus.id}"))
@@ -63,6 +65,7 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
         tutkinnonNimi = tutkinnonNimi,
         suorituksetJaArvosanat = suorituksetJaArvosanat.toList,
         tasonArvosanarajat = tasonArvosanarajat,
+        taitotasokuvaukset = taitotasokuvaukset,
         järjestäjäNimi = järjestäjäNimi,
         allekirjoitusPäivämäärä = allekirjoitusPäivämäärä,
         oidTunniste = oidTunniste,
@@ -95,7 +98,7 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
     )
   }
 
-  private def createTutkinnonNimi(tutkinto: YleinenKielitutkinto, language: String): Either[HttpStatus, String] = {
+  private def createTutkinnonNimi(tutkinto: YleisenKielitutkinnonKoulutusmoduuli, language: String): Either[HttpStatus, String] = {
     val kieliKoodi = tutkinto.kieli.koodiarvo
     val tasoKoodi = tutkinto.tunniste.koodiarvo
     val localizationKey = s"todistus:kielitutkinto_yleinenkielitutkinto_tutkinnon_nimi_${kieliKoodi}_${tasoKoodi}"
@@ -174,15 +177,27 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
     getLocalization(localizationKey, language)
   }
 
-  private def getLocalization(localizationKey: String, language: String): Either[HttpStatus, String] = {
-    val localizedString = application.koskiLocalizationRepository.get(localizationKey)
-    val translatedValue = localizedString.get(language)
-
-    if (translatedValue.nonEmpty) {
-      Right(translatedValue)
-    } else {
-      Left(KoskiErrorCategory.internalError(s"Lokalisaatio puuttuu tai on tyhjä avaimelle '$localizationKey' kielellä '$language'"))
+  private def createTaitotasokuvaukset(tutkinto: YleisenKielitutkinnonKoulutusmoduuli, language: String): Either[HttpStatus, Map[Int, String]] = {
+    // TODO TOR-2839: Viittomakielten taitotasokuvaukset ovat paikkamerkkejä. Vaihda ne kielitutkintotiimiltä
+    // saataviin virallisiin teksteihin sekä repossa että Tolgeessa.
+    val kuvaus = tutkinto match {
+      case _: YleinenViittomakielenTutkinto => "taitotasokuvaus_viittomakieli"
+      case _ => "taitotasokuvaus"
     }
+
+    HttpStatus.foldEithers(
+      YleinenKielitutkintoTodistusData.taitotasot.map { taso =>
+        val localizationKey = s"todistus:kielitutkinto_yleinenkielitutkinto_${kuvaus}_${taso}"
+        getLocalization(localizationKey, language).map(taso -> _)
+      }
+    ).map(_.toMap)
+  }
+
+  private def getLocalization(localizationKey: String, language: String): Either[HttpStatus, String] = {
+    application.koskiLocalizationRepository.get(localizationKey)
+      .getOptional(language)
+      .filter(_.nonEmpty)
+      .toRight(KoskiErrorCategory.internalError(s"Lokalisaatio puuttuu tai on tyhjä avaimelle '$localizationKey' kielellä '$language'"))
   }
 
   private def formatDateDDMMYYYY(date: LocalDate): String = {

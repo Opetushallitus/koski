@@ -4,10 +4,12 @@ import { kansalainen, virkailija } from './setup/auth'
 const hetut = {
   kielitutkinnonSuorittaja: '010107A329V',
   kielitutkintoTodistusVirhe: '020107A540T',
-  kielitutkintoEnnenRajapäivää: '150385-731L'
+  kielitutkintoEnnenRajapäivää: '150385-731L',
+  kielitutkintoViittomakieli: '170693-512A'
 }
 
 const kielitutkintoEnnenRajapäivääOid = '1.2.246.562.24.00000000191'
+const kielitutkintoViittomakieliOid = '1.2.246.562.24.00000000235'
 
 test.describe('Digitaalinen kielitutkintotodistus', () => {
   test.beforeEach(async ({ fixtures }) => {
@@ -151,6 +153,53 @@ test.describe('Digitaalinen kielitutkintotodistus', () => {
             'oo.0.suoritukset.0.kielitutkintoTodistus.language.input'
           )
         ).toBeHidden()
+      })
+    })
+  })
+
+  test.describe('Viittomakielen tutkinto', () => {
+    test.describe('Kansalaisena', () => {
+      test.use({ storageState: kansalainen(hetut.kielitutkintoViittomakieli) })
+
+      test('tutkinnon tiedot näytetään', async ({ page, kansalainenPage }) => {
+        await page.goto('/koski/omattiedot')
+        await expect(
+          page.getByTestId('oo.0.opiskeluoikeus.nimi')
+        ).toContainText('Yleinen kielitutkinto, suomalainen viittomakieli')
+
+        await kansalainenPage.openOpiskeluoikeusByIndex(0)
+        await expect(
+          page.getByText('suomalainen viittomakieli', { exact: true })
+        ).toBeVisible()
+        await expect(page.locator('.Todistus')).toBeVisible()
+      })
+
+      test('todistuksen voi ladata', async ({
+        page,
+        kansalainenPage,
+        kielitutkintoOppijaPage
+      }) => {
+        await page.goto('/koski/omattiedot')
+        await kansalainenPage.openOpiskeluoikeusByIndex(0)
+        await kielitutkintoOppijaPage.setKielitutkintoTodistusLanguage('fi')
+        await kielitutkintoOppijaPage.generateKielitutkintoTodistus()
+        await kielitutkintoOppijaPage.getKielitutkintoTodistusFile()
+      })
+    })
+
+    test.describe('Virkailijana', () => {
+      test.use({ storageState: virkailija('pää') })
+
+      test('tutkinnon tiedot näytetään', async ({ page }) => {
+        await page.goto(`/koski/oppija/${kielitutkintoViittomakieliOid}`)
+
+        await expect(
+          page.getByTestId('oo.0.opiskeluoikeus.nimi')
+        ).toContainText('yleinen kielitutkinto, suomalainen viittomakieli')
+        await expect(
+          page.getByText('suomalainen viittomakieli', { exact: true })
+        ).toBeVisible()
+        await expect(page.locator('.Todistus')).toBeVisible()
       })
     })
   })

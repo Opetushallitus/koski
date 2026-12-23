@@ -1,7 +1,7 @@
 import { Koodistokoodiviite } from './Koodistokoodiviite'
 import { LocalizedString } from './LocalizedString'
 import { OrganisaatioWithOid } from './OrganisaatioWithOid'
-import { YleinenKielitutkinto } from './YleinenKielitutkinto'
+import { YleisenKielitutkinnonKoulutusmoduuli } from './YleisenKielitutkinnonKoulutusmoduuli'
 import { YleisenKielitutkinnonOsakokeenSuoritus } from './YleisenKielitutkinnonOsakokeenSuoritus'
 import { Päivämäärävahvistus } from './Paivamaaravahvistus'
 
@@ -16,7 +16,7 @@ export type YleisenKielitutkinnonSuoritus = {
   tila?: Koodistokoodiviite<'suorituksentila', string>
   järjestäjä: OrganisaatioWithOid
   yleisarvosana?: Koodistokoodiviite<'ykiarvosana', string>
-  koulutusmoduuli: YleinenKielitutkinto
+  koulutusmoduuli: YleisenKielitutkinnonKoulutusmoduuli
   toimipiste: OrganisaatioWithOid
   osasuoritukset?: Array<YleisenKielitutkinnonOsakokeenSuoritus>
   vahvistus?: Päivämäärävahvistus
@@ -27,7 +27,7 @@ export const YleisenKielitutkinnonSuoritus = (o: {
   tila?: Koodistokoodiviite<'suorituksentila', string>
   järjestäjä: OrganisaatioWithOid
   yleisarvosana?: Koodistokoodiviite<'ykiarvosana', string>
-  koulutusmoduuli: YleinenKielitutkinto
+  koulutusmoduuli: YleisenKielitutkinnonKoulutusmoduuli
   toimipiste: OrganisaatioWithOid
   osasuoritukset?: Array<YleisenKielitutkinnonOsakokeenSuoritus>
   vahvistus?: Päivämäärävahvistus

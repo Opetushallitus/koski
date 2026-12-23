@@ -1164,6 +1164,33 @@ class TodistusLatausSpec extends TodistusSpecHelpers with BeforeAndAfterAll {
     file
   }
 
+  // TODO TOR-2839: Lisää pikselivertailu referenssikuviin, kun viittomakielten viralliset tekstit on saatu.
+  "Viittomakielen tutkinnon todistuksella on viittomakielen tekstit" in {
+    val viittomakielinen = KoskiSpecificMockOppijat.kielitutkintoViittomakieli
+    val viittomakielisenHetu = viittomakielinen.hetu.get
+    val viittomakielenOpiskeluoikeusOid = getVahvistettuKielitutkinnonOpiskeluoikeusOid(viittomakielinen.oid).get
+
+    val job = addGenerateJobSuccessfully(TodistusGenerateRequest(viittomakielenOpiskeluoikeusOid, "fi"), viittomakielisenHetu) { todistusJob =>
+      todistusJob
+    }
+    val valmisJob = waitForCompletion(job.id, viittomakielisenHetu)
+
+    verifyDownloadResultAndContent(s"/todistus/download/${valmisJob.id}", viittomakielisenHetu) {
+      val document = Loader.loadPDF(response.getContentBytes())
+      try {
+        verifyTodistusSivumaara(document, 2)
+
+        val teksti = new PDFTextStripper().getText(document).replaceAll("\\s+", " ")
+        val taso6 = app.koskiLocalizationRepository.get("todistus:kielitutkinto_yleinenkielitutkinto_taitotasokuvaus_viittomakieli_6").get("fi")
+        teksti should include("suomalaisen viittomakielen keskitason")
+        teksti should include(taso6.take(50))
+        teksti should not include "puhuttua"
+      } finally {
+        document.close()
+      }
+    }
+  }
+
   "Allekirjoitusvalidointi epäonnistuu kun RevocationInformation puuttuu" in {
     val virheOppija = KoskiSpecificMockOppijat.kielitutkintoTodistusVirhe
     val virheHetu = virheOppija.hetu.get

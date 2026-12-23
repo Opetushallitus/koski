@@ -1,3 +1,7 @@
+# 23.12.2026
+
+- Yleisen kielitutkinnon (`yleinenkielitutkinto`) tutkintokieliksi sallitaan suomalainen viittomakieli (`FSE`) ja suomenruotsalainen viittomakieli (`FSS`) koodistosta `kielivalikoima`. Viittomakielen tutkinnon koulutusmoduulilla on skeemassa oma rakenne, jonka kentät ovat samat kuin muilla kielillä. Muut tutkintokielet siirretään edelleen koodistosta `kieli`.
+
 # 22.12.2026
 
 - Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) toiminta-alueen suorituksen (`ahvenanmaanperusopetuksentoimintaalue`) koulutusmoduulista poistettu kenttä `laajuus`. Oppiaineiden `laajuus` ja manner-Suomen perusopetuksen kentät eivät muutu. Ei vielä käytössä tuotannossa.

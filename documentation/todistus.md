@@ -199,6 +199,19 @@ olevissa teksteissä. Tuettut kieli-koodit: `fi`, `sv`, `en`. Kieli
 johdetetaan `template_variant`-kentästä `TodistusTemplateVariant.baseLanguage()`-metodilla
 (esim. `fi_tulostettava_uusi` → `fi`). Ruotsin- ja englanninkieliset templatet ovat vielä työ alla.
 
+Tutkintokielen ja -tason mukaan vaihtuvat tekstit haetaan avaimilla, joiden alku on
+`todistus:kielitutkinto_yleinenkielitutkinto_`:
+
+| Teksti                      | Avaimen loppu                                                                                              |
+|-----------------------------|------------------------------------------------------------------------------------------------------------|
+| Tutkinnon nimi              | `tutkinnon_nimi_{kieli}_{taso}`, esim. `tutkinnon_nimi_FI_kt`                                              |
+| Tason arvosanarajat         | `tason_arvosanarajat_{taso}`                                                                               |
+| Taitotasokuvaukset (sivu 2) | `taitotasokuvaus_{1–6}`, viittomakielten (`FSE`, `FSS`) tutkinnoilla `taitotasokuvaus_viittomakieli_{1–6}` |
+
+Todistuksen luonti epäonnistuu, jos jokin näistä teksteistä puuttuu todistuksen kielellä, ja tiedote
+lähtee silloin ilman printtitodistusta. Uusi avain syntyy lokalisointipalveluun vain suomeksi. Lisää
+siksi ruotsin- ja englanninkieliset tekstit Tolgeehen ja varmista, että ne ovat tuotannossa ennen kuin
+avainta käyttävä versio viedään sinne.
 
 ## Saavutettavuus
 
