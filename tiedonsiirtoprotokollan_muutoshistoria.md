@@ -1,3 +1,7 @@
+# 23.12.2026
+
+- Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) muiden kuin oppivelvollisten oppimäärän suorituksen (`ahvenanmaanperusopetuksenoppimaaraaikuiset`) osasuorituksina sallitaan enää oppiaineita (`ahvenanmaanperusopetuksenoppiaine`), ei toiminta-alueita (`ahvenanmaanperusopetuksentoimintaalue`). Oppivelvollisten oppimäärä ja vuosiluokat eivät muutu. Ei vielä käytössä tuotannossa.
+
 # 22.12.2026
 
 - Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) toiminta-alueen suorituksen (`ahvenanmaanperusopetuksentoimintaalue`) koulutusmoduulista poistettu kenttä `laajuus`. Oppiaineiden `laajuus` ja manner-Suomen perusopetuksen kentät eivät muutu. Ei vielä käytössä tuotannossa.

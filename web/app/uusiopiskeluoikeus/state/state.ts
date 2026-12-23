@@ -69,6 +69,7 @@ export type UusiOpiskeluoikeusDialogState = {
   äidinkielenKieli: DialogField<
     Koodistokoodiviite<'oppiaineaidinkielijakirjallisuus'>
   >
+  kirjataanToimintaAlueittain: DialogField<boolean>
   ooMapping?: OpiskeluoikeusClass[]
   result?: Opiskeluoikeus
 }
@@ -275,6 +276,11 @@ export const useUusiOpiskeluoikeusDialogState =
       Koodistokoodiviite<'oppiaineaidinkielijakirjallisuus'>
     >(isÄidinkielenOppiaine(oppiaine.value?.koodiarvo))
 
+    // Ahvenanmaan perusopetuksen esitäyttö toiminta-alueilla oppiaineiden sijaan
+    const kirjataanToimintaAlueittain = useDialogField<boolean>(
+      päätasonSuoritukseksiValittu('ahvenanmaanperusopetuksenoppimaara')
+    )
+
     // Opiskelun maksuttomuus
     const maksuttomuustiedollinen = useMemo(() => {
       // Tarkista ensin onko koko maksuttomuustietoa edes valitun opiskeluoikeuden tietomallissa
@@ -350,7 +356,8 @@ export const useUusiOpiskeluoikeusDialogState =
               internationalSchoolGrade.value,
               oppiaine.value,
               kieliaineenKieli.value,
-              äidinkielenKieli.value
+              äidinkielenKieli.value,
+              kirjataanToimintaAlueittain.value
             )
           : undefined,
       [
@@ -360,6 +367,7 @@ export const useUusiOpiskeluoikeusDialogState =
         internationalSchoolGrade.value,
         jotpaAsianumero.value,
         kieliaineenKieli.value,
+        kirjataanToimintaAlueittain.value,
         maksuton.value,
         muuAmmatillinenKoulutus.value,
         opintojenRahoitus.value,
@@ -412,6 +420,7 @@ export const useUusiOpiskeluoikeusDialogState =
       oppiaine,
       kieliaineenKieli,
       äidinkielenKieli,
+      kirjataanToimintaAlueittain,
       ooMapping,
       result
     }

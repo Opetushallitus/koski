@@ -8,7 +8,7 @@ import fi.oph.koski.schema._
 object AhvenanmaanPerusopetuksenValidation {
   def validateOpiskeluoikeus(oo: KoskeenTallennettavaOpiskeluoikeus): HttpStatus = oo match {
     case ahvenanmaanOo: AhvenanmaanPerusopetuksenOpiskeluoikeus =>
-      HttpStatus.fold(validateOppilaitos(ahvenanmaanOo) :: validateAlkuvaihe(ahvenanmaanOo) :: ahvenanmaanOo.suoritukset.map {
+      HttpStatus.fold(validateOppilaitos(ahvenanmaanOo) :: validateAlkuvaihe(ahvenanmaanOo) :: validateOppiaineetTaiToimintaAlueet(ahvenanmaanOo) :: ahvenanmaanOo.suoritukset.map {
         case oppimäärä: AhvenanmaanPerusopetuksenOppimääränSuoritus if oppimäärä.vahvistettu =>
           validateYsiluokanSuoritusTaiSitäEiTarvita(ahvenanmaanOo, oppimäärä)
         case _ => HttpStatus.ok
@@ -44,6 +44,20 @@ object AhvenanmaanPerusopetuksenValidation {
     )(
       KoskiErrorCategory.badRequest.validation.rakenne.ahvenanmaanAlkuvaiheVainMuilleKuinOppivelvollisille()
     )
+
+  // Suoritukset tarkistetaan erikseen, joten kirjaustapa voi vaihtua vuosiluokkien välillä
+  // tai vuosiluokan ja päättötodistuksen välillä.
+  private def validateOppiaineetTaiToimintaAlueet(oo: AhvenanmaanPerusopetuksenOpiskeluoikeus): HttpStatus = {
+    val oppiaineitaJaToimintaAlueita = oo.suoritukset.exists { suoritus =>
+      val osasuoritukset = suoritus.osasuoritukset.toList.flatten
+      osasuoritukset.exists(_.isInstanceOf[AhvenanmaanPerusopetuksenOppiaineenSuoritus]) &&
+        osasuoritukset.exists(_.isInstanceOf[AhvenanmaanPerusopetuksenToimintaAlueenSuoritus])
+    }
+
+    HttpStatus.validate(!oppiaineitaJaToimintaAlueita)(
+      KoskiErrorCategory.badRequest.validation.rakenne.ahvenanmaanOppiaineitaJaToimintaAlueita()
+    )
+  }
 
   // Koskee vain oppivelvollisia: muiden kuin oppivelvollisten oppimäärän suoritus
   // (AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus) on eri luokka, eikä sen

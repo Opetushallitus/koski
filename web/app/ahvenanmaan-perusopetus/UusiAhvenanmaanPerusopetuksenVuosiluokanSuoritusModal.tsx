@@ -10,6 +10,7 @@ import {
   ModalFooter,
   ModalTitle
 } from '../components-v2/containers/Modal'
+import { Checkbox } from '../components-v2/controls/Checkbox'
 import { DateEdit } from '../components-v2/controls/DateField'
 import { FlatButton } from '../components-v2/controls/FlatButton'
 import { RaisedButton } from '../components-v2/controls/RaisedButton'
@@ -21,11 +22,6 @@ import { OrganisaatioHierarkia } from '../types/fi/oph/koski/organisaatio/Organi
 import { AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus } from '../types/fi/oph/koski/schema/AhvenanmaanOppiaineenTaiToimintaAlueenSuoritus'
 import { AhvenanmaanPerusopetuksenLuokkaAste } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenLuokkaAste'
 import { AhvenanmaanPerusopetuksenOpiskeluoikeus } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenOpiskeluoikeus'
-import { AhvenanmaanPerusopetuksenToimintaAlue } from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenToimintaAlue'
-import {
-  AhvenanmaanPerusopetuksenToimintaAlueenSuoritus,
-  isAhvenanmaanPerusopetuksenToimintaAlueenSuoritus
-} from '../types/fi/oph/koski/schema/AhvenanmaanPerusopetuksenToimintaAlueenSuoritus'
 import {
   AhvenanmaanPerusopetuksenVuosiluokanSuoritus,
   isAhvenanmaanPerusopetuksenVuosiluokanSuoritus
@@ -37,6 +33,10 @@ import { Toimipiste } from '../types/fi/oph/koski/schema/Toimipiste'
 import { puuttuvatLuokkaAsteet } from '../perusopetus-v2/luokkaAsteenOppiaineet'
 import { ahvenanmaanLuokkaAsteenOppiaineet } from './ahvenanmaanLuokkaAsteenOppiaineet'
 import { AHVENANMAAN_PERUSOPETUKSEN_DIAARINUMERO } from './ahvenanmaanPeruste'
+import {
+  isToimintaAlueittainOpiskelu,
+  toimintaAlueidenSuoritukset
+} from './toimintaAlueittain'
 
 export type UusiAhvenanmaanPerusopetuksenVuosiluokanSuoritusModalProps =
   CommonProps<{
@@ -107,6 +107,9 @@ export const UusiAhvenanmaanPerusopetuksenVuosiluokanSuoritusModal: React.FC<
     !!toimipiste &&
     !!alkamispäivä
 
+  const [kirjataanToimintaAlueittain, setKirjataanToimintaAlueittain] =
+    useState(() => isToimintaAlueittainOpiskelu(opiskeluoikeus))
+
   const pohjasuoritus = opiskeluoikeus.suoritukset[0]
 
   const onSubmit = useCallback(async () => {
@@ -118,7 +121,7 @@ export const UusiAhvenanmaanPerusopetuksenVuosiluokanSuoritusModal: React.FC<
 
     const osasuoritukset = createLuokkaAsteenOsasuoritukset(
       tunniste.koodiarvo,
-      isToimintaAlueittain(opiskeluoikeus),
+      kirjataanToimintaAlueittain,
       perusteenDiaarinumero
     )
 
@@ -146,7 +149,7 @@ export const UusiAhvenanmaanPerusopetuksenVuosiluokanSuoritusModal: React.FC<
     luokka,
     alkamispäivä,
     perusteenDiaarinumero,
-    opiskeluoikeus,
+    kirjataanToimintaAlueittain,
     pohjasuoritus?.suorituskieli,
     fillKoodistot,
     props
@@ -193,6 +196,16 @@ export const UusiAhvenanmaanPerusopetuksenVuosiluokanSuoritusModal: React.FC<
               testId="alkamispäivä"
             />
           </Label>
+
+          <Checkbox
+            checked={kirjataanToimintaAlueittain}
+            onChange={setKirjataanToimintaAlueittain}
+            label="Kirjataan toiminta-alueittain"
+            testId="kirjaustapa"
+          />
+          <p className="uusiVuosiluokka__kirjaustapa-ohje">
+            {t('Esitäyttää viisi toiminta-aluetta oppiaineiden sijaan.')}
+          </p>
         </ModalBody>
 
         <ModalFooter>
@@ -215,17 +228,6 @@ const existingLuokkaAsteet = (
     .filter(isAhvenanmaanPerusopetuksenVuosiluokanSuoritus)
     .filter((s) => !s.jääLuokalle)
     .map((s) => s.koulutusmoduuli.tunniste.koodiarvo)
-
-// Toiminta-alueittain opiskelu päätellään olemassa olevista osasuorituksista
-// (Ahvenanmaan lisätiedoissa ei ole tätä lippua).
-const isToimintaAlueittain = (
-  opiskeluoikeus: AhvenanmaanPerusopetuksenOpiskeluoikeus
-): boolean =>
-  opiskeluoikeus.suoritukset.some((s) =>
-    (s.osasuoritukset || []).some(
-      isAhvenanmaanPerusopetuksenToimintaAlueenSuoritus
-    )
-  )
 
 const viimeisinToimipiste = (
   opiskeluoikeus: AhvenanmaanPerusopetuksenOpiskeluoikeus
@@ -306,16 +308,3 @@ const createLuokkaAsteenOsasuoritukset = (
     ? osasuoritukset
     : undefined
 }
-
-const toimintaAlueidenSuoritukset =
-  (): AhvenanmaanPerusopetuksenToimintaAlueenSuoritus[] =>
-    ['1', '2', '3', '4', '5'].map((koodiarvo) =>
-      AhvenanmaanPerusopetuksenToimintaAlueenSuoritus({
-        koulutusmoduuli: AhvenanmaanPerusopetuksenToimintaAlue({
-          tunniste: Koodistokoodiviite({
-            koodiarvo,
-            koodistoUri: 'ahvenanmaanperusopetuksentoimintaalue'
-          })
-        })
-      })
-    )

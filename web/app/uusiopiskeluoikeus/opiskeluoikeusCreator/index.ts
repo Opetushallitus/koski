@@ -58,7 +58,8 @@ export const createOpiskeluoikeus = (
   internationalSchoolGrade?: Koodistokoodiviite<'internationalschoolluokkaaste'>,
   oppiaine?: Koodistokoodiviite<'koskioppiaineetyleissivistava'>,
   kieliaineenKieli?: Koodistokoodiviite<'kielivalikoima'>,
-  äidinkielenKieli?: Koodistokoodiviite<'oppiaineaidinkielijakirjallisuus'>
+  äidinkielenKieli?: Koodistokoodiviite<'oppiaineaidinkielijakirjallisuus'>,
+  kirjataanToimintaAlueittain: boolean = false
 ): Opiskeluoikeus | undefined => {
   switch (opiskeluoikeudenTyyppi.koodiarvo) {
     case 'perusopetus':
@@ -112,7 +113,8 @@ export const createOpiskeluoikeus = (
         organisaatio,
         alku,
         tila,
-        suorituskieli
+        suorituskieli,
+        kirjataanToimintaAlueittain
       )
 
     case 'esiopetus':
