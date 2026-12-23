@@ -173,6 +173,18 @@ test.describe('Digitaalinen kielitutkintotodistus', () => {
         ).toBeVisible()
         await expect(page.locator('.Todistus')).toBeVisible()
       })
+
+      test('todistuksen voi ladata', async ({
+        page,
+        kansalainenPage,
+        kielitutkintoOppijaPage
+      }) => {
+        await page.goto('/koski/omattiedot')
+        await kansalainenPage.openOpiskeluoikeusByIndex(0)
+        await kielitutkintoOppijaPage.setKielitutkintoTodistusLanguage('fi')
+        await kielitutkintoOppijaPage.generateKielitutkintoTodistus()
+        await kielitutkintoOppijaPage.getKielitutkintoTodistusFile()
+      })
     })
 
     test.describe('Virkailijana', () => {

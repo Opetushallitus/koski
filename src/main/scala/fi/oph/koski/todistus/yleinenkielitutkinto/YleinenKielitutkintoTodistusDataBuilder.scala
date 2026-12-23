@@ -3,7 +3,7 @@ package fi.oph.koski.todistus.yleinenkielitutkinto
 import fi.oph.koski.config.KoskiApplication
 import fi.oph.koski.henkilo.OppijaHenkilö
 import fi.oph.koski.http.{HttpStatus, KoskiErrorCategory}
-import fi.oph.koski.schema.{KielitutkinnonOpiskeluoikeus, Koodistokoodiviite, YleisenKielitutkinnonKoulutusmoduuli, YleisenKielitutkinnonSuoritus}
+import fi.oph.koski.schema.{KielitutkinnonOpiskeluoikeus, Koodistokoodiviite, YleinenViittomakielenTutkinto, YleisenKielitutkinnonKoulutusmoduuli, YleisenKielitutkinnonSuoritus}
 import fi.oph.koski.todistus.{TodistusDataValidation, TodistusJob}
 import fi.oph.koski.todistus.pdfgenerator.TodistusData
 import fi.oph.koski.util.DateOrdering.localDateOptionOrdering
@@ -46,7 +46,7 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
 
       tasonArvosanarajat <- createTasonArvosanarajat(yleinenKtSuoritus.koulutusmoduuli.tunniste, todistus.language)
 
-      taitotasokuvaukset <- createTaitotasokuvaukset(todistus.language)
+      taitotasokuvaukset <- createTaitotasokuvaukset(yleinenKtSuoritus.koulutusmoduuli, todistus.language)
 
       järjestäjäNimi <- yleinenKtSuoritus.järjestäjä.nimi.map(_.get(todistus.language))
         .filter(_.nonEmpty)
@@ -177,11 +177,18 @@ class YleinenKielitutkintoTodistusDataBuilder(application: KoskiApplication) {
     getLocalization(localizationKey, language)
   }
 
-  private def createTaitotasokuvaukset(language: String): Either[HttpStatus, Map[Int, String]] = {
+  private def createTaitotasokuvaukset(tutkinto: YleisenKielitutkinnonKoulutusmoduuli, language: String): Either[HttpStatus, Map[Int, String]] = {
+    // TODO TOR-2839: Viittomakielten taitotasokuvaukset ovat paikkamerkkejä. Vaihda ne kielitutkintotiimiltä
+    // saataviin virallisiin teksteihin sekä repossa että Tolgeessa.
+    val kuvaus = tutkinto match {
+      case _: YleinenViittomakielenTutkinto => "taitotasokuvaus_viittomakieli"
+      case _ => "taitotasokuvaus"
+    }
+
     HttpStatus.foldEithers(
       YleinenKielitutkintoTodistusData.taitotasot.map { taso =>
-        val localizationKey = s"todistus:kielitutkinto_yleinenkielitutkinto_taitotasokuvaus_${taso}"
-        getLocalization(localizationKey, language).map(kuvaus => taso -> kuvaus)
+        val localizationKey = s"todistus:kielitutkinto_yleinenkielitutkinto_${kuvaus}_${taso}"
+        getLocalization(localizationKey, language).map(taso -> _)
       }
     ).map(_.toMap)
   }

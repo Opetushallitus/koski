@@ -1,6 +1,7 @@
 package fi.oph.koski.todistus
 
 import fi.oph.koski.KoskiApplicationForTests
+import fi.oph.koski.documentation.ExamplesKielitutkinto.YleisetKielitutkinnot
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.json.JsonSerializer
 import fi.oph.koski.localization.{MockLocalizationRepository, UpdateLocalization}
@@ -399,6 +400,30 @@ class YleinenKielitutkintoTodistusDataBuilderSpec extends AnyFreeSpec with Match
         )
       }
 
+      "palauttaa viittomakielen tutkinnolle omat tekstit" in {
+        List(
+          (TodistusTemplateVariant.FI, "suomalaisen viittomakielen keskitason"),
+          (TodistusTemplateVariant.SV, "mellannivå i finskt teckenspråk"),
+          (TodistusTemplateVariant.EN, "Finnish Sign Language at Intermediate level")
+        ).foreach { case (templateVariant, tutkinnonNimi) =>
+          val todistusData = createTodistusData(templateVariant, YleisetKielitutkinnot.koulutusmoduuli("kt", "FSE"))
+          val taso6 = localizationRepository.get("todistus:kielitutkinto_yleinenkielitutkinto_taitotasokuvaus_viittomakieli_6")
+
+          todistusData.tutkinnonNimi should equal(tutkinnonNimi)
+          todistusData.taitotasokuvaukset(6) should equal(taso6.get(TodistusTemplateVariant.baseLanguage(templateVariant)))
+        }
+      }
+
+      "löytää tekstit kaikille tutkintokielille ja -tasoille kaikilla todistuskielillä" in {
+        for {
+          kieli <- List("FI", "EN", "ES", "IT", "SE", "FR", "SV", "RU", "DE", "FSE", "FSS")
+          tutkintotaso <- List("pt", "kt", "yt")
+          templateVariant <- List(TodistusTemplateVariant.FI, TodistusTemplateVariant.SV, TodistusTemplateVariant.EN)
+        } {
+          createTodistusData(templateVariant, YleisetKielitutkinnot.koulutusmoduuli(tutkintotaso, kieli)).tutkinnonNimi should not be empty
+        }
+      }
+
       "hylkää todistuksen, kun teksti puuttuu todistuksen kielellä" in {
         val localizationKey = "todistus:kielitutkinto_yleinenkielitutkinto_tutkinnon_nimi_FI_kt"
         localizationRepository.createOrUpdate(List(UpdateLocalization("sv", localizationKey, "", "koski")))
@@ -598,7 +623,10 @@ class YleinenKielitutkintoTodistusDataBuilderSpec extends AnyFreeSpec with Match
     )
   }
 
-  private def createOpiskeluoikeus(osasuoritukset: List[YleisenKielitutkinnonOsakokeenSuoritus]): KielitutkinnonOpiskeluoikeus = {
+  private def createOpiskeluoikeus(
+    osasuoritukset: List[YleisenKielitutkinnonOsakokeenSuoritus],
+    koulutusmoduuli: YleisenKielitutkinnonKoulutusmoduuli = YleisetKielitutkinnot.koulutusmoduuli("kt", "FI")
+  ): KielitutkinnonOpiskeluoikeus = {
     val arviointipäivä = LocalDate.of(2011, 3, 4)
 
     val opiskeluoikeus = KielitutkinnonOpiskeluoikeus(
@@ -617,10 +645,7 @@ class YleinenKielitutkintoTodistusDataBuilderSpec extends AnyFreeSpec with Match
       ),
       suoritukset = List(
         YleisenKielitutkinnonSuoritus(
-          koulutusmoduuli = YleinenKielitutkinto(
-            tunniste = Koodistokoodiviite("kt", "ykitutkintotaso"),
-            kieli = Koodistokoodiviite("FI", "kieli")
-          ),
+          koulutusmoduuli = koulutusmoduuli,
           toimipiste = OidOrganisaatio(YleinenKielitutkintoOrg.organisaatio),
           järjestäjä = OidOrganisaatio(MockOrganisaatiot.varsinaisSuomenKansanopistoToimipiste),
           vahvistus = Some(Päivämäärävahvistus(
@@ -719,14 +744,17 @@ class YleinenKielitutkintoTodistusDataBuilderSpec extends AnyFreeSpec with Match
     List("puheenymmartaminen", "puhuminen", "tekstinymmartaminen", "kirjoittaminen")
       .map(createOsakokeenSuoritus(_, "3", LocalDate.of(2011, 3, 4)))
 
-  private def verifyTaitotasokuvaukset(templateVariant: TodistusTemplateVariant.TodistusTemplateVariant, taso6: String, taso1: String): Unit = {
-    val result = generator.createTodistusData(mockOppija, createOpiskeluoikeus(createOsakokeet()), createTodistusJob(templateVariant))
-
-    result match {
+  private def createTodistusData(
+    templateVariant: TodistusTemplateVariant.TodistusTemplateVariant,
+    koulutusmoduuli: YleisenKielitutkinnonKoulutusmoduuli = YleisetKielitutkinnot.koulutusmoduuli("kt", "FI")
+  ): YleinenKielitutkintoTodistusData =
+    generator.createTodistusData(mockOppija, createOpiskeluoikeus(createOsakokeet(), koulutusmoduuli), createTodistusJob(templateVariant)) match {
       case Left(error) => fail(s"Virhe todistuksen luonnissa: ${error.errorString.mkString(", ")}")
-      case Right(_) => // OK
+      case Right(todistusData) => todistusData.asInstanceOf[YleinenKielitutkintoTodistusData]
     }
-    val todistusData = result.toOption.get.asInstanceOf[YleinenKielitutkintoTodistusData]
+
+  private def verifyTaitotasokuvaukset(templateVariant: TodistusTemplateVariant.TodistusTemplateVariant, taso6: String, taso1: String): Unit = {
+    val todistusData = createTodistusData(templateVariant)
     todistusData.taitotasokuvaukset.keySet should equal(Set(1, 2, 3, 4, 5, 6))
     todistusData.taitotasokuvaukset(6) should startWith(taso6)
     todistusData.taitotasokuvaukset(1) should startWith(taso1)
