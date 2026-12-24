@@ -216,8 +216,8 @@ importers:
         specifier: 9.8.0
         version: 9.8.0
       ramda:
-        specifier: 0.32.0
-        version: 0.32.0
+        specifier: 0.33.0
+        version: 0.33.0
       react:
         specifier: 17.0.2
         version: 17.0.2
@@ -2932,8 +2932,8 @@ packages:
     resolution: {integrity: sha512-LaDq8WI96p84Ep/TLtUevOKqrf5SNG1F/tGWIqNvWXpJVUoxED4BFYEs0aPxqDGTkHhp8flRhVzIEiO7F9GOPA==}
     engines: {node: '>=22'}
 
-  ramda@0.32.0:
-    resolution: {integrity: sha512-GQWAHhxhxWBWA8oIBr1XahFVjQ9Fic6MK9ikijfd4TZHfE2+urfk+irVlR5VOn48uwMgM+loRRBJd6Yjsbc0zQ==}
+  ramda@0.33.0:
+    resolution: {integrity: sha512-WultcBY4h+p2kYkFL7Ls6aWvJQHbS7jgU7bAqoVZcw0wkt3UaYsnBTJGu4HCAi38h0Qn9g3zP3kor3YnqazanA==}
 
   react-clientside-effect@1.2.8:
     resolution: {integrity: sha512-ma2FePH0z3px2+WOu6h+YycZcEvFmmxIlAb62cF52bG86eMySciO/EQZeQMXd07kPCYB0a1dWDT5J+KE9mCDUw==}
@@ -6017,7 +6017,7 @@ snapshots:
     dependencies:
       hookified: 3.3.0
 
-  ramda@0.32.0: {}
+  ramda@0.33.0: {}
 
   react-clientside-effect@1.2.8(react@17.0.2):
     dependencies:
