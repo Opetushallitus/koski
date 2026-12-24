@@ -307,8 +307,8 @@ importers:
         specifier: 7.1.1
         version: 7.1.1(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)
       globals:
-        specifier: 17.15.0
-        version: 17.15.0
+        specifier: 17.15.1
+        version: 17.15.1
       jquery:
         specifier: 4.1.0
         version: 4.1.0
@@ -2199,8 +2199,8 @@ packages:
     resolution: {integrity: sha512-7ACyT3wmyp3I61S4fG682L0VA2RGD9otkqGJIwNUMF1SWUombIIk+af1unuDYgMm082aHYwD+mzJvv9Iu8dsgg==}
     engines: {node: '>=18'}
 
-  globals@17.15.0:
-    resolution: {integrity: sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==}
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
     engines: {node: '>=18'}
 
   globals@17.8.0:
@@ -5379,7 +5379,7 @@ snapshots:
 
   globals@15.15.0: {}
 
-  globals@17.15.0: {}
+  globals@17.15.1: {}
 
   globals@17.8.0: {}
 
