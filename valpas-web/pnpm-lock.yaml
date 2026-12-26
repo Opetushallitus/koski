@@ -316,11 +316,11 @@ importers:
         specifier: 4.55.0
         version: 4.55.0
       stylelint:
-        specifier: 18.2.0
-        version: 18.2.0
+        specifier: 18.3.0
+        version: 18.3.0
       stylelint-no-unsupported-browser-features:
         specifier: 8.1.2
-        version: 8.1.2(stylelint@18.2.0)
+        version: 8.1.2(stylelint@18.3.0)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -3290,8 +3290,8 @@ packages:
     peerDependencies:
       stylelint: '>=16.0.2'
 
-  stylelint@18.2.0:
-    resolution: {integrity: sha512-QTXlfi4m+jnei3ZgWOk4NqtLdCXEGNaM8MYAu9mCx+f+WrXJXL6qZiM9mA/GU8ZFZLZry/8vxFwPJTBVcy5MfQ==}
+  stylelint@18.3.0:
+    resolution: {integrity: sha512-fcsBqord5OCCGr++dbfhKoa2UIwSnxJOqzRAb6IREBJJRKs3h7kS5JzhgnYOJxh0wXvS2wh1LXIdumdSPsktbw==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     hasBin: true
 
@@ -7010,14 +7010,14 @@ snapshots:
 
   strip-json-comments@3.1.1: {}
 
-  stylelint-no-unsupported-browser-features@8.1.2(stylelint@18.2.0):
+  stylelint-no-unsupported-browser-features@8.1.2(stylelint@18.3.0):
     dependencies:
       browserslist: 4.30.0
       doiuse: 6.0.6
       postcss: 8.5.35
-      stylelint: 18.2.0
+      stylelint: 18.3.0
 
-  stylelint@18.2.0:
+  stylelint@18.3.0:
     dependencies:
       '@csstools/css-calc': 3.4.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
