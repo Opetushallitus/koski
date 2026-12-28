@@ -45,7 +45,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      hold: ${{ steps.in_master.outputs.in_master == 'false' }}
+      hold: ${{ steps.in_master.outputs.in_master == 'false' && steps.qa_branch.outputs.merged != 'true' }}
     steps:
       - name: Read QA version
         id: qa_version
@@ -79,13 +79,42 @@ jobs:
         with:
           commit_sha: ${{ steps.qa_version.outputs.sha }}
 
+      # Rebasen jälkeen QA:n commit ei päädy masteriin, vaikka sen haara mergetään.
+      - name: Check whether this commit contains the merged branch of the QA version
+        id: qa_branch
+        if: ${{ steps.in_master.outputs.in_master == 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_SHA: ${{ steps.qa_version.outputs.sha }}
+        run: |
+          set -euo pipefail
+          REF=$(
+            gh api --paginate "repos/$GITHUB_REPOSITORY/activity?time_period=month&per_page=100" \
+              --jq '.[] | select(.after == $ENV.QA_SHA) | .ref' \
+              | tail --lines 1
+          ) || REF=""
+          BRANCH="${REF#refs/heads/}"
+          MERGE_SHA=""
+          if [ -n "$BRANCH" ]; then
+            MERGE_SHA=$(gh pr view "$BRANCH" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq '.mergeCommit.oid // empty') || MERGE_SHA=""
+          fi
+          STATUS_AGAINST_MERGE=""
+          if [ -n "$MERGE_SHA" ]; then
+            STATUS_AGAINST_MERGE=$(gh api "repos/$GITHUB_REPOSITORY/compare/$MERGE_SHA...$GITHUB_SHA" --jq '.status') || STATUS_AGAINST_MERGE=""
+          fi
+          echo "Commit $QA_SHA: branch '$BRANCH', merge commit '$MERGE_SHA', $GITHUB_SHA compared to it: '$STATUS_AGAINST_MERGE'"
+          case "$STATUS_AGAINST_MERGE" in
+            identical | ahead) echo "merged=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "merged=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
       - name: Find the merged pull request
         id: pull_request
-        if: ${{ steps.in_master.outputs.in_master == 'false' }}
+        if: ${{ steps.in_master.outputs.in_master == 'false' && steps.qa_branch.outputs.merged != 'true' }}
         uses: $/.github/actions/merged-pull-request
 
       - name: Report QA hold
-        if: ${{ steps.in_master.outputs.in_master == 'false' && steps.pull_request.outputs.merged_by != 'renovate[bot]' }}
+        if: ${{ steps.in_master.outputs.in_master == 'false' && steps.qa_branch.outputs.merged != 'true' && steps.pull_request.outputs.merged_by != 'renovate[bot]' }}
         uses: $/.github/actions/report-slack
         with:
           webhook: ${{ secrets.SLACK_CI_ALERTS_WEBHOOK }}
