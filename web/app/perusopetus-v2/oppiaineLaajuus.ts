@@ -32,25 +32,24 @@ export const shouldShowLaajuusColumn = ({
     return true
   }
 
-  const sisältääLaajuudellisiaSuorituksia = osasuoritukset.some(hasLaajuus)
-  if (!sisältääLaajuudellisiaSuorituksia) {
+  if (osasuoritukset.every((s) => !hasLaajuus(s))) {
     return false
   }
 
-  return pakollinen || sisältääToimintaAlueita
-    ? vahvistusSalliiLaajuudenNäyttämisen(suoritus)
-    : true
+  if (!pakollinen && !sisältääToimintaAlueita) {
+    return true
+  }
+
+  const vahvistettu = suoritus?.vahvistus?.päivä
+  return !vahvistettu || vahvistettuLeikkuripäivästäAlkaen(vahvistettu)
 }
 
 const hasLaajuus = (suoritus: OsasuoritusWithKoulutusmoduuli): boolean =>
   'laajuus' in suoritus.koulutusmoduuli &&
   !!(suoritus.koulutusmoduuli as { laajuus?: unknown }).laajuus
 
-const vahvistusSalliiLaajuudenNäyttämisen = (
-  suoritus?: SuoritusWithOptionalVahvistus
-): boolean => {
-  const vahvistusPäivä = suoritus?.vahvistus?.päivä
-  const vahvistusDate = vahvistusPäivä && parseISODate(vahvistusPäivä)
+const vahvistettuLeikkuripäivästäAlkaen = (vahvistusPäivä: string): boolean => {
+  const vahvistusDate = parseISODate(vahvistusPäivä)
   const leikkuriDate = parseISODate(LAAJUUS_LEIKKURIPÄIVÄ)
 
   return !!vahvistusDate && !!leikkuriDate && vahvistusDate >= leikkuriDate

@@ -92,7 +92,7 @@ test.describe('Perusopetuksen uusi käyttöliittymä: 9. vuosiluokan oppilas', (
     await expect(page.locator('.oppiaineet')).toBeVisible()
   })
 
-  test('jääLuokalle=true + pakollisen oppiaineen lisäys + arvosana + tallennus', async ({
+  test('jääLuokalle=true + pakollisen oppiaineen lisäys + arvosana + laajuus + tallennus', async ({
     page,
     oppijaPage,
     fixtures
@@ -144,6 +144,10 @@ test.describe('Perusopetuksen uusi käyttöliittymä: 9. vuosiluokan oppilas', (
       .first()
       .click()
 
+    await page
+      .getByTestId('oo.0.suoritukset.1.osasuoritukset.0.laajuus.input')
+      .fill('2')
+
     // Tallenna
     await page.getByTestId('oo.0.opiskeluoikeus.save').click()
     await expect(page.getByTestId('oo.0.opiskeluoikeus.edit')).toBeVisible({
@@ -158,6 +162,11 @@ test.describe('Perusopetuksen uusi käyttöliittymä: 9. vuosiluokan oppilas', (
         )
         .first()
     ).toContainText('5')
+
+    // Pakollisen oppiaineen laajuus näkyy, vaikka suoritusta ei ole vahvistettu
+    await expect(
+      page.getByTestId('oo.0.suoritukset.1.osasuoritukset.0.laajuus.value')
+    ).toContainText('2 vuosiviikkotuntia')
   })
 
   test('9. vuosiluokan merkitseminen valmiiksi vahvistus-dialogin kautta', async ({

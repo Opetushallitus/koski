@@ -67,6 +67,30 @@ describe('perusopetus v2 oppiaineen laajuussarake', () => {
     ).toBe(true)
   })
 
+  it('näkyy pakollisille vahvistamattomalla suorituksella', () => {
+    expect(
+      shouldShowLaajuusColumn({
+        editMode: false,
+        sisältääToimintaAlueita: false,
+        pakollinen: true,
+        suoritus: suoritus(),
+        osasuoritukset: [laajuudellinenOppiaine]
+      })
+    ).toBe(true)
+  })
+
+  it('näkyy toiminta-alueittain vahvistamattomalla suorituksella', () => {
+    expect(
+      shouldShowLaajuusColumn({
+        editMode: false,
+        sisältääToimintaAlueita: true,
+        pakollinen: undefined,
+        suoritus: suoritus(),
+        osasuoritukset: [laajuudellinenOppiaine]
+      })
+    ).toBe(true)
+  })
+
   it('näkyy toiminta-alueittain leikkuripäivästä alkaen', () => {
     expect(
       shouldShowLaajuusColumn({
