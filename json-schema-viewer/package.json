@@ -51,6 +51,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "webpack": "5.114.4",
-    "webpack-cli": "7.3.4"
+    "webpack-cli": "8.0.0"
   }
 }
