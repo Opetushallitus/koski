@@ -24,7 +24,7 @@ import fi.oph.koski.mydata.{MyDataReactServlet, MyDataServlet}
 import fi.oph.koski.omadataoauth2.{OmaDataOAuth2AuthorizationServerServlet, OmaDataOAuth2CASWorkaroundServlet, OmaDataOAuth2DiscoveryServlet, OmaDataOAuth2LogoutPostResponseServlet, OmaDataOAuth2PostResponseDebugServlet, OmaDataOAuth2ResourceOwnerReactServlet, OmaDataOAuth2ResourceOwnerServlet, OmaDataOAuth2ResourceServerServlet}
 import fi.oph.koski.omaopintopolkuloki.OmaOpintoPolkuLokiServlet
 import fi.oph.koski.omattiedot.{OmatTiedotHtmlServlet, OmatTiedotServlet, OmatTiedotServletV2}
-import fi.oph.koski.opiskeluoikeus.{OpiskeluoikeusServlet, OpiskeluoikeusValidationServlet}
+import fi.oph.koski.opiskeluoikeus.{LinkitettyjenPerusteidenNimienKorjaus, OpiskeluoikeusServlet, OpiskeluoikeusValidationServlet}
 import fi.oph.koski.oppija.OppijaServlet
 import fi.oph.koski.oppilaitos.OppilaitosServlet
 import fi.oph.koski.oppivelvollisuustieto.OppivelvollisuustietoServlet
@@ -79,6 +79,7 @@ class ScalatraBootstrap extends LifeCycle with Logging with Timing with GlobalEx
       case RunMode.NORMAL => initKoskiServices(context)(application)
       case RunMode.GENERATE_RAPORTOINTIKANTA => generateRaportointikanta(application)
       case RunMode.YTR_DOWNLOAD => downloadYtr(application)
+      case RunMode.KORJAA_PERUSTEIDEN_NIMET => korjaaPerusteidenNimet(application)
     }
   } catch {
     case e: Exception =>
@@ -277,6 +278,11 @@ class ScalatraBootstrap extends LifeCycle with Logging with Timing with GlobalEx
       service.shutdown
     })
   }
+
+  private def korjaaPerusteidenNimet(application: KoskiApplication): Unit =
+    Future {
+      new LinkitettyjenPerusteidenNimienKorjaus(application).runAndShutdown(dryRun = !RunMode.tallennaKorjatutPerusteidenNimet)
+    }
 
   override def destroy(context: ServletContext): Unit = ()
 }
