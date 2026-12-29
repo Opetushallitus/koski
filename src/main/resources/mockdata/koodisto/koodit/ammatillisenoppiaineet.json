@@ -2511,6 +2511,16 @@
         "codeElementUri": "osaamistavoitteet_1415",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "osaamistavoitteet_1487",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "osaamistavoitteet_1488",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],

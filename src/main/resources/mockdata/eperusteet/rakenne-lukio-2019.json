@@ -25,7 +25,7 @@
       "opintoalakoodi": null
     }
   ],
-  "kielet": ["en", "fi", "sv"],
+  "kielet": ["fi", "sv", "en"],
   "kuvaus": null,
   "maarayskirje": {
     "id": 9580820,
@@ -132,6 +132,7 @@
     }
   ],
   "muutosmaarayksenVoimassaoloAlkaa": 1776200400000,
+  "julkaisuRevisio": 22,
   "lops2019": {
     "laajaAlainenOsaaminen": {
       "laajaAlaisetOsaamiset": [

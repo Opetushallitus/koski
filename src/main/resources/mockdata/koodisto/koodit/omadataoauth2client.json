@@ -280,6 +280,31 @@
   {
     "metadata": [
       {
+        "nimi": "Slice",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Slice",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Slice",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "omadataoauth2client_slicepk",
+    "versio": 1,
+    "koodiArvo": "slicepk"
+  },
+  {
+    "metadata": [
+      {
         "nimi": "Trusthood",
         "kuvaus": null,
         "kieli": "FI"

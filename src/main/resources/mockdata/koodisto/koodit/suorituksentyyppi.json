@@ -2,6 +2,83 @@
   {
     "metadata": [
       {
+        "nimi": "Ahvenanmaan ammatillinen tutkinto",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Yrkesinriktad examen på Åland",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Vocational education qualification in Åland",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ahvenanmaanammatillinentutkinto",
+    "versio": 1,
+    "koodiArvo": "ahvenanmaanammatillinentutkinto"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Ahvenanmaan ammatillisen tutkinnon osa/osia",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Examensdel/delar inom en yrkesinriktad examen på Åland",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Vocational education qualification unit/units in Åland",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ahvenanmaanammatillinentutkintoosittainen",
+    "versio": 1,
+    "koodiArvo": "ahvenanmaanammatillinentutkintoosittainen"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Ahvenanmaan perusopetuksen oppiaine",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Läroämne i grundskolan på Åland",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": null,
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ahvenanmaanperusopetuksenoppiaine",
+    "versio": 1,
+    "koodiArvo": "ahvenanmaanperusopetuksenoppiaine"
+  },
+  {
+    "metadata": [
+      {
         "nimi": "Ahvenanmaan perusopetuksen oppimäärä",
         "kuvaus": "",
         "lyhytNimi": "",
@@ -12,6 +89,11 @@
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "SV"
+      },
+      {
+        "nimi": null,
+        "kuvaus": null,
+        "kieli": "EN"
       }
     ],
     "withinCodeElements": [],
@@ -34,6 +116,11 @@
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "SV"
+      },
+      {
+        "nimi": null,
+        "kuvaus": null,
+        "kieli": "EN"
       }
     ],
     "withinCodeElements": [],
@@ -42,50 +129,6 @@
     "koodiUri": "suorituksentyyppi_ahvenanmaanperusopetuksenoppimaaraaikuiset",
     "versio": 1,
     "koodiArvo": "ahvenanmaanperusopetuksenoppimaaraaikuiset"
-  },
-  {
-    "metadata": [
-      {
-        "nimi": "Ahvenanmaan perusopetuksen vuosiluokka",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "FI"
-      },
-      {
-        "nimi": "Grundskolans årskurs på Åland",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "SV"
-      }
-    ],
-    "withinCodeElements": [],
-    "includesCodeElements": [],
-    "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ahvenanmaanperusopetuksenvuosiluokka",
-    "versio": 1,
-    "koodiArvo": "ahvenanmaanperusopetuksenvuosiluokka"
-  },
-  {
-    "metadata": [
-      {
-        "nimi": "Ahvenanmaan perusopetuksen oppiaine",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "FI"
-      },
-      {
-        "nimi": "Läroämne i grundskolan på Åland",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "SV"
-      }
-    ],
-    "withinCodeElements": [],
-    "includesCodeElements": [],
-    "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ahvenanmaanperusopetuksenoppiaine",
-    "versio": 1,
-    "koodiArvo": "ahvenanmaanperusopetuksenoppiaine"
   },
   {
     "metadata": [
@@ -100,6 +143,11 @@
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "SV"
+      },
+      {
+        "nimi": null,
+        "kuvaus": null,
+        "kieli": "EN"
       }
     ],
     "withinCodeElements": [],
@@ -112,19 +160,19 @@
   {
     "metadata": [
       {
-        "nimi": "Ahvenanmaan ammatillinen tutkinto",
+        "nimi": "Ahvenanmaan perusopetuksen vuosiluokka",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "FI"
       },
       {
-        "nimi": "Yrkesinriktad examen på Åland",
+        "nimi": "Grundskolans årskurs på Åland",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "SV"
       },
       {
-        "nimi": "Vocational education qualification in Åland",
+        "nimi": null,
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -132,36 +180,9 @@
     "withinCodeElements": [],
     "includesCodeElements": [],
     "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ahvenanmaanammatillinentutkinto",
+    "koodiUri": "suorituksentyyppi_ahvenanmaanperusopetuksenvuosiluokka",
     "versio": 1,
-    "koodiArvo": "ahvenanmaanammatillinentutkinto"
-  },
-  {
-    "metadata": [
-      {
-        "nimi": "Ahvenanmaan ammatillisen tutkinnon osa/osia",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "FI"
-      },
-      {
-        "nimi": "Examensdel/delar inom en yrkesinriktad examen på Åland",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "SV"
-      },
-      {
-        "nimi": "Vocational education qualification unit/units in Åland",
-        "kuvaus": null,
-        "kieli": "EN"
-      }
-    ],
-    "withinCodeElements": [],
-    "includesCodeElements": [],
-    "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ahvenanmaanammatillinentutkintoosittainen",
-    "versio": 1,
-    "koodiArvo": "ahvenanmaanammatillinentutkintoosittainen"
+    "koodiArvo": "ahvenanmaanperusopetuksenvuosiluokka"
   },
   {
     "metadata": [
@@ -1296,6 +1317,146 @@
     "koodiUri": "suorituksentyyppi_ibcorekurssi",
     "versio": 1,
     "koodiArvo": "ibcorekurssi"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "IB Diploma",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "IB Diploma",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "IB Diploma",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ibdiploma",
+    "versio": 1,
+    "koodiArvo": "ibdiploma"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "IB Diploma (IBO)",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "IB Diploma (IBO)",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "IB Diploma (IBO)",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ibdiplomaibo",
+    "versio": 1,
+    "koodiArvo": "ibdiplomaibo"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "IB Diploman (IBO) additional subject",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "IB Diploma (IBO)-tilläggsämne",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "IB Diploma (IBO) additional subject",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ibdiplomaniboadditionalsubject",
+    "versio": 1,
+    "koodiArvo": "ibdiplomaniboadditionalsubject"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "IB Diploman (IBO) core-suoritus",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "IB Diploma (IBO) core-prestation",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "IB Diploma (IBO) core element",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ibdiplomanibocore",
+    "versio": 1,
+    "koodiArvo": "ibdiplomanibocore"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "IB Diploman (IBO) oppiaine",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "IB Diploma (IBO)-läroämne",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "IB Diploma (IBO) subject",
+        "kuvaus": "",
+        "lyhytNimi": "",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "suorituksentyyppi_ibdiplomanibooppiaine",
+    "versio": 1,
+    "koodiArvo": "ibdiplomanibooppiaine"
   },
   {
     "metadata": [
@@ -3924,7 +4085,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": "Vapaan sivistystyön osaamismerkki",
+        "nimi": "Liberal Adult Education Skills Badge",
         "kuvaus": "",
         "lyhytNimi": "",
         "kieli": "EN"
@@ -4147,117 +4308,5 @@
     "koodiUri": "suorituksentyyppi_ylioppilastutkinto",
     "versio": 1,
     "koodiArvo": "ylioppilastutkinto"
-  },
-  {
-    "metadata": [
-      {
-        "nimi": "IB Diploma (IBO)",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "FI"
-      },
-      {
-        "nimi": "IB Diploma (IBO)",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "SV"
-      },
-      {
-        "nimi": "IB Diploma (IBO)",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "EN"
-      }
-    ],
-    "withinCodeElements": [],
-    "includesCodeElements": [],
-    "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ibdiplomaibo",
-    "versio": 1,
-    "koodiArvo": "ibdiplomaibo"
-  },
-  {
-    "metadata": [
-      {
-        "nimi": "IB Diploman (IBO) oppiaine",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "FI"
-      },
-      {
-        "nimi": "IB Diploma (IBO)-läroämne",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "SV"
-      },
-      {
-        "nimi": "IB Diploma (IBO) subject",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "EN"
-      }
-    ],
-    "withinCodeElements": [],
-    "includesCodeElements": [],
-    "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ibdiplomanibooppiaine",
-    "versio": 1,
-    "koodiArvo": "ibdiplomanibooppiaine"
-  },
-  {
-    "metadata": [
-      {
-        "nimi": "IB Diploman (IBO) core-suoritus",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "FI"
-      },
-      {
-        "nimi": "IB Diploma (IBO) core-prestation",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "SV"
-      },
-      {
-        "nimi": "IB Diploma (IBO) core element",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "EN"
-      }
-    ],
-    "withinCodeElements": [],
-    "includesCodeElements": [],
-    "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ibdiplomanibocore",
-    "versio": 1,
-    "koodiArvo": "ibdiplomanibocore"
-  },
-  {
-    "metadata": [
-      {
-        "nimi": "IB Diploman (IBO) additional subject",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "FI"
-      },
-      {
-        "nimi": "IB Diploma (IBO)-tilläggsämne",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "SV"
-      },
-      {
-        "nimi": "IB Diploma (IBO) additional subject",
-        "kuvaus": "",
-        "lyhytNimi": "",
-        "kieli": "EN"
-      }
-    ],
-    "withinCodeElements": [],
-    "includesCodeElements": [],
-    "levelsWithCodeElements": [],
-    "koodiUri": "suorituksentyyppi_ibdiplomaniboadditionalsubject",
-    "versio": 1,
-    "koodiArvo": "ibdiplomaniboadditionalsubject"
   }
 ]

@@ -1806,11 +1806,6 @@
     ],
     "withinCodeElements": [
       {
-        "codeElementUri": "oppilaitosnumero_06863",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "aluehallintovirasto_7",
         "codeElementVersion": 2,
         "passive": false
@@ -4583,11 +4578,6 @@
       },
       {
         "codeElementUri": "oppilaitosnumero_02060",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "oppilaitosnumero_00074",
         "codeElementVersion": 1,
         "passive": false
       },
@@ -39645,6 +39635,11 @@
         "codeElementUri": "oppilaitosnumero_03887",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitosnumero_03924",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "includesCodeElements": [
@@ -54855,6 +54850,11 @@
       },
       {
         "codeElementUri": "oppilaitosnumero_03688",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitosnumero_00630",
         "codeElementVersion": 1,
         "passive": false
       }

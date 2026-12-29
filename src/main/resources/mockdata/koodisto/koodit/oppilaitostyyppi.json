@@ -22344,6 +22344,11 @@
         "codeElementUri": "oppilaitosnumero_03922",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitosnumero_03924",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "includesCodeElements": [
@@ -26849,6 +26854,11 @@
       },
       {
         "codeElementUri": "oppilaitosnumero_00629",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitosnumero_00630",
         "codeElementVersion": 1,
         "passive": false
       }

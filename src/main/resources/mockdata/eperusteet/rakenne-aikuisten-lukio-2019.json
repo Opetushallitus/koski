@@ -13,7 +13,7 @@
   "koulutustyyppi": "koulutustyyppi_14",
   "toteutus": "lops2019",
   "koulutukset": [],
-  "kielet": ["en", "fi", "sv"],
+  "kielet": ["fi", "sv", "en"],
   "kuvaus": null,
   "maarayskirje": {
     "id": 9580870,
@@ -67,6 +67,7 @@
     }
   ],
   "muutosmaarayksenVoimassaoloAlkaa": 1753995600000,
+  "julkaisuRevisio": 14,
   "lops2019": {
     "laajaAlainenOsaaminen": {
       "laajaAlaisetOsaamiset": [

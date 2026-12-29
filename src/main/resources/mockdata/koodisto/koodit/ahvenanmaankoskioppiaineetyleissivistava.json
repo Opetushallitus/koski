@@ -2,6 +2,31 @@
   {
     "metadata": [
       {
+        "nimi": "A-kieli",
+        "kuvaus": "",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "A-språk",
+        "kuvaus": "Används i allmänbildande gymnasieutbildning.",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "A-language",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "ahvenanmaankoskioppiaineetyleissivistava_a",
+    "versio": 1,
+    "koodiArvo": "A"
+  },
+  {
+    "metadata": [
+      {
         "nimi": "A1-kieli",
         "kuvaus": null,
         "kieli": "FI"
@@ -207,12 +232,12 @@
         "kieli": "FI"
       },
       {
-        "nimi": "Fysik & kemi",
+        "nimi": "Fysik och kemi",
         "kuvaus": null,
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Fysik och kemi",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -648,5 +673,30 @@
     "koodiUri": "ahvenanmaankoskioppiaineetyleissivistava_tx",
     "versio": 1,
     "koodiArvo": "TX"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Ei tiedossa",
+        "kuvaus": "Oppiaine ei tiedossa. Käytetään KOSKI-palvelussa lukiokoulutuksen aineopinnoissa silloin, kun opiskelija ei vielä opiskeluoikeuden alkuvaiheessa ole tehnyt yhtään ainevalintaa.",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Okänd",
+        "kuvaus": "Ämne okänt. Används i KOSKI-tjänsten för ämnesstudier inom allmänbildande gymnasieutbildningen när den studerande ännu inte har gjort några ämnesval i början av studierätten.",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Unknown",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "ahvenanmaankoskioppiaineetyleissivistava_xx",
+    "versio": 1,
+    "koodiArvo": "XX"
   }
 ]

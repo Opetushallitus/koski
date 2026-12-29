@@ -3,19 +3,20 @@
     "metadata": [
       {
         "nimi": "Ahvenanmaan ammatillinen koulutus",
-        "kuvaus": "",
+        "kuvaus": null,
         "lyhytNimi": "Ahvenanmaan ammatillinen koulutus",
         "kieli": "FI"
       },
       {
         "nimi": "Yrkesutbildning på Åland",
-        "kuvaus": "",
-        "lyhytNimi": "",
+        "kuvaus": null,
+        "lyhytNimi": "Yrkesutbildning på Åland",
         "kieli": "SV"
       },
       {
         "nimi": "Vocational education and training in Åland",
         "kuvaus": null,
+        "lyhytNimi": "Vocational education and training in Åland",
         "kieli": "EN"
       }
     ],
@@ -25,6 +26,31 @@
     "koodiUri": "opiskeluoikeudentyyppi_ahvenanmaanammatillinenkoulutus",
     "versio": 1,
     "koodiArvo": "ahvenanmaanammatillinenkoulutus"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Ahvenanmaan lukiokoulutus",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Gymnasieutbildning på Åland",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "General upper secondary education in Åland",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "opiskeluoikeudentyyppi_ahvenanmaanlukiokoulutus",
+    "versio": 1,
+    "koodiArvo": "ahvenanmaanlukiokoulutus"
   },
   {
     "metadata": [
@@ -257,6 +283,60 @@
     "koodiUri": "opiskeluoikeudentyyppi_europeanschoolofhelsinki",
     "versio": 1,
     "koodiArvo": "europeanschoolofhelsinki"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "IB Diploma",
+        "kuvaus": "",
+        "lyhytNimi": "IB Diploma",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "IB Diploma",
+        "kuvaus": "",
+        "lyhytNimi": "IB Diploma",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "IB Diploma",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "opiskeluoikeudentyyppi_ibdiploma",
+    "versio": 1,
+    "koodiArvo": "ibdiploma"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "IB Diploma (IBO)",
+        "kuvaus": "",
+        "lyhytNimi": "IB Diploma (IBO)",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "IB Diploma (IBO)",
+        "kuvaus": "",
+        "lyhytNimi": "IB Diploma (IBO)",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "IB Diploma (IBO)",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "opiskeluoikeudentyyppi_ibdiplomaibo",
+    "versio": 1,
+    "koodiArvo": "ibdiplomaibo"
   },
   {
     "metadata": [
@@ -729,37 +809,5 @@
     "koodiUri": "opiskeluoikeudentyyppi_ylioppilastutkinto",
     "versio": 1,
     "koodiArvo": "ylioppilastutkinto"
-  },
-  {
-    "metadata": [
-      {
-        "nimi": "IB Diploma (IBO)",
-        "kuvaus": "",
-        "lyhytNimi": "IB Diploma (IBO)",
-        "kieli": "FI"
-      },
-      {
-        "nimi": "IB Diploma (IBO)",
-        "kuvaus": "",
-        "kieli": "SV"
-      },
-      {
-        "nimi": "IB Diploma (IBO)",
-        "kuvaus": null,
-        "kieli": "EN"
-      }
-    ],
-    "withinCodeElements": [],
-    "includesCodeElements": [],
-    "levelsWithCodeElements": [
-      {
-        "codeElementUri": "koulutustyyppikouta_lk",
-        "codeElementVersion": 1,
-        "passive": false
-      }
-    ],
-    "koodiUri": "opiskeluoikeudentyyppi_ibdiplomaibo",
-    "versio": 1,
-    "koodiArvo": "ibdiplomaibo"
   }
 ]

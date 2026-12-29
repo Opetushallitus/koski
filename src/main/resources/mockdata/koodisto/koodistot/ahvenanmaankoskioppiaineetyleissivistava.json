@@ -9,7 +9,7 @@
     {
       "kieli": "FI",
       "nimi": "Ahvenanmaan KOSKI oppiaineet yleissivistävä",
-      "kuvaus": null,
+      "kuvaus": "Ahvenanmaan KOSKI oppiaineet yleissivistävä",
       "kayttoohje": null,
       "kasite": null,
       "kohdealue": null,
@@ -22,8 +22,22 @@
     },
     {
       "kieli": "SV",
-      "nimi": "Ahvenanmaan KOSKI oppiaineet yleissivistävä",
-      "kuvaus": null,
+      "nimi": "Ålands KOSKI läroämnen allmänbildande",
+      "kuvaus": "Ålands KOSKI läroämnen allmänbildande",
+      "kayttoohje": null,
+      "kasite": null,
+      "kohdealue": null,
+      "sitovuustaso": null,
+      "kohdealueenOsaAlue": null,
+      "toimintaymparisto": null,
+      "tarkentaaKoodistoa": null,
+      "huomioitavaKoodisto": null,
+      "koodistonLahde": null
+    },
+    {
+      "kieli": "EN",
+      "nimi": "Ålands KOSKI läroämnen allmänbildande",
+      "kuvaus": "Ålands KOSKI läroämnen allmänbildande",
       "kayttoohje": null,
       "kasite": null,
       "kohdealue": null,
@@ -35,14 +49,14 @@
       "koodistonLahde": null
     }
   ],
-  "omistaja": null,
+  "omistaja": "KOSKI",
   "organisaatioOid": "1.2.246.562.10.00000000001",
-  "paivittajaOid": "1.2.246.562.24.98063222086",
-  "paivitysPvm": "2026-06-03",
+  "paivittajaOid": "1.2.246.562.24.91377095207",
+  "paivitysPvm": "2026-12-18",
   "resourceUri": "https://virkailija.opintopolku.fi/koodisto-service/rest/codes/ahvenanmaankoskioppiaineetyleissivistava",
   "tila": "LUONNOS",
   "versio": 1,
-  "version": 0,
+  "version": 1,
   "voimassaAlkuPvm": "2026-05-05",
   "voimassaLoppuPvm": null,
   "withinCodes": []

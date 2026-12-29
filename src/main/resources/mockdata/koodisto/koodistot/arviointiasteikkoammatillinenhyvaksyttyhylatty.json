@@ -8,8 +8,8 @@
   "metadata": [
     {
       "kieli": "SV",
-      "nimi": "Arviointiasteikko ammatillinen Hyväksytty/Hylätty",
-      "kuvaus": null,
+      "nimi": "Bedömningsskala yrkesutbildning Godkänd/Underkänd",
+      "kuvaus": "Arviointiasteikko ammatillinen Hyväksytty/Hylätty",
       "kayttoohje": null,
       "kasite": null,
       "kohdealue": null,
@@ -23,7 +23,7 @@
     {
       "kieli": "FI",
       "nimi": "Arviointiasteikko ammatillinen Hyväksytty/Hylätty",
-      "kuvaus": null,
+      "kuvaus": "Arviointiasteikko ammatillinen Hyväksytty/Hylätty",
       "kayttoohje": null,
       "kasite": null,
       "kohdealue": null,
@@ -37,7 +37,7 @@
     {
       "kieli": "EN",
       "nimi": "Arviointiasteikko ammatillinen Hyväksytty/Hylätty",
-      "kuvaus": null,
+      "kuvaus": "Arviointiasteikko ammatillinen Hyväksytty/Hylätty",
       "kayttoohje": null,
       "kasite": null,
       "kohdealue": null,
@@ -49,14 +49,14 @@
       "koodistonLahde": null
     }
   ],
-  "omistaja": null,
+  "omistaja": "KOSKI",
   "organisaatioOid": "1.2.246.562.10.00000000001",
-  "paivittajaOid": null,
-  "paivitysPvm": "2016-10-28",
+  "paivittajaOid": "1.2.246.562.24.91377095207",
+  "paivitysPvm": "2026-12-17",
   "resourceUri": "https://virkailija.opintopolku.fi/koodisto-service/rest/codes/arviointiasteikkoammatillinenhyvaksyttyhylatty",
   "tila": "LUONNOS",
   "versio": 1,
-  "version": 0,
+  "version": 1,
   "voimassaAlkuPvm": "2015-10-05",
   "voimassaLoppuPvm": null,
   "withinCodes": []

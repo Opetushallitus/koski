@@ -98,11 +98,11 @@ describe('Ylioppilastutkinto', function () {
           '1997 syksy Suomi, lyhyt oppimäärä 65 Improbatur\n' +
           '1997 kevät Suomi, lyhyt oppimäärä 67 Improbatur\n' +
           '1997 kevät Matematiikan koe, lyhyt oppimäärä 11 Approbatur\n' +
-          '1997 kevät Reaali 15 Approbatur\n' +
+          '1997 kevät Reaalikoe 15 Approbatur\n' +
           '1996 syksy Englanninkielinen kypsyyskoe Cum laude approbatur\n' +
           '1996 syksy Matematiikan koe, lyhyt oppimäärä 6 Improbatur\n' +
-          '1996 syksy Reaali 10 Improbatur\n' +
-          '1996 kevät Reaali 8 Improbatur'
+          '1996 syksy Reaalikoe 10 Improbatur\n' +
+          '1996 kevät Reaalikoe 8 Improbatur'
       )
     })
   })
@@ -120,7 +120,7 @@ describe('Ylioppilastutkinto', function () {
           '1996 kevät Englanti, pitkä oppimäärä 220 Cum laude approbatur\n' +
           '1996 kevät Kreikka, lyhyt oppimäärä 36 Improbatur\n' +
           '1996 kevät Matematiikan koe, lyhyt oppimäärä 36 Magna cum laude approbatur\n' +
-          '1996 kevät Reaali 22 Lubenter approbatur'
+          '1996 kevät Reaalikoe 22 Lubenter approbatur'
       )
     })
   })
@@ -137,11 +137,11 @@ describe('Ylioppilastutkinto', function () {
           '1997 syksy Suomi, lyhyt oppimäärä 65 Improbatur\n' +
           '1997 kevät Suomi, lyhyt oppimäärä 67 Improbatur\n' +
           '1997 kevät Matematiikan koe, lyhyt oppimäärä 11 Approbatur\n' +
-          '1997 kevät Reaali 15 Approbatur\n' +
+          '1997 kevät Reaalikoe 15 Approbatur\n' +
           '1996 syksy Englanninkielinen kypsyyskoe Cum laude approbatur\n' +
           '1996 syksy Matematiikan koe, lyhyt oppimäärä 6 Improbatur\n' +
-          '1996 syksy Reaali 10 Improbatur\n' +
-          '1996 kevät Reaali 8 Improbatur'
+          '1996 syksy Reaalikoe 10 Improbatur\n' +
+          '1996 kevät Reaalikoe 8 Improbatur'
       )
     })
   })

@@ -2817,11 +2817,6 @@
       },
       {
         "codeElementUri": "kunta_079",
-        "codeElementVersion": 2,
-        "passive": false
-      },
-      {
-        "codeElementUri": "kunta_079",
         "codeElementVersion": 1,
         "passive": true
       },
@@ -6464,6 +6459,11 @@
         "codeElementUri": "posti_73500",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -10715,11 +10715,6 @@
       },
       {
         "codeElementUri": "oppilaitostyyppi_15",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0030603",
         "codeElementVersion": 1,
         "passive": false
       },
@@ -20952,6 +20947,11 @@
         "codeElementUri": "posti_73300",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -25510,7 +25510,7 @@
         "passive": true
       },
       {
-        "codeElementUri": "posti_00280",
+        "codeElementUri": "posti_00510",
         "codeElementVersion": 2,
         "passive": false
       }
@@ -25911,12 +25911,76 @@
         "codeElementUri": "posti_01530",
         "codeElementVersion": 2,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0062901",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
     "koodiUri": "oppilaitosnumero_00629",
     "versio": 1,
     "koodiArvo": "00629"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Turun kansainvälinen lukio",
+        "kuvaus": "Turun kansainvälinen lukio",
+        "lyhytNimi": "Turun kansainvälinen lukio",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Turun kansainvälinen lukio",
+        "kuvaus": "Turun kansainvälinen lukio",
+        "lyhytNimi": "Turun kansainvälinen lukio",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Turun kansainvälinen lukio",
+        "kuvaus": "Turun kansainvälinen lukio",
+        "lyhytNimi": "Turun kansainvälinen lukio",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [
+      {
+        "codeElementUri": "posti_20520",
+        "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_4",
+        "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "kunta_853",
+        "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitostyyppi_15",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0063001",
+        "codeElementVersion": 1,
+        "passive": false
+      }
+    ],
+    "levelsWithCodeElements": [],
+    "koodiUri": "oppilaitosnumero_00630",
+    "versio": 1,
+    "koodiArvo": "00630"
   },
   {
     "metadata": [
@@ -30724,6 +30788,16 @@
         "codeElementUri": "posti_33540",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0075703",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0075704",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -33499,6 +33573,11 @@
         "codeElementUri": "posti_01370",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0082606",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -33579,6 +33658,11 @@
         "codeElementUri": "posti_37800",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -58594,11 +58678,6 @@
         "passive": false
       },
       {
-        "codeElementUri": "opetuspisteet_0135908",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "oppilaitoksenopetuskieli_1",
         "codeElementVersion": 2,
         "passive": false
@@ -62062,21 +62141,21 @@
   {
     "metadata": [
       {
-        "nimi": "Rastor-instituutti",
-        "kuvaus": "Rastor-instituutti",
-        "lyhytNimi": "Rastor-instituutti",
+        "nimi": "Rastor",
+        "kuvaus": "Rastor",
+        "lyhytNimi": "Rastor",
         "kieli": "FI"
       },
       {
-        "nimi": "Rastor-instituutti",
-        "kuvaus": "Rastor-instituutti",
-        "lyhytNimi": "Rastor-instituutti",
+        "nimi": "Rastor",
+        "kuvaus": "Rastor",
+        "lyhytNimi": "Rastor",
         "kieli": "SV"
       },
       {
-        "nimi": "Rastor-instituutti",
-        "kuvaus": "Rastor-instituutti",
-        "lyhytNimi": "Rastor-instituutti",
+        "nimi": "Rastor",
+        "kuvaus": "Rastor",
+        "lyhytNimi": "Rastor",
         "kieli": "EN"
       }
     ],
@@ -72121,6 +72200,11 @@
         "codeElementUri": "posti_60800",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0162305",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -74679,11 +74763,6 @@
       },
       {
         "codeElementUri": "opetuspisteet_0166203",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0164802",
         "codeElementVersion": 1,
         "passive": false
       },
@@ -78833,6 +78912,11 @@
         "codeElementUri": "posti_19120",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0172904",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -85702,6 +85786,31 @@
         "codeElementUri": "kunta_091",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0190142",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0190135",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0190136",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0190137",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0190138",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -86637,6 +86746,11 @@
         "codeElementUri": "opetuspisteet_0190617",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0190626",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -87021,6 +87135,11 @@
         "codeElementUri": "posti_00101",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0191007",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -89712,6 +89831,11 @@
         "codeElementUri": "posti_80100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -92672,21 +92796,21 @@
   {
     "metadata": [
       {
-        "nimi": "Keskisen Uudenmaan musiikkiopisto",
-        "kuvaus": "Keskisen Uudenmaan musiikkiopisto",
-        "lyhytNimi": "Keskisen Uudenmaan musiikkiopisto",
+        "nimi": "Keskisen Uudenmaan Musiikkiopisto",
+        "kuvaus": "Keskisen Uudenmaan Musiikkiopisto",
+        "lyhytNimi": "Keskisen Uudenmaan Musiikkiopisto",
         "kieli": "FI"
       },
       {
-        "nimi": "Keskisen Uudenmaan musiikkiopisto",
-        "kuvaus": "Keskisen Uudenmaan musiikkiopisto",
-        "lyhytNimi": "Keskisen Uudenmaan musiikkiopisto",
+        "nimi": "Keskisen Uudenmaan Musiikkiopisto",
+        "kuvaus": "Keskisen Uudenmaan Musiikkiopisto",
+        "lyhytNimi": "Keskisen Uudenmaan Musiikkiopisto",
         "kieli": "SV"
       },
       {
-        "nimi": "Keskisen Uudenmaan musiikkiopisto",
-        "kuvaus": "Keskisen Uudenmaan musiikkiopisto",
-        "lyhytNimi": "Keskisen Uudenmaan musiikkiopisto",
+        "nimi": "Keskisen Uudenmaan Musiikkiopisto",
+        "kuvaus": "Keskisen Uudenmaan Musiikkiopisto",
+        "lyhytNimi": "Keskisen Uudenmaan Musiikkiopisto",
         "kieli": "EN"
       }
     ],
@@ -105230,9 +105354,9 @@
   {
     "metadata": [
       {
-        "nimi": "Mustasaaren aikuisopisto",
-        "kuvaus": "Mustasaaren aikuisopisto",
-        "lyhytNimi": "Mustasaaren aikuisopisto",
+        "nimi": "Korsholms vuxeninstitut",
+        "kuvaus": "Korsholms vuxeninstitut",
+        "lyhytNimi": "Korsholms vuxeninstitut",
         "kieli": "FI"
       },
       {
@@ -105767,6 +105891,11 @@
         "codeElementUri": "posti_66240",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_66100",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -124316,6 +124445,11 @@
         "codeElementUri": "oppilaitoksenopetuskieli_4",
         "codeElementVersion": 2,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0250426",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -124699,6 +124833,11 @@
         "codeElementUri": "posti_28130",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0250722",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -127407,6 +127546,11 @@
       {
         "codeElementUri": "oppilaitoksenopetuskieli_4",
         "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0253507",
+        "codeElementVersion": 1,
         "passive": false
       }
     ],
@@ -131591,37 +131735,7 @@
         "passive": false
       },
       {
-        "codeElementUri": "opetuspisteet_0258108",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "yhteishaunkoulukoodi_0906",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0258110",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0258105",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0258104",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0258109",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0258106",
         "codeElementVersion": 1,
         "passive": false
       },
@@ -131641,29 +131755,9 @@
         "passive": false
       },
       {
-        "codeElementUri": "opetuspisteet_0258107",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0258101",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "oppilaitoksenopetuskieli_1",
         "codeElementVersion": 1,
         "passive": true
-      },
-      {
-        "codeElementUri": "opetuspisteet_0258103",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
-        "codeElementUri": "opetuspisteet_0258102",
-        "codeElementVersion": 1,
-        "passive": false
       },
       {
         "codeElementUri": "kunta_109",
@@ -131674,6 +131768,36 @@
         "codeElementUri": "posti_13101",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0258111",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0258112",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0258113",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0258114",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0258115",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0258116",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -137737,6 +137861,16 @@
         "codeElementUri": "posti_74100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0299713",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0299714",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -138798,6 +138932,11 @@
         "codeElementUri": "posti_00099",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -142263,6 +142402,11 @@
         "codeElementUri": "posti_00099",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -142426,6 +142570,11 @@
         "codeElementUri": "posti_00099",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -142475,6 +142624,11 @@
         "codeElementUri": "posti_00099",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -143891,6 +144045,11 @@
         "codeElementUri": "posti_00100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_00101",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -147399,6 +147558,21 @@
         "codeElementUri": "posti_01030",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0318002",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0318003",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0318004",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -147530,6 +147704,16 @@
       },
       {
         "codeElementUri": "posti_01030",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0318202",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0318203",
         "codeElementVersion": 1,
         "passive": false
       }
@@ -147703,6 +147887,16 @@
       },
       {
         "codeElementUri": "posti_01030",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0318502",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0318503",
         "codeElementVersion": 1,
         "passive": false
       }
@@ -148833,6 +149027,11 @@
         "codeElementUri": "posti_01030",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0320303",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -148972,6 +149171,11 @@
         "codeElementUri": "posti_01370",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0320503",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -149879,6 +150083,11 @@
       },
       {
         "codeElementUri": "posti_01030",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0322002",
         "codeElementVersion": 1,
         "passive": false
       }
@@ -157515,6 +157724,11 @@
         "codeElementUri": "posti_22100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -158333,11 +158547,6 @@
         "passive": false
       },
       {
-        "codeElementUri": "posti_00330",
-        "codeElementVersion": 2,
-        "passive": false
-      },
-      {
         "codeElementUri": "oppilaitoksenopetuskieli_1",
         "codeElementVersion": 2,
         "passive": false
@@ -158356,6 +158565,11 @@
         "codeElementUri": "posti_00410",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_00350",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -163288,6 +163502,11 @@
         "codeElementUri": "posti_00099",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -165319,6 +165538,11 @@
         "codeElementUri": "posti_90820",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_0440303",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -166711,6 +166935,11 @@
         "codeElementUri": "posti_00150",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_00170",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -166947,6 +167176,11 @@
         "codeElementUri": "posti_90120",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_90130",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -173650,6 +173884,21 @@
         "codeElementUri": "posti_01030",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0367102",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0367104",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0367105",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -178963,6 +179212,11 @@
       },
       {
         "codeElementUri": "posti_01030",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0376203",
         "codeElementVersion": 1,
         "passive": false
       }
@@ -187671,6 +187925,11 @@
         "codeElementUri": "oppilaitoksenopetuskieli_1",
         "codeElementVersion": 2,
         "passive": false
+      },
+      {
+        "codeElementUri": "posti_37550",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -187714,6 +187973,26 @@
       {
         "codeElementUri": "oppilaitoksenopetuskieli_1",
         "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0391801",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "posti_01770",
+        "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0391802",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0391803",
+        "codeElementVersion": 1,
         "passive": false
       }
     ],
@@ -187932,6 +188211,55 @@
     "koodiUri": "oppilaitosnumero_03922",
     "versio": 1,
     "koodiArvo": "03922"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Kalliomäen koulu",
+        "kuvaus": "Kalliomäen koulu",
+        "lyhytNimi": "Kalliomäen koulu",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Kalliomäen koulu",
+        "kuvaus": "Kalliomäen koulu",
+        "lyhytNimi": "Kalliomäen koulu",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Kalliomäen koulu",
+        "kuvaus": "Kalliomäen koulu",
+        "lyhytNimi": "Kalliomäen koulu",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [
+      {
+        "codeElementUri": "posti_33950",
+        "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitostyyppi_11",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
+      },
+      {
+        "codeElementUri": "kunta_604",
+        "codeElementVersion": 2,
+        "passive": false
+      }
+    ],
+    "levelsWithCodeElements": [],
+    "koodiUri": "oppilaitosnumero_03924",
+    "versio": 1,
+    "koodiArvo": "03924"
   },
   {
     "metadata": [
@@ -203692,11 +204020,6 @@
     "withinCodeElements": [],
     "includesCodeElements": [
       {
-        "codeElementUri": "opetuspisteet_0440303",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "oppilaitostyyppi_11",
         "codeElementVersion": 1,
         "passive": false
@@ -203750,11 +204073,6 @@
     ],
     "withinCodeElements": [],
     "includesCodeElements": [
-      {
-        "codeElementUri": "opetuspisteet_0440401",
-        "codeElementVersion": 1,
-        "passive": false
-      },
       {
         "codeElementUri": "oppilaitoksenopetuskieli_1",
         "codeElementVersion": 2,
@@ -266379,6 +266697,11 @@
         "codeElementUri": "oppilaitoksenopetuskieli_1",
         "codeElementVersion": 2,
         "passive": false
+      },
+      {
+        "codeElementUri": "posti_80260",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -267090,6 +267413,11 @@
         "codeElementUri": "posti_83501",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_83500",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -285434,11 +285762,6 @@
     "withinCodeElements": [],
     "includesCodeElements": [
       {
-        "codeElementUri": "opetuspisteet_0632201",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "oppilaitostyyppi_11",
         "codeElementVersion": 1,
         "passive": false
@@ -286362,11 +286685,6 @@
     "withinCodeElements": [],
     "includesCodeElements": [
       {
-        "codeElementUri": "opetuspisteet_0633901",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "opetuspisteet_0633902",
         "codeElementVersion": 1,
         "passive": false
@@ -286485,11 +286803,6 @@
     ],
     "withinCodeElements": [],
     "includesCodeElements": [
-      {
-        "codeElementUri": "opetuspisteet_0634101",
-        "codeElementVersion": 1,
-        "passive": false
-      },
       {
         "codeElementUri": "oppilaitostyyppi_11",
         "codeElementVersion": 1,
@@ -286938,11 +287251,6 @@
     "withinCodeElements": [],
     "includesCodeElements": [
       {
-        "codeElementUri": "opetuspisteet_0634801",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "oppilaitostyyppi_11",
         "codeElementVersion": 1,
         "passive": false
@@ -286971,6 +287279,11 @@
         "codeElementUri": "posti_90100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_90130",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -296108,6 +296421,11 @@
         "codeElementUri": "opetuspisteet_0342304",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_0654802",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -298142,6 +298460,11 @@
         "codeElementUri": "posti_62940",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -310264,11 +310587,6 @@
         "passive": false
       },
       {
-        "codeElementUri": "kunta_043",
-        "codeElementVersion": 2,
-        "passive": false
-      },
-      {
         "codeElementUri": "oppilaitoksenopetuskieli_2",
         "codeElementVersion": 1,
         "passive": true
@@ -310282,6 +310600,11 @@
         "codeElementUri": "posti_22270",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -310385,6 +310708,11 @@
         "codeElementUri": "posti_22410",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -310488,6 +310816,11 @@
         "codeElementUri": "posti_22710",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -310542,6 +310875,11 @@
         "codeElementUri": "posti_22340",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -310871,6 +311209,11 @@
         "codeElementUri": "posti_22730",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -311028,6 +311371,11 @@
         "codeElementUri": "posti_22100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -311148,6 +311496,11 @@
         "codeElementUri": "posti_22100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -311262,6 +311615,11 @@
         "codeElementUri": "posti_22430",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -311272,21 +311630,21 @@
   {
     "metadata": [
       {
-        "nimi": "Ödkarby lågstadium",
-        "kuvaus": "Ödkarby lågstadium",
-        "lyhytNimi": "Ödkarby lågstadium",
+        "nimi": "Ödkarby Skola",
+        "kuvaus": "Ödkarby Skola",
+        "lyhytNimi": "Ödkarby Skola",
         "kieli": "FI"
       },
       {
-        "nimi": "Ödkarby lågstadium",
-        "kuvaus": "Ödkarby lågstadium",
-        "lyhytNimi": "Ödkarby lågstadium",
+        "nimi": "Ödkarby Skola",
+        "kuvaus": "Ödkarby Skola",
+        "lyhytNimi": "Ödkarby Skola",
         "kieli": "SV"
       },
       {
-        "nimi": "Ödkarby lågstadium",
-        "kuvaus": "Ödkarby lågstadium",
-        "lyhytNimi": "Ödkarby lågstadium",
+        "nimi": "Ödkarby Skola",
+        "kuvaus": "Ödkarby Skola",
+        "lyhytNimi": "Ödkarby Skola",
         "kieli": "EN"
       }
     ],
@@ -311311,6 +311669,11 @@
         "codeElementUri": "posti_22320",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -311380,21 +311743,21 @@
   {
     "metadata": [
       {
-        "nimi": "Sunds lågstadium",
-        "kuvaus": "Sunds lågstadium",
-        "lyhytNimi": "Sunds lågstadium",
+        "nimi": "Sunds Skola",
+        "kuvaus": "Sunds Skola",
+        "lyhytNimi": "Sunds Skola",
         "kieli": "FI"
       },
       {
-        "nimi": "Sunds lågstadium",
-        "kuvaus": "Sunds lågstadium",
-        "lyhytNimi": "Sunds lågstadium",
+        "nimi": "Sunds Skola",
+        "kuvaus": "Sunds Skola",
+        "lyhytNimi": "Sunds Skola",
         "kieli": "SV"
       },
       {
-        "nimi": "Sunds lågstadium",
-        "kuvaus": "Sunds lågstadium",
-        "lyhytNimi": "Sunds lågstadium",
+        "nimi": "Sunds Skola",
+        "kuvaus": "Sunds Skola",
+        "lyhytNimi": "Sunds Skola",
         "kieli": "EN"
       }
     ],
@@ -311424,6 +311787,11 @@
         "codeElementUri": "posti_22530",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -311478,6 +311846,11 @@
         "codeElementUri": "posti_22550",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -329629,21 +330002,21 @@
   {
     "metadata": [
       {
-        "nimi": "Nurmon yläaste",
-        "kuvaus": "Nurmon yläaste",
-        "lyhytNimi": "Nurmon yläaste",
+        "nimi": "Nurmon yläkoulu",
+        "kuvaus": "Nurmon yläkoulu",
+        "lyhytNimi": "Nurmon yläkoulu",
         "kieli": "FI"
       },
       {
-        "nimi": "Nurmon yläaste",
-        "kuvaus": "Nurmon yläaste",
-        "lyhytNimi": "Nurmon yläaste",
+        "nimi": "Nurmon yläkoulu",
+        "kuvaus": "Nurmon yläkoulu",
+        "lyhytNimi": "Nurmon yläkoulu",
         "kieli": "SV"
       },
       {
-        "nimi": "Nurmon yläaste",
-        "kuvaus": "Nurmon yläaste",
-        "lyhytNimi": "Nurmon yläaste",
+        "nimi": "Nurmon yläkoulu",
+        "kuvaus": "Nurmon yläkoulu",
+        "lyhytNimi": "Nurmon yläkoulu",
         "kieli": "EN"
       }
     ],
@@ -347414,6 +347787,11 @@
         "codeElementUri": "posti_07110",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -364258,6 +364636,11 @@
         "codeElementUri": "posti_08500",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_08100",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -370783,6 +371166,11 @@
         "codeElementUri": "posti_37830",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -396756,21 +397144,21 @@
   {
     "metadata": [
       {
-        "nimi": "Tottijärvi-Vahalahden koulu",
-        "kuvaus": "Tottijärvi-Vahalahden koulu",
-        "lyhytNimi": "Tottijärvi-Vahalahden koulu",
+        "nimi": "Tottijärven koulu",
+        "kuvaus": "Tottijärven koulu",
+        "lyhytNimi": "Tottijärven koulu",
         "kieli": "FI"
       },
       {
-        "nimi": "Tottijärvi-Vahalahden koulu",
-        "kuvaus": "Tottijärvi-Vahalahden koulu",
-        "lyhytNimi": "Tottijärvi-Vahalahden koulu",
+        "nimi": "Tottijärven koulu",
+        "kuvaus": "Tottijärven koulu",
+        "lyhytNimi": "Tottijärven koulu",
         "kieli": "SV"
       },
       {
-        "nimi": "Tottijärvi-Vahalahden koulu",
-        "kuvaus": "Tottijärvi-Vahalahden koulu",
-        "lyhytNimi": "Tottijärvi-Vahalahden koulu",
+        "nimi": "Tottijärven koulu",
+        "kuvaus": "Tottijärven koulu",
+        "lyhytNimi": "Tottijärven koulu",
         "kieli": "EN"
       }
     ],
@@ -400552,6 +400940,11 @@
         "codeElementUri": "posti_37500",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -400606,6 +400999,11 @@
         "codeElementUri": "posti_37530",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_1",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -409339,6 +409737,11 @@
         "codeElementUri": "posti_06150",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "oppilaitoksenopetuskieli_2",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -417354,6 +417757,16 @@
         "codeElementUri": "opetuspisteet_1001217",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1001218",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1001219",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -418426,6 +418839,11 @@
         "codeElementUri": "posti_62600",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_1002806",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -418791,6 +419209,36 @@
         "codeElementUri": "posti_13100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_1003209",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1003210",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1003211",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1003212",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1003213",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1003214",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -419151,21 +419599,21 @@
   {
     "metadata": [
       {
-        "nimi": "SASKY Aikuiskoulutusosasto",
-        "kuvaus": "SASKY Aikuiskoulutusosasto",
-        "lyhytNimi": "SASKY Aikuiskoulutusosasto",
+        "nimi": "Sasky oppisopimus- ja työelämäpalvelut",
+        "kuvaus": "Sasky oppisopimus- ja työelämäpalvelut",
+        "lyhytNimi": "Sasky oppisopimus- ja työelämäpalvelut",
         "kieli": "FI"
       },
       {
-        "nimi": "SASKY Aikuiskoulutusosasto",
-        "kuvaus": "SASKY Aikuiskoulutusosasto",
-        "lyhytNimi": "SASKY Aikuiskoulutusosasto",
+        "nimi": "Sasky oppisopimus- ja työelämäpalvelut",
+        "kuvaus": "Sasky oppisopimus- ja työelämäpalvelut",
+        "lyhytNimi": "Sasky oppisopimus- ja työelämäpalvelut",
         "kieli": "SV"
       },
       {
-        "nimi": "SASKY Aikuiskoulutusosasto",
-        "kuvaus": "SASKY Aikuiskoulutusosasto",
-        "lyhytNimi": "SASKY Aikuiskoulutusosasto",
+        "nimi": "Sasky oppisopimus- ja työelämäpalvelut",
+        "kuvaus": "Sasky oppisopimus- ja työelämäpalvelut",
+        "lyhytNimi": "Sasky oppisopimus- ja työelämäpalvelut",
         "kieli": "EN"
       }
     ],
@@ -419200,6 +419648,11 @@
         "codeElementUri": "posti_38100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_33200",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [],
@@ -420616,6 +421069,11 @@
         "codeElementUri": "posti_48100",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_1005208",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -424115,6 +424573,11 @@
         "codeElementUri": "opetuspisteet_1007811",
         "codeElementVersion": 1,
         "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1007812",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -424202,11 +424665,6 @@
         "passive": false
       },
       {
-        "codeElementUri": "opetuspisteet_1007931",
-        "codeElementVersion": 1,
-        "passive": false
-      },
-      {
         "codeElementUri": "opetuspisteet_1007932",
         "codeElementVersion": 1,
         "passive": false
@@ -424248,6 +424706,11 @@
       },
       {
         "codeElementUri": "opetuspisteet_1007933",
+        "codeElementVersion": 1,
+        "passive": false
+      },
+      {
+        "codeElementUri": "opetuspisteet_1007935",
         "codeElementVersion": 1,
         "passive": false
       }
@@ -424755,6 +425218,11 @@
         "codeElementUri": "posti_68600",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "opetuspisteet_1008216",
+        "codeElementVersion": 1,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -426724,6 +427192,11 @@
         "codeElementUri": "posti_00097",
         "codeElementVersion": 1,
         "passive": true
+      },
+      {
+        "codeElementUri": "posti_00530",
+        "codeElementVersion": 2,
+        "passive": false
       }
     ],
     "levelsWithCodeElements": [
@@ -429380,21 +429853,21 @@
   {
     "metadata": [
       {
-        "nimi": "Tikkurilan teatteri- ja sirkuskoulu",
-        "kuvaus": "Tikkurilan teatteri- ja sirkuskoulu",
-        "lyhytNimi": "Tikkurilan teatteri- ja sirkuskoulu",
+        "nimi": "Tikkurilan teatterikoulu",
+        "kuvaus": "Tikkurilan teatterikoulu",
+        "lyhytNimi": "Tikkurilan teatterikoulu",
         "kieli": "FI"
       },
       {
-        "nimi": "Tikkurilan teatteri- ja sirkuskoulu",
-        "kuvaus": "Tikkurilan teatteri- ja sirkuskoulu",
-        "lyhytNimi": "Tikkurilan teatteri- ja sirkuskoulu",
+        "nimi": "Tikkurilan teatterikoulu",
+        "kuvaus": "Tikkurilan teatterikoulu",
+        "lyhytNimi": "Tikkurilan teatterikoulu",
         "kieli": "SV"
       },
       {
-        "nimi": "Tikkurilan teatteri- ja sirkuskoulu",
-        "kuvaus": "Tikkurilan teatteri- ja sirkuskoulu",
-        "lyhytNimi": "Tikkurilan teatteri- ja sirkuskoulu",
+        "nimi": "Tikkurilan teatterikoulu",
+        "kuvaus": "Tikkurilan teatterikoulu",
+        "lyhytNimi": "Tikkurilan teatterikoulu",
         "kieli": "EN"
       }
     ],

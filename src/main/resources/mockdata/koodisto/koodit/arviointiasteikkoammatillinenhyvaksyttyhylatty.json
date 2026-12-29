@@ -10,12 +10,13 @@
       {
         "nimi": "Underkänd",
         "kuvaus": "",
-        "lyhytNimi": "",
+        "lyhytNimi": "Underkänd",
         "kieli": "SV"
       },
       {
         "nimi": "Fail",
         "kuvaus": null,
+        "lyhytNimi": "Fail",
         "kieli": "EN"
       }
     ],
@@ -37,12 +38,13 @@
       {
         "nimi": "Godkänd",
         "kuvaus": "",
-        "lyhytNimi": "",
+        "lyhytNimi": "Godkänd",
         "kieli": "SV"
       },
       {
         "nimi": "Pass",
         "kuvaus": null,
+        "lyhytNimi": "Pass",
         "kieli": "EN"
       }
     ],

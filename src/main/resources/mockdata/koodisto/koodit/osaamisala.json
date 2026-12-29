@@ -1736,6 +1736,81 @@
   {
     "metadata": [
       {
+        "nimi": "Huviveneiden telakoinnin osaamisala",
+        "kuvaus": "Huviveneiden telakoinnin osaamisala",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Kompetensområdet för uppläggning av fritidsbåtar",
+        "kuvaus": "Kompetensområdet för uppläggning av fritidsbåtar",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Competence area of Recreational Craft Docking",
+        "kuvaus": "Competence area of Recreational Craft Docking",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "osaamisala_1033",
+    "versio": 1,
+    "koodiArvo": "1033"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Lujitemuoviveneen valmistamisen osaamisala",
+        "kuvaus": "Lujitemuoviveneen valmistamisen osaamisala",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Kompetensområdet för tillverkning av båtar av armerad plast",
+        "kuvaus": "Kompetensområdet för tillverkning av båtar av armerad plast",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Competence area of Reinforced Plastic Boat-building",
+        "kuvaus": "Competence area of Reinforced Plastic Boat-building",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "osaamisala_1034",
+    "versio": 1,
+    "koodiArvo": "1034"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Puuveneen valmistamisen osaamisala",
+        "kuvaus": "Puuveneen valmistamisen osaamisala",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Kompetensområdet för tillverkning av träbåtar",
+        "kuvaus": "Kompetensområdet för tillverkning av träbåtar",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Competence area of Wooden Boat-building",
+        "kuvaus": "Competence area of Wooden Boat-building",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "osaamisala_1035",
+    "versio": 1,
+    "koodiArvo": "1035"
+  },
+  {
+    "metadata": [
+      {
         "nimi": "Jalometallialan osaamisala",
         "kuvaus": "Jalometallialan osaamisala",
         "kieli": "FI"
@@ -75237,8 +75312,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Competence area in Golf Course Maintenance",
+        "kuvaus": "Competence area in Golf Course Maintenance",
         "kieli": "EN"
       }
     ],
@@ -75355,8 +75430,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Competence area in Tree Care",
+        "kuvaus": "Competence area in Tree Care",
         "kieli": "EN"
       }
     ],
@@ -75414,8 +75489,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Competence area in Garden Plant Production",
+        "kuvaus": "Competence area in Garden Plant Production",
         "kieli": "EN"
       }
     ],
@@ -75473,8 +75548,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Competence area in Construction of Green Areas",
+        "kuvaus": "Competence area in Construction of Green Areas",
         "kieli": "EN"
       }
     ],
@@ -78344,8 +78419,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Competence area in Maintenance of Green Areas",
+        "kuvaus": "Competence area in Maintenance of Green Areas",
         "kieli": "EN"
       }
     ],
@@ -95361,5 +95436,30 @@
     "koodiUri": "osaamisala_3195",
     "versio": 1,
     "koodiArvo": "3195"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Floristiikan ja vihersisustamisen osaamisala",
+        "kuvaus": "Floristiikan ja vihersisustamisen osaamisala",
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Kompetensområdet för floristik och gröninredning",
+        "kuvaus": "Kompetensområdet för floristik och gröninredning",
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Competence area in Floristry and Interior Plantscaping",
+        "kuvaus": "Competence area in Floristry and Interior Plantscaping",
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "osaamisala_3196",
+    "versio": 1,
+    "koodiArvo": "3196"
   }
 ]
