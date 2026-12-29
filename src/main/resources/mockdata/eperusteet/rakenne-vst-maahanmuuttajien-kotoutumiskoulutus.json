@@ -12,10 +12,7 @@
   "koulutustyyppi": "koulutustyyppi_30",
   "toteutus": "kotoutumiskoulutus",
   "koulutukset": [],
-  "kielet": [
-    "fi",
-    "sv"
-  ],
+  "kielet": ["fi", "sv"],
   "kuvaus": null,
   "maarayskirje": null,
   "muutosmaaraykset": [],

@@ -1,8 +1,6 @@
 {
   "codesGroupUri": "koulutuskoodistot",
-  "codesVersions": [
-    1
-  ],
+  "codesVersions": [1],
   "includesCodes": [
     {
       "codesUri": "koskikoulutustendiaarinumerot",

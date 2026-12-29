@@ -12,10 +12,7 @@
   "koulutustyyppi": "koulutustyyppi_30",
   "toteutus": "kotoutumiskoulutus",
   "koulutukset": [],
-  "kielet": [
-    "fi",
-    "sv"
-  ],
+  "kielet": ["fi", "sv"],
   "kuvaus": null,
   "maarayskirje": {
     "id": 9485410,
@@ -43,9 +40,7 @@
   "tila": "valmis",
   "tyyppi": "normaali",
   "koulutusvienti": false,
-  "korvattavatDiaarinumerot": [
-    "1/011/2012"
-  ],
+  "korvattavatDiaarinumerot": ["1/011/2012"],
   "osaamisalat": [],
   "tyotehtavatJoissaVoiToimia": null,
   "suorittaneenOsaaminen": null,

@@ -1,8 +1,6 @@
 {
   "codesGroupUri": "oppilaitoskoodistot",
-  "codesVersions": [
-    1
-  ],
+  "codesVersions": [1],
   "includesCodes": [],
   "koodistoUri": "oppilaitoksenopetuskieli",
   "levelsWithCodes": [

@@ -29,6 +29,10 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
     "vapaansivistystyonkoulutus", "ylioppilastutkinto",
   )
 
+  // Koodistossa olevat tyypit, joita Koski ei vielä toteuta, joten niitä ei palauteta millekään kumppanille.
+  // Kun tyyppi toteutetaan, siirrä se pinnattuihin ja päätä jokaisen kumppanin osalta, palautetaanko se.
+  private val toteuttamattomatOoKoodiarvot = Set("ahvenanmaanlukiokoulutus", "ibdiploma")
+
   private val palautettavat: Map[String, Set[String]] = Map(
     // AppConfigin kela.eiPalautettavatOpiskeluoikeustyypit voi rajata ympäristökohtaisesti vielä tästä.
     "Kela" -> Set(
@@ -77,7 +81,7 @@ class LuovutuspalveluOpiskeluoikeustyypitSpec extends AnyFreeSpec with Matchers 
     val koodistoTyypit = koodisto.getKoodistoKoodiViitteet(koodisto.getLatestVersionRequired("opiskeluoikeudentyyppi"))
       .map(_.koodiarvo).toSet
     withClue("Uusi tai poistunut opiskeluoikeustyyppi: päätä jokaisen kumppanin osalta, palautetaanko se, ja päivitä tämä spec.") {
-      koodistoTyypit should equal(pinnatutOoKoodiarvot)
+      koodistoTyypit should equal(pinnatutOoKoodiarvot ++ toteuttamattomatOoKoodiarvot)
     }
     palautettavat.values.flatten.toSet -- pinnatutOoKoodiarvot shouldBe empty
   }

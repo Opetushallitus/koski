@@ -18574,8 +18574,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Landscape Constructor",
+        "kuvaus": "Landscape Constructor",
         "kieli": "EN"
       }
     ],
@@ -18662,8 +18662,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Landscape Gardener",
+        "kuvaus": "Landscape Gardener",
         "kieli": "EN"
       }
     ],
@@ -22664,8 +22664,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Golf Course Maintenance Operator",
+        "kuvaus": "Golf Course Maintenance Operator",
         "kieli": "EN"
       }
     ],
@@ -22702,8 +22702,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Florist",
+        "kuvaus": "Florist",
         "kieli": "EN"
       }
     ],
@@ -22740,8 +22740,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Arborist",
+        "kuvaus": "Arborist",
         "kieli": "EN"
       }
     ],
@@ -22778,8 +22778,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Nursery Gardener",
+        "kuvaus": "Nursery Gardener",
         "kieli": "EN"
       }
     ],
@@ -22816,8 +22816,8 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Interior Plantscaper",
+        "kuvaus": "Interior Plantscaper",
         "kieli": "EN"
       }
     ],
@@ -27262,8 +27262,9 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
-        "kuvaus": null,
+        "nimi": "Legal Interpreter",
+        "kuvaus": "Legal Interpreter",
+        "lyhytNimi": "",
         "kieli": "EN"
       }
     ],
