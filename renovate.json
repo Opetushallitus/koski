@@ -467,6 +467,12 @@
       "automerge": true
     },
     {
+      "description": "Update the Maven wrapper only through maven-wrapper.properties, which also regenerates mvnw and mvnw.cmd. Renovate otherwise runs wrapper:wrapper separately for the scripts with -Dtype=script, which Maven Wrapper 3.4.0 no longer supports. Can be removed once https://github.com/renovatebot/renovate/discussions/49266 is fixed.",
+      "matchManagers": ["maven-wrapper"],
+      "matchFileNames": ["**/mvnw", "**/mvnw.cmd"],
+      "enabled": false
+    },
+    {
       "description": "Automerge patch updates of runtime libraries that every backend test run exercises. Integration clients (http4s, AWS SDK), the PostgreSQL driver and aws-advanced-jdbc-wrapper (production connects through IAM and TLS), bouncycastle and log4j stay manual, because PR CI does not exercise them the way production uses them.",
       "matchManagers": ["maven"],
       "matchFileNames": ["pom.xml"],
