@@ -27,8 +27,8 @@ set -euo pipefail
 # The raw diff runs to tens of thousands of lines and hides real regressions,
 # so after each fetch the script reports how the incoming data diverges from
 # what the repo had, and what to do about it. Both files are compared, because
-# they drift apart: tickets usually edit only the default texts. See AGENTS.md
-# "Updating localizations" for the rules behind that advice.
+# they drift apart: tickets usually edit only the default texts. See
+# agent-docs/localizations.md for the rules behind that advice.
 #
 # To separate changes made in Tolgee from changes that undo an edit made in the
 # repo, every value the fetch would change is attributed to the commit that last
