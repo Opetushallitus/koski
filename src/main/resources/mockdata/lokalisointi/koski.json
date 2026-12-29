@@ -3976,22 +3976,6 @@
     "description": null,
     "force": null,
     "id": null,
-    "key": "Lisätietoa",
-    "locale": "en",
-    "modified": null,
-    "modifiedBy": "anonymousUser",
-    "namespace": "koski",
-    "value": "More information"
-  },
-  {
-    "accesscount": null,
-    "accessed": null,
-    "category": "koski",
-    "created": null,
-    "createdBy": "anonymousUser",
-    "description": null,
-    "force": null,
-    "id": null,
     "key": "Lisätietoja Opetushallituksen suorittamasta tietojen käsittelystä saat Opintopolku-palvelusta",
     "locale": "en",
     "modified": null,
@@ -31710,22 +31694,6 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Lisätieto"
-  },
-  {
-    "accesscount": null,
-    "accessed": null,
-    "category": "koski",
-    "created": null,
-    "createdBy": "anonymousUser",
-    "description": null,
-    "force": null,
-    "id": null,
-    "key": "Lisätietoa",
-    "locale": "fi",
-    "modified": null,
-    "modifiedBy": "anonymousUser",
-    "namespace": "koski",
-    "value": "Lisätietoa"
   },
   {
     "accesscount": null,
@@ -83166,22 +83134,6 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Tilläggsuppgift"
-  },
-  {
-    "accesscount": null,
-    "accessed": null,
-    "category": "koski",
-    "created": null,
-    "createdBy": "anonymousUser",
-    "description": null,
-    "force": null,
-    "id": null,
-    "key": "Lisätietoa",
-    "locale": "sv",
-    "modified": null,
-    "modifiedBy": "anonymousUser",
-    "namespace": "koski",
-    "value": "Mer information"
   },
   {
     "accesscount": null,
