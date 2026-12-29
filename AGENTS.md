@@ -19,7 +19,7 @@ Koski is a Finnish national education data repository system that stores and man
 - **IntelliJ IDEA** for development environment and running/debugging test configurations
 
 ### Frontend
-- **Koski UI** (`web/`): TypeScript, React 16, Webpack, Bacon.js, LESS
+- **Koski UI** (`web/`): TypeScript, React 17, Webpack, Bacon.js, LESS
 - **Valpas UI** (`valpas-web/`): TypeScript, React 19, Parcel bundler
 - Package manager: **pnpm**
 
@@ -116,7 +116,6 @@ valpas-web/src/                # Valpas frontend (separate React app)
 - Examples:
   - `Päivitä puppeteer-versio kansalaisen smoketesteissä`
   - `Lisää uudet esimerkkioppijat testeihin`
-  - `fix: try recursive pnpm install`
 
 ## Testing
 
@@ -164,7 +163,7 @@ Older dated snapshots are kept and still run through `KoskiValidator`, so a **ne
 - **Vitest unit tests**: `web/test/unit-test/*.test.ts` - run with `make js-unit-test`
 - **Playwright tests**: `web/test/e2e/` - run with `make integrationtest`
 - **Valpas Jest tests**: `valpas-web/test/` - run with `make valpas-fronttest-*`
-- **UI feature flags** (`hasFeatureFlag`, e.g. a report's `guard` in `web/app/raportit/Raportit.jsx`): the URL parameter needs a value, `?vstraportit=1`, not a bare `?vstraportit` — `web/app/util/location.js` rewrites the URL on startup and drops empty-valued parameters. A localStorage key named after the flag works too.
+- **UI feature flags** (`hasFeatureFlag`): the URL parameter needs a value, `?<flag>=1`, not a bare `?<flag>` — `web/app/util/location.js` rewrites the URL on startup and drops empty-valued parameters. A localStorage key named after the flag works too.
 
 ### Test Users
 Test users are defined in `src/main/scala/fi/oph/koski/koskiuser/MockUsers.scala`
@@ -387,7 +386,7 @@ Skip what is already obvious from the code, commit history, or other documentati
   - When adding new major features to certificates, also update the `documentation/todistus.md` file.
 
 - **JSON Schema Viewer** (the `/koski/json-schema-viewer/` schema browser, a vendored & Koski-patched library), see: `documentation/json-schema-viewer.md`.
-  - The vendored assets in `web/static/json-schema-viewer/` carry Koski-local patches not present upstream; edits require `make front` to take effect.
+  - The vendored code in `json-schema-viewer/` carries Koski-local patches not present upstream; edits require `make front` to take effect.
 
 - **API diff** (the same API requests against two versions, to show a refactor changes no response), see: `documentation/api-diff.md`.
 
