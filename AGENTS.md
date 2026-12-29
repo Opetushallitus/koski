@@ -54,6 +54,8 @@ make scalafix-check      # Same checks without writing (run in CI)
 # Other useful commands
 make ts-types            # Regenerate TypeScript types from Scala schema
 make reset-raportointikanta  # Reset reporting database
+make db-docs             # Generate database documentation
+make view-db-docs        # Serve it locally for the browser
 ```
 
 ## Project Structure
@@ -76,7 +78,7 @@ web/app/                       # Koski frontend
 ├── editor/                    # Main editor components
 ├── omattiedot/                # Student self-service
 ├── uusiopiskeluoikeus/        # New study right creation
-├── types/fi/oph/koski/        # Generated TypeScript types (don't edit manually)
+├── types/fi/oph/koski/        # Generated TypeScript types
 └── ...
 
 valpas-web/src/                # Valpas frontend (separate React app)
@@ -105,7 +107,7 @@ valpas-web/src/                # Valpas frontend (separate React app)
 - Use TypeScript for new code
 - Prettier for formatting: each package has its own; run it in the package directory (e.g. `pnpm --dir web exec prettier --write app/foo.tsx`), not from the repo root, where it silently skips package files
 - ESLint for linting
-- Don't edit files in `web/app/types/fi/oph/koski/` - these are generated
+- Don't edit files in `web/app/types/fi/oph/koski/`: they are generated with `make ts-types`
 
 ### Commit Messages
 - Written in **Finnish**
@@ -142,21 +144,15 @@ Several suites at once — **separate them with commas, never spaces**:
 ```bash
 mvn test -Dsuites="fi.oph.koski.schema.SerializationSpec,fi.oph.koski.virta.VirtaXMLConverterSpec"
 ```
-A space-separated list matches no suite, runs **zero tests, and still reports `BUILD SUCCESS`** — a green that verified nothing. Always check the `Tests: succeeded N` line, not just the build result.
+A space-separated list runs **zero tests and still reports `BUILD SUCCESS`**, and one misspelled suite name aborts the whole run. Always check the `Tests: succeeded N` line, not just the build result.
 
-A misspelled or non-existent suite name fails differently: `*** RUN ABORTED ***` with `ClassNotFoundException`, **before any suite runs**, so the other suites in the same command are silently skipped too.
+Easy to miss (details in `agent-docs/backend-testing.md`):
 
-**New test package** (a spec in a directory with no tests yet): add the package to one of the backend job lists in `.github/workflows/tests.yml` and to the Makefile `backtest` list, or `GithubActionsSpec` fails in CI. Check locally with `-Dsuites="fi.oph.koski.migration.GithubActionsSpec"` (the file lives under `meta/` but declares package `migration`).
-
-**Important:** `BackwardCompatibilitySpec` compares each documentation `Example` against a stored JSON snapshot under `src/test/resources/backwardcompatibility/`, matched by sanitized example name. When you **rename or change the data of an `Example`** (e.g. in `documentation/Examples*.scala`), regenerate its snapshot: run `BackwardCompatibilitySpec` locally — it writes a new dated file — and commit it. CI fails if the snapshot is missing (it refuses to write on CI). If you renamed the example, also delete the now-orphaned old snapshot.
-
-Older dated snapshots are kept and still run through `KoskiValidator`, so a **new validation rule** can make them fail. Don't delete them: add `"ignoreKoskiValidator" : true` as a top-level field to each rejected file. Deserialization and the roundtrip check still run.
-
-`MigrationSpec` stores a checksum of every file under `raportointikanta/`, so **any edit there fails it**, even a rename that can't touch the reporting schema. Run it after a cross-cutting rename or `sed` over `src/main`. To update a checksum, copy the `nykyinen` value from the failure; it isn't a plain `md5sum` of the file.
-
-**A spec that leaves fixture data changed mixes in `DirtiesFixtures`**, which resets the fixtures in `afterAll`. The suites of one run (one CI job, or one local `-Dsuites` list) share the database and nothing resets it between them, so specs that only read assume the previous suite left the defaults. Resetting only in `beforeAll` is not enough. Replacing just your own test oppija's opiskeluoikeudet with `setupOppijaWithOpiskeluoikeus` needs no reset. A spec that passes alone but fails after another suite is usually reading what that suite left behind.
-
-`resetFixtures()` clears the caches but doesn't reload the reporting database: reporting specs call `reloadRaportointikanta()` themselves, and that reload doesn't clear caches.
+- **New test package** (a spec in a directory with no tests yet): add it to `.github/workflows/tests.yml` and the Makefile `backtest` list, or `GithubActionsSpec` fails.
+- **Renamed or changed documentation `Example`**: run `BackwardCompatibilitySpec` locally and commit the snapshot it writes. A new validation rule can make its old snapshots fail; don't delete them.
+- **Any edit under `raportointikanta/`**, even a rename: update the checksum in `MigrationSpec`.
+- **A spec that leaves fixture data changed** mixes in `DirtiesFixtures`, because the suites of one run share the database. Resetting only in `beforeAll` is not enough.
+- **Reporting specs** call `reloadRaportointikanta()` themselves; `resetFixtures()` doesn't reload the reporting database.
 
 ### Frontend Tests
 - **Mocha browser tests**: `web/test/` - run with `make fronttest`
@@ -171,15 +167,9 @@ Default test user: username "pää", password "pää"
 Test students for Koski local development are defined in `src/main/scala/fi/oph/koski/henkilo/KoskiSpecificMockOppijat.scala`
 Test students for Valpas local development are defined in `src/main/scala/fi/oph/koski/valpas/opiskeluoikeusfixture/ValpasMockOppijat.scala`
 
-**Important:** New mock oppijat in `KoskiSpecificMockOppijat` and `ValpasMockOppijat` must be added at the **end** of the list, not in the middle. Oppija OIDs are generated sequentially, so inserting in the middle shifts all subsequent OIDs and breaks fixture data and UI tests.
+**Important:** Add new mock oppijat at the **end** of the list in `KoskiSpecificMockOppijat` and `ValpasMockOppijat`. OIDs are generated sequentially, so inserting in the middle breaks fixture data and UI tests. **Generate the hetu with `Hetu.generate` and a yksilönumero from 002–899** (see `agent-docs/backend-testing.md`).
 
-**Important:** A new mock oppija *with a fixture opiskeluoikeus* also breaks specs that have nothing to do with your change, because several assert exact counts or run every example end to end. Run at least these before considering the work done:
-
-- `OppijaExamplesTest` — PUTs every `Examples` entry through the real API, so it validates henkilötiedot too. `Hetu.scala` rejects a hetu whose yksilönumero starts with 9 (900–999 is the synthetic range), so generate from 002–899 and check the tunnus isn't already in use.
-- `MassaluovutusSpec` — asserts exact result-file counts (`complete.files should have length N`). A new opiskeluoikeus enters a query's results when its `alkamispäivä` falls after that query's `alkanutAikaisintaan`.
-- `BackwardCompatibilitySpec` — a mock oppija's henkilötiedot end up in the snapshot, so changing e.g. a hetu is a change to the `Example`'s data (see Backend Tests above).
-
-Because the OIDs are deterministic, Playwright/e2e tests can hardcode a fixture oppija's OID (the existing `perusopetus-v2-*.spec.ts` specs do this). To find the OID for an oppija that doesn't pin one explicitly, resolve it once against the running app, e.g. `curl -u pää:pää -X POST localhost:7021/koski/api/henkilo/search -H 'Content-Type: application/json' -d '{"query":"Sukunimi"}'`.
+**Important:** A new mock oppija with a fixture opiskeluoikeus breaks unrelated specs too. Run at least `OppijaExamplesTest`, `MassaluovutusSpec` and `BackwardCompatibilitySpec`; `agent-docs/backend-testing.md` explains why and how to find the oppija's OID for e2e tests.
 
 ## Database
 
@@ -201,32 +191,6 @@ Migrations run automatically on application startup.
 ```bash
 psql -h localhost koski oph
 ```
-
-## Dependency vulnerabilities and overrides
-
-When Trivy or an advisory flags a transitive dependency, **do not reach for an override first** (`pnpm.overrides`, or a Maven `<dependencyManagement>` entry). An override is permanent residue: Renovate treats it as a dependency of its own and raises PRs for it forever, long after the parent has caught up, and it can only be removed by hand. Fix the parent first; override only when the parent can't reach a fixed version, and remove the override once it can.
-
-### pnpm
-
-In TOR-2696, three pins (`"js-yaml": "4.3.0"`) were themselves holding a HIGH-severity version in place — the override *was* the vulnerability.
-
-Work through this order:
-
-1. **Is the lockfile just stale?** Check the parent's declared range (`npm view <parent>@<version> dependencies`). If it already permits a fixed version, the fix is a lockfile bump — `pnpm -C <dir> update <pkg> --lockfile-only --ignore-scripts` — with no manifest change. This covers the large majority of findings; 17 of the 18 overrides audited in TOR-2696 were this case.
-2. **Has the parent shipped a release that permits the fix?** Then bump the parent, not the child.
-3. **Only when the parent's range genuinely cannot reach a fixed version** does an override earn its place. Example: `copy-webpack-plugin@13.0.1` declares `serialize-javascript: ^6.0.2` and the fix is in 7.x — no resolution reaches it. Prefer a caret range (`^7.0.3`) over an exact pin, and never an unbounded `>=`.
-
-Removing an override is not enough on its own: pnpm keeps a lockfile resolution that still satisfies its parent, so the package also needs an explicit `pnpm update`.
-
-**If you are adding a third override in as many months, stop.** The question is not "which version do I pin" but "why is the lockfile never refreshed?" Renovate's `lockFileMaintenance` is the only mechanism that reaches dependencies absent from every `package.json` — Renovate will not create overrides for you, and the `transitiveRemediation` option that once did has been removed with no replacement. That job went silent between 2026-06-08 and 2026-08-07, which is what produced the override pile-up. Check the Dependency Dashboard (issue #3939) and the Mend job logs before adding a workaround.
-
-### Maven
-
-Maven has no version ranges or lockfile refresh: a transitive version changes only when the parent releases. So first check whether a newer parent brings a fixed version and bump that. Otherwise:
-
-- **Override in `<dependencyManagement>`.**
-- **Comment each override with its reason (CVE id) and the parent that brings it in.**
-- **Remove the override once the parent catches up.**
 
 ## Key Patterns
 
@@ -294,49 +258,25 @@ belongs in both files. Run `make checkdoc_schema checkdoc_validation checkdoc_db
 branch.
 
 ### Updating localizations
-Localizations are served by the Lokalisointipalvelu service, which gets its data from Tolgee.
-The repo mirrors it in two files: `src/main/resources/mockdata/lokalisointi/koski.json` (all
-languages — what local dev and tests read) and
-`src/main/resources/localization/koski-default-texts.json` (Finnish only — the key list and the
-fallback). Valpas has the same pair under `src/main/resources/valpas/`.
+Lokalisointipalvelu serves the texts and gets them from Tolgee. The repo mirrors them in two files:
+`src/main/resources/mockdata/lokalisointi/koski.json` (all languages, read by local dev and tests) and
+`src/main/resources/localization/koski-default-texts.json` (Finnish only, the key list and the fallback).
+Valpas has the same pair under `src/main/resources/valpas/`. Read `agent-docs/localizations.md` for
+the reasons and details.
 
-- **New key** → add it to `koski-default-texts.json`. On startup the app creates in the service
-  any key present there but missing from it — but only with the Finnish text, publishing `sv`
-  and `en` as empty strings. Swedish and English for a new key must therefore be added in Tolgee
-  as well. Until production has the key, a refresh keeps it and its mockdata translations; after
-  that, production's values win. Put the key in its sorted place: keys are ordered by their letters
-  and digits only, ignoring case and accents (`"Lisää koe"` sorts as `lisaakoe`), the order
-  Lokalisointipalvelu returns them in. `DefaultTextsSpec` checks it.
-- **Changed text on an existing key** → do **both**: commit the new value to the repo *and* edit
-  it in Tolgee. Neither half is enough on its own. `LocalizationRepository.init` only *creates*
-  keys missing from the service (`localization.create`) and never updates the value of one that
-  already exists — so a repo-only edit never reaches production and the next
-  `scripts/fetch_prod_localizations.sh` run reverts it (its report lists the revert), while a
-  Tolgee-only edit leaves local dev and tests on the old text until someone refreshes.
-- **Deleted key** → delete it from both repo files; a refresh leaves out keys the default texts
-  have deleted (its report lists them). The key stays in Tolgee and production, though. Delete it
-  in Tolgee only once production runs a version without it, then copy the localizations from QA to
-  production: in QA and production, the service imports the keys the app creates on startup into
-  Tolgee, so an older version brings the key back.
-
-- **New schema field** → needs **two** separate things in `koski-default-texts.json`, or
-  `KoskiSpecificSchemaLocalizationSpec` fails: a plain title key for the field name
-  (`"Laji": "Laji"`) *and* a `description:` / `tooltip:` key for each `@Description` / `@Tooltip`.
-  The title key is easy to miss, because common field names are already in the file.
-
-  **The description key is truncated**: text longer than 5 words becomes the first 5 words plus
-  `"..."`; 5 words or fewer stays whole (`KoskiSpecificSchemaLocalization.shortKeyAndText`). The
-  value is always the full text. A full-text key for a long description therefore never matches,
-  and the spec reports the key as missing even though you added one — copy the key verbatim from
-  the failure message.
-
-See the header comment in `scripts/fetch_prod_localizations.sh` for what a refresh overwrites.
-
-### Generating database documentation
-```bash
-make db-docs
-make view-db-docs
-```
+- **New key** → add it to `koski-default-texts.json` in its sorted place (`DefaultTextsSpec` checks it),
+  and add the Swedish and English texts in Tolgee.
+- **Changed text on an existing key** → change it in the repo *and* in Tolgee. A repo-only edit never
+  reaches production.
+- **Deleted key** → delete it from both repo files, and in Tolgee only once production runs a version
+  without it.
+- **New schema field** → add a title key (`"Laji": "Laji"`) *and* a `description:` / `tooltip:` key for
+  each `@Description` / `@Tooltip`. Long description keys are truncated: copy the key verbatim from the
+  `KoskiSpecificSchemaLocalizationSpec` failure.
+- **No Tolgee access?** Do the repo changes, then tell the user that the Tolgee part is still to do. List
+  each key with its Finnish, Swedish and English texts, and any keys to delete later. Don't look for
+  credentials or another way in. If you do have access, ask before writing: the project is shared with
+  other services.
 
 ## Important Notes
 
@@ -344,41 +284,19 @@ make view-db-docs
 - Never commit files containing secrets (`.env`, credentials)
 - Always before making a commit, ask for me to confirm and review the changes
 - Always before making a commit, run `make format` if any frontend files have been modified
-- TypeScript types in `web/app/types/fi/oph/koski/` are auto-generated - don't edit manually
 - The application uses CAS for authentication in production
 - Audit logging is required for all user actions involving personal data
+- Don't fix a vulnerable transitive dependency with a version override (pnpm `overrides`, Maven `<dependencyManagement>`) if a lockfile update or a newer parent brings the fix; Renovate normally does both for npm. If an override is the only way, comment it with the CVE and the parent, and remove it once the parent catches up
 
 ## Maintaining these instructions
 
-AGENTS.md (and the files it references, such as `documentation/todistus.md`) is a shared resource for the whole team and for future agent sessions. Keep it concise and readable for humans — not just for agents.
+AGENTS.md and the files it references are shared by the whole team and future agent sessions. Write them for a human teammate first.
 
-### Suggesting new entries
-
-While working, if a non-obvious convention, gotcha, workflow, or piece of project context surfaces that would help **teammates and future agent sessions**, proactively suggest documenting it here. Good candidates:
-
-- Pitfalls that took time to diagnose (ordering constraints, hidden coupling, etc.)
-- Conventions that aren't obvious from reading the code
-- Workflows that span multiple tools, repos, or services
-- Decisions and their rationale where a future reader might otherwise undo them
-
-Skip what is already obvious from the code, commit history, or other documentation.
-
-### Where to put the entry
-
-- **Short, cross-cutting rules**: add to AGENTS.md inside the most relevant existing section. Add new top-level sections sparingly.
-- **Feature-specific or longer guidance** (more than a short paragraph): create or extend a dedicated file under `documentation/`, and add a one-line pointer under "Instructions for working with specific features" (see the `documentation/todistus.md` entry as the template).
-
-### Style
-
-- Concise and skimmable — bullets or short paragraphs.
-- Written for a human teammate first; an agent will read it just fine either way.
-- State the rule or fact first; add a brief reason only if it isn't obvious.
-- Prefer updating an existing entry over adding a sibling one. Avoid duplication; link instead.
-
-### Process
-
-- Suggest the addition to the user before editing. Do not modify AGENTS.md or its referenced docs autonomously.
-- In the commit body, mention the motivating context so future readers can judge whether the entry still applies.
+- **Suggest additions proactively, but ask the user before editing any of these files.** Good candidates are pitfalls that took time to diagnose, conventions that aren't obvious from the code, workflows that span several tools or repos, and decisions that a future reader might otherwise undo. Skip what the code, commit history or other documentation already shows.
+- **Put short, cross-cutting rules here**, in the most relevant existing section. Longer guidance goes to its own file, with a one-line pointer from here: under `agent-docs/` if it is meant for agents (filename in English), under `documentation/` if it documents a feature or tool for people.
+- **State the rule first**, and the reason briefly only if it isn't obvious. Use concise bullets or short paragraphs.
+- **Update an existing entry** rather than adding a sibling one, and link instead of repeating.
+- **Mention the motivating context in the commit body**, so future readers can judge whether the entry still applies.
 
 ## Instructions for working with specific features
 
