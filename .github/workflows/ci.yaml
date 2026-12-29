@@ -67,6 +67,7 @@ jobs:
               - '!img.png'
               - &documentation-exclusions
                 - '!documentation/**'
+                - '!agent-docs/**'
                 - '!*.md'
                 - '!**/README.md'
                 - '!LICENSE.txt'
