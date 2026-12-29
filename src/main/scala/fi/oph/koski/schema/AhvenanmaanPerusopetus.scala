@@ -18,10 +18,8 @@ import mojave.{Traversal, traversal}
 //   KoskiValidatorin Ahvenanmaa-haaroissa.
 // - Perusteen diaarinumero on ÅLR2020/9841, mutta opetussuunnitelma ei ole ePerusteissa, joten
 //   ePerusteet-validointia ei tehdä (ks. TutkintoRakenneValidator).
-//
-// Avoin kysymys: HenkilövahvistusPaikkakunnalla sallii myöntäjäorganisaatioksi myös
-// tutkintotoimikunnan ja yrityksen, joita wiki ei halua. Rajaus vaatisi Ahvenanmaalle oman
-// vahvistusluokan.
+// - Vahvistuksen myöntäjäorganisaatio on päätetty pitää samana kuin manner-Suomessa. Se voi siis olla
+//   myös tutkintotoimikunta tai yritys, vaikka tietomalliluonnoksessa ne on merkitty poistettaviksi.
 //
 // Tuotannossa tallennus estetään features.disabledPäätasonSuoritusLuokat-asetuksella
 // (AhvenanmaanPerusopetuksenVuosiluokanSuoritus, AhvenanmaanPerusopetuksenOppimääränSuoritus,
