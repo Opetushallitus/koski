@@ -31,7 +31,7 @@ make docker-dbs
 
 # Build and run
 make build               # Build entire application
-make run                 # Run application (http://localhost:7021/koski/virkailija)
+make run                 # Run application (http://localhost:7021/koski/virkailija); doesn't compile, run make build first
 make watch               # Watch frontend for changes
 
 make front               # One-shot frontend build in prod mode (non-watching; use after editing web/app/ to refresh bundles)
@@ -52,11 +52,15 @@ make scalafix            # Lint Scala with Scalafix (.scalafix.conf); fix what c
 make scalafix-check      # Same checks without writing (run in CI)
 
 # Other useful commands
-make ts-types            # Regenerate TypeScript types from Scala schema
+make ts-types            # Regenerate TypeScript types from Scala schema (asks the running backend)
 make reset-raportointikanta  # Reset reporting database
 make db-docs             # Generate database documentation
 make view-db-docs        # Serve it locally for the browser
 ```
+
+**`make run` doesn't compile.** After a pull, rebase or branch switch it silently runs the old classes in
+`target/classes`. Run `make build` first and restart the backend. This and other local environment problems that
+look like regressions are covered in `agent-docs/local-development.md`.
 
 ## Project Structure
 
@@ -75,14 +79,28 @@ src/main/scala/fi/oph/koski/   # Backend Scala code
 └── ...                        # 70+ other modules
 
 web/app/                       # Koski frontend
-├── editor/                    # Main editor components
+├── editor/                    # Old UI: generic editor built on EditorModel and Bacon.js
+├── components-v2/             # New UI (v2): shared components, forms, choice between old and new UI
+├── *-v2/, vst/, ib/, ...      # New UI: editors per opiskeluoikeus type
 ├── omattiedot/                # Student self-service
 ├── uusiopiskeluoikeus/        # New study right creation
 ├── types/fi/oph/koski/        # Generated TypeScript types
 └── ...
 
-valpas-web/src/                # Valpas frontend (separate React app)
+valpas-web/src/                # Valpas frontend (separate React app), see valpas-web/README.md
 ```
+
+### Old and new UI in `web/`
+
+The Koski UI has two implementations of the opiskeluoikeus view. **Check which one renders the opiskeluoikeus
+before you change it.**
+
+- `näytetäänUudellaKäyttöliittymällä` in `web/app/components-v2/interoperability/useUiAdapter.tsx` decides by
+  opiskeluoikeus and suoritus type, and `uiAdapters.ts` next to it lists the v2 editors. Some types use both
+  UIs, depending on their suoritukset.
+- **Old UI**: `editor/`, `suoritus/` and other mostly `.jsx` code. It renders the EditorModel that the backend
+  builds from the schema, see `documentation/editormodel.md`.
+- **New UI (v2)**: TypeScript with the generated schema types, and forms from `components-v2/forms`.
 
 ## Code Style
 
@@ -121,17 +139,6 @@ valpas-web/src/                # Valpas frontend (separate React app)
 
 ## Testing
 
-### IntelliJ IDEA MCP
-
-If I have IntelliJ IDEA MCP configured: Use it for building, running and debugging backend tests. Do this instead of the
-command line approach detailed below and don't fall back by default to using command line when IntelliJ IDEA MCP server calls
-fail.
-
-Use maxLinesCount: 100, truncateMode: "END" parameters. The default output won't fit in context.
-
-If a specific configuration for the single test or suite is not available, ask me to run it first time manually,
-and then later it is available.
-
 ### Backend Tests
 Location: `src/test/scala/fi/oph/koski/`
 
@@ -158,6 +165,7 @@ Easy to miss (details in `agent-docs/backend-testing.md`):
 - **Mocha browser tests**: `web/test/` - run with `make fronttest`
 - **Vitest unit tests**: `web/test/unit-test/*.test.ts` - run with `make js-unit-test`
 - **Playwright tests**: `web/test/e2e/` - run with `make integrationtest`
+- **Visual regression tests**: run with `make visual-test`, see `documentation/visual-testing.md`
 - **Valpas Jest tests**: `valpas-web/test/` - run with `make valpas-fronttest-*`
 - **UI feature flags** (`hasFeatureFlag`): the URL parameter needs a value, `?<flag>=1`, not a bare `?<flag>` — `web/app/util/location.js` rewrites the URL on startup and drops empty-valued parameters. A localStorage key named after the flag works too.
 
@@ -183,7 +191,8 @@ Test versions: `koski_test`, `valpas_test`, `raportointikanta_test`
 
 ### Migrations
 Located in: `src/main/resources/db/migration/`
-Migrations run automatically on application startup.
+Migrations run automatically on application startup. Read `documentation/tietokantamigraatiot.md` before writing
+one that updates many rows or creates an index: it recommends running those by hand in production.
 
 **Important:** When adding a new migration file, update the expected file count in `src/test/scala/fi/oph/koski/migration/MigrationSpec.scala` (`MigrationSpec`).
 
@@ -224,14 +233,26 @@ psql -h localhost koski oph
 1. Update Scala case class in `schema/`
 2. Add localization keys (see *Updating localizations* below) — `KoskiSpecificSchemaLocalizationSpec`
    fails without them
-3. Run `make ts-types` to regenerate TypeScript types
-4. Add database migration if persisted
+3. Run `make ts-types` to regenerate TypeScript types. It needs a running backend compiled from the new schema;
+   if the frontend already uses the field, see `agent-docs/local-development.md`
+4. Make sure stored data can still be read (see *Stored data and schema changes* below)
 5. Update validation if needed
 6. Korkeakoulu fields also need `@VirtaSource("<Virta path>", "<rule>")` or
    `@VirtaDerived("<how Koski sets it>")` — `VirtaSourceCoverageSpec` fails without one. Transcribe
    from `VirtaXMLConverter`, not from the Virta XSD, and write `@Description` before `@Virta*`.
 7. Record the change for data-transfer partners in `tiedonsiirtoprotokollan_muutoshistoria.md`
    (repo root): a dated section, newest first, bullets in Finnish.
+
+### Stored data and schema changes
+Opiskeluoikeudet are stored as JSON (`opiskeluoikeus.data`) and read strictly against the current schema, so a
+row that doesn't match it returns a 500.
+
+- **New field**: no migration if it is optional or has `@DefaultValue`. Any other new field breaks every stored
+  row that lacks it.
+- **Removed or renamed field**: stored rows that have it can no longer be read. A `Boolean = false` field is
+  stored as `false`, so it can be in far more rows than expected. Plan the cleanup together with the change:
+  check production for affected rows, and clean the JSON patches in `opiskeluoikeushistoria.muutos` too, or old
+  versions stay unreadable. Migrations V53, V55 and V57 are examples for `opiskeluoikeus.data` only.
 
 ### Changing validation rules
 Record every new or changed rule in `validaation_muutoshistoria.md` (repo root), under a dated
