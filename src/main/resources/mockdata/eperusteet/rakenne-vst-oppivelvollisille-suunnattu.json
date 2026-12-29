@@ -12,7 +12,10 @@
   "koulutustyyppi": "koulutustyyppi_10",
   "toteutus": "vapaasivistystyo",
   "koulutukset": [],
-  "kielet": ["fi", "sv"],
+  "kielet": [
+    "fi",
+    "sv"
+  ],
   "kuvaus": {
     "_id": "7512279",
     "_tunniste": "8f25491d-0234-4c99-af30-2bc78b8a0a11",
@@ -37,7 +40,7 @@
   "suorittaneenOsaaminen": null,
   "perusteenAikataulut": [
     {
-      "id": 7512422,
+      "id": 7512420,
       "peruste": {
         "id": 7512390,
         "nimi": {
@@ -57,11 +60,11 @@
         "piilotaJulkisivulta": null
       },
       "tavoite": {
-        "_id": "7512432",
-        "_tunniste": "cac0a084-56bc-48b7-b8a2-bb0bf9621a68",
-        "fi": "Perusteen arvioitu julkaisupäivä"
+        "_id": "7512430",
+        "_tunniste": "98e215b2-99eb-42b1-a679-28ad3e233ff3",
+        "fi": "Peruste astuu voimaan"
       },
-      "tapahtuma": "julkaisu",
+      "tapahtuma": "tavoite",
       "tapahtumapaiva": 1609452000000,
       "julkinen": false
     },
@@ -95,7 +98,7 @@
       "julkinen": false
     },
     {
-      "id": 7512420,
+      "id": 7512422,
       "peruste": {
         "id": 7512390,
         "nimi": {
@@ -115,11 +118,11 @@
         "piilotaJulkisivulta": null
       },
       "tavoite": {
-        "_id": "7512430",
-        "_tunniste": "98e215b2-99eb-42b1-a679-28ad3e233ff3",
-        "fi": "Peruste astuu voimaan"
+        "_id": "7512432",
+        "_tunniste": "cac0a084-56bc-48b7-b8a2-bb0bf9621a68",
+        "fi": "Perusteen arvioitu julkaisupäivä"
       },
-      "tapahtuma": "tavoite",
+      "tapahtuma": "julkaisu",
       "tapahtumapaiva": 1609452000000,
       "julkinen": false
     }
@@ -128,6 +131,7 @@
   "poikkeamismaaraysTyyppi": null,
   "opasTyyppi": null,
   "tietoapalvelustaKuvaus": null,
+  "julkaisuRevisio": 4,
   "vapaasivistystyo": {
     "id": 7512400,
     "sisalto": {

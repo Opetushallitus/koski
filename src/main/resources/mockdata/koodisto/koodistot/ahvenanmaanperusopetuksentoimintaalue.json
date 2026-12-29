@@ -8,8 +8,8 @@
   "metadata": [
     {
       "kieli": "SV",
-      "nimi": "Ahvenanmaan perusopetuksen toiminta-alue",
-      "kuvaus": null,
+      "nimi": "Verksamhetsområde i Ålands grundskola",
+      "kuvaus": "Verksamhetsområde i Ålands grundskola",
       "kayttoohje": null,
       "kasite": null,
       "kohdealue": null,
@@ -23,7 +23,21 @@
     {
       "kieli": "FI",
       "nimi": "Ahvenanmaan perusopetuksen toiminta-alue",
-      "kuvaus": null,
+      "kuvaus": "Ahvenanmaan perusopetuksen toiminta-alue",
+      "kayttoohje": null,
+      "kasite": null,
+      "kohdealue": null,
+      "sitovuustaso": null,
+      "kohdealueenOsaAlue": null,
+      "toimintaymparisto": null,
+      "tarkentaaKoodistoa": null,
+      "huomioitavaKoodisto": null,
+      "koodistonLahde": null
+    },
+    {
+      "kieli": "EN",
+      "nimi": "Verksamhetsområde i Ålands grundskola",
+      "kuvaus": "Ahvenanmaan perusopetuksen toiminta-alue",
       "kayttoohje": null,
       "kasite": null,
       "kohdealue": null,
@@ -35,14 +49,14 @@
       "koodistonLahde": null
     }
   ],
-  "omistaja": null,
+  "omistaja": "KOSKI",
   "organisaatioOid": "1.2.246.562.10.00000000001",
-  "paivittajaOid": "1.2.246.562.24.98063222086",
-  "paivitysPvm": "2026-06-03",
+  "paivittajaOid": "1.2.246.562.24.91377095207",
+  "paivitysPvm": "2026-12-18",
   "resourceUri": "https://virkailija.opintopolku.fi/koodisto-service/rest/codes/ahvenanmaanperusopetuksentoimintaalue",
   "tila": "LUONNOS",
   "versio": 1,
-  "version": 0,
+  "version": 1,
   "voimassaAlkuPvm": "2026-06-02",
   "voimassaLoppuPvm": null,
   "withinCodes": []

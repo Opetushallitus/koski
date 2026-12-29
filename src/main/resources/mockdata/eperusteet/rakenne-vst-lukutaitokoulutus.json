@@ -34,7 +34,10 @@
       "opintoalakoodi": null
     }
   ],
-  "kielet": ["fi", "sv"],
+  "kielet": [
+    "fi",
+    "sv"
+  ],
   "kuvaus": null,
   "maarayskirje": null,
   "muutosmaaraykset": [],
@@ -88,6 +91,7 @@
   "poikkeamismaaraysTyyppi": null,
   "opasTyyppi": null,
   "tietoapalvelustaKuvaus": null,
+  "julkaisuRevisio": 3,
   "vapaasivistystyo": {
     "id": 7675680,
     "sisalto": {

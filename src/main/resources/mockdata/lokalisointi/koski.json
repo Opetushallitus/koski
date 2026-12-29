@@ -24,6 +24,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Additional subjects",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Additional subjects"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "AhvenanmaanPerusopetuksenVuosiluokka-short-description-massaluovutus",
     "locale": "en",
     "modified": null,
@@ -872,6 +888,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "description:Diplomaan sisältyy korotuksia tai uusintoja",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "The diploma includes grade improvements or retakes"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "description:Diploman kokonaispistemäärä",
     "locale": "en",
     "modified": null,
@@ -1096,12 +1128,28 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "description:Oppiaineista Extended Essay ja Theory...",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Points awarded for the subjects Extended Essay and Theory of Knowledge"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "description:Oppiaine, joka ei kuulu diploman...",
     "locale": "en",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "A subject that is not included in the diploma requirements and does not affect the total score"
+    "value": "Subject not included in the diploma requirements and not affecting the total score"
   },
   {
     "accesscount": null,
@@ -1544,6 +1592,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Esikatsele",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Preview"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Esikatselun tulos",
     "locale": "en",
     "modified": null,
@@ -1886,6 +1950,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Reject"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Hylättävät rivit",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Rows to reject"
   },
   {
     "accesscount": null,
@@ -4584,6 +4664,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Mitätöi opiskeluoikeus",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Invalidate study right"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Month",
     "locale": "en",
     "modified": null,
@@ -4622,6 +4718,38 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "The report contains study right and completion data for non-regulated education during the selected period for verifying the accuracy of the data. The report is based on data from the previous night, meaning that updates to the KOSKI data repository are not immediately reflected in the report. The report is generated in the background, so you can leave the page while it is being generated. Completed reports are available for download for three days."
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Muokkaa",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Edit"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Muokkaa käännöksiä",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Edit translations"
   },
   {
     "accesscount": null,
@@ -5768,6 +5896,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Oppiaineet",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Subjects"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Oppiaineiden arvosanat",
     "locale": "en",
     "modified": null,
@@ -6350,6 +6494,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Updating"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Päivitettävät diplomat",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Diplomas to be updated"
   },
   {
     "accesscount": null,
@@ -7101,7 +7261,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "More detailed description of some columns:\n\n- Gender: 1 = male, 2 = female\n- Latest study right status: The status that the study right currently has.\n- Study right status on the report date: The status that the study right had on the date entered in the “Date” field in the report parameters.\n- Performance confirmation date: The confirmation date of the main-level performance (grade level or basic education syllabus) for which the report was generated.\n- Grade-level performances without confirmation: A list of the grade levels without confirmation. If this column contains multiple grade levels, this indicates errors in the data.\n- Grade and syllabus columns for common subjects: Åland basic education subject performances (https://koski.opintopolku.fi/koski/dokumentaatio/koodisto/ahvenanmaankoskioppiaineetyleissivistava/latest) transferred as compulsory. An asterisk (*) after the grade means that the subject was completed according to an adapted syllabus.\n- Codes of local subjects: The codes of the local subjects included in the performance. If an Åland basic education subject (https://koski.opintopolku.fi/koski/dokumentaatio/koodisto/ahvenanmaankoskioppiaineetyleissivistava/latest) is listed here, a common subject has been incorrectly transferred as a local subject in the data transfer.\n- Compulsory local subjects: Local subjects included among the compulsory subjects. As a rule, if this column contains any values, an error has occurred in the subject transfer (i.e. either a common subject has been transferred as a compulsory local subject or an optional local subject has been transferred as a compulsory local subject).\n- Confirmed activity-area performances: Successfully assessed activity-area performances for pupils who study by activity area.\n- Home education: The value in the column indicates whether, according to the transferred KOSKI data, the pupil had an active home education period on the date entered in the “Date” field in the report parameters. NOTE: The report only shows home-educated pupils who have an active grade-level performance on the date selected in the report parameters."
+    "value": "More detailed description of some columns:\n\n- Gender: 1 = male, 2 = female\n- Latest study right status: The status that the study right currently has.\n- Study right status on the report date: The status that the study right had on the date entered in the “Date” field in the report parameters.\n- Performance confirmation date: The confirmation date of the main-level performance (grade level or basic education syllabus) for which the report was generated.\n- Grade-level performances without confirmation: A list of the grade levels without confirmation. If this column contains multiple grade levels, this indicates errors in the data.\n- Grade and syllabus columns for common subjects: Åland basic education subject performances (https://koski.opintopolku.fi/koski/dokumentaatio/koodisto/ahvenanmaankoskioppiaineetyleissivistava/latest) transferred as compulsory. An asterisk (*) after the grade means that the subject was completed according to an adapted syllabus. The scope of the subject in annual weekly lessons is shown in parentheses if the scope has been transferred.\n- Codes of local subjects: The codes of the local subjects included in the performance. If an Åland basic education subject (https://koski.opintopolku.fi/koski/dokumentaatio/koodisto/ahvenanmaankoskioppiaineetyleissivistava/latest) is listed here, a common subject has been incorrectly transferred as a local subject in the data transfer.\n- Compulsory local subjects: Local subjects included among the compulsory subjects. As a rule, if this column contains any values, an error has occurred in the subject transfer (i.e. either a common subject has been transferred as a compulsory local subject or an optional local subject has been transferred as a compulsory local subject).\n- Confirmed activity-area performances: Successfully assessed activity-area performances for pupils who study by activity area.\n- Home education: The value in the column indicates whether, according to the transferred KOSKI data, the pupil had an active home education period on the date entered in the “Date” field in the report parameters. NOTE: The report only shows home-educated pupils who have an active grade-level performance on the date selected in the report parameters."
   },
   {
     "accesscount": null,
@@ -7326,6 +7486,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Religion and ethics"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "raportti-excel-kolumni-ahvenanmaa-valinnaisetValtakunnalliset",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Subjects in the code set as electives"
   },
   {
     "accesscount": null,
@@ -8280,6 +8456,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Retake",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Retake"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Rivi",
     "locale": "en",
     "modified": null,
@@ -8680,6 +8872,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "SuoritustietojenTarkistus-short-description",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "The report contains vocational education and training study rights where the main-level completion is a vocational qualification during the selected period, as well as data on the related partial completions in the form of various totals for verifying the accuracy of the data. The report is based on data from the previous day, meaning that updates to the KOSKI data repository are not immediately reflected in the report. Downloading the report may take up to five minutes."
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Suoritus valmis",
     "locale": "en",
     "modified": null,
@@ -9054,6 +9262,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Refine your search to see more options"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Taso",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Level"
   },
   {
     "accesscount": null,
@@ -10696,6 +10920,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Ulkomainen vaihto-opiskelija",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Foreign exchange student"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Ulkomainen vaihto-opiskelija.",
     "locale": "en",
     "modified": null,
@@ -10872,12 +11112,44 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Varoitukset",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Warnings"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Versiohistoria",
     "locale": "en",
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "Version history"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Virheet",
+    "locale": "en",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Errors"
   },
   {
     "accesscount": null,
@@ -11454,6 +11726,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "1-5, Hylätty tai Hyväksytty"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "Additional subjects",
+    "locale": "fi",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Additional subjects"
   },
   {
     "accesscount": null,
@@ -14238,6 +14526,22 @@
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
     "value": "DIA-tutkintovaiheen tunnistetiedot"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
+    "key": "description:Diplomaan sisältyy korotuksia tai uusintoja",
+    "locale": "fi",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Diplomaan sisältyy korotuksia tai uusintoja"
   },
   {
     "accesscount": null,
@@ -26749,7 +27053,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Tuo IB Diploman (IBO) opiskeluoikeudet IBO:n IBIS-tulostiedostosta.\nEsikatsele tiedosto ensin. Esikatselu tarkistaa rivit tallentamatta niitä.\nTuonti tallentaa hyväksytyt rivit ja jättää hylätyt rivit tallentamatta.\nOlemassa oleva IB Diploman (IBO) opiskeluoikeus päivitetään uuden tuonnin myötä.\nOppija tunnistetaan IBO-tunnisteesta (PERSONAL CODE). Oppijalla on oltava Koskessa IB-koulutuksen tai International schoolin opiskeluoikeus samalla tunnisteella."
+    "value": "Tuo IB Diploman (IBO) -opiskeluoikeudet IBO:n IBIS-tulostiedostosta.\nEsikatsele tiedosto ensin. Esikatselu tarkistaa rivit tallentamatta niitä.\nTuonti tallentaa hyväksytyt rivit ja jättää hylätyt rivit tallentamatta.\nOlemassa oleva IB Diploman (IBO) opiskeluoikeus päivitetään uuden tuonnin myötä.\nOppija tunnistetaan IBO-tunnisteesta (PERSONAL CODE). Oppijalla on oltava Koskessa IB-koulutuksen tai International schoolin opiskeluoikeus samalla tunnisteella."
   },
   {
     "accesscount": null,
@@ -38477,7 +38781,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Tarkempi kuvaus joistakin sarakkeista:\n\n- Sukupuoli: 1 = mies, 2 = nainen\n- Viimeisin opiskeluoikeuden tila: Se opiskeluoikeuden tila, joka opiskeluoikeudella on nyt.\n- Opiskeluoikeuden tila tulostuspäivänä: Opiskeluoikeuden tila, joka opiskeluoikeudella oli sinä päivämääränä, joka on syötetty tulostusparametreissa ”Päivä”-kenttään.\n- Suorituksen vahvistuspäivä: Sen päätason suorituksen (vuosiluokka tai perusopetuksen oppimäärä), jolta raportti on tulostettu, vahvistuspäivä.\n- Vuosiluokkien suoritukset, joilta puuttuu vahvistus: Lista niistä vuosiluokista, joilta puuttuu vahvistus. Jos tässä sarakkeessa on useampia vuosiluokkia, se on osoitus siitä, että tiedoissa on virheitä.\n- Yhteisten oppiaineiden arvosana- ja oppimääräsarakkeet: Ahvenanmaan perusopetuksen oppiainesuoritukset (https://koski.opintopolku.fi/koski/dokumentaatio/koodisto/ahvenanmaankoskioppiaineetyleissivistava/latest), jotka on siirretty pakollisena. Tähti (*) arvosanan perässä tarkoittaa, että oppiaine on suoritettu mukautetun oppimäärän mukaan.\n- Paikallisten oppiaineiden koodit: Suorituksella olevien paikallisten oppiaineiden koodit. Jos tästä löytyy jokin Ahvenanmaan perusopetuksen oppiaine (https://koski.opintopolku.fi/koski/dokumentaatio/koodisto/ahvenanmaankoskioppiaineetyleissivistava/latest), tiedonsiirroissa on siirretty virheellisesti yhteinen oppiaine paikallisena.\n- Pakolliset paikalliset oppiaineet: Pakollisissa oppiaineissa olevat paikalliset oppiaineet. Pääsääntöisesti, jos tässä sarakkeessa on mitään arvoja, oppiaineiden siirrossa on tapahtunut virhe (eli joko yhteinen oppiaine on siirretty pakollisena paikallisena oppiaineena tai valinnainen paikallinen oppiaine on siirretty pakollisena paikallisena oppiaineena).\n- Vahvistetut toiminta-alueiden suoritukset: Hyväksytysti arvioidut toiminta-alueiden suoritukset niiltä oppilailta, jotka opiskelevat toiminta-alueittain.\n- Kotiopetus: Sarakkeessa oleva arvo kertoo, onko siirretyn KOSKI-datan mukaan oppilaalla ollut kotiopetusjakso voimassa raportin tulostusparametrien ”Päivä”-kenttään syötettynä päivämääränä. HUOM. Raportilla näytetään vain sellaiset kotiopetusoppilaat, joille löytyy tulostusparametreissa valitulle päivälle aktiivinen vuosiluokkasuoritus."
+    "value": "Tarkempi kuvaus joistakin sarakkeista:\n\n- Sukupuoli: 1 = mies, 2 = nainen\n- Viimeisin opiskeluoikeuden tila: Se opiskeluoikeuden tila, joka opiskeluoikeudella on nyt.\n- Opiskeluoikeuden tila tulostuspäivänä: Opiskeluoikeuden tila, joka opiskeluoikeudella oli sinä päivämääränä, joka on syötetty tulostusparametreissa ”Päivä”-kenttään.\n- Suorituksen vahvistuspäivä: Sen päätason suorituksen (vuosiluokka tai perusopetuksen oppimäärä), jolta raportti on tulostettu, vahvistuspäivä.\n- Vuosiluokkien suoritukset, joilta puuttuu vahvistus: Lista niistä vuosiluokista, joilta puuttuu vahvistus. Jos tässä sarakkeessa on useampia vuosiluokkia, se on osoitus siitä, että tiedoissa on virheitä.\n- Yhteisten oppiaineiden arvosana- ja oppimääräsarakkeet: Ahvenanmaan perusopetuksen oppiainesuoritukset (https://koski.opintopolku.fi/koski/dokumentaatio/koodisto/ahvenanmaankoskioppiaineetyleissivistava/latest), jotka on siirretty pakollisena. Tähti (*) arvosanan perässä tarkoittaa, että oppiaine on suoritettu mukautetun oppimäärän mukaan. Suluissa on oppiaineen laajuus vuosiviikkotunteina, jos laajuus on siirretty.\n- Paikallisten oppiaineiden koodit: Suorituksella olevien paikallisten oppiaineiden koodit. Jos tästä löytyy jokin Ahvenanmaan perusopetuksen oppiaine (https://koski.opintopolku.fi/koski/dokumentaatio/koodisto/ahvenanmaankoskioppiaineetyleissivistava/latest), tiedonsiirroissa on siirretty virheellisesti yhteinen oppiaine paikallisena.\n- Pakolliset paikalliset oppiaineet: Pakollisissa oppiaineissa olevat paikalliset oppiaineet. Pääsääntöisesti, jos tässä sarakkeessa on mitään arvoja, oppiaineiden siirrossa on tapahtunut virhe (eli joko yhteinen oppiaine on siirretty pakollisena paikallisena oppiaineena tai valinnainen paikallinen oppiaine on siirretty pakollisena paikallisena oppiaineena).\n- Vahvistetut toiminta-alueiden suoritukset: Hyväksytysti arvioidut toiminta-alueiden suoritukset niiltä oppilailta, jotka opiskelevat toiminta-alueittain.\n- Kotiopetus: Sarakkeessa oleva arvo kertoo, onko siirretyn KOSKI-datan mukaan oppilaalla ollut kotiopetusjakso voimassa raportin tulostusparametrien ”Päivä”-kenttään syötettynä päivämääränä. HUOM. Raportilla näytetään vain sellaiset kotiopetusoppilaat, joille löytyy tulostusparametreissa valitulle päivälle aktiivinen vuosiluokkasuoritus."
   },
   {
     "accesscount": null,
@@ -40381,7 +40685,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Valinnaiset valtakunnalliset oppiaineet"
+    "value": "Koodistosta löytyvät aineet valinnaisina"
   },
   {
     "accesscount": null,
@@ -53640,6 +53944,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Retake",
+    "locale": "fi",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Retake"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Rivi",
     "locale": "fi",
     "modified": null,
@@ -63064,6 +63384,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Additional subjects",
+    "locale": "sv",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Tilläggsämnen"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "AhvenanmaanPerusopetuksenVuosiluokka-short-description-massaluovutus",
     "locale": "sv",
     "modified": null,
@@ -64541,7 +64877,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Core points"
+    "value": "Kärnpoäng"
   },
   {
     "accesscount": null,
@@ -65800,6 +66136,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "description:Diplomaan sisältyy korotuksia tai uusintoja",
+    "locale": "sv",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Examensbetyget innehåller höjningar eller omtagningar"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "description:Diploman kokonaispistemäärä",
     "locale": "sv",
     "modified": null,
@@ -66237,7 +66589,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "IB Diploma (IBO) examination session, som ordnas två gånger om året: i maj och november"
+    "value": "IB Diploma (IBO)-examenstillfälle, som ordnas två gånger om året: i maj och november"
   },
   {
     "accesscount": null,
@@ -66349,7 +66701,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "IB Diploma utfärdad av IBO (International Baccalaureate Organization). Uppgifterna importeras från resultatfilen i IBO:s IBIS-system."
+    "value": "IB-examen (IB Diploma) utfärdad av IBO (International Baccalaureate Organization). Uppgifterna importeras från resultatfilen i IBO:s IBIS-system."
   },
   {
     "accesscount": null,
@@ -71245,7 +71597,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Poäng för ämnena Extended Essay och Theory of Knowledge"
+    "value": "Poäng erhållna i ämnena Extended Essay och Theory of Knowledge"
   },
   {
     "accesscount": null,
@@ -78285,7 +78637,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Kandidatens IBO-identifierare är abc123. Kandidaten har en godkänd IB Diploma (IBO) -examen och delprestationer i åtta läroämnen, inklusive EE och TOK."
+    "value": "Kandidatens IBO-identifierare är abc123. Hen har en godkänd IB Diploma-examen (IBO) och delprestationer i åtta läroämnen, inklusive EE och TOK."
   },
   {
     "accesscount": null,
@@ -78301,7 +78653,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Importera studierätter för IB Diploma (IBO) från IBO:s IBIS-resultatfil.\nFörhandsgranska filen först. Förhandsgranskningen kontrollerar raderna utan att spara dem.\nImporten sparar de godkända raderna och lämnar de underkända raderna osparade.\nEn befintlig studierätt för IB Diploma (IBO) uppdateras i samband med en ny import.\nDen studerande identifieras med IBO-identifieraren (PERSONAL CODE). Den studerande måste i Koski ha en studierätt för IB-utbildning eller International school med samma identifierare."
+    "value": "Importera studierätter för IB Diploma (IBO) från IBO:s IBIS-resultatfil.\nFörhandsgranska filen först. Förhandsgranskningen kontrollerar raderna utan att spara dem.\nImporten sparar de godkända raderna och lämnar de underkända raderna osparade.\nEn befintlig studierätt för IB Diploma (IBO) uppdateras i samband med den nya importen.\nDen studerande identifieras med IBO-koden (PERSONAL CODE). Den studerande måste i Koski ha en studierätt för IB-utbildning eller International School med samma kod."
   },
   {
     "accesscount": null,
@@ -91741,7 +92093,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Valfria riksomfattande ämnen"
+    "value": "Ämnen i kodverket som är valfria"
   },
   {
     "accesscount": null,
@@ -104968,6 +105320,22 @@
     "description": null,
     "force": null,
     "id": null,
+    "key": "Retake",
+    "locale": "sv",
+    "modified": null,
+    "modifiedBy": "anonymousUser",
+    "namespace": "koski",
+    "value": "Omtagning"
+  },
+  {
+    "accesscount": null,
+    "accessed": null,
+    "category": "koski",
+    "created": null,
+    "createdBy": "anonymousUser",
+    "description": null,
+    "force": null,
+    "id": null,
     "key": "Rivi",
     "locale": "sv",
     "modified": null,
@@ -106013,7 +106381,7 @@
     "modified": null,
     "modifiedBy": "anonymousUser",
     "namespace": "koski",
-    "value": "Rapporten innehåller sådana yrkesutbildningens studierätter i vilka prestationen på huvudnivå är en yrkesinriktad examen under den valda tidsperioden samt uppgifter om delprestationer som anknyter till dessa som olika siffror för att kontrollera uppgifternas autenticitet. Rapporten baserar sig på uppgifterna från föregående dag, d.v.s. uppgifter som uppdateras i KOSKI-datalagret syns inte omedelbart på rapporten. Det kan ta upp till fem minuter att ladda ner rapporten."
+    "value": "Rapporten innehåller sådana studierätter inom yrkesutbildningen i vilka prestationen på huvudnivå är en yrkesinriktad examen under den valda tidsperioden samt uppgifter om delprestationer som anknyter till dessa som olika siffror för att kontrollera uppgifternas riktighet. Rapporten baserar sig på uppgifterna från föregående dag, d.v.s. uppgifter som uppdateras i KOSKI-datalagret syns inte omedelbart på rapporten. Det kan ta upp till fem minuter att ladda ner rapporten."
   },
   {
     "accesscount": null,

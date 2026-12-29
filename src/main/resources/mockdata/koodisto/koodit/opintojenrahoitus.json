@@ -57,7 +57,7 @@
     "metadata": [
       {
         "nimi": "Ammatillisen osaamisen pilotit 2019",
-        "kuvaus": "Ammatillisen osaamisen pilotit ovat ammatillisia koulutuksia, joille on myönnetty OKM:n vuoden 2018 lisätalousarvioiden perusteella kohdennettua lisärahoitusta.",
+        "kuvaus": "Ammatillisen osaamisen pilotit ovat ammatillisia koulutuksia, joille on myönnetty OKM:n vuoden 2018 lisätalousarvioiden perusteella kohdennettua lisärahoitusta. Ei voimassa 1.1.2026 alkaen.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -68,7 +68,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Ammatillisen osaamisen pilotit 2019",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -84,7 +84,7 @@
     "metadata": [
       {
         "nimi": "Ammatillisen osaamisen pilotit 2019 (työvoimakoulutus)",
-        "kuvaus": "Ammatillisen osaamisen pilotit (työvoimakoulutus) ovat ammatillista koulutusta, jolle on myönnetty OKM:n vuoden 2018 lisäsuoritepäätöksillä työvoimakoulutukseen kohdennettua rahoitusta.",
+        "kuvaus": "Ammatillisen osaamisen pilotit (työvoimakoulutus) ovat ammatillista koulutusta, jolle on myönnetty OKM:n vuoden 2018 lisäsuoritepäätöksillä työvoimakoulutukseen kohdennettua rahoitusta. Ei voimassa 1.1.2026 alkaen.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -95,7 +95,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Ammatillisen osaamisen pilotit 2019 (työvoimakoulutus)",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -218,7 +218,7 @@
     "metadata": [
       {
         "nimi": "Tilauskoulutus",
-        "kuvaus": "Käytössä 1.8.2026 alkaen.",
+        "kuvaus": "Rahoitusmuotoa käytetään vain 1.8.2026 tai sen jälkeen alkavilla opiskeluoikeuksilla. Rahoitusmuotoa käytetään, kun opiskelija on lain ammatillisesta koulutuksesta (531/2017) 33 §:n tarkoittamassa tilauskoulutuksen opiskelijaryhmässä opiskelijana.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -246,7 +246,7 @@
     "metadata": [
       {
         "nimi": "Työvoimakoulutus ely-keskukset ja työ- ja elinkeinotoimistot (kansallinen rahoitus)",
-        "kuvaus": "",
+        "kuvaus": "Ennen 1.1.2018 tehtyjen hankintasopimusten mukainen koulutus sopimuksen voimassaolokauden ajan. Ei voimassa 1.1.2026 alkaen.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -257,7 +257,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Työvoimakoulutus ely-keskukset ja työ- ja elinkeinotoimistot (kansallinen rahoitus)",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -273,7 +273,7 @@
     "metadata": [
       {
         "nimi": "Työvoimakoulutus (ESR-rahoitteinen)",
-        "kuvaus": "",
+        "kuvaus": "Ennen 1.1.2018 tehtyjen hankintasopimusten mukainen koulutus sopimuksen voimassaolokauden ajan. Ei voimassa 1.1.2026 alkaen.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -284,7 +284,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Työvoimakoulutus (ESR-rahoitteinen)",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -300,7 +300,7 @@
     "metadata": [
       {
         "nimi": "Työnantajan kokonaan rahoittama",
-        "kuvaus": "Työnantajan\nkokonaan rahoittamalla koulutuksella tarkoitetaan koulutusta, johon ei ole käytetty valtionosuutta\neikä sitä ole rahoitettu työvoimapoliittisena aikuiskoulutuksena. Ko. koulutuksessa pääasiallinen\nkoulutuksen rahoittaja on työnantaja.",
+        "kuvaus": "Työnantajan kokonaan rahoittamalla koulutuksella tarkoitetaan koulutusta, johon ei ole käytetty valtionosuutta eikä sitä ole rahoitettu työvoimapoliittisena aikuiskoulutuksena. Ko. koulutuksessa pääasiallinen koulutuksen rahoittaja on työnantaja. Ei voimassa 1.1.2026 alkaen.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -311,7 +311,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Työnantajan kokonaan rahoittama",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -354,7 +354,7 @@
     "metadata": [
       {
         "nimi": "Nuorten aikuisten osaamisohjelma",
-        "kuvaus": "Nuorten\naikuisten osaamisohjelmalla tarkoitetaan hallituksen käynnistämää määräaikaista ohjelmaa, joka\ntarjoaa pelkän peruskoulun varassa oleville 20 - 29-vuotiaille lisämahdollisuuden hakea tutkintoon\njohtavaan koulutukseen.",
+        "kuvaus": "Nuorten aikuisten osaamisohjelmalla tarkoitetaan hallituksen käynnistämää määräaikaista ohjelmaa, joka tarjoaa pelkän peruskoulun varassa oleville 20 - 29-vuotiaille lisämahdollisuuden hakea tutkintoon johtavaan koulutukseen. Ei voimassa 1.1.2026 alkaen.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -365,7 +365,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Nuorten aikuisten osaamisohjelma",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -381,7 +381,7 @@
     "metadata": [
       {
         "nimi": "Aikuisten osaamisperustan vahvistaminen",
-        "kuvaus": "Aikuisten osaamisperustan vahvistamisella tarkoitetaan hallituksen\nkäynnistämää määräaikaista ohjelmaa, joka on tarkoitettu 30–50-vuotiaille henkilöille, joilla ei ole\nsuoritettuna perusopetuksen oppimäärää tai perusasteen jälkeistä tutkintoa.",
+        "kuvaus": "Aikuisten osaamisperustan vahvistamisella tarkoitetaan hallituksen käynnistämää määräaikaista ohjelmaa, joka on tarkoitettu 30–50-vuotiaille henkilöille, joilla ei ole suoritettuna perusopetuksen oppimäärää tai perusasteen jälkeistä tutkintoa. Ei voimassa 1.1.2026 alkaen.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -392,7 +392,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Aikuisten osaamisperustan vahvistaminen",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -408,7 +408,7 @@
     "metadata": [
       {
         "nimi": "Maahanmuuttajien ammatillinen koulutus (valtionavustus)",
-        "kuvaus": "Vuonna 2017 Maahanmuuttajien ammatilliseen koulutukseen myönnetty valtionavustus.",
+        "kuvaus": "Vuonna 2017 Maahanmuuttajien ammatilliseen koulutukseen myönnetty valtionavustus. Ei voimassa 1.1.2026 alkaen.",
         "lyhytNimi": "",
         "kieli": "FI"
       },
@@ -419,7 +419,7 @@
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Maahanmuuttajien ammatillinen koulutus (valtionavustus)",
         "kuvaus": null,
         "kieli": "EN"
       }

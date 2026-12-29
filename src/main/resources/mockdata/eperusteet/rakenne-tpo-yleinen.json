@@ -24,7 +24,10 @@
       "opintoalakoodi": null
     }
   ],
-  "kielet": ["fi", "sv"],
+  "kielet": [
+    "fi",
+    "sv"
+  ],
   "kuvaus": null,
   "maarayskirje": {
     "id": 4015087,
@@ -43,7 +46,9 @@
   "tila": "valmis",
   "tyyppi": "normaali",
   "koulutusvienti": false,
-  "korvattavatDiaarinumerot": ["11/011/2005"],
+  "korvattavatDiaarinumerot": [
+    "11/011/2005"
+  ],
   "osaamisalat": [],
   "tyotehtavatJoissaVoiToimia": null,
   "suorittaneenOsaaminen": null,
@@ -52,6 +57,7 @@
   "poikkeamismaaraysTyyppi": null,
   "opasTyyppi": null,
   "tietoapalvelustaKuvaus": null,
+  "julkaisuRevisio": 2,
   "tpo": {
     "sisalto": {
       "id": 3700100,

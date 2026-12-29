@@ -24,7 +24,10 @@
       "opintoalakoodi": null
     }
   ],
-  "kielet": ["fi", "sv"],
+  "kielet": [
+    "fi",
+    "sv"
+  ],
   "kuvaus": {
     "_id": "7534933",
     "_tunniste": "894d8090-fc1b-4550-b5d9-077fbb3c1f05",
@@ -72,11 +75,44 @@
   "tila": "valmis",
   "tyyppi": "normaali",
   "koulutusvienti": false,
-  "korvattavatDiaarinumerot": ["OPH-2658-2017", "105/011/2014", "56/011/2015"],
+  "korvattavatDiaarinumerot": [
+    "OPH-2658-2017",
+    "105/011/2014",
+    "56/011/2015"
+  ],
   "osaamisalat": [],
   "tyotehtavatJoissaVoiToimia": null,
   "suorittaneenOsaaminen": null,
   "perusteenAikataulut": [
+    {
+      "id": 7792510,
+      "peruste": {
+        "id": 7534950,
+        "nimi": {
+          "_id": "7788280",
+          "_tunniste": "65bbd2eb-4e10-4ed8-b258-11d0b3003c8f",
+          "fi": "Tutkintokoulutukseen valmentava koulutus",
+          "sv": "Utbildning som handleder för examensutbildning"
+        },
+        "tila": "valmis",
+        "tyyppi": "normaali",
+        "koulutustyyppi": "koulutustyyppi_40",
+        "esikatseltavissa": false,
+        "voimassaoloAlkaa": 1659301200000,
+        "voimassaoloLoppuu": null,
+        "_perusteprojekti": "7534980",
+        "julkisivuJarjestysNro": 0,
+        "piilotaJulkisivulta": false
+      },
+      "tavoite": {
+        "_id": "7792500",
+        "_tunniste": "e218ddea-44f8-45c0-a64a-46ced3e39dee",
+        "fi": "Peruste astuu voimaan"
+      },
+      "tapahtuma": "julkaisu",
+      "tapahtumapaiva": 1627765200000,
+      "julkinen": false
+    },
     {
       "id": 7534990,
       "peruste": {
@@ -133,35 +169,6 @@
       },
       "tapahtuma": "tavoite",
       "tapahtumapaiva": 1659301200000,
-      "julkinen": false
-    },
-    {
-      "id": 7792510,
-      "peruste": {
-        "id": 7534950,
-        "nimi": {
-          "_id": "7788280",
-          "_tunniste": "65bbd2eb-4e10-4ed8-b258-11d0b3003c8f",
-          "fi": "Tutkintokoulutukseen valmentava koulutus",
-          "sv": "Utbildning som handleder för examensutbildning"
-        },
-        "tila": "valmis",
-        "tyyppi": "normaali",
-        "koulutustyyppi": "koulutustyyppi_40",
-        "esikatseltavissa": false,
-        "voimassaoloAlkaa": 1659301200000,
-        "voimassaoloLoppuu": null,
-        "_perusteprojekti": "7534980",
-        "julkisivuJarjestysNro": 0,
-        "piilotaJulkisivulta": false
-      },
-      "tavoite": {
-        "_id": "7792500",
-        "_tunniste": "e218ddea-44f8-45c0-a64a-46ced3e39dee",
-        "fi": "Peruste astuu voimaan"
-      },
-      "tapahtuma": "julkaisu",
-      "tapahtumapaiva": 1627765200000,
       "julkinen": false
     }
   ],
@@ -834,6 +841,7 @@
       "osanTyyppi": "koulutuksenosa"
     }
   ],
+  "julkaisuRevisio": 13,
   "tutkintoonvalmentava": {
     "id": 7534960,
     "sisalto": {

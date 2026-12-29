@@ -882,12 +882,12 @@
         "kieli": "FI"
       },
       {
-        "nimi": "Englanninkielinen kypsyyskoe",
+        "nimi": "Engelskspråkigt mognadsprov",
         "kuvaus": null,
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "English-language maturity test",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -1277,18 +1277,18 @@
   {
     "metadata": [
       {
-        "nimi": "Reaali",
+        "nimi": "Reaalikoe",
         "kuvaus": null,
         "lyhytNimi": "Reaali, ortod. uskonnon kysymykset",
         "kieli": "FI"
       },
       {
-        "nimi": "Real",
+        "nimi": "Realprov",
         "kuvaus": null,
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "General studies",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -1303,18 +1303,18 @@
   {
     "metadata": [
       {
-        "nimi": "Reaali",
+        "nimi": "Reaalikoe",
         "kuvaus": null,
         "lyhytNimi": "Reaali, ev lut uskonnon kysymykset",
         "kieli": "FI"
       },
       {
-        "nimi": "Real",
+        "nimi": "Realprov",
         "kuvaus": null,
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "General studies",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -1329,18 +1329,18 @@
   {
     "metadata": [
       {
-        "nimi": "Reaali",
+        "nimi": "Reaalikoe",
         "kuvaus": null,
         "lyhytNimi": "Reaali, elämänkatsomustiedon kysymykset",
         "kieli": "FI"
       },
       {
-        "nimi": "Real",
+        "nimi": "Realprov",
         "kuvaus": null,
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "General studies",
         "kuvaus": null,
         "kieli": "EN"
       }
@@ -1405,17 +1405,17 @@
   {
     "metadata": [
       {
-        "nimi": "Saksalaisen",
+        "nimi": "Helsingin Saksalaisen koulun saksan kielen koe",
         "kuvaus": null,
         "kieli": "FI"
       },
       {
-        "nimi": "Tyska",
+        "nimi": "Prov i tyska vid Helsingfors tyska skola",
         "kuvaus": null,
         "kieli": "SV"
       },
       {
-        "nimi": null,
+        "nimi": "Test in German of the Helsinki German School",
         "kuvaus": null,
         "kieli": "EN"
       }

@@ -22,7 +22,10 @@
       "opintoalakoodi": "opintoalaoph2002_002"
     }
   ],
-  "kielet": ["fi", "sv"],
+  "kielet": [
+    "fi",
+    "sv"
+  ],
   "kuvaus": {
     "_id": "1887450",
     "fi": "<p>Lisäopetuksen opetussuunitelman perusteet 2014</p>"
@@ -44,7 +47,10 @@
   "tila": "valmis",
   "tyyppi": "normaali",
   "koulutusvienti": false,
-  "korvattavatDiaarinumerot": ["17/011/2014", "3/011/2004"],
+  "korvattavatDiaarinumerot": [
+    "17/011/2014",
+    "3/011/2004"
+  ],
   "osaamisalat": [],
   "tyotehtavatJoissaVoiToimia": null,
   "suorittaneenOsaaminen": null,
@@ -53,6 +59,7 @@
   "poikkeamismaaraysTyyppi": null,
   "opasTyyppi": null,
   "tietoapalvelustaKuvaus": null,
+  "julkaisuRevisio": 2,
   "esiopetus": {
     "sisalto": {
       "id": 718920,

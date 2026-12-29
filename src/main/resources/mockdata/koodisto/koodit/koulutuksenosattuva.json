@@ -190,5 +190,130 @@
     "koodiUri": "koulutuksenosattuva_107",
     "versio": 1,
     "koodiArvo": "107"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Jatkosuunnittelutaidot",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Jatkosuunnittelutaidot sv",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Jatkosuunnittelutaidot en",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "koulutuksenosattuva_108",
+    "versio": 1,
+    "koodiArvo": "108"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Opiskelu ja oppiminen",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Opiskelu ja oppiminen sv",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Opiskelu ja oppiminen en",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "koulutuksenosattuva_109",
+    "versio": 1,
+    "koodiArvo": "109"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Itsenäinen elämä ja osallisuus",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Itsenäinen elämä ja osallisuus sv ",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Itsenäinen elämä ja osallisuus en",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "koulutuksenosattuva_110",
+    "versio": 1,
+    "koodiArvo": "110"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Yhteiskunta ja työelämä",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Yhteiskunta ja työelämä sv",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Yhteiskunta ja työelämä en",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "koulutuksenosattuva_111",
+    "versio": 1,
+    "koodiArvo": "111"
+  },
+  {
+    "metadata": [
+      {
+        "nimi": "Muut valinnaiset koulutuksen osat",
+        "kuvaus": null,
+        "kieli": "FI"
+      },
+      {
+        "nimi": "Muut valinnaiset koulutuksen osat sv",
+        "kuvaus": null,
+        "kieli": "SV"
+      },
+      {
+        "nimi": "Muut valinnaiset koulutuksen osat en",
+        "kuvaus": null,
+        "kieli": "EN"
+      }
+    ],
+    "withinCodeElements": [],
+    "includesCodeElements": [],
+    "levelsWithCodeElements": [],
+    "koodiUri": "koulutuksenosattuva_112",
+    "versio": 1,
+    "koodiArvo": "112"
   }
 ]

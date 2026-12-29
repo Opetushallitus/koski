@@ -13,7 +13,11 @@
   "koulutustyyppi": "koulutustyyppi_14",
   "toteutus": "lops2019",
   "koulutukset": [],
-  "kielet": ["en", "fi", "sv"],
+  "kielet": [
+    "fi",
+    "sv",
+    "en"
+  ],
   "kuvaus": null,
   "maarayskirje": {
     "id": 9580870,
@@ -45,7 +49,11 @@
   "tila": "valmis",
   "tyyppi": "normaali",
   "koulutusvienti": false,
-  "korvattavatDiaarinumerot": ["OPH-888-2018", "OPH-662-2017", "70/011/2015"],
+  "korvattavatDiaarinumerot": [
+    "OPH-888-2018",
+    "OPH-662-2017",
+    "70/011/2015"
+  ],
   "osaamisalat": [],
   "tyotehtavatJoissaVoiToimia": null,
   "suorittaneenOsaaminen": null,
@@ -67,6 +75,7 @@
     }
   ],
   "muutosmaarayksenVoimassaoloAlkaa": 1753995600000,
+  "julkaisuRevisio": 14,
   "lops2019": {
     "laajaAlainenOsaaminen": {
       "laajaAlaisetOsaamiset": [

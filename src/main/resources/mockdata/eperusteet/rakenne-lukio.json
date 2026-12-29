@@ -11,7 +11,10 @@
   "koulutustyyppi": "koulutustyyppi_2",
   "toteutus": "lops",
   "koulutukset": [],
-  "kielet": ["fi", "sv"],
+  "kielet": [
+    "fi",
+    "sv"
+  ],
   "kuvaus": {
     "_id": "1431926",
     "fi": "<p>Nuorille tarkoitetun lukiokoulutuksen opetussuunnitelman perusteet</p>",
@@ -89,6 +92,7 @@
       }
     }
   ],
+  "julkaisuRevisio": 4,
   "lukiokoulutus": {
     "sisalto": {
       "id": 1372883,

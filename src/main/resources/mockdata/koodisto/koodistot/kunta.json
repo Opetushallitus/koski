@@ -1,6 +1,8 @@
 {
   "codesGroupUri": "alueet",
-  "codesVersions": [1],
+  "codesVersions": [
+    1
+  ],
   "includesCodes": [
     {
       "codesUri": "elykeskus",
