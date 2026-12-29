@@ -51,15 +51,6 @@ const HuoltajaInfo = () => (
       name="Alaikäisten huollettavien tiedot haetaan Digi- ja väestötietovirastolta."
       className="huoltaja-info"
     />
-    <br />
-    <a
-      href="https://www.suomi.fi/ohjeet-ja-tuki/tietoa-valtuuksista/toisen-henkilon-puolesta-asiointi"
-      target="_blank"
-      className="huoltaja-info"
-      rel="noreferrer"
-    >
-      {t('Lisätietoa')}
-    </a>
   </Infobox>
 )
 
