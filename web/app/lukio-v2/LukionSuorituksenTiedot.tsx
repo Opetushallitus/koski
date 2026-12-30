@@ -301,14 +301,11 @@ const KoulutusRow: React.FC<{
   ) : (
     <KeyColumnedValuesRow
       localizableName="Koulutus"
-      columnSpans={{ default: [4, 2, '*'], phone: [24, 24, 24] }}
+      columnSpans={{ default: [4, '*'], phone: [24, 24] }}
     >
       {[
         <TestIdText key="tunniste" id="koulutus">
           {t(suoritus.tyyppi.nimi)}
-        </TestIdText>,
-        <TestIdText key="koodiarvo" id="koulutuskoodi">
-          {suoritus.koulutusmoduuli.tunniste.koodiarvo}
         </TestIdText>,
         <FormField
           key="peruste"
