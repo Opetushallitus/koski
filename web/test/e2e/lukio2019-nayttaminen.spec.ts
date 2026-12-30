@@ -161,6 +161,7 @@ test.describe('Lukiokoulutus 2019', () => {
 
       test('Tutkinto ja oppilaitos näytetään, suoritustyyppi näkyy otsikossa', async () => {
         await expect(katselu.koulutusNimi).toHaveText('Lukion aineopinnot')
+        await expect(katselu.koulutusKoodi).toHaveCount(0)
         await expect(katselu.toimipiste).toHaveText('Jyväskylän normaalikoulu')
         await expect(katselu.suoritustyyppiOtsikko).toHaveText(
           'Lukion aineopinnot'
