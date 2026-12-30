@@ -143,6 +143,7 @@ class KoskiValidator(
           validateOpiskeluoikeudenLisätiedot(opiskeluoikeus),
           PerusopetuksenOpiskeluoikeusValidation.validatePerusopetuksenOpiskeluoikeus(config)(opiskeluoikeus),
           AikuistenPerusopetuksenOpiskeluoikeudenValidation.validateAikuistenPerusopetuksenOpiskeluoikeus(config)(opiskeluoikeus),
+          AhvenanmaanOppilaitosValidation.validateOpiskeluoikeus(opiskeluoikeus),
           AhvenanmaanPerusopetuksenValidation.validateOpiskeluoikeus(opiskeluoikeus),
           AhvenanmaanAmmatillinenValidation.validateOpiskeluoikeus(opiskeluoikeus),
           MuunKuinSäännellynKoulutuksenValidation.validateOpiskeluoikeus(opiskeluoikeus),

@@ -1,5 +1,10 @@
 # Koskeen tallennettavien tietojen validaatiosäännöt
 
+## 30.12.2026
+
+- Ahvenanmaan ammatillisen koulutuksen (`ahvenanmaanammatillinenkoulutus`) opiskeluoikeuden voi tallentaa vain oppilaitokseen, jonka kotipaikka on ahvenanmaalainen kunta (vrt. 1.10.2026).
+- Ammatillisen koulutuksen (`ammatillinenkoulutus`) opiskeluoikeutta ei voi tallentaa oppilaitokseen, jonka kotipaikka on ahvenanmaalainen kunta. Tällaisessa oppilaitoksessa ammatillinen koulutus tallennetaan Ahvenanmaan ammatillisen koulutuksen opiskeluoikeutena.
+
 ## 23.12.2026
 
 - Ahvenanmaan perusopetuksen (`ahvenanmaanperusopetus`) vuosiluokan tai oppimäärän suorituksella ei voi olla sekä oppiaineita (`ahvenanmaanperusopetuksenoppiaine`) että toiminta-alueita (`ahvenanmaanperusopetuksentoimintaalue`). Sääntö koskee myös vahvistamattomia suorituksia. Suoritukset tarkistetaan erikseen, joten kirjaustapa voi vaihtua suoritusten välillä. Ei vielä käytössä tuotannossa.
