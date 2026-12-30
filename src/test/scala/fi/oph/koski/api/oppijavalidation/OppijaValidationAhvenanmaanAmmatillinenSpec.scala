@@ -6,7 +6,7 @@ import fi.oph.koski.api.misc.PutOpiskeluoikeusTestMethods
 import fi.oph.koski.documentation.AhvenanmaanAmmatillinenExampleData
 import fi.oph.koski.documentation.AhvenanmaanAmmatillinenExampleData._
 import fi.oph.koski.documentation.AmmatillinenExampleData
-import fi.oph.koski.documentation.AmmatillinenExampleData.lisätietoOsaamistavoitteet
+import fi.oph.koski.documentation.AmmatillinenExampleData.{lisätietoOsaamistavoitteet, stadinAmmattiopisto, stadinToimipiste}
 import fi.oph.koski.documentation.ExampleData.{opiskeluoikeusLäsnä, ruotsinKieli}
 import fi.oph.koski.eperusteetvalidation.{EPerusteetFiller, EPerusteisiinPerustuvaValidator}
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
@@ -357,6 +357,40 @@ class OppijaValidationAhvenanmaanAmmatillinenSpec
         val autoalanTutkinnonOsa = ajoneuvonHuoltotyöt.copy(koulutusmoduuli = MuuValtakunnallinenTutkinnonOsa(Koodistokoodiviite("100016", "tutkinnonosat"), pakollinen = true, Some(LaajuusOsaamispisteissä(25))))
         setupOppijaWithOpiskeluoikeus(tutkinto(List(autoalanTutkinnonOsa))) {
           verifyResponseStatus(400, ErrorMatcher.regex(KoskiErrorCategory.badRequest.validation.rakenne.tuntematonTutkinnonOsa, ".*ei löydy tutkintorakenteesta.*".r))
+        }
+      }
+    }
+
+    "Oppilaitoksen kotipaikan on oltava Ahvenanmaalla" - {
+      val mannersuomalaisellaToimipisteellä = defaultOpiskeluoikeus.copy(
+        suoritukset = List(perustutkinnonSuoritus.copy(toimipiste = stadinToimipiste))
+      )
+
+      "manner-suomalainen oppilaitos" in {
+        setupOppijaWithOpiskeluoikeus(mannersuomalaisellaToimipisteellä.copy(oppilaitos = Some(stadinAmmattiopisto))) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.organisaatio.eiAhvenanmaalainenOppilaitos())
+        }
+      }
+
+      "toimipisteestä päätelty manner-suomalainen oppilaitos" in {
+        setupOppijaWithOpiskeluoikeus(mannersuomalaisellaToimipisteellä.copy(oppilaitos = None)) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.organisaatio.eiAhvenanmaalainenOppilaitos())
+        }
+      }
+    }
+
+    "Ahvenanmaalaiseen oppilaitokseen ei voi tallentaa manner-Suomen ammatillista koulutusta" - {
+      val mannerSuomenAmmatillinen = AmmatillinenExampleData.perustutkintoOpiskeluoikeusKesken(ålandsYrkesgymnasium, ålandsYrkesgymnasiumToimipiste)
+
+      "ahvenanmaalainen oppilaitos" in {
+        setupOppijaWithOpiskeluoikeus(mannerSuomenAmmatillinen) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.organisaatio.ahvenanmaalainenOppilaitos())
+        }
+      }
+
+      "toimipisteestä päätelty ahvenanmaalainen oppilaitos" in {
+        setupOppijaWithOpiskeluoikeus(mannerSuomenAmmatillinen.copy(oppilaitos = None)) {
+          verifyResponseStatus(400, KoskiErrorCategory.badRequest.validation.organisaatio.ahvenanmaalainenOppilaitos())
         }
       }
     }
