@@ -20,7 +20,6 @@ import { Contextualized } from '../../types/EditorModelContext'
 import { ObjectModel } from '../../types/EditorModels'
 import { Opiskeluoikeus } from '../../types/fi/oph/koski/schema/Opiskeluoikeus'
 import { Oppija } from '../../types/fi/oph/koski/schema/Oppija'
-import { hasFeatureFlag } from '../../util/featureFlags'
 import { intersects, last } from '../../util/fp/arrays'
 import { getHenkilöOid } from '../../util/henkilo'
 import {
@@ -35,6 +34,7 @@ import {
 } from '../../util/opiskeluoikeus'
 import { kuunteleTallennettujaOpiskeluoikeuksia } from '../../util/tallennetutOpiskeluoikeudet'
 import { OpiskeluoikeudenTyyppiOf } from '../../util/types'
+import { lukionDiaarinumerot2019 } from '../../uusiopiskeluoikeus/opiskeluoikeusCreator/lukio'
 import { OpiskeluoikeusEditableContext } from '../access/RequiresWriteAccess'
 import { opiskeluoikeusEditors } from './uiAdapters'
 
@@ -80,8 +80,16 @@ export type OpiskeluoikeusEditorProps<T extends Opiskeluoikeus> = {
 
 type OpiskeluoikeudenTyypit = {
   tyyppi: { koodiarvo: string }
-  suoritukset?: Array<{ tyyppi: { koodiarvo: string } }>
+  suoritukset?: Array<{
+    tyyppi: { koodiarvo: string }
+    koulutusmoduuli?: object
+  }>
 }
+
+const onLukion2019Peruste = (koulutusmoduuli?: {
+  perusteenDiaarinumero?: string
+}): boolean =>
+  lukionDiaarinumerot2019.includes(koulutusmoduuli?.perusteenDiaarinumero || '')
 
 // Päätellään koodiarvoista eikä $class-kentästä, koska vanhan käyttöliittymän
 // editorimallin datassa ei ole $classia ja VirkailijaOppijaView tekee saman
@@ -110,12 +118,12 @@ export const näytetäänUudellaKäyttöliittymällä = (
       )
     case 'lukiokoulutus':
       return (
-        hasFeatureFlag('lukio-v2') &&
-        !!suoritustyypit?.length &&
-        suoritustyypit.every(
-          (suoritustyyppi) =>
-            suoritustyyppi === 'lukionoppimaara' ||
-            suoritustyyppi === 'lukionaineopinnot'
+        !!oo.suoritukset?.length &&
+        oo.suoritukset.every(
+          (suoritus) =>
+            suoritus.tyyppi.koodiarvo === 'lukionaineopinnot' ||
+            (suoritus.tyyppi.koodiarvo === 'lukionoppimaara' &&
+              onLukion2019Peruste(suoritus.koulutusmoduuli))
         )
       )
     default:

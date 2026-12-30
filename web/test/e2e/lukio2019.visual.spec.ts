@@ -19,7 +19,7 @@ test.describe('Lukio 2019 v2 – visuaaliset regressiot', () => {
   })
 
   test('Lukion oppimäärä, katselunäkymä', async ({ page, oppijaPageV2 }) => {
-    await oppijaPageV2.gotoWithQueryParams(ulla, { 'lukio-v2': 'true' })
+    await oppijaPageV2.goto(ulla)
     await expect(
       page.getByTestId('oo.0.suoritukset.0.osasuoritukset.0.nimi')
     ).toBeVisible()
@@ -27,7 +27,7 @@ test.describe('Lukio 2019 v2 – visuaaliset regressiot', () => {
   })
 
   test('Lukion oppimäärä, muokkaustila', async ({ page, oppijaPageV2 }) => {
-    await oppijaPageV2.gotoWithQueryParams(ulla, { 'lukio-v2': 'true' })
+    await oppijaPageV2.goto(ulla)
     await page.getByTestId('oo.0.opiskeluoikeus.edit').click()
     await expect(page.getByTestId('oo.0.opiskeluoikeus.save')).toBeVisible()
     await takeFullPageScreenshot(page, 'lukio-oppimaara-muokkaus.png')
@@ -37,7 +37,7 @@ test.describe('Lukio 2019 v2 – visuaaliset regressiot', () => {
     page,
     oppijaPageV2
   }) => {
-    await oppijaPageV2.gotoWithQueryParams(urho, { 'lukio-v2': 'true' })
+    await oppijaPageV2.goto(urho)
     await expect(
       page.getByTestId('oo.0.suoritukset.0.osasuoritukset.0.nimi')
     ).toBeVisible()

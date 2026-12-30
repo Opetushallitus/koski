@@ -9,8 +9,7 @@ test.describe('Lukiokoulutus 2019: muu suoritus (Lukiodiplomit/Muut suoritukset/
 
   test.beforeEach(async ({ fixtures, page }) => {
     await fixtures.reset()
-    const params = new URLSearchParams({ 'lukio-v2': 'true' })
-    await page.goto(`/koski/oppija/${oid}?${params.toString()}`)
+    await page.goto(`/koski/oppija/${oid}`)
     await page.getByTestId('oo.0.opiskeluoikeus.edit').click()
   })
 
