@@ -64,6 +64,55 @@ test.describe('Lukiokoulutus 2019: oppiaineen lisäys ja poisto', () => {
   })
 })
 
+test.describe('Lukiokoulutus 2019: vieraan kielen lisääminen', () => {
+  test.use({ storageState: virkailija('pää') })
+
+  // Uusilukio, Ulla (250605A518Y)
+  const oid = '1.2.246.562.24.00000000015'
+  let katselu: LukioKatselu
+
+  test.beforeEach(async ({ fixtures, page }) => {
+    await fixtures.reset()
+    katselu = new LukioKatselu(page)
+    await katselu.goto(oid)
+    await katselu.aloitaMuokkaus()
+    await katselu.poistaViimeisinTila()
+  })
+
+  test('B1-kieli voidaan tallentaa vasta, kun kieli on valittu', async ({
+    page
+  }) => {
+    await katselu.lisääOppiaine('B1-kieli')
+    const b1 = katselu.oppiaineRivi('B1')
+    await katselu.muokkaaOppiaineenArvosanaa(b1, '9')
+    await expect(katselu.tallennaBtn).toBeDisabled()
+
+    await katselu.muokkaaKieliaineenKieltä(b1, 'ruotsi')
+    await katselu.tallenna()
+
+    await page.reload()
+    await expect(katselu.oppiaineenNimi(b1)).toHaveText('B1-kieli, ruotsi')
+    await expect(katselu.oppiaineenArvosana(b1)).toHaveText('9')
+  })
+
+  test('Toinen A-kieli voidaan lisätä olemassa olevan rinnalle', async ({
+    page
+  }) => {
+    await katselu.lisääOppiaine('A-kieli')
+    const aKielet = katselu.oppiaineRivi('A')
+    await expect(aKielet).toHaveCount(2)
+    await katselu.muokkaaKieliaineenKieltä(aKielet.last(), 'ranska')
+    await katselu.muokkaaOppiaineenArvosanaa(aKielet.last(), '8')
+    await katselu.tallenna()
+
+    await page.reload()
+    await expect(katselu.oppiaineenNimi(aKielet)).toHaveText([
+      'A-kieli, espanja',
+      'A-kieli, ranska'
+    ])
+  })
+})
+
 test.describe('Lukiokoulutus 2019: matematiikan oppimäärän valinta uutta oppiainetta lisättäessä', () => {
   test.use({ storageState: virkailija('pää') })
 

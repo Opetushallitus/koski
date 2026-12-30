@@ -60,7 +60,10 @@ import {
   isLukionÄidinkieliJaKirjallisuus2019,
   LukionÄidinkieliJaKirjallisuus2019
 } from '../types/fi/oph/koski/schema/LukionAidinkieliJaKirjallisuus2019'
-import { isVierasTaiToinenKotimainenKieli2019 } from '../types/fi/oph/koski/schema/VierasTaiToinenKotimainenKieli2019'
+import {
+  isVierasTaiToinenKotimainenKieli2019,
+  VierasTaiToinenKotimainenKieli2019
+} from '../types/fi/oph/koski/schema/VierasTaiToinenKotimainenKieli2019'
 import {
   isLukionMatematiikka2019,
   LukionMatematiikka2019
@@ -1238,7 +1241,21 @@ const LISATTAVAT_VALTAKUNNALLISET_KOODIARVOT = [
   'YH',
   'KT',
   'MA',
-  'AI'
+  'AI',
+  'A',
+  'B1',
+  'B2',
+  'B3',
+  'AOM'
+]
+
+const USEAAN_KERTAAN_LISATTAVAT_KOODIARVOT = [
+  'AI',
+  'A',
+  'B1',
+  'B2',
+  'B3',
+  'AOM'
 ]
 
 const uusiValtakunnallinenLukionOppiaine = (
@@ -1254,6 +1271,19 @@ const uusiValtakunnallinenLukionOppiaine = (
         kieli: Koodistokoodiviite({
           koodiarvo: '',
           koodistoUri: 'oppiaineaidinkielijakirjallisuus'
+        })
+      })
+    case 'A':
+    case 'B1':
+    case 'B2':
+    case 'B3':
+    case 'AOM':
+      return VierasTaiToinenKotimainenKieli2019({
+        tunniste: tunniste as any,
+        pakollinen: true,
+        kieli: Koodistokoodiviite({
+          koodiarvo: '',
+          koodistoUri: 'kielivalikoima'
         })
       })
     default:
@@ -1295,7 +1325,12 @@ const UusiLukionOppiaine: React.FC<{
     Koodistokoodiviite<'koskioppiaineetyleissivistava'> | PaikallinenKoodi
   >[] = [
     ...(koodisto || [])
-      .filter((k) => !olemassaOlevatKoodiarvot.includes(k.koodiviite.koodiarvo))
+      .filter(
+        (k) =>
+          USEAAN_KERTAAN_LISATTAVAT_KOODIARVOT.includes(
+            k.koodiviite.koodiarvo
+          ) || !olemassaOlevatKoodiarvot.includes(k.koodiviite.koodiarvo)
+      )
       .map((k) => ({
         key: k.koodiviite.koodiarvo,
         label: t(k.koodiviite.nimi),
