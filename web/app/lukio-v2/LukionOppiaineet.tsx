@@ -677,7 +677,11 @@ const KurssiInfoPopup: React.FC<{
         </KeyValueRow>
       )}
       {kurssi.tunnustettu && (
-        <KeyValueRow localizableLabel="Tunnustettu" innerKeyValueTable>
+        <KeyValueRow
+          className="KurssiInfoPopup__tunnustettu"
+          localizableLabel="Tunnustettu"
+          innerKeyValueTable
+        >
           <OsaamisenTunnustusView value={kurssi.tunnustettu} />
         </KeyValueRow>
       )}
