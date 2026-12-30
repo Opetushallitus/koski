@@ -1,65 +1,44 @@
-import { Page } from '@playwright/test'
 import { expect, test } from './base'
 import { virkailija } from './setup/auth'
-import {
-  LukioKatselu,
-  UusiLukioKatselu,
-  VanhaLukioKatselu
-} from './pages/oppija/components/LukioKatselu'
+import { LukioKatselu } from './pages/oppija/components/LukioKatselu'
 
 
-const VARIANTIT: Array<{
-  nimi: string
-  luoKatselu: (page: Page, otsikko: string | RegExp) => LukioKatselu
-}> = [
-  {
-    nimi: 'vanha',
-    luoKatselu: (page, otsikko) => new VanhaLukioKatselu(page, otsikko)
-  },
-  {
-    nimi: 'uusi',
-    luoKatselu: (page) => new UusiLukioKatselu(page)
-  }
-]
+test.describe('Lukiokoulutus 2019: moduulin lisäys ja poisto', () => {
+  test.use({ storageState: virkailija('pää') })
 
-for (const variantti of VARIANTIT) {
-  test.describe(`Lukiokoulutus 2019: moduulin lisäys ja poisto, ${variantti.nimi} käyttöliittymä`, () => {
-    test.use({ storageState: virkailija('pää') })
+  // Uusilukio, Ulla (250605A518Y)
+  const oid = '1.2.246.562.24.00000000015'
+  let katselu: LukioKatselu
 
-    // Uusilukio, Ulla (250605A518Y)
-    const oid = '1.2.246.562.24.00000000015'
-    let katselu: LukioKatselu
-
-    test.beforeEach(async ({ fixtures, page }) => {
-      await fixtures.reset()
-      katselu = variantti.luoKatselu(page, 'Lukion oppimäärä')
-      await katselu.goto(oid)
-      await katselu.aloitaMuokkaus()
-      await katselu.poistaViimeisinTila()
-    })
-
-    test('Valtakunnallinen moduuli voidaan lisätä oppiaineelle', async () => {
-      const aom = katselu.oppiaineRivi('AOM')
-      const rua2 = await katselu.lisääKurssi(aom, 'RUA2', '2')
-      await katselu.muokkaaKurssinArvosanaa(rua2, '9')
-      await katselu.tallenna()
-
-      await expect(rua2).toBeVisible()
-      await expect(katselu.kurssinArvosana(rua2)).toHaveText('9')
-    })
-
-    test('Moduuli/kurssi voidaan poistaa', async () => {
-      const ai = katselu.oppiaineRivi('AI')
-      const ai2 = katselu.kurssi(ai, 'ÄI2')
-      await katselu.poistaKurssi(ai2)
-      await katselu.tallenna()
-
-      await expect(katselu.kurssi(katselu.oppiaineRivi('AI'), 'ÄI2')).toHaveCount(
-        0
-      )
-    })
+  test.beforeEach(async ({ fixtures, page }) => {
+    await fixtures.reset()
+    katselu = new LukioKatselu(page)
+    await katselu.goto(oid)
+    await katselu.aloitaMuokkaus()
+    await katselu.poistaViimeisinTila()
   })
-}
+
+  test('Valtakunnallinen moduuli voidaan lisätä oppiaineelle', async () => {
+    const aom = katselu.oppiaineRivi('AOM')
+    const rua2 = await katselu.lisääKurssi(aom, 'RUA2', '2')
+    await katselu.muokkaaKurssinArvosanaa(rua2, '9')
+    await katselu.tallenna()
+
+    await expect(rua2).toBeVisible()
+    await expect(katselu.kurssinArvosana(rua2)).toHaveText('9')
+  })
+
+  test('Moduuli/kurssi voidaan poistaa', async () => {
+    const ai = katselu.oppiaineRivi('AI')
+    const ai2 = katselu.kurssi(ai, 'ÄI2')
+    await katselu.poistaKurssi(ai2)
+    await katselu.tallenna()
+
+    await expect(katselu.kurssi(katselu.oppiaineRivi('AI'), 'ÄI2')).toHaveCount(
+      0
+    )
+  })
+})
 
 
 test.describe('Lukiokoulutus 2019: moduulin pakollisuus lisättäessä', () => {
@@ -67,11 +46,11 @@ test.describe('Lukiokoulutus 2019: moduulin pakollisuus lisättäessä', () => {
 
   // Uusilukio, Ulla (250605A518Y)
   const oid = '1.2.246.562.24.00000000015'
-  let katselu: UusiLukioKatselu
+  let katselu: LukioKatselu
 
   test.beforeEach(async ({ fixtures, page }) => {
     await fixtures.reset()
-    katselu = new UusiLukioKatselu(page)
+    katselu = new LukioKatselu(page)
     await katselu.goto(oid)
     await katselu.aloitaMuokkaus()
     await katselu.poistaViimeisinTila()
@@ -96,11 +75,11 @@ test.describe('Lukiokoulutus 2019: kurssin tietojen muokkausmodaali', () => {
 
   // Uusilukio, Ulla (250605A518Y)
   const oid = '1.2.246.562.24.00000000015'
-  let katselu: UusiLukioKatselu
+  let katselu: LukioKatselu
 
   test.beforeEach(async ({ fixtures, page }) => {
     await fixtures.reset()
-    katselu = new UusiLukioKatselu(page)
+    katselu = new LukioKatselu(page)
     await katselu.goto(oid)
     await katselu.aloitaMuokkaus()
     await katselu.poistaViimeisinTila()
@@ -181,11 +160,11 @@ test.describe('Lukiokoulutus 2019: kurssin arviointi vaaditaan valmiilta suoritu
 
   // Uusilukio, Ulla (250605A518Y)
   const oid = '1.2.246.562.24.00000000015'
-  let katselu: UusiLukioKatselu
+  let katselu: LukioKatselu
 
   test.beforeEach(async ({ fixtures, page }) => {
     await fixtures.reset()
-    katselu = new UusiLukioKatselu(page)
+    katselu = new LukioKatselu(page)
     await katselu.goto(oid)
     await katselu.aloitaMuokkaus()
   })
