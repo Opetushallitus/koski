@@ -229,6 +229,7 @@ jobs:
     if: ${{ always() }}
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -252,3 +253,35 @@ jobs:
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null
+
+      # Uusi push peruu edellisen commitin ajon, ja tämä jobi kaatuu perutussa ajossa.
+      # Vain PR:n viimeisimmän commitin kaatuminen vaatii toimenpiteitä.
+      - name: Resolve the failed Renovate automerge
+        id: renovate_automerge
+        if: ${{ failure() && github.event.pull_request.user.login == 'renovate[bot]' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          # Otsikko escapetaan, koska pelkkä > sulkisi Slack-linkin liian aikaisin.
+          slack_title=$(
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+              --jq '
+                select(.head.sha == $ENV.HEAD_SHA and any(.labels[]; .name == "automerge"))
+                | ":rotating_light: CI failed on Renovate automerge <\(.html_url)|#\(.number) \(.title | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;"))>"
+              '
+          )
+
+          echo "slack_title=$slack_title" >> "$GITHUB_OUTPUT"
+
+      - name: Report the failed Renovate automerge to Slack
+        if: ${{ failure() && steps.renovate_automerge.outputs.slack_title != '' }}
+        uses: $/.github/actions/report-slack
+        with:
+          webhook: ${{ secrets.SLACK_CI_ALERTS_WEBHOOK }}
+          title: ${{ steps.renovate_automerge.outputs.slack_title }}
+          commit_sha: ${{ github.event.pull_request.head.sha }}
+          include_context: repo commit ci_run
