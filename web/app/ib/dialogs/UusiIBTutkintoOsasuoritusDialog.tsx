@@ -23,6 +23,8 @@ import {
   PaikallinenKoulutusFields
 } from '../../components-v2/opiskeluoikeus/PaikallinenKoulutusFields'
 import { emptyLocalizedString, localize, t } from '../../i18n/i18n'
+import { IBCoreKurssinSuoritus } from '../../types/fi/oph/koski/schema/IBCoreKurssinSuoritus'
+import { isIBDPCoreSuoritus } from '../../types/fi/oph/koski/schema/IBDPCoreSuoritus'
 import { IBKurssi } from '../../types/fi/oph/koski/schema/IBKurssi'
 import { IBKurssinSuoritus } from '../../types/fi/oph/koski/schema/IBKurssinSuoritus'
 import { Koodistokoodiviite } from '../../types/fi/oph/koski/schema/Koodistokoodiviite'
@@ -32,6 +34,7 @@ import {
   PaikallinenKoodi
 } from '../../types/fi/oph/koski/schema/PaikallinenKoodi'
 import { koodiviiteEquals, koodiviiteId } from '../../util/koodisto'
+import { UusiIBCoreOsasuoritusDialog } from './UusiIBCoreOsasuoritusDialog'
 import { IBLaajuusEdit } from '../components/IBLaajuusEdit'
 import {
   useIBTutkintoKurssiState,
@@ -39,6 +42,15 @@ import {
 } from '../state/ibTutkintoKurssi'
 
 export const UusiIBTutkintoOsasuoritusDialog: AddOppiaineenOsasuoritusDialog<
+  IBKurssinSuoritus | IBCoreKurssinSuoritus
+> = (props) =>
+  isIBDPCoreSuoritus(props.oppiaine) ? (
+    <UusiIBCoreOsasuoritusDialog {...props} />
+  ) : (
+    <UusiIBKurssiDialog {...props} />
+  )
+
+export const UusiIBKurssiDialog: AddOppiaineenOsasuoritusDialog<
   IBKurssinSuoritus
 > = ({ onAdd, alkamispäivä, ...props }) => {
   const {

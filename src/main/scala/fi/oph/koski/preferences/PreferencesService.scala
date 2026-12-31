@@ -32,6 +32,7 @@ case class PreferencesService(protected val db: DB) extends Logging with QueryMe
     "paikallinenlukioonvalmistavankoulutuksenkurssi" -> classOf[PaikallinenLukioonValmistavanKoulutuksenKurssi],
     "paikallinenlukioonvalmistavankoulutuksenoppiaine" -> classOf[PaikallinenLukioonValmistavanKoulutuksenOppiaine],
     "ibkurssi" -> classOf[IBKurssi],
+    "ibcorekurssi" -> classOf[IBCoreKurssi],
     "lukionpaikallinenopintojakso2019" -> classOf[LukionPaikallinenOpintojakso2019],
     "vapaansivistystyonvapaatavoitteisenkoulutuksenosasuoritus" -> classOf[VapaanSivistystyönVapaatavoitteisenKoulutuksenOsasuoritus],
     "vapaansivistystyonmaahanmuuttajienkotoutumiskoulutuksenopintojenosasuoritus" -> classOf[VapaanSivistystyönMaahanmuuttajienKotoutumiskoulutuksenOpintojenOsasuoritus],
@@ -95,7 +96,7 @@ case class PreferencesService(protected val db: DB) extends Logging with QueryMe
     getPrefType(`type`) match {
       case Some(klass) =>
         val koulutustoimija: String = koulutustoimijaOid.getOrElse("")
-        val jValues = runDbSync(KoskiTables.Preferences.filter(r => r.organisaatioOid === organisaatioOid && r.`type` === `type` && r.koulutustoimijaOid.map(_ === koulutustoimija).getOrElse(true)).map(_.value).result).toList
+        val jValues = runDbSync(KoskiTables.Preferences.filter(r => r.organisaatioOid === organisaatioOid && r.`type` === `type` && r.koulutustoimijaOid.map(_ === koulutustoimija).getOrElse(true)).sortBy(_.key).map(_.value).result).toList
         HttpStatus.foldEithers(jValues.map(value =>
           extract[StorablePreference](value, klass)
             .left.map((errors: List[ValidationError]) => KoskiErrorCategory.badRequest.validation.jsonSchema(JsonErrorMessage(errors)))

@@ -17,7 +17,6 @@ import {
   removePreference,
   storePreference
 } from '../util/koskiApi'
-import { tap } from '../util/fp/either'
 import { NonEmptyArray } from 'fp-ts/lib/NonEmptyArray'
 import { PropsWithOnlyChildren } from '../util/react'
 
@@ -200,21 +199,21 @@ class PreferencesLoader {
     if (!this.preferences[organisaatioOid][cacheKey]) {
       this.preferences[organisaatioOid][cacheKey] = []
     }
-    pipe(
-      await storePreference(
-        organisaatioOid,
-        type,
-        key,
-        data,
-        koulutustoimijaOid
-      ),
-      tap(() => {
-        this.set(organisaatioOid, cacheKey, [
-          ...this.get(organisaatioOid, cacheKey),
-          data
-        ])
-      })
+    const stored = await storePreference(
+      organisaatioOid,
+      type,
+      key,
+      data,
+      koulutustoimijaOid
     )
+    if (E.isRight(stored)) {
+      // Backend korvaa samalla avaimella tallennetun arvon, joten lista ladataan uudelleen duplikaattien välttämiseksi
+      this.set(
+        organisaatioOid,
+        cacheKey,
+        await this.reload(organisaatioOid, type, koulutustoimijaOid)
+      )
+    }
   }
 
   async remove(
