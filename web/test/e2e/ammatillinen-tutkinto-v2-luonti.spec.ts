@@ -40,6 +40,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: opiskeluoikeuden l
     {
       kuvaus: 'jolla on hetu ja useita etunimiä',
       hash: 'hetu=280608-6619',
+      nimetTäytetään: false,
       sukunimi: 'Tunkkila-Fagerlund',
       etunimet: 'Tero Petteri Gustaf',
       lomakkeenHetu: '280608-6619',
@@ -48,6 +49,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: opiskeluoikeuden l
     {
       kuvaus: 'jolla on OID ja hetu',
       hash: 'oid=1.2.246.562.24.99999555555',
+      nimetTäytetään: true,
       sukunimi: 'EiKoskessa',
       etunimet: 'Eino',
       lomakkeenHetu: '',
@@ -56,6 +58,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: opiskeluoikeuden l
     {
       kuvaus: 'jolla on vanha hetu',
       hash: 'hetu=270181-517T',
+      nimetTäytetään: false,
       sukunimi: 'EiKoskessa',
       etunimet: 'Eino',
       lomakkeenHetu: '270181-517T',
@@ -64,6 +67,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: opiskeluoikeuden l
     {
       kuvaus: 'jolla on vain OID',
       hash: 'oid=1.2.246.562.24.99999555556',
+      nimetTäytetään: true,
       sukunimi: 'EiKoskessaHetuton',
       etunimet: 'Eino',
       lomakkeenHetu: '',
@@ -80,12 +84,19 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: opiskeluoikeuden l
       await page.goto(`/koski/uusioppija#${henkilö.hash}`)
 
       const nimet = henkilönNimikentät(page)
-      await expect(nimet.etunimet).toHaveValue(henkilö.etunimet)
-      await expect(nimet.etunimet).toBeDisabled()
-      await expect(nimet.sukunimi).toHaveValue(henkilö.sukunimi)
-      await expect(nimet.kutsumanimi).toHaveValue(
-        henkilö.etunimet.split(' ')[0]
-      )
+      if (henkilö.nimetTäytetään) {
+        await expect(nimet.etunimet).toHaveValue(henkilö.etunimet)
+        await expect(nimet.etunimet).toBeDisabled()
+        await expect(nimet.sukunimi).toHaveValue(henkilö.sukunimi)
+        await expect(nimet.kutsumanimi).toHaveValue(
+          henkilö.etunimet.split(' ')[0]
+        )
+      } else {
+        await expect(nimet.etunimet).toHaveValue('')
+        await expect(nimet.etunimet).toBeEnabled()
+        await expect(nimet.sukunimi).toHaveValue('')
+        await uusiOppijaPage.fill({ etunimet: 'Väärä', sukunimi: 'Nimi' })
+      }
       await expect(lomakkeenHetu(page)).toHaveText(henkilö.lomakkeenHetu)
 
       await täytäAmmatillinenTutkinto(page, uusiOppijaPage)

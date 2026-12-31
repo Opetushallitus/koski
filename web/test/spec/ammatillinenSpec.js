@@ -14,15 +14,10 @@ describe('Ammatillinen koulutus', function () {
         timeout.overrideWaitTime(40000),
         prepareForNewOppija('kalle', '280608-6619')
       )
-      before(addOppija.enterValidDataAmmatillinen())
 
       describe('Tietojen näyttäminen', function () {
-        it('Näytetään henkilöpalvelussa olevat nimitiedot', function () {
-          expect(addOppija.henkilötiedot()).to.deep.equal([
-            'Tero Petteri Gustaf',
-            'Tero',
-            'Tunkkila-Fagerlund'
-          ])
+        it('Ei näytetä henkilöpalvelussa olevia nimitietoja', function () {
+          expect(addOppija.henkilötiedot()).to.deep.equal(['', '', ''])
         })
       })
 
@@ -138,12 +133,8 @@ describe('Ammatillinen koulutus', function () {
     describe('Henkilöpalvelusta löytyvälle oppijalle, jolla on vanha hetu', function () {
       before(prepareForNewOppija('kalle', '270181-517T'))
       describe('Tietojen näyttäminen', function () {
-        it('Näytetään täydennetyt nimitietokentät', function () {
-          expect(addOppija.henkilötiedot()).to.deep.equal([
-            'Eino',
-            'Eino',
-            'EiKoskessa'
-          ])
+        it('Ei näytetä henkilöpalvelussa olevia nimitietoja', function () {
+          expect(addOppija.henkilötiedot()).to.deep.equal(['', '', ''])
         })
         it('Hetu näkyy', function () {
           expect(addOppija.hetu()).equal('270181-517T')

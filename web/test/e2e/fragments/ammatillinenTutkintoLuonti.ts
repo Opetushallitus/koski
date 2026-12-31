@@ -67,6 +67,7 @@ export const täytäAmmatillinenTutkinto = async (
 
 /**
  * Luo henkilöpalvelusta löytyvälle henkilölle opiskeluoikeuden lomakkeen kautta.
+ * Tallennetulle oppijalle tulee henkilöpalvelun nimi, ei lomakkeelle syötetty.
  */
 export const luoAmmatillinenTutkinto = async (
   page: Page,
@@ -75,6 +76,7 @@ export const luoAmmatillinenTutkinto = async (
   lomake?: AmmatillinenTutkintoLomake
 ) => {
   await uusiOppijaPage.goTo(hetu)
+  await uusiOppijaPage.fill({ etunimet: 'Tero', sukunimi: 'Tyhjä' })
   await täytäAmmatillinenTutkinto(page, uusiOppijaPage, lomake)
   await uusiOppijaPage.submitAndExpectSuccess()
   await page.getByTestId('oo.0.opiskeluoikeus.edit').waitFor()
