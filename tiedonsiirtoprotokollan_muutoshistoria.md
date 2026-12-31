@@ -1,3 +1,7 @@
+# 31.12.2026
+
+- Ahvenanmaan perusopetus (`ahvenanmaanperusopetus`) on otettu käyttöön tuotannossa. Tallentaa voi vuosiluokan suorituksia (`ahvenanmaanperusopetuksenvuosiluokka`), oppimäärän suorituksia (`ahvenanmaanperusopetuksenoppimaara`) ja muiden kuin oppivelvollisten oppimäärän suorituksia (`ahvenanmaanperusopetuksenoppimaaraaikuiset`). Ahvenanmaan ammatillinen koulutus (`ahvenanmaanammatillinenkoulutus`) ei ole vielä käytössä tuotannossa.
+
 # 23.12.2026
 
 - Korjattu JSON-skeemoihin kellonajan sisältävien kenttien (esim. `aikaleima`) formaatti. Aiemmin formaattina oli virheellisesti `date`. Siirrettävä data ei muutu.

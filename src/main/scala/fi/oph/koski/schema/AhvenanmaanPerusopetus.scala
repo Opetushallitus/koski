@@ -20,10 +20,6 @@ import mojave.{Traversal, traversal}
 //   ePerusteet-validointia ei tehdä (ks. TutkintoRakenneValidator).
 // - Vahvistuksen myöntäjäorganisaatio on päätetty pitää samana kuin manner-Suomessa. Se voi siis olla
 //   myös tutkintotoimikunta tai yritys, vaikka tietomalliluonnoksessa ne on merkitty poistettaviksi.
-//
-// Tuotannossa tallennus estetään features.disabledPäätasonSuoritusLuokat-asetuksella
-// (AhvenanmaanPerusopetuksenVuosiluokanSuoritus, AhvenanmaanPerusopetuksenOppimääränSuoritus,
-// AhvenanmaanAikuistenPerusopetuksenOppimääränSuoritus), kunnes tyyppi otetaan käyttöön.
 
 @Description("Ahvenanmaan perusopetuksen opiskeluoikeus")
 case class AhvenanmaanPerusopetuksenOpiskeluoikeus(
