@@ -305,6 +305,7 @@ class RaportointikantaSpec
         db => db.runDbSync(db.ROpiskeluoikeudet.sortBy(_.opiskeluoikeusOid).result),
         db => db.runDbSync(db.ROsasuoritukset.sortBy(_.osasuoritusId).result),
         db => db.runDbSync(db.RYtrTutkintokokonaisuudenKokeenSuoritukset.sortBy(s => (s.ytrTutkintokokonaisuudenSuoritusId, s.ytrKokeenSuoritusId)).result),
+        db => db.runDbSync(db.ROrganisaatioHistoriat.sortBy(h => (h.opiskeluoikeusOid, h.oppilaitosOid, h.koulutustoimijaOid, h.alku, h.loppu)).result),
       ).foreach { rows =>
         val originalRows = rows(mainRaportointiDb)
         originalRows.length should be > 2

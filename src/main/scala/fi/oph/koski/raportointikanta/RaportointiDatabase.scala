@@ -254,7 +254,7 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
     kloonattavatTaulut.foreach { kloonaus =>
       val startTime = System.currentTimeMillis
       val count = runDbSync(sql"""SELECT COUNT(*) FROM #${source.schema.name}.#${kloonaus.taulu}""".as[Long]).head
-      val batchCount = ((count + batchSize - 1) / batchSize).toInt
+      val batchCount = if (kloonaus.primaryKeys.isEmpty) 1 else ((count + batchSize - 1) / batchSize).toInt
       logger.info(s"Kopioidaan ${count} riviä ${source.schema.name}.${kloonaus.taulu} --> ${schema.name}.${kloonaus.taulu}")
 
       (0 until batchCount).foreach(i => {
@@ -269,9 +269,8 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
                  SELECT * FROM #${source.schema.name}.#${kloonaus.taulu}
                  #${kloonaus.primaryKeys.mkString(", ") match {
                    case "" => ""
-                   case pks => s"ORDER BY $pks"
+                   case pks => s"ORDER BY $pks LIMIT $batchSize OFFSET $offset"
                  }}
-                 LIMIT $batchSize OFFSET $offset
             """.asUpdate,
             timeout = kloonaus.timeout,
           )
