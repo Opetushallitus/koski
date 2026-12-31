@@ -37,7 +37,7 @@ class MockOpintopolkuHenkilöFacade(val hetu: Hetu, fixtures: => FixtureCreator)
   private def create(createUserInfo: UusiOppijaHenkilö): Either[HttpStatus, String] = synchronized {
     if (createUserInfo.sukunimi == "error") {
       throw new TestingException("Testing error handling")
-    } else if (oppijat.getOppijat.exists(_.henkilö.hetu == createUserInfo.hetu)) {
+    } else if (oppijat.getOppijat.exists(o => o.henkilö.hetu == createUserInfo.hetu || createUserInfo.hetu.exists(vanhatHetut(o.henkilö).contains))) {
       Left(KoskiErrorCategory.conflict.hetu("conflict"))
     } else {
       val newOppija = oppijat.oppijaSyntymäaikaHetusta(createUserInfo.sukunimi, createUserInfo.etunimet, createUserInfo.hetu.getOrElse(throw new IllegalArgumentException("Hetu puuttuu")), kutsumanimi = Some(createUserInfo.kutsumanimi))

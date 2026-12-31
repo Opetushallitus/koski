@@ -21,10 +21,13 @@ private[henkilo] case class HenkilötiedotSearchFacade(henkilöRepository: Henki
     }
   }
 
-  // huom: tässä kutsussa ei ole organisaatiorajausta.
+  // Sisällyttää vain henkilöt, joilta löytyy vähintään yksi (tälle käyttäjälle näkyvä) opiskeluoikeus Koskesta, YTR:stä tai Virrasta
   def findByHetuOrCreateIfInYtrOrVirta(hetu: String)(implicit user: KoskiSpecificSession): Either[HttpStatus, List[HenkilötiedotJaOid]] = {
     AuditLog.log(KoskiAuditLogMessage(OPPIJA_HAKU, user, Map(hakuEhto -> hetu)))
-    hetuValidator.validate(hetu).map(henkilöRepository.findByHetuOrCreateIfInYtrOrVirta(_)).map(_.map(_.toHenkilötiedotJaOid).toList)
+    // Virta/YTR-hakua ei rajata käyttäjän oikeuksilla: muuten henkilö luotaisiin tallennettaessa ONR:ään käyttäjän syöttämällä nimellä eikä rekisterin nimellä.
+    hetuValidator.validate(hetu)
+      .map(henkilöRepository.findByHetuOrCreateIfInYtrOrVirta(_).toList)
+      .map(kaikkiOpiskeluoikeudet.filterOppijat(_).map(_.toHenkilötiedotJaOid))
   }
 
   // huom, tässä kutsussa ei ole organisaatiorajausta.

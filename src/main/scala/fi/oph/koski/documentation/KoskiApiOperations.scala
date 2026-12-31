@@ -50,7 +50,8 @@ object KoskiApiOperations extends ApiGroup {
     val byHetuPost = add(ApiOperation(
       "POST", "/koski/api/henkilo/hetu",
       "Palauttaa henkilötiedot hetulla.",
-      <p></p>,
+      <p>Henkilötiedot palautetaan vain, jos oppijalla on vähintään yksi opiskeluoikeus, johon käyttäjällä on katseluoikeus.
+        Muussa tapauksessa palautetaan tyhjä lista. Rajapinnan käyttö vaatii muokkausoikeuden.</p>,
       searchByHetuExamples,
       Nil,
       List(
@@ -61,7 +62,7 @@ object KoskiApiOperations extends ApiGroup {
     val byHetuGet = add(ApiOperation(
       "GET", "/koski/api/henkilo/hetu/{hetu}",
       "Deprekoitu – Palauttaa henkilötiedot hetulla.",
-      <p>Tämä rajapinta on deprekoitu. Käytä POST /koski/api/henkilo/hetu -rajapintaa.</p>,
+      <p>Tämä rajapinta on deprekoitu. Käytä POST /koski/api/henkilo/hetu -rajapintaa, joka palauttaa samat tiedot samoin rajauksin.</p>,
       Nil,
       List(
         PathParameter("hetu", "Henkilötunnus", List("010101-123N"))

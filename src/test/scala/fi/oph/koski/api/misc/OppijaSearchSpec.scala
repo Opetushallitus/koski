@@ -1,16 +1,19 @@
 package fi.oph.koski.api.misc
 
-import fi.oph.koski.{KoskiApplicationForTests, KoskiHttpSpec}
+import fi.oph.koski.{DirtiesFixtures, KoskiApplicationForTests, KoskiHttpSpec}
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat
 import fi.oph.koski.henkilo.KoskiSpecificMockOppijat._
 import fi.oph.koski.http.KoskiErrorCategory
-import fi.oph.koski.koskiuser.MockUsers.omniaKatselija
+import fi.oph.koski.json.JsonSerializer
+import fi.oph.koski.koskiuser.UserWithPassword
+import fi.oph.koski.koskiuser.MockUsers.{omniaKatselija, omniaTallentaja}
 import fi.oph.koski.log.{AccessLogTester, AuditLogTester}
+import fi.oph.koski.schema.HenkilötiedotJaOid
 import fi.oph.koski.ytr.{MockYtrClient, YtrSsnWithPreviousSsns}
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
 
-class OppijaSearchSpec extends AnyFreeSpec with Matchers with SearchTestMethods with KoskiHttpSpec with OpiskeluoikeusTestMethodsAmmatillinen {
+class OppijaSearchSpec extends AnyFreeSpec with Matchers with SearchTestMethods with KoskiHttpSpec with OpiskeluoikeusTestMethodsAmmatillinen with DirtiesFixtures {
   "/api/henkilo/search" - {
     "Finds by name" in {
       resetFixtures()
@@ -79,6 +82,12 @@ class OppijaSearchSpec extends AnyFreeSpec with Matchers with SearchTestMethods 
           AccessLogTester.getLatestMatchingAccessLog("/koski/api/henkilo/search") should include("/koski/api/henkilo/search?query=* HTTP")
         }
       }
+      "Does not return a person whose opiskeluoikeudet are not visible to the user" in {
+        authGet(s"api/henkilo/hetu/${eero.hetu.get}", omniaTallentaja) {
+          verifyResponseStatusOk()
+          JsonSerializer.parse[List[HenkilötiedotJaOid]](body) should equal(Nil)
+        }
+      }
       "Does not allow access for user with read-only access" in {
         AccessLogTester.clearMessages()
         authGet("api/henkilo/hetu/010101-123N", omniaKatselija) {
@@ -94,6 +103,32 @@ class OppijaSearchSpec extends AnyFreeSpec with Matchers with SearchTestMethods 
         }
       }
 
+      "Returns a person who has an opiskeluoikeus visible to the user" in {
+        henkilötHetulla(markkanen.hetu.get, omniaTallentaja).map(_.oid) should equal(List(markkanen.oid))
+      }
+
+      "Returns a person who only has an opiskeluoikeus in YTR, if the user has access to it" in {
+        henkilötHetulla(ylioppilas.hetu.get).map(_.oid) should equal(List(ylioppilas.oid))
+        henkilötHetulla(ylioppilas.hetu.get, omniaTallentaja) should equal(Nil)
+      }
+
+      "Does not return a person whose opiskeluoikeudet are not visible to the user" in {
+        henkilötHetulla(eero.hetu.get, omniaTallentaja) should equal(Nil)
+      }
+
+      "Creates a person found only in YTR with the name from YTR, but does not return them to a user without YTR access" in {
+        val hetu = "080845-471D"
+        def nimiOppijanumerorekisterissä = KoskiApplicationForTests.opintopolkuHenkilöFacade.findOppijaByHetu(hetu).map(h => (h.sukunimi, h.etunimet))
+
+        nimiOppijanumerorekisterissä should equal(None)
+        henkilötHetulla(hetu, omniaTallentaja) should equal(Nil)
+        nimiOppijanumerorekisterissä should equal(Some(("Eläkeläinen", "Erkki")))
+      }
+
+      "Does not return a person who has no opiskeluoikeus" in {
+        henkilötHetulla(eiKoskessa.hetu.get) should equal(Nil)
+      }
+
       "Does not allow access for user with read-only access" in {
         AccessLogTester.clearMessages()
         postHenkilöHetu("010101-123N", omniaKatselija) {
@@ -102,4 +137,10 @@ class OppijaSearchSpec extends AnyFreeSpec with Matchers with SearchTestMethods 
       }
     }
   }
+
+  private def henkilötHetulla(hetu: String, user: UserWithPassword = defaultUser): List[HenkilötiedotJaOid] =
+    postHenkilöHetu(hetu, user) {
+      verifyResponseStatusOk()
+      JsonSerializer.parse[List[HenkilötiedotJaOid]](body)
+    }
 }
