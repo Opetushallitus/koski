@@ -212,10 +212,9 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
     runDbSync(ROpiskeluoikeudet ++= opiskeluoikeudet, timeout = 5.minutes)
   }
 
-  def cloneUpdateableTables(source: RaportointiDatabase, enableYtr: Boolean): Unit = {
+  def cloneUpdateableTables(source: RaportointiDatabase, enableYtr: Boolean, batchSize: Int = 10_000_000): Unit = {
     import fi.oph.koski.db.PostgresDriverWithJsonSupport.plainAPI._
 
-    val BATCH_SIZE = 10000000
     val BATCH_WARNING_TIME_LIMIT = 10.minutes
 
     case class Kloonaus(
@@ -255,12 +254,12 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
     kloonattavatTaulut.foreach { kloonaus =>
       val startTime = System.currentTimeMillis
       val count = runDbSync(sql"""SELECT COUNT(*) FROM #${source.schema.name}.#${kloonaus.taulu}""".as[Long]).head
-      val batchCount = ((count + BATCH_SIZE - 1) / BATCH_SIZE).toInt
+      val batchCount = ((count + batchSize - 1) / batchSize).toInt
       logger.info(s"Kopioidaan ${count} riviä ${source.schema.name}.${kloonaus.taulu} --> ${schema.name}.${kloonaus.taulu}")
 
       (0 until batchCount).foreach(i => {
         val batchStartTime = System.currentTimeMillis
-        val offset = i * BATCH_SIZE
+        val offset = i * batchSize
 
         logger.info(s"Kopioidaan erä ${i + 1}/$batchCount...")
 
@@ -272,7 +271,7 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
                    case "" => ""
                    case pks => s"ORDER BY $pks"
                  }}
-                 LIMIT $BATCH_SIZE OFFSET $offset
+                 LIMIT $batchSize OFFSET $offset
             """.asUpdate,
             timeout = kloonaus.timeout,
           )

@@ -297,6 +297,20 @@ class RaportointikantaSpec
 
       verifioiYtrOpiskeluoikeudet()
     }
+    "Kloonaus useassa erässä kopioi kaikki rivit" in {
+      tempRaportointiDb.dropAndCreateObjects()
+      tempRaportointiDb.cloneUpdateableTables(mainRaportointiDb, enableYtr = true, batchSize = 2)
+
+      Seq[RaportointiDatabase => Seq[Any]](
+        db => db.runDbSync(db.ROpiskeluoikeudet.sortBy(_.opiskeluoikeusOid).result),
+        db => db.runDbSync(db.ROsasuoritukset.sortBy(_.osasuoritusId).result),
+        db => db.runDbSync(db.RYtrTutkintokokonaisuudenKokeenSuoritukset.sortBy(s => (s.ytrTutkintokokonaisuudenSuoritusId, s.ytrKokeenSuoritusId)).result),
+      ).foreach { rows =>
+        val originalRows = rows(mainRaportointiDb)
+        originalRows.length should be > 2
+        rows(tempRaportointiDb) should equal(originalRows)
+      }
+    }
     "Organisaatiot ovat linkitetty oikein" in {
       def verifyOrg(parentOid: Option[String], childOid: Option[String]) = {
         (parentOid, childOid) match {
