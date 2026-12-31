@@ -212,10 +212,9 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
     runDbSync(ROpiskeluoikeudet ++= opiskeluoikeudet, timeout = 5.minutes)
   }
 
-  def cloneUpdateableTables(source: RaportointiDatabase, enableYtr: Boolean): Unit = {
+  def cloneUpdateableTables(source: RaportointiDatabase, enableYtr: Boolean, batchSize: Int = 10_000_000): Unit = {
     import fi.oph.koski.db.PostgresDriverWithJsonSupport.plainAPI._
 
-    val BATCH_SIZE = 10000000
     val BATCH_WARNING_TIME_LIMIT = 10.minutes
 
     case class Kloonaus(
@@ -255,12 +254,18 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
     kloonattavatTaulut.foreach { kloonaus =>
       val startTime = System.currentTimeMillis
       val count = runDbSync(sql"""SELECT COUNT(*) FROM #${source.schema.name}.#${kloonaus.taulu}""".as[Long]).head
-      val batchCount = ((count + BATCH_SIZE - 1) / BATCH_SIZE).toInt
+      val batchCount = if (kloonaus.primaryKeys.isEmpty) 1 else ((count + batchSize - 1) / batchSize).toInt
       logger.info(s"Kopioidaan ${count} riviä ${source.schema.name}.${kloonaus.taulu} --> ${schema.name}.${kloonaus.taulu}")
 
       (0 until batchCount).foreach(i => {
         val batchStartTime = System.currentTimeMillis
-        val offset = i * BATCH_SIZE
+        val offset = i * batchSize
+        // Avaimen on oltava yksikäsitteinen, muuten avainehto voi jättää rivejä kopioimatta.
+        val batchRows = kloonaus.primaryKeys match {
+          case List(key) if i > 0 => s"WHERE $key > (SELECT max($key) FROM ${schema.name}.${kloonaus.taulu}) ORDER BY $key LIMIT $batchSize"
+          case keys @ _ :: _ => s"ORDER BY ${keys.mkString(", ")} LIMIT $batchSize OFFSET $offset"
+          case Nil => ""
+        }
 
         logger.info(s"Kopioidaan erä ${i + 1}/$batchCount...")
 
@@ -268,11 +273,7 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
             sql"""
                  INSERT INTO #${schema.name}.#${kloonaus.taulu}
                  SELECT * FROM #${source.schema.name}.#${kloonaus.taulu}
-                 #${kloonaus.primaryKeys.mkString(", ") match {
-                   case "" => ""
-                   case pks => s"ORDER BY $pks"
-                 }}
-                 LIMIT $BATCH_SIZE OFFSET $offset
+                 #$batchRows
             """.asUpdate,
             timeout = kloonaus.timeout,
           )
