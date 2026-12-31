@@ -166,7 +166,7 @@ class RaportointikantaService(application: KoskiApplication) extends Logging {
 
 
   def isAvailable: Boolean = raportointiDatabase.status.isComplete
-  def isLoadComplete: Boolean = !isLoading && isAvailable
+  def isLoadComplete: Boolean = !isLoading && loadDatabase.status.isEmpty && isAvailable
   def isEmpty: Boolean = raportointiDatabase.status.isEmpty
 
   def status: Map[String, RaportointikantaStatusResponse] =

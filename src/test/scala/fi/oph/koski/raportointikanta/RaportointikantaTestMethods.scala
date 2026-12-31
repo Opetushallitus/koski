@@ -4,7 +4,6 @@ import fi.oph.koski.db.RaportointiDatabaseConfig
 import fi.oph.koski.util.Wait
 import fi.oph.koski.{KoskiApplicationForTests, KoskiHttpSpec}
 import org.json4s.DefaultFormats
-import org.json4s.jackson.JsonMethods
 
 
 trait RaportointikantaTestMethods extends KoskiHttpSpec {
@@ -28,9 +27,5 @@ trait RaportointikantaTestMethods extends KoskiHttpSpec {
     Wait.until(loadComplete)
   }
 
-  def loadComplete = authGet("api/raportointikanta/status") {
-    val isComplete = (JsonMethods.parse(body) \ "public" \ "isComplete").extract[Boolean]
-    val isLoading = (JsonMethods.parse(body) \ "etl" \ "isLoading").extract[Boolean]
-    isComplete && !isLoading
-  }
+  def loadComplete: Boolean = KoskiApplicationForTests.raportointikantaService.isLoadComplete
 }
