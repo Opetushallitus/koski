@@ -52,7 +52,7 @@ import { koodiviiteId } from '../util/koodisto'
 import { isKoodiarvoOf } from '../util/types'
 import { useBooleanState } from '../util/useBooleanState'
 import { DialogSelect } from '../uusiopiskeluoikeus/components/DialogSelect'
-import { UusiIBTutkintoOsasuoritusDialog } from './dialogs/UusiIBTutkintoOsasuoritusDialog'
+import { UusiIBKurssiDialog } from './dialogs/UusiIBTutkintoOsasuoritusDialog'
 import { createIBCASSuoritus } from './oppiaineet/ibTutkintoOppiaine'
 import { useExtendedEssayState } from './state/extendedEssay'
 import {
@@ -287,7 +287,7 @@ const TheoryOfKnowledgeRows: React.FC<IBTutkinnonTiedotRowsProps> = ({
                   onShowAddOsasuoritusDialog={showNewKurssiDialog}
                 />
                 {newKurssiDialogVisible && (
-                  <UusiIBTutkintoOsasuoritusDialog
+                  <UusiIBKurssiDialog
                     organisaatioOid={päätasonSuoritus.suoritus.toimipiste.oid}
                     oppiaine={theoryOfKnowledge!}
                     onAdd={onAdd}
