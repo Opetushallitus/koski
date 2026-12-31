@@ -4,7 +4,7 @@ import fi.oph.koski.{DirtiesFixtures, KoskiApplicationForTests}
 import fi.oph.koski.api.misc.{OpiskeluoikeusTestMethods, PutOpiskeluoikeusTestMethods}
 import fi.oph.koski.documentation.ExamplesIB.ibTutkinnonSuoritus
 import fi.oph.koski.documentation.{ExampleData, ExamplesIB, LukioExampleData}
-import fi.oph.koski.henkilo.KoskiSpecificMockOppijat.{eskari, ibPreIB2019, ibPredicted, tyhjä}
+import fi.oph.koski.henkilo.KoskiSpecificMockOppijat.{eero, eskari, ibExtendedEssayIlmanKursseja, ibPreIB2019, ibPredicted, tyhjä}
 import fi.oph.koski.henkilo.LaajatOppijaHenkilöTiedot
 import fi.oph.koski.koskiuser.{KoskiMockUser, KoskiSpecificSession}
 import fi.oph.koski.localization.LocalizationReader
@@ -92,6 +92,7 @@ class IBSuoritustiedotRaporttiSpec extends
     )
 
   override protected def alterFixture(): Unit = {
+    setupOppijaWithAndGetOpiskeluoikeus(ExamplesIB.extendedEssayOpiskeluoikeus(aineenLaajuus = None, kurssit = Some(List(ExamplesIB.ibCoreKurssinSuoritus))), eero)
     setupOppijaWithAndGetOpiskeluoikeus(ibTutkinto2024, tyhjä.copy(hetu = "010106A8691"))
     setupOppijaWithAndGetOpiskeluoikeus(ibTutkinto2024, eskari)
 
@@ -146,12 +147,23 @@ class IBSuoritustiedotRaporttiSpec extends
           }
         }
 
+      def extendedEssay(oppija: LaajatOppijaHenkilöTiedot): Any =
+        findFirstByOid(oppija.oid, raporttiRivitIB2025.head)("EE Extended essay valtakunnallinen")
+
       "suoritustiedot uusilla IB-tutkinnon suorituksilla" in {
         containsLaajuusyksikkö(raporttiRivitIB2025.head, "opintopistettä") shouldBe true
       }
 
       "suoritustiedot vanhoilla IB-tutkinnon suorituksilla" in {
         containsLaajuusyksikkö(raporttiRivitIB.head, "tuntia") shouldBe true
+      }
+
+      "Extended Essayn laajuus näytetään oppiainetasolta, kun kursseja ei ole" in {
+        extendedEssay(ibExtendedEssayIlmanKursseja) shouldBe "Arvosana S, Laajuus 4.0 opintopistettä"
+      }
+
+      "Extended Essayn laajuus lasketaan kursseista, kun oppiainetasolla ei ole laajuutta" in {
+        extendedEssay(eero) shouldBe "Arvosana S, Laajuus 1.0 opintopistettä"
       }
 
       "suoritustiedot sheetillä IB-tutkinnon suorituksille" in {
