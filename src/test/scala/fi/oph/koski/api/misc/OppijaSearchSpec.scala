@@ -117,12 +117,12 @@ class OppijaSearchSpec extends AnyFreeSpec with Matchers with SearchTestMethods 
       }
 
       "Creates a person found only in YTR with the name from YTR, but does not return them to a user without YTR access" in {
-        val hetu = "010280-952L"
+        val hetu = "080845-471D"
         def nimiOppijanumerorekisterissä = KoskiApplicationForTests.opintopolkuHenkilöFacade.findOppijaByHetu(hetu).map(h => (h.sukunimi, h.etunimet))
 
         nimiOppijanumerorekisterissä should equal(None)
         henkilötHetulla(hetu, omniaTallentaja) should equal(Nil)
-        nimiOppijanumerorekisterissä should equal(Some(("Testilä", "Tessa")))
+        nimiOppijanumerorekisterissä should equal(Some(("Eläkeläinen", "Erkki")))
       }
 
       "Does not return a person who has no opiskeluoikeus" in {

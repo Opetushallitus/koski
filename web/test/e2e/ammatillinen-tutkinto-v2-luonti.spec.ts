@@ -328,6 +328,7 @@ test.describe('Ammatillisen tutkinnon uusi käyttöliittymä: sisältyvä opiske
 
     // Sisältyvän ja sisältävän on oltava samaa tutkintoa (TOR-2379)
     await uusiOppijaPage.goTo(ammattilaisenHetu)
+    await uusiOppijaPage.fill({ etunimet: 'Tero', sukunimi: 'Tyhjä' })
     await täytäAmmatillinenTutkinto(page, uusiOppijaPage, {
       oppilaitos: OMNIA,
       tutkinto: luontoJaYmpäristöala
