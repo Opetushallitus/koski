@@ -14,6 +14,8 @@ import { useUniqueId } from '../../util/useUniqueId'
 
 export type ModalProps = CommonPropsWithChildren<{
   onClose?: () => void
+  // Siirtää ensimmäisen kentän fokusointia, kunnes arvo on epätosi
+  delayAutoFocus?: boolean
 }>
 
 const ModalTitleContext = createContext<string | undefined>(undefined)
@@ -41,7 +43,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
   )
 
   useEffect(() => {
-    if (isActive) {
+    if (isActive && !props.delayAutoFocus) {
       // [data-skip-autofocus] -elementit jäävät tab-järjestykseen, mutta
       // niitä ei valita modalin avautuessa automaattisesti.
       const inputs: NodeListOf<HTMLInputElement> | undefined =
@@ -50,7 +52,7 @@ export const Modal: React.FC<ModalProps> = (props) => {
         )
       inputs?.[0]?.focus?.()
     }
-  }, [isActive])
+  }, [isActive, props.delayAutoFocus])
 
   return (
     <TestIdLayer id="modal">

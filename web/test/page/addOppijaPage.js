@@ -760,6 +760,11 @@ function Select(testId, base) {
       throw new Error(`${testId} is not visible`)
     }
   }
+  const assertEnabled = () => {
+    if (!input().isEnabled()) {
+      throw new Error(`${testId} is disabled`)
+    }
+  }
 
   const api = {
     select: function (value) {
@@ -804,6 +809,7 @@ function Select(testId, base) {
     enter: function (value) {
       return eventually(async () => {
         assertVisibility()
+        assertEnabled()
         try {
           await sleep()
           const result = input().setValue(value)

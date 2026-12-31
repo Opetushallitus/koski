@@ -12,6 +12,7 @@ import { Opiskeluoikeus } from '../types/fi/oph/koski/schema/Opiskeluoikeus'
 import { UusiOpiskeluoikeusForm } from './UusiOpiskeluoikeusForm'
 import { TestIdRoot } from '../appstate/useTestId'
 import { useSafeState } from '../api-fetch'
+import { useHasOwnOrganisaatiot } from '../appstate/organisaatioHierarkia'
 
 export type UusiOpiskeluoikeusDialogProps = {
   onSubmit: (opiskeluoikeus: Opiskeluoikeus) => Promise<void>
@@ -23,6 +24,7 @@ export const UusiOpiskeluoikeusDialog = (
 ) => {
   const [result, setResult] = useState<Opiskeluoikeus>()
   const [isCreating, setCreating] = useSafeState(false)
+  const isLoadingOppilaitos = useHasOwnOrganisaatiot() === undefined
 
   const onSubmit = useCallback(async () => {
     if (result) {
@@ -38,7 +40,10 @@ export const UusiOpiskeluoikeusDialog = (
 
   return (
     <TestIdRoot id="uusiOpiskeluoikeus">
-      <Modal className="UusiOpiskeluoikeusDialog">
+      <Modal
+        className="UusiOpiskeluoikeusDialog"
+        delayAutoFocus={isLoadingOppilaitos}
+      >
         <ModalTitle>{t('Opiskeluoikeuden lisäys')}</ModalTitle>
         <ModalBody>
           <UusiOpiskeluoikeusForm onResult={setResult} />

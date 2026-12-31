@@ -4,7 +4,7 @@ import { useKoodistoFetchError } from '../appstate/koodisto'
 import { useHasOwnOrganisaatiot } from '../appstate/organisaatioHierarkia'
 import { DateEdit } from '../components-v2/controls/DateField'
 import { KieliSelect } from '../components-v2/controls/KieliSelect'
-import { Select } from '../components-v2/controls/Select'
+import { LoadingOptions, Select } from '../components-v2/controls/Select'
 import { t } from '../i18n/i18n'
 import { Opiskeluoikeus } from '../types/fi/oph/koski/schema/Opiskeluoikeus'
 import { koodistokoodiviiteId } from '../util/koodisto'
@@ -25,6 +25,8 @@ import { SuoritusFields } from './opiskeluoikeusSpecificFields'
 export type UusiOpiskeluoikeusFormProps = {
   onResult: (opiskeluoikeus?: Opiskeluoikeus) => void
 }
+
+const ignoreChange = () => {}
 
 const valittavatOrganisaatiotyypit: OrgType[] = [
   'OPPILAITOS',
@@ -69,18 +71,26 @@ export const UusiOpiskeluoikeusForm = (props: UusiOpiskeluoikeusFormProps) => {
 
           <label>
             {t('Oppilaitos')}
-            {state.hankintakoulutus.value || !spesifienOppilaitostenKäyttäjä ? (
+            {state.hankintakoulutus.value ||
+            spesifienOppilaitostenKäyttäjä === false ? (
               <OppilaitosSearch
                 value={state.oppilaitos.value}
                 onChange={state.oppilaitos.set}
                 orgTypes={valittavatOrganisaatiotyypit}
                 hankintakoulutus={state.hankintakoulutus.value}
               />
-            ) : (
+            ) : spesifienOppilaitostenKäyttäjä ? (
               <OppilaitosSelect
                 value={state.oppilaitos.value}
                 onChange={state.oppilaitos.set}
                 orgTypes={valittavatOrganisaatiotyypit}
+              />
+            ) : (
+              <Select
+                inlineOptions
+                options={LoadingOptions}
+                onChange={ignoreChange}
+                testId="oppilaitos"
               />
             )}
           </label>
