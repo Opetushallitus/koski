@@ -260,6 +260,12 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
       (0 until batchCount).foreach(i => {
         val batchStartTime = System.currentTimeMillis
         val offset = i * batchSize
+        // Avaimen on oltava yksikäsitteinen, muuten avainehto voi jättää rivejä kopioimatta.
+        val batchRows = kloonaus.primaryKeys match {
+          case List(key) if i > 0 => s"WHERE $key > (SELECT max($key) FROM ${schema.name}.${kloonaus.taulu}) ORDER BY $key LIMIT $batchSize"
+          case keys @ _ :: _ => s"ORDER BY ${keys.mkString(", ")} LIMIT $batchSize OFFSET $offset"
+          case Nil => ""
+        }
 
         logger.info(s"Kopioidaan erä ${i + 1}/$batchCount...")
 
@@ -267,10 +273,7 @@ class RaportointiDatabase(config: RaportointiDatabaseConfigBase) extends Logging
             sql"""
                  INSERT INTO #${schema.name}.#${kloonaus.taulu}
                  SELECT * FROM #${source.schema.name}.#${kloonaus.taulu}
-                 #${kloonaus.primaryKeys.mkString(", ") match {
-                   case "" => ""
-                   case pks => s"ORDER BY $pks LIMIT $batchSize OFFSET $offset"
-                 }}
+                 #$batchRows
             """.asUpdate,
             timeout = kloonaus.timeout,
           )
