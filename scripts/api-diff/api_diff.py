@@ -126,7 +126,7 @@ def compile_checkout(path):
 
 
 class App:
-    def __init__(self, path, args, log_file, skip_fixtures):
+    def __init__(self, path, args, log_file, skip_fixtures, extra_props=()):
         self.log_file = log_file
         props = [
             f"-Dkoski.port={args.port}",
@@ -136,6 +136,7 @@ class App:
             f"-Ddbs.raportointiGenerointi.name={DATABASES['raportointikanta']}",
             f"-Ddbs.valpas.name={DATABASES['valpas']}",
             f"-Dopensearch.port={args.opensearch_port}",
+            *extra_props,
         ]
         env = {**os.environ, "JAVA_HOME": java_home(), "SKIP_FIXTURES": "true" if skip_fixtures else "false"}
         self.process = subprocess.Popen(
@@ -175,9 +176,8 @@ class Api:
         self.results = {}
         self.opener = urllib.request.build_opener(_NoRedirect)
 
-    def call(self, key, method, path, headers=None, body=None, content_type="application/json"):
-        if key in self.results:
-            raise ValueError(f"duplicate request key {key}")
+    def fetch(self, method, path, headers=None, body=None, content_type="application/json"):
+        """Status, body bytes and headers of a request that is not recorded, e.g. one that polls for a result."""
         headers = dict(headers or {})
         data = None
         if body is not None:
@@ -186,9 +186,20 @@ class Api:
         req = urllib.request.Request(self.root + path, data=data, headers=headers, method=method)
         try:
             with self.opener.open(req, timeout=300) as r:
-                status, raw, response_headers = r.status, r.read().decode(), r.headers
+                return r.status, r.read(), r.headers
         except urllib.error.HTTPError as e:
-            status, raw, response_headers = e.code, e.read().decode(), e.headers
+            return e.code, e.read(), e.headers
+
+    def download(self, url):
+        """The file at a full URL, such as a presigned one that Koski redirected to."""
+        with urllib.request.urlopen(url, timeout=300) as r:
+            return r.read()
+
+    def call(self, key, method, path, headers=None, body=None, content_type="application/json"):
+        if key in self.results:
+            raise ValueError(f"duplicate request key {key}")
+        status, raw, response_headers = self.fetch(method, path, headers, body, content_type)
+        raw = raw.decode()
         try:
             parsed = json.loads(raw)
         except ValueError:
@@ -224,9 +235,9 @@ def mock_hetut(path):
 def collect(name, request_set, path, args, db, out_dir):
     log(f"{name}: restoring snapshot and starting {path.name}")
     db.recreate(snapshot_from=True)
-    with App(path, args, out_dir / f"{name}-app.log", skip_fixtures=True):
+    with App(path, args, out_dir / f"{name}-app.log", skip_fixtures=True, extra_props=getattr(request_set, "koski_props", [])):
         api = Api(args.port, db)
-        request_set.run(api, {"hetut": mock_hetut(path)})
+        request_set.run(api, {"hetut": mock_hetut(path), "only": args.only.split(",") if args.only else None})
     results = {k: request_set.normalize(k, v) for k, v in api.results.items()} if hasattr(request_set, "normalize") else api.results
     (out_dir / f"{name}.json").write_text(json.dumps(results, ensure_ascii=False, sort_keys=True, indent=1))
     statuses = {}
@@ -282,6 +293,7 @@ def start_opensearch(port, path):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--set", required=True, help="request set: a module in scripts/api-diff/sets, e.g. luovutuspalvelu")
+    p.add_argument("--only", help="run only these parts of the set, comma-separated, e.g. ibSuoritustiedot; raportit supports this")
     p.add_argument("--base", default="origin/master", help="git ref of the base version (default origin/master)")
     p.add_argument("--head", default="HEAD", help="git ref of the head version (default HEAD)")
     p.add_argument("--head-dir", help="use this checkout as the head as is, uncommitted changes included")
@@ -298,6 +310,8 @@ def main():
 
     sys.path.insert(0, str(SCRIPT_DIR))
     request_set = importlib.import_module(f"sets.{args.set}")
+    if args.only and not getattr(request_set, "supports_only", False):
+        sys.exit(f"The set {args.set} does not support --only")
     db = Postgres(args.db_host, args.db_port)
 
     base_path, head_path = checkout(args.base, args.base_dir), checkout(args.head, args.head_dir)
