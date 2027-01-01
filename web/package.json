@@ -42,7 +42,7 @@
     "@types/ramda": "0.32.0",
     "@types/react": "17.0.95",
     "@types/react-dom": "17.0.26",
-    "@vitest/eslint-plugin": "1.6.29",
+    "@vitest/eslint-plugin": "1.6.30",
     "chai": "6.3.0",
     "concurrently": "10.1.0",
     "copy-webpack-plugin": "14.0.0",
@@ -72,7 +72,7 @@
     "typescript-eslint": "8.77.0",
     "vite": "8.4.6",
     "vitest": "5.1.2",
-    "webpack": "5.114.4",
+    "webpack": "5.114.5",
     "webpack-cli": "8.0.0"
   },
   "scripts": {
