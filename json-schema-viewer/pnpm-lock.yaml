@@ -227,7 +227,7 @@ importers:
         version: 10.1.0
       css-minimizer-webpack-plugin:
         specifier: 8.0.0
-        version: 8.0.0(csso@5.0.5)(webpack@5.114.4)
+        version: 8.0.0(csso@5.0.5)(webpack@5.114.5)
       eslint:
         specifier: 10.17.0
         version: 10.17.0(supports-color@11.0.0)
@@ -254,7 +254,7 @@ importers:
         version: 8.1.2(stylelint@18.3.0)
       swc-loader:
         specifier: 0.2.7
-        version: 0.2.7(@swc/core@1.16.32)(webpack@5.114.4)
+        version: 0.2.7(@swc/core@1.16.32)(webpack@5.114.5)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -262,11 +262,11 @@ importers:
         specifier: 8.79.0
         version: 8.79.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       webpack:
-        specifier: 5.114.4
-        version: 5.114.4(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
+        specifier: 5.114.5
+        version: 5.114.5(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
       webpack-cli:
         specifier: 8.0.0
-        version: 8.0.0(js-yaml@5.6.1)(webpack@5.114.4)
+        version: 8.0.0(js-yaml@5.6.1)(webpack@5.114.5)
 
 packages:
 
@@ -2015,8 +2015,8 @@ packages:
     resolution: {integrity: sha512-OjcooOB+EABwfODAWGMN+SU8RLET9q1maeasrRq1gHprkMwRV0N6xwEOrZsHyZPuNFBaY6StBn9TZUIOgXPHig==}
     engines: {node: '>=10.13.0'}
 
-  webpack@5.114.4:
-    resolution: {integrity: sha512-GxrIRtYblZdYnP29h0N/WMG10+2E4vqrsEJV60VPKFitXF4xfUlFF4I9KZviOe1YzNHrIME4Q2N8tIfcCAWw4g==}
+  webpack@5.114.5:
+    resolution: {integrity: sha512-F9lDJQ86MTByGPG4GBbv1h+beOVnSJ3JNNc34RJ8qviAzV9XHAqOa8UlsFIeZ/k6Og3cGDpmAa2YbHfCKUQe+w==}
     engines: {node: '>=10.13.0'}
     hasBin: true
     peerDependencies:
@@ -2740,15 +2740,15 @@ snapshots:
     dependencies:
       postcss: 8.5.35
 
-  css-minimizer-webpack-plugin@8.0.0(csso@5.0.5)(webpack@5.114.4):
+  css-minimizer-webpack-plugin@8.0.0(csso@5.0.5)(webpack@5.114.5):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       cssnano: 7.1.9(postcss@8.5.35)
       jest-worker: 30.5.1
       postcss: 8.5.35
-      schema-utils: 4.8.8(webpack@5.114.4)
+      schema-utils: 4.8.8(webpack@5.114.5)
       serialize-javascript: 7.1.7
-      webpack: 5.114.4(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
     optionalDependencies:
       csso: 5.0.5
 
@@ -3180,12 +3180,12 @@ snapshots:
     dependencies:
       brace-expansion: 1.1.22
 
-  minimizer-webpack-plugin@5.16.3(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack@5.114.4):
+  minimizer-webpack-plugin@5.16.3(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack@5.114.5):
     dependencies:
       jest-worker: 27.5.1
-      schema-utils: 4.8.8(webpack@5.114.4)
+      schema-utils: 4.8.8(webpack@5.114.5)
       terser: 5.51.4
-      webpack: 5.114.4(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
     optionalDependencies:
       '@swc/core': 1.16.32
       cssnano: 7.1.9(postcss@8.5.35)
@@ -3448,14 +3448,14 @@ snapshots:
 
   sax@1.6.1: {}
 
-  schema-utils@4.8.8(webpack@5.114.4):
+  schema-utils@4.8.8(webpack@5.114.5):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.21.0
       ajv-formats: 3.0.1
       ajv-keywords: 5.2.0(ajv@8.21.0)
     optionalDependencies:
-      webpack: 5.114.4(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
 
   semver@7.8.6: {}
 
@@ -3576,11 +3576,11 @@ snapshots:
       picocolors: 1.1.1
       sax: 1.6.1
 
-  swc-loader@0.2.7(@swc/core@1.16.32)(webpack@5.114.4):
+  swc-loader@0.2.7(@swc/core@1.16.32)(webpack@5.114.5):
     dependencies:
       '@swc/core': 1.16.32
       '@swc/counter': 0.1.3
-      webpack: 5.114.4(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
 
   tapable@2.3.6: {}
 
@@ -3671,12 +3671,12 @@ snapshots:
     dependencies:
       graceful-fs: 4.2.12
 
-  webpack-cli@8.0.0(js-yaml@5.6.1)(webpack@5.114.4):
+  webpack-cli@8.0.0(js-yaml@5.6.1)(webpack@5.114.5):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 15.1.0
       envinfo: 7.21.0
-      webpack: 5.114.4(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
+      webpack: 5.114.5(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0)
       webpack-merge: 6.0.1
     optionalDependencies:
       js-yaml: 5.6.1
@@ -3689,7 +3689,7 @@ snapshots:
 
   webpack-sources@3.8.1: {}
 
-  webpack@5.114.4(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0):
+  webpack@5.114.5(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@8.0.0):
     dependencies:
       '@types/estree': 1.0.11
       '@types/json-schema': 7.0.15
@@ -3702,13 +3702,13 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.12
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.16.3(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack@5.114.4)
-      schema-utils: 4.8.8(webpack@5.114.4)
+      minimizer-webpack-plugin: 5.16.3(@swc/core@1.16.32)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(postcss@8.5.35)(svgo@4.1.0)(webpack@5.114.5)
+      schema-utils: 4.8.8(webpack@5.114.5)
       tapable: 2.3.6
       watchpack: 2.8.1
       webpack-sources: 3.8.1
     optionalDependencies:
-      webpack-cli: 8.0.0(js-yaml@5.6.1)(webpack@5.114.4)
+      webpack-cli: 8.0.0(js-yaml@5.6.1)(webpack@5.114.5)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
